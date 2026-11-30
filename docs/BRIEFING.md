@@ -1,11 +1,25 @@
 # easyTimer — Developer Briefing
 
-> **Current handover:** Staging runs PWA v87 at `7425840`. The Product Owner
-> accepted Package 02 on desktop Staging. iPhone verification remains open
-> and does not block Package 03. Production release remains unauthorized.
-> See the [Package 02 checkpoint](PACKAGE_02_PLANNING_AND_START.md) for the
-> production safeguard and rollback requirements, and the
-> [Package 01 handover](PACKAGE_01_HANDOVER.md) for that release baseline.
+> **Current handover — IOS-001 (2026-12-01):** Expedited independent review
+> passed for exact PWA v90 inventory
+> `49811de31832c6cb1b48264a428cb46dae286fb414af32acbc32cea1a57c77ae`;
+> independent boundary/packaging verification is 11/11 PASS. The Owner authorizes
+> finalization and staging deployment after fresh operational confirmation.
+> Accepted verification is reused, without implementation changes. Staging and
+> remote develop remain v88 at `e888a942f874a6168614bf4a66140cb676f555dd`
+> at preflight. All 41 live v88 files, 28 reviewed files and exact v90 inventory
+> match; no active/queued workflow. Reserved v89 remains exact and is not an
+> IOS-001 fix. IOS-001 stays OPEN until actual installed iPhone success.
+> The Owner freshly confirms all operational conditions: shutdown including
+> iPhone, current FTP backup with hidden state, and profile-backup waiver only
+> for this v90 staging rollout (no userdata to preserve). No previous waiver applies.
+> **Resumption authorized:** bounded read-only retry passed; all 41 live v88
+> files and remote/workflow gates match. Owner freshly confirms the reopened
+> iPhone test window is closed. Proceed with exact-candidate staging rollout.
+> See the [v90 rollout checkpoint](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+> Legacy refresh, accepted CDP exception and undiagnosed live reload observation
+> remain explicit. Actual device acceptance and the mandatory production safeguard
+> remain open; production is NO-GO. No automatic v89, main merge or Package 04.
 
 **Mandatory contributor and coding-agent reading:** Use the
 [terminology mapping](TERMINOLOGY_MAPPING.md) for public DE/EN copy and its
@@ -41,8 +55,8 @@ accepted after focused re-review of asynchronous retarget and untouched-new-stat
 findings R-001/R-002. The Owner authorizes subsequent local Package 03 PWA v88
 release preparation. The local 41-file v88 artifact and actual packaged
 transition/compatible-reader rollback are verified. Versions remain uncommitted
-and unstaged. Later conditional staging authorization below supersedes the earlier
-preparation-only stop boundary.
+and unstaged at that preparation snapshot. Later authorization and deployment
+below supersede the earlier preparation-only stop boundary.
 The legacy refresh-interruption observation and two new aggregate CDP handoff
 execution exceptions remain explicit; accepted source verification is reused.
 See the [release candidate evidence](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md). The previous v87 situational rollout exception is not carried forward.
@@ -68,8 +82,14 @@ deployment, production release, main merge or Package 04. See the
 [recovery runbook](PACKAGE_03_RECOVERY_V89.md) and
 [focused evidence](archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md).
 The Owner confirmations and bounded profile-backup exception are recorded in the
-rollout checkpoint; no previous situational exception applies. Recheck
-remote/live/workflow state immediately before push.
+rollout checkpoint; no previous situational exception applies. Release commit
+`e888a942f874a6168614bf4a66140cb676f555dd` is pushed and staging run
+[46527909157](https://github.com/nox-vobiscum/easytimer/actions/runs/46527909157)
+succeeded. All 41 live file hashes match the accepted v88 inventory. The live
+browser's first fresh-profile initialization/control check passed, but the next
+reload predicate timed out before the executing-document/cache checks. Stop:
+no retry, fix or v89 deployment. Owner acceptance remains pending; the checkpoint
+records the incomplete verification and retained monitoring transport exception.
 Installed iPhone Safari verification
 remains explicitly open. See the [03.3 evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
 See the [Package 03 checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review)

@@ -115,6 +115,23 @@ target and interaction with deliberately unlimited phases.
 
 ### EDITOR-001 — Session Editor Evolution & Facilitator Panel
 
+**IOS-001 — staging acceptance blocker (2026-11-30):** Actual Owner iPhone
+verification of deployed v88 reports continuous rapid keyboard-triggered flicker
+and overlapping Editor controls. Minimal v90 correction passed expedited independent review (2026-12-01): remove viewport compensation/scroll feedback,
+use native focus scrolling and temporary document-flow actions during obscured
+input editing. Normal sticky actions return when the viewport is restored.
+The identical regression fails on packaged v88 with repeated scroll requests
+and passes on packaged v90 with zero JS scrolling. 622 Node, 48 aggregate browser,
+7 packaged offline and 4 actual v88→v90 transition checkpoints pass locally.
+These Chromium checks do not establish actual iPhone correctness. Independent
+reconstruction matches the exact v90 inventory; 11/11 independent boundary and
+packaging tests pass. Staging rollout is authorized with fresh Owner operational
+confirmation and v90-only profile-backup waiver; see the [v90 checkpoint](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+Reserved v89 is byte-identical and retains the old keyboard presentation.
+All actual-device, fresh operational and production gates, accepted
+CDP exception, legacy refresh observation and undiagnosed live reload probe stay
+open. See [focused evidence](archive/implementation/IOS-001_V90_EDITOR_KEYBOARD.md).
+
 **Package 03 / Slice 03.2 (2026-11-30):** Accepted after focused independent
 re-review: R-001 resolved, no new blocking findings, proportionate revalidation
 accepted. Finalized and pushed to `develop` at
@@ -146,14 +163,19 @@ persisted DE/EN status. Focused re-review passed: both findings are resolved,
 no new blocking findings. Finalized/pushed at v87 using `[skip ci]`,
 `127065061163c764bc3fabc7e6d7ecfe8a52e750`, without deployment.
 Installed iPhone Safari/actual keyboard and safe-area verification remains open.
-No deployment has occurred. Later v88 staging authorization is conditional on
-fresh operational gates below. Package 04 and production remain unauthorized;
+The later v88 staging deployment is recorded below; Owner acceptance is pending
+following an incomplete live reload verification. Package 04 and production remain unauthorized;
 production safeguard and operational compatible-reader recovery retain their gates.
 
-**Package 03 / v88 release preparation (independent review passed, local):** 41-file
+**Package 03 / v88 staging rollout (deployed; verification stop, acceptance pending):** 41-file
 candidate is verified with actual packaged cache transition, true offline
-recovery and accepted compatible-reader rollback/roll-forward. Version changes
-are unstaged/uncommitted. The Owner subsequently authorized coordinated v88
+recovery and accepted compatible-reader rollback/roll-forward. Release commit
+`e888a942f874a6168614bf4a66140cb676f555dd` is pushed to develop;
+staging run [46527909157](https://github.com/nox-vobiscum/easytimer/actions/runs/46527909157)
+succeeded and all 41 live package files match. Initial Home/worker control passed
+in a fresh profile; the following reload predicate timed out before live cache
+checks. No retry/fix/recovery deployment; cause and Owner acceptance remain open.
+The Owner previously authorized coordinated v88
 staging rollout. The Owner now confirms shutdown including iPhone and fulfilled
 FTP backup prerequisites; full profile backups are explicitly waived for this
 single disposable-test-data v88 staging rollout only. No production/future-rollout

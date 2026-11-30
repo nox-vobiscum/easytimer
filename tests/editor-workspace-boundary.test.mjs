@@ -30,13 +30,9 @@ test('internal Workspace uses reviewed native editing and portability boundaries
     assert.match(workspace, /bounds\.top < 0 \|\| bounds\.bottom > viewportHeight/);
     assert.match(workspace, /scrollIntoView\(\{ block: 'nearest', inline: 'nearest' \}\)/);
     assert.match(workspace, /function focusAddedPhaseTitle\(phaseId\)/);
-    assert.match(workspace, /const top = viewport\?\.offsetTop \?\? 0/);
-    assert.match(workspace, /viewport\?\.height \?\? window\.innerHeight/);
-    assert.match(workspace, /viewport\.addEventListener\('resize', resized\)/);
-    assert.match(workspace, /cancelPhaseTitleReveal\(\)/);
     const titleFocusBoundary = workspace.slice(workspace.indexOf('function focusAddedPhaseTitle'), workspace.indexOf('function repositionPhase'));
-    assert.ok(titleFocusBoundary.indexOf("viewport.addEventListener('resize', resized)")
-        < titleFocusBoundary.indexOf('field.focus({ preventScroll: true })'));
+    assert.match(titleFocusBoundary, /\?\.focus\(\)/);
+    assert.doesNotMatch(titleFocusBoundary, /preventScroll|scrollBy|setTimeout|requestAnimationFrame|visualViewport/);
     const phaseFields = await read('src/js/editor-phase-fields.mjs');
     assert.doesNotMatch(phaseFields, /positionPanel\.style\.(?:left|top)/);
     assert.match(phaseFields, /categoryIconPaths/);
@@ -141,11 +137,11 @@ test('central styles isolate hidden primary views and the app shell advances tog
     ]);
     assert.match(css, /\.native-editor-workspace/);
     assert.match(css, /\.timer\[hidden\]\s*{\s*display:\s*none;/);
-    assert.match(html, /css\/styles\.css\?v=88/);
-    assert.match(html, /js\/app\.js\?v=88/);
-    assert.match(worker, /easytimer-shell-v88/);
-    assert.match(worker, /css\/styles\.css\?v=88/);
-    assert.match(worker, /js\/app\.js\?v=88/);
+    assert.match(html, /css\/styles\.css\?v=90/);
+    assert.match(html, /js\/app\.js\?v=90/);
+    assert.match(worker, /easytimer-shell-v90/);
+    assert.match(worker, /css\/styles\.css\?v=90/);
+    assert.match(worker, /js\/app\.js\?v=90/);
     assert.match(worker, /js\/editor-workspace\.mjs/);
     assert.match(worker, /js\/editor-draft-recovery\.mjs/);
     assert.match(worker, /js\/editor-template-draft-recovery-service\.mjs/);
@@ -174,4 +170,20 @@ test('Home is a presentation-only entry with guarded native lifecycle returns', 
     assert.match(workspace, /result\.status === 'home'/);
     assert.match(workspace, /onClose\(\{ focus \}\)/);
     assert.match(info, /\['home', 'quick', 'session', 'editor'\]/);
+});
+
+
+test('Editor keyboard layout cannot feed its own geometry or scrolling back into viewport events', async () => {
+    const [workspace, css, html] = await Promise.all([
+        read('src/js/editor-workspace.mjs'), read('src/css/styles.css'), read('src/index.html'),
+    ]);
+    const layout = workspace.slice(workspace.indexOf('function scheduleActionLayout'), workspace.indexOf('function destroyPhaseDragging'));
+    assert.doesNotMatch(layout, /getBoundingClientRect|scrollBy|scrollTo|scrollIntoView|setProperty|setTimeout/);
+    assert.doesNotMatch(workspace, /ResizeObserver|native-keyboard-inset|native-visible-height|native-actions-height/);
+    assert.doesNotMatch(workspace, /visualViewport\?\.addEventListener\('scroll'/);
+    assert.match(workspace, /removeEventListener\('focusout', scheduleActionLayout\)/);
+    assert.doesNotMatch(css, /native-keyboard-inset|native-visible-height|native-actions-height/);
+    assert.match(css, /native-editing-viewport \.native-workspace-save-actions\s*\{\s*position:static; max-height:none; overflow:visible/);
+    assert.match(css, /env\(safe-area-inset-bottom, 0px\)/);
+    assert.doesNotMatch(html, /user-scalable\s*=\s*no|maximum-scale\s*=\s*1/);
 });

@@ -1,6 +1,6 @@
 # EDITOR-001 Package 03 — Coordinated v88 staging rollout
 
-Date: 2026-11-30. **Independent release re-review accepted; Owner operational GO recorded.**
+Date: 2026-11-30. **v88 deployed; live reload verification stopped — Owner acceptance pending.**
 
 The Owner accepted the unchanged v88 candidate and exact reserved v89 recovery
 artifact. Technical release preparation is complete. The Owner authorized a
@@ -8,8 +8,53 @@ coordinated v88 staging rollout after all current operational prerequisites.
 The Owner subsequently confirmed shutdown and FTP prerequisites and explicitly
 waived full profile backups for this one staging rollout because all existing
 staging browser data is disposable test data. These confirmations satisfy the
-operational gate for the authorized v88 commit/push. This is the pre-deployment
-commit checkpoint; actual deployment results will be recorded after the run.
+operational gate for the authorized v88 commit/push. Release commit and staging
+deployment completed; the live reload probe then timed out. The execution result
+below supersedes the pre-deployment wording retained in earlier evidence.
+No further publication or browser retry was performed after this live exception.
+
+## Actual execution and stop — 2026-11-30
+
+- Release commit: `e888a942f874a6168614bf4a66140cb676f555dd`,
+  `Prepare Package 03 staging release v88`. All 25 committed blobs match the
+  precommit SHA-256 set, the parent is accepted `1270650`, and the working tree
+  was clean after commit. Normal hooks/signing were not bypassed.
+- Normal push to `develop` succeeded. Remote `develop` matches the release SHA;
+  remote `main` remains `81d86305a6ad84230675290c7d0ad35042d48177`.
+- Staging run [46527909157](https://github.com/nox-vobiscum/easytimer/actions/runs/46527909157)
+  started at 22:31:15Z and completed successfully at 22:31:49Z. The single staging
+  job and all steps, including packaging safeguards, artifact verification and
+  FTPS sync, report success. No dispatch, rerun or second deployment occurred.
+- One read-only GitHub list-API polling request timed out. A separate GitHub
+  connector jobs read and the fixed-run API response independently confirmed the
+  successful job/run. The transport exception is retained; no publication was
+  retried in response.
+- All **41 live files** are HTTP 200 and byte-identical to the accepted v88
+  artifact. The reconstructed live inventory exactly matches inventory SHA-256
+  `d73c68aa33912d8351f34e03285de6c1e8370b784eaae1ac1719b094f5ec46de`.
+  This covers every HTML document, coordinated App/info/header/CSS reference and
+  the exact worker source naming `easytimer-shell-v88`.
+- In a fresh isolated native Chrome profile, the live HTTPS page initialized
+  Home and obtained activated worker control at **22:34:22Z**. After a reload,
+  the combined new-document/Home-ready/controller predicate timed out. The probe
+  stopped with zero recorded Runtime exceptions and no recorded failed network
+  requests; those zero counts do not prove reload completion.
+- **The post-reload executing-document check and all 43 live cache URL/body-hash
+  comparisons were not reached.** Live Editor/Library and information-page smoke
+  steps were also not reached. No complete live browser verification or Owner
+  acceptance is claimed. The probe did not capture the post-reload DOM/cache
+  state before cleaning up its isolated disposable profile, so the cause remains
+  undetermined; a harness timing assumption and an application issue are not
+  distinguished by this result. Owner profiles were never opened or modified.
+- Stop followed the unexpected live probe result. No app fix, additional browser
+  run, commit/push, deployment retry, automatic v89 recovery, production action,
+  merge to main or Package 04 followed it. Current status documentation is local
+  and uncommitted for review. Obtain a focused decision before further work;
+  staging Owner acceptance remains pending.
+
+The original accepted cache-transition/offline evidence remains valid for its
+local packaged scenarios. It does not replace this incomplete live verification.
+The reserved v89 archive remains unchanged and is not deployed.
 
 ## Integrity and live baseline
 
@@ -158,3 +203,16 @@ repeated preflight, tests and subsequent deployment/readback evidence are in
 accepted hashes, package verification/logs, raw 41-file HTTP responses with
 headers/timestamps, remote refs, workflow responses, acceptance-only correction
 diff and final integrity manifest. No secrets or Owner data belong in this area.
+
+
+## IOS-001 acceptance blocker and separate v90 preparation
+
+The Owner's actual iPhone test found continuous rapid flicker/overlap when the
+Editor keyboard opens. v88 staging acceptance is blocked. The Owner authorized
+local minimal correction and coordinated candidate v90 only, stopped at expedited
+independent review before commit/push/deployment. The accepted v88 package and
+exact reserved v89 archive remain preserved; v89 contains the old presentation
+and is not an IOS-001 fix. The undiagnosed live reload result above, legacy refresh
+observation, aggregate CDP exception and production safeguards remain explicit.
+The v88-only Owner shutdown/backup waiver does not carry to v90. See the
+[correction and candidate evidence](IOS-001_V90_EDITOR_KEYBOARD.md).

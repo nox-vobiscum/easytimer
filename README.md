@@ -30,7 +30,8 @@ This overview describes the development version. See the
   Accepted Slice 03.3 adds a sticky Save / Save & Back / explicit
   discard bar and write-free Back to Library for clean drafts;
   see the [checkpoint](docs/PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md). Package 03
-  PWA v88 passed independent release review and remains local and unchanged.
+  PWA v88 passed independent release review and is deployed on staging at
+  `e888a942f874a6168614bf4a66140cb676f555dd`; all 41 live file hashes match.
   The separate reserved compatible v89 artifact also passed focused independent
   re-review and is durably preserved; see its
   [operational runbook](docs/PACKAGE_03_RECOVERY_V89.md).
@@ -38,8 +39,16 @@ This overview describes the development version. See the
   backup confirmation; see the [rollout checkpoint](docs/archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md).
   The Owner confirms shutdown including iPhone and fulfilled FTP prerequisites,
   and waives profile backups only for this disposable-test-data staging rollout.
-  iPhone acceptance and production safeguards remain open. No deployment has
-  occurred at this pre-deployment checkpoint.
+  A live fresh-profile reload probe timed out before the post-reload/cache
+  checks; further rollout work is stopped and Owner acceptance remains pending.
+  The Owner's actual iPhone keyboard test subsequently found blocking continuous
+  Editor flicker/overlap (IOS-001). A minimal correction and coordinated **v90**
+  candidate passed expedited independent review. The Owner authorizes staging
+  rollout with freshly confirmed operational prerequisites; see the
+  [v90 checkpoint](docs/archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+  Actual iPhone acceptance and production safeguards remain open;
+  see the [focused evidence](docs/archive/implementation/IOS-001_V90_EDITOR_KEYBOARD.md).
+  Reserved v89 is unchanged and does not contain the keyboard correction.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

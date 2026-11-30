@@ -232,7 +232,6 @@ export function createNativeEditorWorkspace({
     let lifecycleRequest = null; let archiveId = null; let editTarget = null; let closeAfterMutation = null;
     let fileReadId = 0; let resourceErrors = new Map();
     let phaseDragCleanup = null; let phaseDragToken = 0;
-    let phaseTitleRevealCleanup = null;
     let phaseDragAnnouncement = '';
     let recoveryWarning = false;
     let recoveryCandidates = []; let recoveryErrors = []; let recoveryLoadError = null;
@@ -241,7 +240,7 @@ export function createNativeEditorWorkspace({
     let saveDestination = null;
     let libraryFocusTarget = null;
     let draftLoading = false; let presentationBarrier = null;
-    let actionLayoutCleanup = null; let actionLayoutFrame = null;
+    let actionLayoutFrame = null;
     const t = () => copy[language];
     const library = () => ({ revision: workspace.revision, templates: workspace.templates });
     const currentPlan = (source = draft) => { const { id, ...plan } = source.template; return plan; };
@@ -331,7 +330,6 @@ export function createNativeEditorWorkspace({
     }
     const mutationBlocked = () => mutationBusy || pending !== null || templateCompletion !== null;
     function clearEditor({ clearPending = false, clearCompletion = true } = {}) {
-        cancelPhaseTitleReveal();
         destroyPhaseDragging();
         templateRecovery?.deactivate(); eventRecovery?.deactivate(); recoveryWarning = false;
         draft = null; editorKind = null; baseline = null; resourceErrors = new Map();
@@ -376,14 +374,13 @@ export function createNativeEditorWorkspace({
         active = false; openGeneration += 1; fileReadId += 1; window.removeEventListener('beforeunload', beforeUnload);
         window.removeEventListener('resize', scheduleActionLayout);
         window.visualViewport?.removeEventListener('resize', scheduleActionLayout);
-        window.visualViewport?.removeEventListener('scroll', scheduleActionLayout);
         root.removeEventListener('focusin', scheduleActionLayout);
-        actionLayoutCleanup?.(); actionLayoutCleanup = null;
+        root.removeEventListener('focusout', scheduleActionLayout);
         if (actionLayoutFrame !== null) cancelAnimationFrame(actionLayoutFrame);
         actionLayoutFrame = null;
         clearEditor(); workspace = null; importCandidate = null; deleteTarget = null; lifecycleRequest = null;
         archiveId = null; editTarget = null; draftLoading = false; presentationBarrier = null;
-        root.replaceChildren(); root.classList.remove('planner', 'native-editor-workspace'); delete root.dataset.nativeEditorWorkspace;
+        root.replaceChildren(); root.classList.remove('planner', 'native-editor-workspace', 'native-editing-viewport'); delete root.dataset.nativeEditorWorkspace;
     }
     function discardDraftChanges() {
         if (dirty() && !window.confirm(t()[editorKind === 'template' ? 'recoveryDraftDiscardConfirm' : 'discardDraft'])) return false;
@@ -1103,59 +1100,24 @@ export function createNativeEditorWorkspace({
         actionLayoutFrame = requestAnimationFrame(() => { actionLayoutFrame = null; updateActionLayout(); });
     }
     function updateActionLayout() {
-        const bar = root.querySelector('.native-workspace-save-actions');
-        if (!active || !bar) return;
-        const viewport = window.visualViewport;
-        const height = viewport?.height ?? window.innerHeight;
-        const top = viewport?.offsetTop ?? 0;
-        root.style.setProperty('--native-visible-height', `${height}px`);
-        root.style.setProperty('--native-keyboard-inset', `${Math.max(0, window.innerHeight - height - top)}px`);
-        root.style.setProperty('--native-actions-height', `${bar.getBoundingClientRect().height}px`);
+        if (!active) return;
         const field = document.activeElement;
-        if (!root.contains(field) || bar.contains(field) || !field.matches('input, textarea, select')) return;
-        const rect = field.getBoundingClientRect();
-        const barTop = bar.getBoundingClientRect().top;
-        const availableBottom = barTop - 8 >= top + rect.height ? Math.min(top + height, barTop - 8) : top + height;
-        if (rect.top < top || rect.bottom > availableBottom) window.scrollBy({
-            top: rect.top + rect.height / 2 - (top + availableBottom) / 2,
-            left: 0, behavior: 'auto',
-        });
+        const editing = root.contains(field) && field.matches('input, textarea, select');
+        // Read only the browser viewport, never action-bar/field geometry. Layout
+        // writes and scroll corrections here can feed iOS viewport events back
+        // into themselves while its keyboard is opening or panning.
+        const height = window.visualViewport?.height ?? window.innerHeight;
+        root.classList.toggle('native-editing-viewport', Boolean(editing
+            && Math.ceil(height) < document.documentElement.clientHeight));
     }
     function destroyPhaseDragging() {
         phaseDragToken += 1;
         phaseDragCleanup?.(); phaseDragCleanup = null;
     }
-    function cancelPhaseTitleReveal() {
-        phaseTitleRevealCleanup?.(); phaseTitleRevealCleanup = null;
-    }
     function focusAddedPhaseTitle(phaseId) {
-        cancelPhaseTitleReveal();
-        const field = root.querySelector(`[data-native-phase-id="${CSS.escape(phaseId)}"] [data-field="title"]`);
-        if (!field) return;
-        const reveal = () => {
-            if (!active || !field.isConnected || document.activeElement !== field) return;
-            updateActionLayout();
-        };
-        const viewport = window.visualViewport;
-        if (viewport?.addEventListener) {
-            let frame = 0; let timeout = 0; let finished = false;
-            const detach = () => {
-                if (finished) return;
-                finished = true; viewport.removeEventListener('resize', resized); window.clearTimeout(timeout);
-            };
-            const resized = () => {
-                detach();
-                frame = window.requestAnimationFrame(() => {
-                    frame = 0; reveal(); phaseTitleRevealCleanup = null;
-                });
-            };
-            phaseTitleRevealCleanup = () => { detach(); if (frame) window.cancelAnimationFrame(frame); };
-            viewport.addEventListener('resize', resized);
-            timeout = window.setTimeout(() => { detach(); phaseTitleRevealCleanup = null; }, 1000);
-        }
-        field.focus({ preventScroll: true });
-        if (!field.isConnected || document.activeElement !== field) { cancelPhaseTitleReveal(); return; }
-        reveal();
+        // Synchronous focus preserves the user gesture needed by iOS keyboards;
+        // the browser owns revealing the field, including keyboard animation.
+        root.querySelector(`[data-native-phase-id="${CSS.escape(phaseId)}"] [data-field="title"]`)?.focus();
     }
     function repositionPhase(phaseId, position, focus = 'position', announcement = '') {
         const expanded = expandedPhaseIds();
@@ -1335,8 +1297,7 @@ export function createNativeEditorWorkspace({
         const discard = button(t().discardBack, backToLibrary); discard.dataset.nativeDiscard = '';
         actions.append(saveButton, saveBack, discard);
         form.append(actions); section.append(form); root.replaceChildren(section); updateDurationSummary(); syncSaveButton(); renderDeleteDialog();
-        const observer = new ResizeObserver(scheduleActionLayout); observer.observe(actions);
-        actionLayoutCleanup = () => observer.disconnect(); scheduleActionLayout();
+        scheduleActionLayout();
         if (!mutationBlocked()) {
             const token = ++phaseDragToken;
             import('./editor-phase-drag.mjs').then(({ createNativePhaseDragging }) => {
@@ -1364,8 +1325,6 @@ export function createNativeEditorWorkspace({
     }
     function render() {
         if (!active) return;
-        actionLayoutCleanup?.(); actionLayoutCleanup = null;
-        cancelPhaseTitleReveal();
         root.className = 'planner native-editor-workspace'; root.dataset.nativeEditorWorkspace = '';
         if (!workspace || draftLoading) {
             if (workspaceLoadFailed && !draftLoading) renderWorkspaceLoadError();
@@ -1412,8 +1371,8 @@ export function createNativeEditorWorkspace({
             window.addEventListener('beforeunload', beforeUnload); render();
             window.addEventListener('resize', scheduleActionLayout);
             window.visualViewport?.addEventListener('resize', scheduleActionLayout);
-            window.visualViewport?.addEventListener('scroll', scheduleActionLayout);
             root.addEventListener('focusin', scheduleActionLayout);
+            root.addEventListener('focusout', scheduleActionLayout);
             focusHeading();
             return loadVisibleWorkspace();
         },

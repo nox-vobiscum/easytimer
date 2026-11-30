@@ -6,6 +6,21 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **IOS-001 / PWA v90 (independent review accepted; staging authorized conditionally):** address
+  the iPhone Editor keyboard blocker reported on staging v88. Remove continuous
+  viewport-driven padding/offset/height compensation and scroll corrections;
+  use browser-native added-phase focus scrolling. With focused input and a
+  reduced visual viewport, actions use document flow; dismissal restores the
+  normal sticky bar. Safe-area padding, zoom, DE/EN and data/navigation contracts
+  are retained. The v88 package reproduces repeated scroll requests in a focused
+  feedback model; v90 settles without JS scrolling. This is not actual iPhone
+  acceptance. Reserved v89 is byte-identical and does not include this fix.
+  Independent review passed with exact inventory and 11/11 boundary/packaging
+  checks. Fresh Owner shutdown/FTP backup confirmation and a v90-only profile
+  backup waiver satisfy operational prerequisites; see the
+  [rollout checkpoint](docs/archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md)
+  and [focused evidence](docs/archive/implementation/IOS-001_V90_EDITOR_KEYBOARD.md).
+
 - **Package 03 reserved recovery v89 (accepted, reserved):** a
   separately packaged compatible reader uses a distinct coordinated cache
   generation; actual v87/v88 and failed/incomplete v88 install/activation paths,
@@ -23,10 +38,9 @@ commit, staging and production deployment are distinct events.
   prerequisites; full profile backups are waived only for this v88 staging
   rollout because all existing browser data is disposable test data. No production
   safeguard, future rollout, v89 recovery authorization or real-device acceptance
-  is waived. Those retained gates remain open. No deployment has occurred at this
-  pre-deployment checkpoint.
+  is waived. Those retained gates remain open; v89 has not been deployed.
 
-- **Package 03 / PWA v88 (local staging candidate, uncommitted):** coordinated
+- **Package 03 / PWA v88 (deployed on staging; acceptance pending):** coordinated
   shell/cache references and matching tests; 41-file package and real packaged
   v87→v88 update, true offline recovery, compatible-reader rollback and
   roll-forward are verified. Deployed v87 is not a complete `executionCreate`
@@ -34,6 +48,12 @@ commit, staging and production deployment are distinct events.
   confirmations with bounded profile-backup waiver are recorded above; the old
   situational exception does not apply. iPhone, mandatory production safeguard, operational
   rollback approval and the legacy recovery refresh observation stay open.
+  Commit `e888a942f874a6168614bf4a66140cb676f555dd` is pushed to develop;
+  [staging run 46527909157](https://github.com/nox-vobiscum/easytimer/actions/runs/46527909157)
+  succeeded and all 41 live package files match. Initial fresh-profile Home/worker
+  control passed, but the next reload probe timed out before post-reload and
+  43-cache-byte checks; stop with no deployment retry or automatic recovery.
+  The cause is undetermined and Owner acceptance remains pending.
   Aggregate CDP handoff exceptions are retained in the
   [release evidence](docs/archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md).
 

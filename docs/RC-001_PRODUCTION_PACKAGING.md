@@ -1,5 +1,14 @@
 # RC-001 — Local Production Packaging and Offline Hardening
 
+> **IOS-001 / v90 independently accepted (2026-12-01):** Exact candidate review
+> passed; independent boundary/packaging tests 11/11 PASS. The Owner authorizes
+> staging rollout; fresh shutdown/backup and v90-only profile waiver are confirmed.
+> No implementation
+> changes or redundant full regression. Reserved v89 is exact and retains the old
+> presentation. IOS-001 remains open until actual iPhone success; all production
+> safeguards and prior observations remain. See the
+> [v90 rollout checkpoint](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+
 > **Current context (2026-10-30):** The deterministic 24-file package and
 > offline safeguards are active in the verified PWA v62 staging and production
 > pipelines. The local NO-GO wording below records the original RC-001 review
@@ -18,7 +27,10 @@
 
 > **Package 03 candidate (2026-11-30):** The current deterministic allowlist
 > contains 41 files. PWA v88 is prepared locally on accepted implementation
-> `127065061163c764bc3fabc7e6d7ecfe8a52e750`, without release commit or deployment.
+> `127065061163c764bc3fabc7e6d7ecfe8a52e750`. The later release commit
+> `e888a942f874a6168614bf4a66140cb676f555dd` is deployed on staging; all 41
+> live files match. Live reload verification stopped before cache checks;
+> Owner acceptance remains pending in the rollout checkpoint below.
 > Actual packaged v87→v88 cache replacement, true offline Store/draft recovery
 > and complete compatible-reader rollback/forward are verified; operational
 > rollback approval, iPhone and the mandatory production safeguard remain open.
@@ -37,7 +49,7 @@
 > The exact archive is durably preserved locally. Conditional v88 staging
 > authorization and integrity checks are recorded in the
 > [rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md).
-> At this pre-deployment checkpoint no transfer has occurred. The Owner confirms
+> The v88 staging transfer succeeded; no v89 transfer occurred. The Owner confirms
 > staging shutdown including iPhone and fulfilled FTP prerequisites, and explicitly
 > waives full profile backups for this disposable-test-data v88 staging rollout
 > only. No private-backup inspection is claimed. Real-device acceptance,

@@ -1,5 +1,14 @@
 # RC-002 — Automatic staging and manual production deployment
 
+> **IOS-001 / v90 independently accepted (2026-12-01):** Exact candidate review
+> passed; independent boundary/packaging tests 11/11 PASS. The Owner authorizes
+> staging rollout; fresh shutdown/backup and v90-only profile waiver are confirmed.
+> No implementation
+> changes or redundant full regression. Reserved v89 is exact and retains the old
+> presentation. IOS-001 remains open until actual iPhone success; all production
+> safeguards and prior observations remain. See the
+> [v90 rollout checkpoint](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+
 > **Current context (2026-10-30):** The two-environment pipeline is operational.
 > `develop` automatically deploys staging and `main` is deployed only through
 > the guarded manual production workflow. PWA v62 was verified in both
@@ -20,8 +29,11 @@ stop conditions. Focused independent re-review accepted the exact reserved v89
 artifact and unchanged v88 candidate. The
 [rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md)
 records durable local preservation and conditional v88 staging authorization.
-At this pre-deployment checkpoint no transfer or private-backup inspection is
-claimed. The Owner explicitly confirms staging shutdown including iPhone and
+The authorized v88 staging run succeeded for release `e888a94`; all 41 live
+files match. A live fresh-profile reload probe timed out before post-reload/cache
+checks; further rollout work is stopped and Owner acceptance remains pending.
+No v89 transfer or private-backup inspection is claimed. The Owner confirms
+staging shutdown including iPhone and
 fulfilled current FTP backup prerequisites. Full profile backups are waived only
 for this v88 staging rollout because all staging browser data is disposable test
 data; no production/future-rollout safeguard or operational v89 recovery approval

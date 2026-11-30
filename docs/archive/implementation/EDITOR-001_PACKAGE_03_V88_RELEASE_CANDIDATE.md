@@ -1,6 +1,9 @@
 # EDITOR-001 Package 03 — PWA v88 staging release candidate
 
-Date: 2026-11-30. Status: **independent release review passed; candidate remains local**.
+Date: 2026-11-30. Status: **independent release review passed; historical preparation evidence**.
+The later release `e888a94` is deployed on staging with all 41 live file hashes
+matching. A fresh-profile live reload probe stopped before post-reload/cache
+checks; Owner acceptance remains pending. See the rollout checkpoint below.
 Slice 03.3 is accepted, committed and pushed without deployment. PWA v88 changes
 are uncommitted and unstaged. Subsequent independent focused release re-review
 accepted both v88 and reserved v89. The Owner conditionally authorized v88 staging

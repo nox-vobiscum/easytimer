@@ -19,7 +19,12 @@ and pushed to `develop` with `[skip ci]`; no deployment occurred. Slice 03.3
 was finalized at `127065061163c764bc3fabc7e6d7ecfe8a52e750` and pushed using
 `[skip ci]`; committed source/tests match the accepted review hashes and no
 Actions run/deployment occurred. PWA v88 passed independent release review;
-its changes remain unstaged/uncommitted and its candidate bytes are unchanged.
+its candidate bytes are unchanged. The later authorized release is committed and
+pushed at `e888a942f874a6168614bf4a66140cb676f555dd`; staging deployment
+succeeded and all 41 live files match. A fresh-profile live reload probe timed
+out before post-reload/cache verification. Further rollout work is stopped;
+Owner acceptance remains pending. The checkpoint below retains preparation
+history and links to the actual execution/stop evidence.
 Focused independent release re-review accepted both the unchanged v88 candidate
 and exact reserved v89 recovery artifact; technical preparation is complete.
 The Owner authorized coordinated v88 staging rollout only after fresh operational
@@ -472,8 +477,8 @@ v88 runs abort at the documented CDP document handoff after 23 passing
 checkpoints; no complete new v88 aggregate pass is claimed. This execution
 exception is explicitly retained and accepted by the Owner for staging. Independent
 release review passed. The Owner subsequently authorized a coordinated v88 staging
-rollout conditional on the operational gates below; no commit/push or deployment
-has occurred.
+rollout conditional on the operational gates below. It is now committed/pushed
+and deployed at `e888a94`; the live reload stop is recorded in the rollout checkpoint.
 
 The intermittent legacy recovery refresh-interruption observation remains open,
 with no Store/recovery-service correction or evidenced root-cause resolution.
@@ -503,8 +508,9 @@ that participating old tabs/app windows are closed and pending/live operations
 resolved. **The prior v87 unavailable-iPhone exception is not carried forward.**
 Real iPhone/Safari v88 transition, keyboard and safe-area acceptance remain open.
 The mandatory production safeguard still requires separate analysis, implementation
-and review; production is NO-GO. No release-version commit/push or staging
-deployment has occurred at this pre-deployment checkpoint. The Owner's fresh
+and review; production is NO-GO. Release commit/push and staging deployment
+completed; all 41 live files match. The browser reload probe stopped before
+post-reload/cache verification, so Owner acceptance is pending. The Owner's fresh
 shutdown/FTP confirmations and this rollout's disposable-test-data profile-backup
 waiver satisfy the operational gate; the rollout checkpoint records their limits.
 The exact v89 archive and accepted evidence are durably preserved outside temporary
@@ -512,3 +518,72 @@ storage, as recorded in the rollout checkpoint. No automatic v89 deployment,
 production release or Package 04. Exact artifacts, hashes, commands, exceptions,
 rollback boundaries and independent reconstruction are in the
 [v88 release evidence](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md).
+
+
+## IOS-001 — iPhone keyboard blocker; local v90 correction awaiting expedited review
+
+The Owner's actual iPhone acceptance test of deployed v88 found extreme continuous
+flicker/overlap when opening the Editor keyboard. This blocks staging acceptance
+and supersedes any implication that simulated Chromium keyboard geometry is
+sufficient device acceptance. The Owner authorized only a minimal correction,
+focused evidence and coordinated v90 preparation; stop before commit/push/deploy.
+
+The v88 path writes keyboard-sized Editor padding, sticky offset and visible-height
+limits, measures the action bar/field, and requests scrolling on viewport events.
+VisualViewport scroll/resize and action-bar ResizeObserver can schedule it again;
+added-phase focus also invokes it and registers another resize correction. A
+controlled clamped-field/layout-feedback model against the unchanged packaged v88
+produces 14 scroll requests during twelve sampled frames. This establishes a
+self-reinforcing code path, not reproduction of the Owner's exact WebKit trace or
+proof that no additional iOS factor exists.
+
+The minimal correction removes those geometry writes, measurements, scroll
+requests, action-bar ResizeObserver and VisualViewport scroll listener. One
+coalesced presentation update on focus/blur or viewport/window resize compares
+browser viewport heights and toggles only the action-bar flow state. With a
+focused input/textarea/select and a reduced visual viewport, actions use normal
+document flow with no internal height limit; a restored viewport returns sticky
+positioning even if the input retains focus. Stable small-viewport CSS replaces
+the dynamically written height limit. Safe-area padding and accessibility zoom
+remain intact. Added-phase title focus stays synchronous in the user gesture,
+using native browser scrolling with no timeout or deferred scroll correction.
+This is the Owner-authorized IOS-001 exception to the usual sticky presentation.
+
+Save eligibility, confirmation semantics, atomic creation, two-write direct launch,
+raw drafts/tickets, exact revisions, cleanup/rollover, ownership and navigation
+logic are unchanged. Existing source boundaries and regressions are retained;
+obsolete tests requiring JS viewport scroll compensation now assert native focus
+and stable presentation. Actual packaged v88→v90 transition/reader/offline probes
+preserve all Store/draft bytes and make zero reconciliation writes.
+
+Local validation: 622 tracked Node tests; 48 aggregate browser checkpoints; the
+final focused keyboard feedback test passes on exact packaged v90 and fails on
+unchanged packaged v88; 7 packaged offline checkpoints; 4 actual v88→v90 cache,
+fresh-document, complete-reader and cold-offline checkpoints. PWA v90 uses
+`easytimer-shell-v90` and coordinated shell/info/header/CSS/App references.
+Reserved v89 remains exactly accepted, with the old keyboard presentation; it is
+not an IOS-001 recovery fix and must not be automatically deployed.
+
+Stop for expedited independent review. Actual installed iPhone Safari keyboard
+opening/typing/dismissal, safe areas, orientation and DE/EN acceptance remain
+mandatory after separately authorized staging deployment. The prior v88-only
+shutdown/profile-backup exception is not reusable. Keep the aggregate CDP
+exception, intermittent legacy recovery refresh observation, undiagnosed live
+reload probe, fresh cohort/backups and mandatory production safeguard explicit.
+No production release, main merge or Package 04. Exact commands, limitations,
+identity and isolated review diff: [focused evidence](archive/implementation/IOS-001_V90_EDITOR_KEYBOARD.md).
+
+
+### IOS-001 expedited review acceptance — 2026-12-01
+
+Independent review passed: application/test patch independently applied to the
+accepted v88 baseline; reconstructed v90 inventory SHA-256
+`49811de31832c6cb1b48264a428cb46dae286fb414af32acbc32cea1a57c77ae`
+matches exactly; 11/11 independent boundary/packaging tests PASS. The Owner
+authorizes exact-candidate commit/push and staging deployment after fresh
+operational confirmation, reusing accepted verification without implementation
+changes or redundant full regression. This supersedes the earlier preparation-only
+stop boundary. See the [v90 execution checkpoint](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+IOS-001 remains OPEN until actual iPhone success. Reserved v89 remains exact;
+all retained observations and production safeguards remain open. No automatic
+rollback, production release, main merge or Package 04.

@@ -615,107 +615,19 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await field('[data-field="prepared"]', 'Goals and **plain text**');
         await expectRecoveryCheckpoint(recoveryWritesBefore, plan => plan.preparedInformation, 'Goals and **plain text**',
             'prepared information checkpoints immediately');
-        await evaluate(`(() => {
-            const f = nativeWorkspaceFixture;
-            f.phaseFocusProbe = {
-                viewportDescriptor: Object.getOwnPropertyDescriptor(window, 'visualViewport'),
-                scrollBy: window.scrollBy,
-                bounds: HTMLElement.prototype.getBoundingClientRect,
-                scrolls: [], top: 100,
-            };
-            Object.defineProperty(window, 'visualViewport', { configurable: true, value: undefined });
-            window.scrollBy = options => {
-                f.phaseFocusProbe.scrolls.push(options);
-                f.phaseFocusProbe.top -= options.top;
-            };
-            HTMLElement.prototype.getBoundingClientRect = function () {
-                if (this.matches?.('[data-field="title"]')) {
-                    const top = f.phaseFocusProbe.top;
-                    return { top, bottom: top + 44, left: 0, right: 200, width: 200, height: 44, x: 0, y: top };
-                }
-                // Keep the action bar in the same synthetic coordinate system
-                // as the mocked title/viewport. Real sticky-bar geometry is
-                // asserted separately below, including the new DE/EN status copy.
-                if (this.matches?.('.native-workspace-save-actions')) {
-                    const bounds = f.phaseFocusProbe.bounds.call(this), viewport = f.phaseFocusProbe.viewport;
-                    const top = viewport ? viewport.offsetTop + viewport.height : innerHeight;
-                    return { ...bounds.toJSON(), top, bottom: top + bounds.height, y: top };
-                }
-                return f.phaseFocusProbe.bounds.call(this);
-            };
-        })()`);
-        recoveryWritesBefore = await recoveryWriteCount();
-        await action('Add phase');
-        await expectRecoveryCheckpoint(recoveryWritesBefore, plan => plan.phases.map(phase => phase.id), ['phase-1'],
-            'adding a phase checkpoints immediately');
-        assert.deepEqual(await evaluate(`(() => {
-            const f = nativeWorkspaceFixture;
-            return [document.activeElement === f.root.querySelector('[data-native-phase-id="phase-1"] [data-field="title"]'),
-                f.phaseFocusProbe.scrolls.length, f.writes];
-        })()`), [true, 0, 0], 'visible new title focuses synchronously without scrolling and without persistence');
-        await evaluate(`nativeWorkspaceFixture.phaseFocusProbe.top = 900`);
-        await action('Add phase');
-        assert.deepEqual(await evaluate(`(() => {
-            const f = nativeWorkspaceFixture, bounds = f.root
-                .querySelector('[data-native-phase-id="phase-2"] [data-field="title"]').getBoundingClientRect();
-            return [document.activeElement === f.root.querySelector('[data-native-phase-id="phase-2"] [data-field="title"]'),
-                f.phaseFocusProbe.scrolls.length, f.phaseFocusProbe.scrolls[0].top > 0,
-                bounds.top >= 0 && bounds.bottom <= innerHeight, f.writes];
-        })()`), [true, 1, true, true, 0], 'offscreen new title uses innerHeight fallback and becomes visible without persistence');
-        await evaluate(`(() => {
-            const f = nativeWorkspaceFixture, viewport = new EventTarget();
-            viewport.height = 300; viewport.offsetTop = 100; f.phaseFocusProbe.viewport = viewport;
-            f.phaseFocusProbe.top = 500;
-            Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
-            f.phaseFocusProbe.resizeDuringFocus = event => {
-                if (!event.target.matches?.('[data-native-phase-id="phase-3"] [data-field="title"]')) return;
-                document.removeEventListener('focusin', f.phaseFocusProbe.resizeDuringFocus);
-                viewport.height = 100; viewport.offsetTop = 300; viewport.dispatchEvent(new Event('resize'));
-            };
-            document.addEventListener('focusin', f.phaseFocusProbe.resizeDuringFocus);
-        })()`);
-        await action('Add phase');
-        assert.deepEqual(await evaluate(`(() => {
-            const f = nativeWorkspaceFixture, viewport = f.phaseFocusProbe.viewport, bounds = f.root
-                .querySelector('[data-native-phase-id="phase-3"] [data-field="title"]').getBoundingClientRect();
-            return [document.activeElement === f.root.querySelector('[data-native-phase-id="phase-3"] [data-field="title"]'),
-                f.phaseFocusProbe.scrolls.length, f.phaseFocusProbe.scrolls[1].top > 0,
-                bounds.top >= viewport.offsetTop && bounds.bottom <= viewport.offsetTop + viewport.height, f.writes];
-        })()`), [true, 2, true, true, 0], 'resize during synchronous focus uses the current visual viewport and does not persist');
-        await delay(40);
-        await evaluate(`nativeWorkspaceFixture.phaseFocusProbe.viewport.dispatchEvent(new Event('resize'))`);
-        await delay(40);
-        assert.deepEqual(await evaluate(`(() => {
-            const f = nativeWorkspaceFixture, viewport = f.phaseFocusProbe.viewport, bounds = f.root
-                .querySelector('[data-native-phase-id="phase-3"] [data-field="title"]').getBoundingClientRect();
-            return [f.phaseFocusProbe.scrolls.length,
-                bounds.top >= viewport.offsetTop && bounds.bottom <= viewport.offsetTop + viewport.height];
-        })()`), [2, true], 'focus-time keyboard resize performs one correction, ignores later resize and restores visibility');
-        await click('[data-native-phase-id="phase-3"] [data-action="details"]');
-        recoveryWritesBefore = await recoveryWriteCount();
-        await action('Remove phase', '[data-native-phase-id="phase-3"]');
-        await expectRecoveryCheckpoint(recoveryWritesBefore, plan => plan.phases.map(phase => phase.id), ['phase-1', 'phase-2'],
-            'removing a phase checkpoints immediately');
-        await evaluate(`nativeWorkspaceFixture.phaseFocusProbe.top = 500`);
-        await action('Add phase');
-        await evaluate(`(() => {
-            const f = nativeWorkspaceFixture;
-            f.workspace.setLanguage('de'); f.workspace.setLanguage('en');
-            f.phaseFocusProbe.viewport.dispatchEvent(new Event('resize'));
-        })()`);
-        await delay(40);
-        assert.equal(await evaluate(`nativeWorkspaceFixture.phaseFocusProbe.scrolls.length`), 3,
-            'rerender cancels the pending correction for the disconnected title');
-        await click('[data-native-phase-id="phase-4"] [data-action="details"]');
-        await action('Remove phase', '[data-native-phase-id="phase-4"]');
-        await evaluate(`(() => {
-            const f = nativeWorkspaceFixture, probe = f.phaseFocusProbe;
-            document.removeEventListener('focusin', probe.resizeDuringFocus);
-            window.scrollBy = probe.scrollBy; HTMLElement.prototype.getBoundingClientRect = probe.bounds;
-            if (probe.viewportDescriptor) Object.defineProperty(window, 'visualViewport', probe.viewportDescriptor);
-            else delete window.visualViewport;
-            delete f.phaseFocusProbe;
-        })()`);
+        for (const phaseId of ['phase-1', 'phase-2']) {
+            recoveryWritesBefore = await recoveryWriteCount();
+            await action('Add phase');
+            await expectRecoveryCheckpoint(recoveryWritesBefore, plan => plan.phases.at(-1).id, phaseId,
+                'adding a phase checkpoints immediately');
+            assert.deepEqual(await evaluate(`(() => {
+                const f = nativeWorkspaceFixture;
+                const field = f.root.querySelector('[data-native-phase-id="${phaseId}"] [data-field="title"]');
+                const bounds = field.getBoundingClientRect();
+                const bar = f.root.querySelector('.native-workspace-save-actions').getBoundingClientRect();
+                return [document.activeElement === field, bounds.top >= 0 && bounds.bottom <= bar.top - 8, f.writes];
+            })()`), [true, true, 0], 'new title receives synchronous native focus above sticky actions without Store writes');
+        }
         recoveryWritesBefore = await recoveryWriteCount();
         await field('[data-native-phase-id="phase-1"] [data-field="title"]', 'First phase');
         await expectRecoveryCheckpoint(recoveryWritesBefore, plan => plan.phases[0].title, 'First phase',
@@ -2198,31 +2110,9 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await cdp('Emulation.setDeviceMetricsOverride', {
             width: 320, height: 640, screenWidth: 320, screenHeight: 640, mobile: true, deviceScaleFactor: 1,
         });
-        await evaluate(`(() => {
-            const f = nativeWorkspaceFixture; f.actionViewportDescriptor = Object.getOwnPropertyDescriptor(window, 'visualViewport');
-            const viewport = new EventTarget(); viewport.height = 240; viewport.offsetTop = 0;
-            Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
-            const input = [...f.root.querySelectorAll('[data-field="title"]')].at(-1);
-            input.scrollIntoView({ block: 'center' }); input.focus({ preventScroll: true });
-            window.dispatchEvent(new Event('resize'));
-        })()`);
-        await delay(60);
-        assert.deepEqual(await evaluate(`(() => {
-            const f = nativeWorkspaceFixture, bar = f.root.querySelector('.native-workspace-save-actions').getBoundingClientRect();
-            const field = document.activeElement.getBoundingClientRect();
-            return [bar.bottom <= 241, field.top >= 0 && field.bottom <= bar.top - 7,
-                f.root.style.getPropertyValue('--native-keyboard-inset'), f.writes];
-        })()`), [true, true, '400px', writesBeforeLayout],
-            'Shrinking visual viewport keeps the final focused input above the scrollable actions without writing');
-        await evaluate(`(() => {
-            const f = nativeWorkspaceFixture;
-            Object.defineProperty(window, 'visualViewport', f.actionViewportDescriptor);
-            delete f.actionViewportDescriptor; window.dispatchEvent(new Event('resize'));
-            document.querySelector('[data-theme="${originalTheme}"]').click(); f.workspace.setLanguage('en');
-        })()`);
         await acceptExpectedConfirm([recoveryDiscardConfirm], () => leaveEditor());
         await cdp('Emulation.clearDeviceMetricsOverride');
-        console.log('PASS: Slice 03.3 single sticky action bar fits DE/EN and Light/Dark/System at 320px and landscape; final focused input remains reachable above actions after simulated keyboard resize.');
+        console.log('PASS: Slice 03.3 single sticky action bar fits DE/EN and Light/Dark/System at 320px and landscape; final focused input remains reachable with native focus scrolling. Dedicated IOS-001 coverage verifies viewport feedback separately.');
         assert.deepEqual(await evaluate(`(() => {
             const f = nativeWorkspaceFixture; f.workspace.close();
             return [f.root.childElementCount, f.root.hasAttribute('data-native-editor-workspace'),
@@ -2243,18 +2133,6 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                 'Diesen ungespeicherten Entwurf verwerfen?',
             ], () => evaluate(`(() => {
                 const f = window.nativeWorkspaceFixture;
-                if (f?.actionViewportDescriptor) {
-                    Object.defineProperty(window, 'visualViewport', f.actionViewportDescriptor);
-                    delete f.actionViewportDescriptor;
-                }
-                const probe = f?.phaseFocusProbe;
-                if (probe) {
-                    document.removeEventListener('focusin', probe.resizeDuringFocus);
-                    window.scrollBy = probe.scrollBy; HTMLElement.prototype.getBoundingClientRect = probe.bounds;
-                    if (probe.viewportDescriptor) Object.defineProperty(window, 'visualViewport', probe.viewportDescriptor);
-                    else delete window.visualViewport;
-                    delete f.phaseFocusProbe;
-                }
                 if (window.nativeWorkspaceConfirm) window.confirm = window.nativeWorkspaceConfirm;
                 delete window.nativeWorkspaceConfirm;
                 const closed = f?.workspace?.close() ?? true;

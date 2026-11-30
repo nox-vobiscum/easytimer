@@ -1,10 +1,20 @@
 # Package 03 — Reserved compatible recovery artifact v89
 
+> **IOS-001 boundary:** The reserved v89 archive remains byte-identical to its
+> accepted identity. Its accepted Package 03 implementation includes the same
+> Editor keyboard presentation as v88; it does **not** contain the local v90
+> keyboard correction and must not be presented as fixing the iPhone blocker.
+> No automatic v89 deployment is authorized. Reader compatibility is preserved;
+> UI/device acceptance and separately authorized operational recovery remain
+> distinct gates. See [IOS-001 evidence](archive/implementation/IOS-001_V90_EDITOR_KEYBOARD.md).
+
 Date: 2026-11-30. **Focused independent re-review passed; technical preparation accepted.**
 The Owner accepted both the unchanged v88 candidate and reserved v89 recovery
 artifact. The coordinated v88 staging rollout is authorized only after fresh
 operational prerequisites are satisfied; see the
 [rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md).
+The authorized v88 transfer subsequently succeeded at `e888a94`; its live reload
+probe stopped before cache verification and Owner acceptance remains pending.
 This runbook describes a separately authorized recovery. It does not authorize
 v89 deployment, production publication or Package 04.
 
