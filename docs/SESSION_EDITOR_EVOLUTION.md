@@ -42,15 +42,23 @@ ACTIVE records open the owned timer, SUSPENDED records support safe resume and
 explicit retain/discard/complete actions, and COMPLETED records have a minimal
 read-only archive. ACTIVE/SUSPENDED structural and timing edits remain read-only.
 
-New Execution editing stays entirely local before the first explicit Save. That
-Save uses the existing stable Template-to-PLANNED launch operation and then the
-PLANNED plan service. Once creation is confirmed, the editor adopts the actual
-Execution identity before any plan update, so a failed second stage cannot
-create a duplicate. If creation acknowledgement is uncertain, the full local
-plan is retained and only `observeExecution()` is offered; observation never
-resubmits the write. Template, Execution, Delete and single-Template import
-uncertainty similarly use their existing caller-held reconciliation tickets.
-Stale writes never merge or rebase.
+New Execution editing stays local before explicit Save. Package 03 Slice 03.2
+now commits the validated edited plan, independent Event identity, source
+provenance and stable phase IDs in one Store write through `saveNewDraft` and
+`createPlannedExecutionFromDraftInRecord`. Save stays in the Editor, using the
+exact committed snapshot as its next update baseline. Direct Event launch keeps
+its existing two-write READY contract. New and existing PLANNED drafts and
+pending tickets use the existing local recovery Store. Event tickets are
+checkpointed before the Store mutation; restored tickets offer read-only Recheck.
+Existing `plan` partial-creation tickets retain their original contract and keep
+the same observed Event ID and edits for explicit update. Their replacement
+recovery record durably confirms the canonical persisted baseline and complete
+raw edits before exact old-checkpoint retirement. Failed/uncertain confirmation
+preserves the old pending ticket; overlapping records remain individually
+inspectable without automatic adoption, merge or cleanup. Stale writes never
+merge or acquire newer revisions. This Slice 03.2 implementation passed
+focused re-review with R-001 resolved and is accepted for finalization; see the
+[checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review).
 
 The Workspace also exports one validated native Template document, reviews one
 imported Template copy before explicit persistence and provides a clearly
@@ -190,9 +198,12 @@ late Store-lock acknowledgement returns `uncertain` and a caller-held
 reads only: exact target is `confirmed`, exact source is `absent`, any other record
 or read failure is `unresolved`. Unresolved results retain the ticket; no write,
 merge, automatic retry or revision refresh occurs. Absence is a current source
-observation, not proof that a write never happened. Tickets do not survive crashes
-automatically. No new Execution, public UI, Workshop-note persistence,
-ACTIVE/SUSPENDED editing or runtime integration is included.
+observation, not proof that a write never happened. Since Package 03 Slice 03.2,
+PLANNED Save tickets survive reload through the live draft recovery service;
+Template, new Event creation and legacy `plan` tickets use their respective
+existing/additive contracts. Workshop-note persistence and ACTIVE/SUSPENDED
+editing retain separate boundaries; this recovery does not implement EDITOR-002
+Workshop-Notizen recovery.
 
 **Internal ACTIVE/SUSPENDED prepared-information correction (unreleased):**
 `createNativeExecutionInformationService({ writer })` loads a copy-isolated,

@@ -68,6 +68,9 @@ const copy = {
         recoveryCleanupFailed: 'Saved successfully. The separate local recovery copy could not be cleaned up and remains available for review.',
         recoveryCleanupUncertain: 'Saved. It could not be confirmed whether the local recovery copy was removed.',
         recoverySavedReloadFailed: 'Saved successfully, but the updated library could not be loaded. Retry loading; saving again is not required.',
+        recoveryRetainedReloadFailed: 'The event was created and your plan edits remain retained. The library could not be loaded; retry loading, then select Save to persist the edits.',
+        recoveryRetainedCleanupFailed: 'Your plan edits remain retained. The separate old recovery copy could not be cleaned up and remains available for review.',
+        recoveryRetainedCleanupUncertain: 'Your plan edits remain retained. Removal of the separate old recovery copy could not be confirmed.',
         recoverySavedRetry: 'Retry saved result', recoveryDetails: 'Recovery details',
         recoverySavedAt: 'Last confirmed checkpoint', recoveryCreate: 'New Event Template', recoveryUpdate: 'Edited Event Template',
         unexpected: 'The operation failed. Your draft is retained.',
@@ -138,6 +141,9 @@ const copy = {
         recoveryCleanupFailed: 'Erfolgreich gespeichert. Die separate lokale Wiederherstellungskopie konnte nicht bereinigt werden und bleibt zur Prüfung verfügbar.',
         recoveryCleanupUncertain: 'Gespeichert. Ob die lokale Wiederherstellungskopie entfernt wurde, konnte nicht bestätigt werden.',
         recoverySavedReloadFailed: 'Erfolgreich gespeichert, aber die aktualisierte Bibliothek konnte nicht geladen werden. Laden erneut versuchen; erneutes Speichern ist nicht erforderlich.',
+        recoveryRetainedReloadFailed: 'Das Event wurde erstellt und deine Planänderungen bleiben erhalten. Die Bibliothek konnte nicht geladen werden; lade sie erneut und wähle danach Speichern, um die Änderungen zu sichern.',
+        recoveryRetainedCleanupFailed: 'Deine Planänderungen bleiben erhalten. Die separate alte Wiederherstellungskopie konnte nicht bereinigt werden und bleibt zur Prüfung verfügbar.',
+        recoveryRetainedCleanupUncertain: 'Deine Planänderungen bleiben erhalten. Das Entfernen der separaten alten Wiederherstellungskopie konnte nicht bestätigt werden.',
         recoverySavedRetry: 'Gespeichertes Ergebnis erneut laden', recoveryDetails: 'Wiederherstellungsdetails',
         recoverySavedAt: 'Letzter bestätigter Zwischenstand', recoveryCreate: 'Neues Event-Template', recoveryUpdate: 'Bearbeitetes Event-Template',
         unexpected: 'Der Vorgang ist fehlgeschlagen. Der Entwurf bleibt erhalten.',
@@ -193,7 +199,7 @@ const safeLink = value => {
 export function createNativeEditorWorkspace({
     root, plannerService, plannedExecutionService, launchService, importService,
     readNavigationWorkspace = () => plannerService.loadWorkspace(),
-    templateRecovery = null,
+    templateRecovery = null, eventRecovery = null,
     language = 'en', createPhaseId = () => crypto.randomUUID(),
     onClose = () => {}, onRequest = async () => ({ status: 'error' }),
     onRecheck = async () => ({ status: 'error' }), onRecord = () => {},
@@ -212,6 +218,11 @@ export function createNativeEditorWorkspace({
         || typeof createPhaseId !== 'function' || typeof downloadTemplate !== 'function'
         || typeof onClose !== 'function' || typeof onRequest !== 'function'
         || typeof onRecheck !== 'function' || typeof onRecord !== 'function') fail('invalidWorkspace');
+    if (eventRecovery !== null && ['begin', 'checkpoint', 'list', 'adopt', 'checkpointPending',
+        'resolveAbsent', 'current', 'discard', 'discardCurrent', 'cleanup', 'deactivate']
+        .some(method => typeof eventRecovery[method] !== 'function')) fail('invalidWorkspace');
+    const recoveryFor = kind => kind === 'template' ? templateRecovery : eventRecovery;
+    const currentRecovery = () => recoveryFor(editorKind);
     let active = false; let openGeneration = 0; let workspace = null; let draft = null; let editorKind = null;
     let baseline = null; let feedbackCode = null; let feedbackError = false;
     let pending = null; let mutationBusy = false;
@@ -257,23 +268,27 @@ export function createNativeEditorWorkspace({
         }
         updateDurationSummary();
         syncSaveButton();
-        if (editorKind !== 'template' || !templateRecovery) return;
+        if (!currentRecovery()) return;
         try {
-            const result = templateRecovery.checkpoint(draft);
+            const result = currentRecovery().checkpoint(draft);
             if (!['success', 'ready'].includes(result?.status)) recoveryWarning = true;
         } catch { recoveryWarning = true; }
         syncRecoveryWarning();
     }
 
     function refreshRecoveryCandidates() {
-        if (!templateRecovery || !workspace) {
-            recoveryCandidates = []; recoveryErrors = []; recoveryLoadError = null; return true;
+        const services = [templateRecovery, eventRecovery].filter(Boolean);
+        recoveryCandidates = []; recoveryErrors = []; recoveryLoadError = null;
+        if (!workspace) return true;
+        for (const service of services) {
+            const result = service.list(workspace);
+            if (result.status !== 'success') { recoveryLoadError = result.error; return false; }
+            recoveryCandidates.push(...result.candidates);
+            for (const error of result.errors) {
+                if (!recoveryErrors.some(item => item.key === error.key)) recoveryErrors.push(error);
+            }
         }
-        const result = templateRecovery.list(workspace);
-        if (result.status !== 'success') {
-            recoveryCandidates = []; recoveryErrors = []; recoveryLoadError = result.error; return false;
-        }
-        recoveryCandidates = result.candidates; recoveryErrors = result.errors; recoveryLoadError = null;
+        recoveryCandidates.sort((a, b) => b.record.savedAt - a.record.savedAt);
         return true;
     }
 
@@ -282,16 +297,17 @@ export function createNativeEditorWorkspace({
         const isCurrent = () => active && generation === openGeneration;
         const result = await (navigation ? readNavigationWorkspace(isCurrent) : plannerService.loadWorkspace());
         if (!isCurrent()) return false;
+        const completionFailure = templateCompletion === 'creationObserved' ? 'recoveryRetainedReloadFailed' : 'recoverySavedReloadFailed';
         if (result.status !== 'success') {
             try { onRecord(null); } catch { /* Host remains fail-closed. */ }
             workspaceLoadFailed = true;
-            setFeedback(completion ? 'recoverySavedReloadFailed' : 'readFailed', !completion); return false;
+            setFeedback(completion ? completionFailure : 'readFailed', !completion); return false;
         }
         workspace = result.workspace; workspaceLoadFailed = false;
         try { onRecord(structuredClone(workspace)); }
         catch {
             workspaceLoadFailed = true;
-            setFeedback(completion ? 'recoverySavedReloadFailed' : 'unexpected', !completion);
+            setFeedback(completion ? completionFailure : 'unexpected', !completion);
             return false;
         }
         refreshRecoveryCandidates();
@@ -301,7 +317,7 @@ export function createNativeEditorWorkspace({
     function clearEditor({ clearPending = false, clearCompletion = true } = {}) {
         cancelPhaseTitleReveal();
         destroyPhaseDragging();
-        templateRecovery?.deactivate(); recoveryWarning = false;
+        templateRecovery?.deactivate(); eventRecovery?.deactivate(); recoveryWarning = false;
         draft = null; editorKind = null; baseline = null; resourceErrors = new Map();
         if (clearPending) pending = null;
         if (clearCompletion) templateCompletion = null;
@@ -346,9 +362,9 @@ export function createNativeEditorWorkspace({
     }
     function discardDraftChanges() {
         if (dirty() && !window.confirm(t()[editorKind === 'template' ? 'recoveryDraftDiscardConfirm' : 'discardDraft'])) return false;
-        const current = editorKind === 'template' ? templateRecovery?.current() : null;
+        const current = currentRecovery()?.current();
         if (!current?.persisted && !current?.blocked) return true;
-        const result = templateRecovery.discardCurrent();
+        const result = currentRecovery().discardCurrent();
         if (result.status === 'success') { recoveryNotice = null; refreshRecoveryCandidates(); return true; }
         recoveryWarning = true; recoveryNotice = 'recoveryDiscardFailed'; render(); return false;
     }
@@ -365,12 +381,12 @@ export function createNativeEditorWorkspace({
         clearEditor({ clearPending: true }); importCandidate = null; setFeedback(message, false); render(); focusHeading();
     }
     function beginDraft(next, kind) {
-        templateRecovery?.deactivate(); recoveryWarning = false;
+        templateRecovery?.deactivate(); eventRecovery?.deactivate(); recoveryWarning = false;
         draft = structuredClone(next); editorKind = kind; baseline = JSON.stringify(draft);
         pending = null; setFeedback(null, false);
-        if (kind === 'template' && templateRecovery) {
+        if (currentRecovery()) {
             try {
-                const result = templateRecovery.begin(draft);
+                const result = currentRecovery().begin(draft, kind);
                 if (!['success', 'ready'].includes(result?.status)) recoveryWarning = true;
             } catch { recoveryWarning = true; }
         }
@@ -421,7 +437,7 @@ export function createNativeEditorWorkspace({
         const selected = structuredClone(candidate.record);
         await runMutation(async () => {
             if (!await loadWorkspace()) return;
-            const result = templateRecovery.adopt({
+            const result = recoveryFor(selected.editorKind).adopt({
                 recoveryId: selected.recoveryId,
                 expectedSavedAt: selected.savedAt,
                 workspace,
@@ -431,7 +447,7 @@ export function createNativeEditorWorkspace({
                 recoveryDetailId = result.status === 'conflict' ? selected.recoveryId : null;
                 refreshRecoveryCandidates(); return;
             }
-            draft = structuredClone(result.record.draft); editorKind = 'template';
+            draft = structuredClone(result.record.draft); editorKind = result.record.editorKind;
             baseline = JSON.stringify(result.record.baseline); pending = result.record.pending
                 ? structuredClone(result.record.pending) : null;
             recoveryWarning = false; recoveryNotice = null; recoveryDetailId = null; setFeedback(pending ? 'uncertain' : null, Boolean(pending));
@@ -443,7 +459,7 @@ export function createNativeEditorWorkspace({
         if (mutationBlocked()) return;
         const record = candidate.record;
         if (!window.confirm(t().recoveryDiscardConfirm(recoveryName(record)))) return;
-        const result = templateRecovery.discard(record.recoveryId, record.savedAt);
+        const result = recoveryFor(record.editorKind).discard(record.recoveryId, record.savedAt);
         if (result.status !== 'success') recoveryNotice = 'recoveryDiscardFailed';
         else { recoveryNotice = null; if (recoveryDetailId === record.recoveryId) recoveryDetailId = null; }
         refreshRecoveryCandidates(); render();
@@ -486,59 +502,76 @@ export function createNativeEditorWorkspace({
         if (!entry) fail('invalidPlanningResult');
         return actualExecutionDraft(record, executionId, { id: executionId, ...entry.execution.currentPlan });
     }
-    async function saveNewExecution(saveDraft) {
-        try { validatePersistedPlan(currentPlan(saveDraft)); }
-        catch { setFeedback('validation'); render(); return; }
-        const retained = structuredClone(draft.template);
-        const retainedForWrite = structuredClone(saveDraft.template);
-        const source = workspace.templates.find(template => template.id === draft.sourceTemplateId);
-        if (!source) { setFeedback('conflict'); render(); return; }
-        const result = await launchService.planFromTemplate({
-            templateId: draft.sourceTemplateId,
-            expectedAggregateRevision: draft.expectedAggregateRevision,
-        });
-        if (result.status === 'uncertain') {
-            pending = {
-                kind: 'plan', executionId: result.executionId, retained,
-                sourceTemplateId: source.id, expectedPlan: structuredClone(source.plan),
-            };
-            setFeedback('uncertain'); render(); return;
+    function checkpointEventPending(kind, ticket) {
+        const candidate = { kind, ticket };
+        if (eventRecovery) {
+            const recovery = eventRecovery.checkpointPending(candidate);
+            if (recovery.status !== 'success') {
+                recoveryWarning = true;
+                fail('recoveryCheckpointFailed');
+            }
         }
-        if (result.status !== 'planned') { setFeedback(resultCode(result)); render(); return; }
-        draft = actualExecutionDraft(result.record, result.executionId, retained);
-        editorKind = 'execution'; baseline = JSON.stringify(persistedExecutionDraft(result.record, result.executionId));
-        await saveExistingExecution(actualExecutionDraft(result.record, result.executionId, retainedForWrite));
     }
-    async function saveExistingExecution(saveDraft = draft) {
-        const result = await plannedExecutionService.saveDraft(saveDraft);
+    function resolveEventAbsent() {
+        if (!eventRecovery) return true;
+        const result = eventRecovery.resolveAbsent();
+        if (result.status !== 'success') { recoveryWarning = true; return false; }
+        return true;
+    }
+    async function saveEventDraft(saveDraft, creating) {
+        // Protect the complete raw draft before preparing a Store operation.
+        if (eventRecovery && eventRecovery.checkpoint(draft).status !== 'success') {
+            recoveryWarning = true; setFeedback('recoveryWarning'); return;
+        }
+        const kind = creating ? 'executionCreate' : 'executionSave';
+        const result = await plannedExecutionService[creating ? 'saveNewDraft' : 'saveDraft'](saveDraft, {
+            beforeWrite: ticket => checkpointEventPending(kind, ticket),
+        });
         if (result.status === 'success') {
-            await acceptSavedDraft(persistedExecutionDraft(result.record, saveDraft.executionId));
+            await acceptSavedDraft(persistedExecutionDraft(result.record, creating ? result.executionId : saveDraft.executionId));
             return;
         }
-        if (result.status === 'uncertain') { pending = { kind: 'executionSave', ticket: result.reconciliation }; setFeedback('uncertain'); }
-        else setFeedback(resultCode(result));
+        if (result.status === 'uncertain') {
+            pending = { kind, ticket: result.reconciliation };
+            setFeedback('uncertain');
+        } else {
+            // A rejected mutation is never retried. A failed checkpoint stays protected.
+            if (eventRecovery?.current().record?.state === 'pending' && !resolveEventAbsent()) {
+                pending = structuredClone(eventRecovery.current().record.pending);
+                setFeedback('unresolved');
+            } else setFeedback(resultCode(result));
+        }
         render();
+    }
+    async function saveNewExecution(saveDraft) {
+        await saveEventDraft(saveDraft, true);
+    }
+    async function saveExistingExecution(saveDraft = draft) {
+        await saveEventDraft(saveDraft, false);
     }
     async function completeTemplateWrite() {
         if (!templateCompletion) return;
         if (!await loadWorkspace({ completion: true })) return;
+        const message = typeof templateCompletion === 'string' ? templateCompletion : 'saved';
         templateCompletion = null;
-        setFeedback('saved', false);
+        setFeedback(message, false);
     }
     async function acceptSavedDraft(next) {
+        const recovery = currentRecovery();
+        editorKind = editorKind === 'newExecution' ? 'execution' : editorKind;
         draft = next;
         baseline = JSON.stringify(next);
         pending = null;
         templateCompletion = true;
         recoveryNotice = null;
         resourceErrors = new Map();
-        if (editorKind === 'template' && templateRecovery) {
+        if (recovery) {
             try {
-                const cleanup = templateRecovery.cleanup();
+                const cleanup = recovery.cleanup();
                 recoveryNotice = cleanup.status === 'success' ? null
                     : cleanup.status === 'uncertain' ? 'recoveryCleanupUncertain' : 'recoveryCleanupFailed';
             } catch { recoveryNotice = 'recoveryCleanupFailed'; }
-            try { recoveryWarning = templateRecovery.begin(next).status !== 'ready'; }
+            try { recoveryWarning = recovery.begin(next, editorKind).status !== 'ready'; }
             catch { recoveryWarning = true; }
         }
         setFeedback('saved', false);
@@ -623,23 +656,36 @@ export function createNativeEditorWorkspace({
                 setFeedback(resultCode(result)); render(); return;
             }
             if (pending.kind === 'plan') {
-                result = await launchService.observeExecution(pending.executionId);
+                const ticket = pending.ticket ?? pending;
+                result = await launchService.observeExecution(ticket.executionId);
                 const observed = result.execution;
                 const exactCreatedExecution = result.status === 'observed' && result.lifecycle === 'planned'
                     && observed.revision === 1 && observed.runtimeRevision === 0
-                    && observed.source?.kind === 'template' && observed.source.id === pending.sourceTemplateId
+                    && observed.source?.kind === 'template' && observed.source.id === ticket.sourceTemplateId
                     && observed.attempt === null
-                    && JSON.stringify(observed.currentPlan) === JSON.stringify(pending.expectedPlan)
+                    && JSON.stringify(observed.currentPlan) === JSON.stringify(ticket.expectedPlan)
                     && JSON.stringify(observed.workshopNotes) === JSON.stringify({ rundown: '', phases: [] });
                 if (exactCreatedExecution) {
-                    draft = actualExecutionDraft(result.record, result.executionId, pending.retained);
-                    editorKind = 'execution'; baseline = JSON.stringify(persistedExecutionDraft(result.record, result.executionId)); pending = null;
-                    setFeedback('creationObserved', false); render(); return;
+                    const next = actualExecutionDraft(result.record, result.executionId, ticket.retained);
+                    const persisted = persistedExecutionDraft(result.record, result.executionId);
+                    const replacement = eventRecovery?.rolloverLegacyPlan(persisted, next);
+                    if (replacement?.status !== 'success') {
+                        recoveryWarning = true; setFeedback('unresolved'); render(); return;
+                    }
+                    draft = structuredClone(replacement.record.draft); editorKind = 'execution';
+                    baseline = JSON.stringify(replacement.record.baseline); pending = null;
+                    recoveryWarning = false;
+                    recoveryNotice = replacement.cleanup.status === 'success' ? null
+                        : replacement.cleanup.status === 'uncertain' ? 'recoveryRetainedCleanupUncertain' : 'recoveryRetainedCleanupFailed';
+                    resourceErrors = new Map(); templateCompletion = 'creationObserved';
+                    setFeedback('creationObserved', false);
+                    await completeTemplateWrite(); render(); return;
                 }
                 setFeedback('unresolved'); render(); return;
             }
             const pendingKind = pending.kind;
             if (pendingKind === 'templateSave') result = await plannerService.reconcileSave(pending.ticket);
+            else if (pending.kind === 'executionCreate') result = await plannedExecutionService.reconcileNewSave(pending.ticket);
             else if (pending.kind === 'executionSave') result = await plannedExecutionService.reconcileSave(pending.ticket);
             else if (pending.kind === 'delete') result = await plannerService.reconcileDelete(pending.ticket);
             else result = await importService.reconcileImport(pending.ticket);
@@ -647,8 +693,8 @@ export function createNativeEditorWorkspace({
                 if (pendingKind === 'templateSave') {
                     await acceptSavedTemplate(result, draft.template.id); return;
                 }
-                if (pendingKind === 'executionSave') {
-                    await acceptSavedDraft(persistedExecutionDraft(result.record, draft.executionId)); return;
+                if (pendingKind === 'executionSave' || pendingKind === 'executionCreate') {
+                    await acceptSavedDraft(persistedExecutionDraft(result.record, pendingKind === 'executionCreate' ? result.executionId : draft.executionId)); return;
                 }
                 await finishWrite(pendingKind === 'delete' ? 'deleted' : pendingKind === 'import' ? 'imported' : 'saved'); return;
             }
@@ -659,6 +705,9 @@ export function createNativeEditorWorkspace({
                         recoveryWarning = true; setFeedback('unresolved'); render(); return;
                     }
                     draft = structuredClone(recovery.record.draft); baseline = JSON.stringify(recovery.record.baseline);
+                }
+                if (['executionCreate', 'executionSave'].includes(pendingKind) && !resolveEventAbsent()) {
+                    setFeedback('unresolved'); render(); return;
                 }
                 pending = null; setFeedback('absent'); render(); return;
             }
@@ -803,7 +852,7 @@ export function createNativeEditorWorkspace({
             container.append(control);
         }
         if (templateCompletion) {
-            const retry = button(t().recoverySavedRetry, retryTemplateCompletion, 'primary');
+            const retry = button(templateCompletion === 'creationObserved' ? t().recoveryRetry : t().recoverySavedRetry, retryTemplateCompletion, 'primary');
             retry.dataset.templateSaveRetry = ''; container.append(retry);
         }
     }
@@ -902,7 +951,9 @@ export function createNativeEditorWorkspace({
             const detailId = `native-recovery-detail-${record.recoveryId}`;
             const detailsOpen = recoveryDetailId === record.recoveryId;
             const info = el('div'); info.append(el('h3', recoveryName(record)));
-            const kind = record.draft.mode === 'create' ? t().recoveryCreate : t().recoveryUpdate;
+            const kind = record.editorKind === 'newExecution' ? t().newExecution
+                : record.editorKind === 'execution' ? t().executionEditor
+                    : record.draft.mode === 'create' ? t().recoveryCreate : t().recoveryUpdate;
             info.append(el('p', `${kind} · ${t().recoverySavedAt}: ${new Date(record.savedAt).toLocaleString(language)}`, 'planner-hint'));
             info.append(el('p', t()[status === 'restorable' ? 'recoveryRestorable'
                 : status === 'pending' ? 'recoveryPending' : 'recoveryConflict'], 'planner-feedback'));
@@ -918,8 +969,10 @@ export function createNativeEditorWorkspace({
             review.dataset.recoveryReview = '';
             review.setAttribute('aria-expanded', String(detailsOpen));
             review.setAttribute('aria-controls', detailId);
-            actions.append(review, button(t().recoveryExport, () => exportRecovery(record)),
-                button(t().recoveryDiscard, () => discardRecovery(candidate)));
+            actions.append(review, button(t().recoveryExport, () => exportRecovery(record)));
+            if (record.editorKind === 'template' || record.state !== 'pending') {
+                actions.append(button(t().recoveryDiscard, () => discardRecovery(candidate)));
+            }
             row.append(info, actions);
             const detail = el('section'); detail.id = detailId; detail.hidden = !detailsOpen;
             detail.append(el('h4', t().recoveryDetails));

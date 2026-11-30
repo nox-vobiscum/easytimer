@@ -230,6 +230,19 @@ export function planExecutionFromTemplateInRecord(record, options) {
     });
 }
 
+// Ordinary Editor Save commits the submitted plan and provenance together.
+// The direct-launch transformation above keeps its original copy contract.
+export function createPlannedExecutionFromDraftInRecord(record, options) {
+    exactFields(options, ['templateId', 'executionId', 'expectedAggregateRevision', 'currentPlan'], 'invalidData');
+    const { currentPlan, ...planning } = options;
+    const target = planExecutionFromTemplateInRecord(record, planning);
+    return validateEditorStoreRecord({
+        ...target,
+        executions: target.executions.map(entry => entry.execution.id === options.executionId
+            ? { ...entry, execution: validatePlannedExecution({ ...entry.execution, currentPlan }) } : entry),
+    });
+}
+
 export function updatePlannedExecutionPlanInRecord(record, options) {
     const valid = validateEditorStoreRecord(record);
     exactFields(options, ['executionId', 'expectedAggregateRevision', 'expectedExecutionRevision', 'currentPlan'], 'invalidData');

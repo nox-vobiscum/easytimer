@@ -14,6 +14,7 @@ import {
     updateExecutionPreparedInformationInRecord,
     updateExecutionWorkshopNotesInRecord,
     updatePlannedExecutionPlanInRecord,
+    createPlannedExecutionFromDraftInRecord,
 } from './editor-storage.mjs';
 
 const fail = code => { throw new Error(code); };
@@ -336,8 +337,17 @@ function executionDraftOptions(draft) {
     };
 }
 
-export function createNativePlannedExecutionService({ writer } = {}) {
-    if (!writer || typeof writer.read !== 'function' || typeof writer.write !== 'function') fail('invalidPlannerService');
+function newExecutionDraftOptions(draft, executionId) {
+    exactFields(draft, ['executionId', 'expectedAggregateRevision', 'expectedExecutionRevision', 'template', 'sourceTemplateId']);
+    if (draft.executionId !== null || draft.expectedExecutionRevision !== null
+        || !isObject(draft.template) || typeof draft.template.id !== 'string' || !draft.template.id.trim()) fail('invalidData');
+    const { id, ...currentPlan } = draft.template;
+    return { templateId: draft.sourceTemplateId, executionId,
+        expectedAggregateRevision: draft.expectedAggregateRevision, currentPlan };
+}
+
+export function createNativePlannedExecutionService({ writer, createId = () => crypto.randomUUID() } = {}) {
+    if (!writer || typeof writer.read !== 'function' || typeof writer.write !== 'function' || typeof createId !== 'function') fail('invalidPlannerService');
     const selected = (record, executionId) => {
         const entry = record.executions.find(entry => entry.execution.id === executionId);
         if (!entry) fail('executionNotFound');
@@ -355,6 +365,49 @@ export function createNativePlannedExecutionService({ writer } = {}) {
         } };
     }
     return Object.freeze({
+        async saveNewDraft(draft, { beforeWrite = () => {} } = {}) {
+            let snapshot; let source = null; let target = null; let executionId;
+            try {
+                snapshot = structuredClone(draft);
+                executionId = createId();
+                const options = newExecutionDraftOptions(snapshot, executionId);
+                const record = await writer.write(current => {
+                    source = structuredClone(current);
+                    const candidate = createPlannedExecutionFromDraftInRecord(current, options);
+                    beforeWrite(structuredClone({ draft: snapshot, executionId, source, target: candidate }));
+                    target = candidate;
+                    return target;
+                });
+                return { status: 'success', record, executionId, execution: selected(record, executionId) };
+            } catch (error) {
+                const result = errorOutcome(error, snapshot ?? draft);
+                return target !== null && ['storageUnconfirmed', 'storageReadback', 'lockRequest'].includes(error?.message)
+                    ? { ...result, status: 'uncertain', reconciliation: structuredClone({ draft: snapshot, executionId, source, target }) }
+                    : result;
+            }
+        },
+        async reconcileNewSave(ticket) {
+            let valid;
+            try {
+                exactFields(ticket, ['draft', 'executionId', 'source', 'target']);
+                const draft = structuredClone(ticket.draft);
+                const options = newExecutionDraftOptions(draft, ticket.executionId);
+                const source = validateEditorStoreRecord(ticket.source);
+                const target = validateEditorStoreRecord(ticket.target);
+                if (JSON.stringify(target) !== JSON.stringify(createPlannedExecutionFromDraftInRecord(source, options))) fail('invalidData');
+                valid = { draft, executionId: ticket.executionId, source, target };
+                const record = validateEditorStoreRecord(await writer.read());
+                const raw = JSON.stringify(record);
+                const status = raw === JSON.stringify(target) ? 'confirmed'
+                    : raw === JSON.stringify(source) ? 'absent' : 'unresolved';
+                return { status, record, draft, executionId: ticket.executionId,
+                    ...(status === 'confirmed' ? { execution: selected(record, ticket.executionId) } : {}),
+                    ...(status === 'unresolved' ? { reconciliation: structuredClone(valid) } : {}) };
+            } catch (error) {
+                return { ...errorOutcome(error, valid?.draft), status: valid ? 'unresolved' : 'error',
+                    ...(valid ? { reconciliation: structuredClone(valid) } : {}) };
+            }
+        },
         prepareDraft(record, executionId) {
             try { return prepareDraft(validateEditorStoreRecord(record), executionId); }
             catch (error) { return errorOutcome(error); }
@@ -365,7 +418,7 @@ export function createNativePlannedExecutionService({ writer } = {}) {
                 return prepareDraft(await writer.read(), executionId);
             } catch (error) { return errorOutcome(error); }
         },
-        async saveDraft(draft) {
+        async saveDraft(draft, { beforeWrite = () => {} } = {}) {
             let snapshot;
             try { snapshot = structuredClone(draft); }
             catch { return { status: 'error', error: { type: 'validation', code: 'invalidData' } }; }
@@ -375,7 +428,9 @@ export function createNativePlannedExecutionService({ writer } = {}) {
                 const options = executionDraftOptions(snapshot);
                 const record = await writer.write(current => {
                     source = structuredClone(current);
-                    target = updatePlannedExecutionPlanInRecord(current, options);
+                    const candidate = updatePlannedExecutionPlanInRecord(current, options);
+                    beforeWrite(structuredClone({ draft: snapshot, source, target: candidate }));
+                    target = candidate;
                     return target;
                 });
                 return { status: 'success', record, execution: selected(record, options.executionId) };

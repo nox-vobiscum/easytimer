@@ -12,6 +12,20 @@ const errorCode = error => typeof error?.message === 'string' && error.message
 function classify(record, workspace) {
     if (record.state === 'pending') return 'pending';
     const draft = record.draft;
+    if (record.editorKind === 'newExecution') {
+        const source = workspace.templates.find(item => item.id === draft.sourceTemplateId);
+        return source && workspace.revision === draft.expectedAggregateRevision
+            && JSON.stringify(record.baseline.template) === JSON.stringify({ id: draft.template.id, ...copy(source.plan) })
+            ? 'restorable' : 'conflict';
+    }
+    if (record.editorKind === 'execution') {
+        const execution = workspace.executions.find(item => item.execution.id === draft.executionId)?.execution;
+        if (!execution || execution.lifecycle !== 'planned' || workspace.revision !== draft.expectedAggregateRevision
+            || execution.revision !== draft.expectedExecutionRevision) return 'conflict';
+        const expected = { executionId: execution.id, expectedAggregateRevision: workspace.revision,
+            expectedExecutionRevision: execution.revision, template: { id: execution.id, ...copy(execution.currentPlan) } };
+        return JSON.stringify(record.baseline) === JSON.stringify(expected) ? 'restorable' : 'conflict';
+    }
     if (draft.mode === 'create') {
         return workspace.revision === draft.expectedAggregateRevision
             && !workspace.templates.some(template => template.id === draft.template.id)
@@ -30,8 +44,9 @@ function classify(record, workspace) {
         ? 'restorable' : 'conflict';
 }
 
-export function createNativeTemplateDraftRecoveryService({
+function createNativeDraftRecoveryService({
     store,
+    kinds,
     createId = () => crypto.randomUUID(),
     now = () => Date.now(),
 } = {}) {
@@ -84,12 +99,21 @@ export function createNativeTemplateDraftRecoveryService({
     function readExact(recoveryId, expectedSavedAt) {
         const record = store.read(recoveryId);
         if (record === null) fail('recoveryNotFound');
-        if (record.savedAt !== expectedSavedAt || record.editorKind !== 'template') fail('recoveryConflict');
+        if (record.savedAt !== expectedSavedAt || !kinds.includes(record.editorKind)) fail('recoveryConflict');
         return record;
     }
 
-    function removeOne(recoveryId, expectedSavedAt) {
+    function removeOne(recoveryId, expectedSavedAt, confirmed = false, binding = null, requireExact = false) {
         try {
+            if (!kinds.includes('template')) {
+                const exact = readExact(recoveryId, expectedSavedAt);
+                if (binding && (exact.contextId !== binding.contextId
+                    || exact.editorKind !== binding.editorKind || exact.entityId !== binding.entityId
+                    || exact.sourceTemplateId !== binding.sourceTemplateId
+                    || JSON.stringify(exact.baseline) !== JSON.stringify(binding.baseline))) fail('recoveryConflict');
+                if (requireExact && JSON.stringify(exact) !== JSON.stringify(binding)) fail('recoveryConflict');
+                if (exact.state === 'pending' && !confirmed) fail('recoveryPending');
+            }
             store.remove(recoveryId, expectedSavedAt);
             return { status: 'success', error: null, record: null };
         } catch (error) {
@@ -108,25 +132,26 @@ export function createNativeTemplateDraftRecoveryService({
     }
 
     return Object.freeze({
-        begin(draft) {
+        begin(draft, editorKind = kinds[0]) {
             session = null;
             try {
+                if (!kinds.includes(editorKind)) fail('recoveryValidation');
                 const baseline = copy(draft);
                 const record = validateEditorDraftRecoveryRecord({
                     schemaVersion: EDITOR_DRAFT_RECOVERY_SCHEMA_VERSION,
                     recoveryId: createId('recovery'),
                     contextId: createId('context'),
                     savedAt: now(),
-                    editorKind: 'template',
-                    entityId: baseline.template.id,
-                    sourceTemplateId: null,
+                    editorKind,
+                    entityId: editorKind === 'newExecution' ? null : baseline.template.id,
+                    sourceTemplateId: editorKind === 'newExecution' ? baseline.sourceTemplateId : null,
                     state: 'draft',
                     baseline,
                     draft: baseline,
                     pending: null,
                 });
                 session = { record, persisted: false, blocked: false, error: null };
-                return draft.mode === 'create' ? persist(draft) : outcome('ready');
+                return draft.mode === 'create' || editorKind === 'newExecution' ? persist(draft) : outcome('ready');
             } catch (error) {
                 return stop(error);
             }
@@ -144,7 +169,7 @@ export function createNativeTemplateDraftRecoveryService({
                     status: 'success',
                     error: null,
                     candidates: listed.records
-                        .filter(record => record.editorKind === 'template')
+                        .filter(record => kinds.includes(record.editorKind))
                         .map(record => ({ status: classify(record, authoritative), record: copy(record) })),
                     errors: copy(listed.errors),
                 });
@@ -179,6 +204,38 @@ export function createNativeTemplateDraftRecoveryService({
             return persistRecord({ state: 'draft', pending: null });
         },
 
+        rolloverLegacyPlan(baseline, draft) {
+            const previous = session;
+            try {
+                if (!kinds.includes('execution') || !previous?.persisted
+                    || previous.record.state !== 'pending' || previous.record.pending?.kind !== 'plan') fail('recoveryValidation');
+                const ticket = previous.record.pending.ticket;
+                const { id: ignored, ...retained } = ticket.retained;
+                const { id: baselineId, ...persistedPlan } = baseline.template;
+                const expectedDraft = { ...copy(baseline), template: { id: ticket.executionId, ...copy(retained) } };
+                if (baseline.executionId !== ticket.executionId || baselineId !== ticket.executionId
+                    || baseline.expectedExecutionRevision !== 1
+                    || JSON.stringify(persistedPlan) !== JSON.stringify(ticket.expectedPlan)
+                    || JSON.stringify(draft) !== JSON.stringify(expectedDraft)) fail('recoveryValidation');
+                const candidate = validateEditorDraftRecoveryRecord({
+                    schemaVersion: EDITOR_DRAFT_RECOVERY_SCHEMA_VERSION,
+                    recoveryId: createId('recovery'), contextId: createId('context'), savedAt: now(),
+                    editorKind: 'execution', entityId: ticket.executionId, sourceTemplateId: null,
+                    state: 'draft', baseline: copy(baseline), draft: copy(draft), pending: null,
+                });
+                // create() confirms the complete replacement by exact readback. Until then
+                // the old pending session and durable checkpoint remain untouched.
+                const confirmed = store.create(candidate);
+                session = { record: confirmed, persisted: true, blocked: false, error: null };
+            } catch (error) {
+                return outcome('error', { error: errorCode(error) });
+            }
+            // A crash or cleanup failure here leaves a recoverable existing-Event draft.
+            // Overlapping records remain independent; never repurpose or sweep them.
+            const cleanup = removeOne(previous.record.recoveryId, previous.record.savedAt, true, previous.record, true);
+            return outcome('success', { cleanup });
+        },
+
         current() {
             return Object.freeze({
                 record: session?.record ? copy(session.record) : null,
@@ -195,7 +252,7 @@ export function createNativeTemplateDraftRecoveryService({
         discardCurrent() {
             if (!session) return outcome('success');
             if (!session.persisted && !session.blocked) { session = null; return outcome('success'); }
-            const result = removeOne(session.record.recoveryId, session.record.savedAt);
+            const result = removeOne(session.record.recoveryId, session.record.savedAt, false, session.record);
             if (result.status === 'success') session = null;
             return Object.freeze(copy(result));
         },
@@ -203,7 +260,7 @@ export function createNativeTemplateDraftRecoveryService({
         cleanup() {
             if (!session) return outcome('success');
             if (!session.persisted && !session.blocked) { session = null; return outcome('success'); }
-            const result = removeOne(session.record.recoveryId, session.record.savedAt);
+            const result = removeOne(session.record.recoveryId, session.record.savedAt, true, session.record);
             if (result.status === 'success') session = null;
             return Object.freeze(copy(result));
         },
@@ -212,4 +269,12 @@ export function createNativeTemplateDraftRecoveryService({
             session = null;
         },
     });
+}
+
+export function createNativeTemplateDraftRecoveryService(options = {}) {
+    return createNativeDraftRecoveryService({ ...options, kinds: ['template'] });
+}
+
+export function createNativeEventDraftRecoveryService(options = {}) {
+    return createNativeDraftRecoveryService({ ...options, kinds: ['execution', 'newExecution'] });
 }

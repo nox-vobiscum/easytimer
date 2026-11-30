@@ -123,15 +123,19 @@ export async function checkZeroPhasePlanning({ evaluate, click, cdp, waitForBrow
     assert.equal(current.revision, 2);
     assert.notEqual(planned.id, template.id);
     assert.deepEqual(planned.source, { kind: 'template', id: template.id });
-    assert.deepEqual(planned.currentPlan, template.plan);
+    assert.deepEqual(planned.currentPlan, { ...template.plan, name: 'Independent empty event' });
+    assert.equal(planned.revision, 1);
+    assert.equal(await evaluate('zeroPlanFault.writes'), 1, 'Atomic first Event Save writes the edited plan once');
     const plannedRaw = await raw();
     await click('#planner [data-native-recheck]');
     await wait("document.querySelector('#planner [data-field=name]')?.value === 'Independent empty event' && !document.querySelector('#planner [data-native-recheck]')",
-        'Observation did not restore the retained independent edit');
+        'Reconciliation did not confirm the atomic independent Event');
     assert.equal(await raw(), plannedRaw);
-    await saveToLibrary();
+    await save();
+    assert.equal(await raw(), plannedRaw, 'A clean Save after target Recheck writes nothing');
+    await leaveSavedDraft();
     current = await store();
-    assert.equal(current.revision, 3);
+    assert.equal(current.revision, 2);
     assert.equal(current.executions.length, 1);
     assert.deepEqual(current.templates[0], template);
     assert.deepEqual(current.executions[0].execution.currentPlan.phases, []);
@@ -160,7 +164,7 @@ export async function checkZeroPhasePlanning({ evaluate, click, cdp, waitForBrow
     assert.deepEqual(rejected, { launch: rejection, activate: rejection, owns: false, held: false });
     assert.equal(await raw(), beforeRejected, 'Both rejected start paths leave exact bytes and revisions untouched');
     assert.deepEqual(await quickRuntime(), quick);
-    console.log('PASS: independent zero-phase Event creation, uncertain observation and edit preserve identity; real locked Start paths reject without writes, lock leaks or Quick Timer loss.');
+    console.log('PASS: atomic zero-phase Event creation and read-only uncertain reconciliation preserve the edited plan and identity; real locked Start paths reject without writes, lock leaks or Quick Timer loss.');
 
     await evaluate(`(() => {
         const create = URL.createObjectURL.bind(URL);

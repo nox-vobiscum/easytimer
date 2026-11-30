@@ -93,13 +93,13 @@ test('Template draft recovery is injected, synchronous and central without a sec
     assert.match(workspace, /checkpointTemplateDraft\(insertNativeDraftPhase/);
     assert.match(workspace, /checkpointTemplateDraft\(editNativePhaseDraft/);
     assert.match(workspace, /dataset\.templateRecoveryWarning/);
-    assert.match(workspace, /templateRecovery\.list\(workspace\)/);
-    assert.match(workspace, /templateRecovery\.adopt\(/);
+    assert.match(workspace, /service\.list\(workspace\)/);
+    assert.match(workspace, /recoveryFor\(selected\.editorKind\)\.adopt\(/);
     assert.match(workspace, /templateRecovery\?\.checkpointPending\(pending\)/);
     assert.match(workspace, /templateRecovery\.resolveAbsent\(\)/);
-    assert.match(workspace, /templateRecovery\.discardCurrent\(\)/);
-    assert.match(workspace, /templateRecovery\.cleanup\(\)/);
-    assert.match(workspace, /templateRecovery\.begin\(next\)/);
+    assert.match(workspace, /currentRecovery\(\)\.discardCurrent\(\)/);
+    assert.match(workspace, /recovery\.cleanup\(\)/);
+    assert.match(workspace, /recovery\.begin\(next, editorKind\)/);
     assert.doesNotMatch(workspace, /localStorage|sessionStorage|indexedDB|caches/);
 });
 

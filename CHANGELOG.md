@@ -6,6 +6,19 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **EDITOR-001 / Package 03 Slice 03.2 (accepted, unreleased):**
+  the first ordinary PLANNED Event Save now persists the final edited plan in
+  one atomic write. New and existing Event drafts, including raw invalid input
+  and pending Save confirmations, recover after reload through local recovery.
+  Save stays in the Editor and the next update retains the confirmed Event ID
+  and revisions. Read-only Recheck never writes; direct launch still uses its
+  two writes into READY. Legacy partial-creation recovery now confirms all
+  retained raw edits under the existing Event binding before retiring the exact
+  old checkpoint; failed or uncertain replacement preserves the original ticket.
+  Focused independent re-review accepted R-001 as resolved and proportionate
+  revalidation. Finalization on `develop` is authorized without deployment or
+  version bump; `[skip ci]` suppresses automatic staging.
+
 - Home now opens with “Timing is everything.” and “Apparently.” in both
   languages. The redundant line below the mode tiles was removed. The staging
   shell advances to PWA v86 at `ebb0039ddaa096ab968554d62fcedfc6a499d7d6`;

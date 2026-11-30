@@ -56,7 +56,7 @@ code, storage and interchange. Localized labels apply to product copy only.
 | DE | EN | Technical meaning |
 | --- | --- | --- |
 | Neues Event-Template | New Event Template | Opens a reusable Template draft. Explicit Save persists it. |
-| Event planen | Plan Event | `beginNewExecution` opens an independent draft based on a template. Save calls `planFromTemplate` and persists the planned event. |
+| Event planen | Plan Event | `beginNewExecution` opens an independent draft based on a template. The first Save calls `saveNewDraft` / `createPlannedExecutionFromDraftInRecord` and atomically persists the edited plan. `planFromTemplate` retains the separate direct-launch contract. |
 | Event starten | Start Event | `launchTemplateToReady` creates an independent Execution and activates it, or `activatePlanned` activates the selected existing Execution. The timer opens at phase 1 with its full duration in READY. |
 | Starten | Start | Starts the countdown in the timer. The first `START` uses `startReadyExecutionInRecord` and establishes the Attempt and its immutable start baseline. |
 | Zurück zum Timer | Back to Timer | `showActive` opens the already active timer subject to existing ownership checks. |

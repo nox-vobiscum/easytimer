@@ -1024,3 +1024,125 @@ test('uncertain Workshop Notes saves reconcile full source/target snapshots read
         }
     }
 });
+
+async function atomicFixture() {
+    const c = setup();
+    await c.writer.write(record => insertTemplateInRecord(record, {
+        template: { schemaVersion: 2, kind: 'template', id: 'source', revision: 1,
+            plan: (({ id, ...plan }) => plan)(prepared({ id: 'source' })) }, expectedAggregateRevision: 0,
+    }));
+    const source = await c.writer.read();
+    const draft = { executionId: null, expectedAggregateRevision: source.revision, expectedExecutionRevision: null,
+        template: { id: 'unpersisted-execution', ...structuredClone(source.templates[0].plan) }, sourceTemplateId: 'source' };
+    let identities = 0;
+    const executionService = createNativePlannedExecutionService({ writer: c.writer, createId: () => 'atomic-' + (++identities) });
+    return { ...c, source, draft, executionService };
+}
+
+test('atomic first PLANNED Save commits the edited canonical plan, stable phases and provenance in one write', async () => {
+    const c = await atomicFixture();
+    c.draft.template.name = '  Edited event  ';
+    c.draft.template.phases.unshift({ ...structuredClone(c.draft.template.phases[0]), id: 'new-phase', title: '', durationSeconds: null });
+    const original = structuredClone(c.draft);
+    const before = c.storage.state.writes;
+    let ticket;
+    const saved = await c.executionService.saveNewDraft(c.draft, { beforeWrite(value) {
+        ticket = value;
+        assert.equal(c.storage.state.writes, before, 'Recovery preparation precedes the only authoritative write');
+        assert.deepEqual(JSON.parse(c.storage.values.get(EDITOR_STORAGE_KEY)), c.source);
+    } });
+    assert.equal(saved.status, 'success');
+    assert.equal(c.storage.state.writes, before + 1);
+    assert.equal(saved.record.revision, c.source.revision + 1);
+    assert.equal(saved.execution.revision, 1);
+    assert.equal(saved.execution.runtimeRevision, 0);
+    assert.equal(saved.execution.lifecycle, 'planned');
+    assert.equal(saved.execution.attempt, null);
+    assert.deepEqual(saved.execution.source, { kind: 'template', id: 'source' });
+    assert.deepEqual(saved.execution.workshopNotes, { rundown: '', phases: [] });
+    assert.equal(saved.execution.currentPlan.name, 'Edited event');
+    assert.deepEqual(saved.execution.currentPlan.phases.map(p => p.id), ['new-phase', 'phase-1']);
+    assert.deepEqual(saved.record.templates, c.source.templates);
+    assert.deepEqual(c.draft, original);
+    assert.deepEqual(ticket.target, saved.record);
+    const next = c.executionService.prepareDraft(saved.record, saved.executionId).draft;
+    next.template.preparedInformation = 'Second Save';
+    const updated = await c.executionService.saveDraft(next);
+    assert.equal(updated.status, 'success');
+    assert.equal(updated.execution.id, saved.executionId);
+    assert.equal(updated.execution.revision, 2);
+    assert.equal(c.storage.state.writes, before + 2);
+    assert.equal((await c.executionService.saveDraft(next)).error.code, 'conflict');
+});
+
+test('unchanged copied plan and empty planning agenda need no cosmetic edit for atomic first Save', async () => {
+    for (const empty of [false, true]) {
+        const c = await atomicFixture();
+        if (empty) c.draft.template.phases = [];
+        const result = await c.executionService.saveNewDraft(c.draft);
+        assert.equal(result.status, 'success');
+        assert.deepEqual(result.execution.currentPlan.phases, c.draft.template.phases);
+        assert.equal(result.execution.revision, 1);
+    }
+});
+
+test('atomic creation rejects invalid input, stale aggregate, missing source, duplicate identity and failed preparation without a write', async () => {
+    for (const scenario of ['duration', 'stale', 'missing', 'duplicate', 'recovery']) {
+        const c = await atomicFixture();
+        let service = c.executionService;
+        if (scenario === 'duration') c.draft.template.phases[0].durationSeconds = 'invalid';
+        if (scenario === 'stale') c.draft.expectedAggregateRevision--;
+        if (scenario === 'missing') c.draft.sourceTemplateId = 'missing';
+        if (scenario === 'duplicate') {
+            const first = await service.saveNewDraft(c.draft);
+            c.draft.expectedAggregateRevision = first.record.revision;
+            service = createNativePlannedExecutionService({ writer: c.writer, createId: () => first.executionId });
+        }
+        const before = c.storage.values.get(EDITOR_STORAGE_KEY);
+        const result = await service.saveNewDraft(c.draft, { beforeWrite() { if (scenario === 'recovery') throw Error('recoveryCheckpointFailed'); } });
+        assert.equal(result.status, 'error', scenario);
+        assert.equal(c.storage.values.get(EDITOR_STORAGE_KEY), before, scenario);
+    }
+});
+
+test('atomic creation retains one ticket through uncertain acknowledgement and reconciles exact target/source/third states with zero writes', async () => {
+    for (const fault of ['readback', 'lock']) {
+        const c = await atomicFixture();
+        c.draft.template.preparedInformation = 'Edited before acknowledgement';
+        let writer = c.writer;
+        if (fault === 'readback') {
+            c.storage.state.failReadAfterWrite = true;
+            c.storage.state.faultAfterWrites = c.storage.state.writes;
+        } else writer = { read: () => c.writer.read(), async write(transform) { await c.writer.write(transform); throw Error('lockRequest'); } };
+        const service = createNativePlannedExecutionService({ writer, createId: () => 'fixed-candidate' });
+        const result = await service.saveNewDraft(c.draft);
+        assert.equal(result.status, 'uncertain');
+        const ticket = structuredClone(result.reconciliation);
+        c.storage.state.failReadAfterWrite = false;
+        const count = c.storage.state.writes;
+        assert.equal((await service.reconcileNewSave(ticket)).status, 'confirmed');
+        c.storage.values.set(EDITOR_STORAGE_KEY, JSON.stringify(ticket.source));
+        assert.equal((await service.reconcileNewSave(ticket)).status, 'absent');
+        const third = structuredClone(ticket.target); third.revision++;
+        c.storage.values.set(EDITOR_STORAGE_KEY, JSON.stringify(third));
+        assert.equal((await service.reconcileNewSave(ticket)).status, 'unresolved');
+        c.storage.state.failRead = true;
+        assert.equal((await service.reconcileNewSave(ticket)).status, 'unresolved');
+        c.storage.state.failRead = false;
+        ticket.target.executions[0].execution.currentPlan.preparedInformation = 'Forged';
+        assert.equal((await service.reconcileNewSave(ticket)).status, 'error');
+        assert.equal(c.storage.state.writes, count);
+    }
+});
+
+test('atomic first Save preserves unrelated RUNNING runtime, Attempt and all existing records byte-for-byte', async () => {
+    const c = await executionSetup();
+    const draft = { executionId: null, expectedAggregateRevision: c.record.revision, expectedExecutionRevision: null,
+        template: { id: 'temporary', ...structuredClone(c.record.templates[0].plan) }, sourceTemplateId: 'template-1' };
+    draft.template.name = 'Independent while running';
+    const result = await c.executionService.saveNewDraft(draft);
+    assert.equal(result.status, 'success');
+    assert.deepEqual(result.record.activeRuntime, c.record.activeRuntime);
+    assert.deepEqual(result.record.executions.slice(0, c.record.executions.length), c.record.executions);
+    assert.deepEqual(result.record.templates, c.record.templates);
+});

@@ -21,7 +21,7 @@ import { createNativeSessionLaunchService } from './editor-launch-service.mjs';
 import { createNativeTemplateImportService } from './editor-template-import.mjs';
 import { createNativeEditorWorkspace, startUnavailableMessage } from './editor-workspace.mjs';
 import { createEditorDraftRecoveryStore } from './editor-draft-recovery.mjs';
-import { createNativeTemplateDraftRecoveryService } from './editor-template-draft-recovery-service.mjs';
+import { createNativeTemplateDraftRecoveryService, createNativeEventDraftRecoveryService } from './editor-template-draft-recovery-service.mjs';
 
 const applicationHeader = mountApplicationHeader();
 const copy = {
@@ -162,6 +162,9 @@ const editorLaunchService = createNativeSessionLaunchService({
     runtimeBridge: editorBridge,
 });
 const editorImportService = createNativeTemplateImportService({ writer: editorWriter });
+const editorEventDraftRecovery = createNativeEventDraftRecoveryService({
+    store: createEditorDraftRecoveryStore(localStorage),
+});
 const editorTemplateDraftRecovery = createNativeTemplateDraftRecoveryService({
     store: createEditorDraftRecoveryStore(localStorage),
     createId: () => crypto.randomUUID(),
@@ -391,6 +394,7 @@ const planner = createNativeEditorWorkspace({
     launchService: editorLaunchService,
     importService: editorImportService,
     templateRecovery: editorTemplateDraftRecovery,
+    eventRecovery: editorEventDraftRecovery,
     language,
     onClose: ({ focus } = {}) => {
         navigationRevision += 1;

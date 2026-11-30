@@ -24,7 +24,10 @@ This overview describes the development version. See the
   Rundowns.
 - Event Editor and unified Event Template and Event library with direct
   launch, explicit lifecycle actions, single Event Template JSON portability and a
-  clearly labelled complete local-data export.
+  clearly labelled complete local-data export. Ordinary first Event Save is
+  atomic, and local recovery retains new/existing planned drafts and pending Save
+  confirmations across reload. Slice 03.2 passed independent review and is accepted;
+  see the [checkpoint](docs/PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md).
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

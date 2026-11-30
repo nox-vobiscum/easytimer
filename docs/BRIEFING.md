@@ -24,6 +24,17 @@ product decisions remain in
 [`EASYTIMER_UX_KONZEPT_v2.md`](EASYTIMER_UX_KONZEPT_v2.md); future work and
 unresolved decisions remain in [`backlog.md`](backlog.md).
 
+**Package 03 checkpoint (2026-11-30):** Slice 03.2 passed focused independent
+re-review; R-001 is resolved with no new blocking findings and proportionate
+revalidation is accepted. Reviewed 03.1 and atomic Save, durable Event drafts,
+exact revisions and two-write direct launch remain preserved. The Owner
+approved finalization, commit and push of 03.2 to `develop` without deployment
+(using `[skip ci]`), then implementation of 03.3. Slice 03.3 stops at independent
+review without commit, deployment or version bump. The production safeguard and
+complete compatible-reader rollback remain open.
+See the [Package 03 checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review)
+and [accepted review evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_2.md).
+
 ## Collaboration contract and definition of done
 
 The Product Owner decides product behavior, priorities, scope, acceptance and
@@ -325,6 +336,11 @@ pending independent review and browser acceptance.
   reuses the native Planner, launch, import and persistence services. Legacy
   `planner.js`, `planner-v1.mjs` and `portability.mjs` remain repository history
   but are excluded from production startup, precache and packaging.
+- `src/js/editor-template-draft-recovery-service.mjs` provides separate Template
+  and PLANNED Event draft sessions through `editor-draft-recovery.mjs` and the
+  existing local recovery Store. Event source/target tickets are checkpointed
+  before their authoritative Store write; restoration and cleanup use exact
+  versions/bindings. Runtime recovery and ownership remain separate.
 - `src/js/recovery.mjs` validates durable runtime records and coordinates
   tab/context ownership. `sessionStorage` associates a tab with its context;
   durable records remain in `localStorage`.

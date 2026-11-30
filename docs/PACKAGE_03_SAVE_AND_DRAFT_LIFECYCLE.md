@@ -7,6 +7,11 @@ decomposition in principle. The atomic initial PLANNED Event Save decision
 below is approved. Independent review of this document and explicit Slice
 03.1 implementation approval were granted. Independent review accepted the
 Slice 03.1 implementation and all final automated verification gates.
+Slice 03.2 passed focused independent re-review on 2026-11-30: R-001 is
+resolved, no new blocking findings remain, and proportionate revalidation is
+accepted. The Owner authorized finalization, commit and push to `develop` without
+deployment, followed by Slice 03.3 implementation. Slice 03.3 must stop at
+independent review without its own commit, deployment or version bump.
 The application baseline is
 desktop Owner-accepted Staging
 v87 at `742584093a518d29abff146ad9ec5a23428d3393`. The documentation closure
@@ -26,9 +31,9 @@ separate lifecycle commands. This package uses the existing Library.
 Later tabs, layouts, overlays, responsive columns and the Facilitator
 Panel retain their own gates.
 
-## Baseline implementation against the target
+## Pre-Package-03 baseline implementation against the target
 
-| Area | Current behavior and code | Approved target |
+| Area | Inspected baseline behavior and code | Approved target |
 | --- | --- | --- |
 | Save | `editor-workspace.mjs` submits through `save()` and serializes mutations in `runMutation`. Template `completeTemplateWrite` reloads Workspace, cleans recovery and clears the editor. PLANNED `finishWrite` also reloads and clears. | Save stays in the same Editor after exact confirmed persistence. Rebase the draft and recovery to the committed snapshot and preserve focus, phase disclosure and scroll where feasible. |
 | Save & Back | The current Save normally lands in the Library, with a read or completion failure capable of leaving the draft visible. There is no explicit destination intent. | Save & Back returns to the correct record in the Library only after confirmed success. Clean Back returns without a write. The later tab design can consume the same record identity. |
@@ -73,8 +78,8 @@ If another operation activates or removes it, the existing revision or
 lifecycle rejection still applies. ACTIVE, SUSPENDED and COMPLETED use their
 existing policies. Package 03 does not open them to PLANNED editing.
 
-A new ordinary Plan Event draft starts with `executionId: null`, a local
-placeholder and a source Template ID. `saveNewExecution` currently writes a
+Before Slice 03.2, a new ordinary Plan Event draft starts with `executionId: null`, a local
+placeholder and a source Template ID. `saveNewExecution` wrote a
 PLANNED copy of the saved Template through `planFromTemplate`, binds the
 returned ID, then saves the edited plan in a second write. After a confirmed
 first write and a failed second write, the source-plan Event already exists.
@@ -112,11 +117,10 @@ reconcilable under their original contract.
   remain available for explicit inspection or export.
 - `editor-draft-recovery.mjs` already validates bindings and ticket shapes
   for `template`, `newExecution` and `execution`, including `plan` and
-  `executionSave`. The live recovery service lists and adopts Template
-  records only. Workspace currently keeps PLANNED draft changes and
-  Event Save/observation tickets in memory. Durable Event recovery requires
-  wiring, exact lifecycle and binding checks, and tests. Schema support
-  alone provides no live recovery guarantee.
+  `executionSave`. Before Slice 03.2, the live recovery service listed and adopted Template
+  records only, and PLANNED drafts and tickets stayed in Workspace memory.
+  The Slice 03.2 checkpoint below records the now-wired Event recovery behavior.
+  Schema support alone provides no live recovery guarantee.
 - After a confirmed Save, replace the baseline with the canonical committed
   content and retire the exact old checkpoint. The next edit must start
   recovery with the new update binding. Use the existing version-checked
@@ -132,8 +136,13 @@ reconcilable under their original contract.
   temporary Event draft to persisted Event, or one committed revision to
   the next requires a new recovery binding. The existing update operation
   cannot repurpose the old record. Retire the exact old checkpoint and
-  establish a clean recovery session for the confirmed binding. Verify
-  that newer, foreign, or still unresolved records survive that process.
+  establish a clean recovery session for the confirmed binding. For legacy
+  partial creation with retained uncommitted edits, durably confirm a fresh
+  existing-Event recovery record containing both the canonical persisted
+  baseline and all raw retained edits **before** retiring the exact old record.
+  Failed or uncertain replacement confirmation preserves the old ticket and any
+  replacement that may exist. Verify that newer, foreign, or still unresolved
+  records survive that process.
 - Keep Package 02 planning values, field-level invalid feedback and raw
   invalid input. The save snapshot may trim titles, normalize legacy blank
   timeboxes and filter empty resource rows. Use the canonical committed plan
@@ -182,7 +191,7 @@ the old Save destination only where approved behavior changes. Preserve
 their write counts, identities, guarded transitions, error and reconciliation
 assertions. The results below apply to the authorized 03.1 implementation.
 
-## Slice 03.1 implementation checkpoint
+## Slice 03.1 implementation checkpoint — accepted historical baseline
 
 The native Workspace distinguishes a confirmed persisted baseline from
 local differences. Create drafts are eligible for a first explicit Save
@@ -202,10 +211,11 @@ same controls survive the render. Existing Cancel and close actions confirm
 edited drafts and allow leaving an untouched create draft without a dirty
 confirmation. The approved navigation intent is reserved for 03.3.
 
-The existing ordinary two-write first PLANNED Event Save remains in place.
-An observed partial creation retains the independent Event ID and the edits.
-A rejected update retains that state for explicit retry. Atomic Event Save
-and durable Event recovery remain in 03.2. The production safeguard and
+At the accepted 03.1 checkpoint, the ordinary two-write first PLANNED Event
+Save remained in place. An observed partial creation retained the independent
+Event ID and edits, and a rejected update kept that state for explicit retry.
+Atomic Event Save and durable Event recovery were reserved for 03.2 and are
+now covered by the implementation checkpoint below. The production safeguard and
 compatible-reader rollback requirement remain open.
 
 Local and remote `develop` matched
@@ -217,3 +227,121 @@ checkpoints. Packaging and inventory verification passed with
 41 files and PWA v87. Offline artifact verification passed all 7 checkpoints.
 Syntax and diff checks passed. The review archive contains commands, exit
 codes, the Scope check and earlier failed fixture attempts.
+
+
+## Slice 03.2 implementation checkpoint — awaiting independent review
+
+The verified implementation baseline is local and freshly fetched remote
+`develop` at `6447dc297ebbd28b8a84bb324414f6ea74044a7d`, including reviewed
+03.1 at `81bb33d`. The initial working tree was clean. Native WSL verification
+uses Node 22.22.1, npm 9.2.0 and Google Chrome 158.0.8127.88. Runtime/browser
+visibility in the restricted execution context is not evidence of their absence;
+verification ran in the native environment with Chrome's normal sandbox.
+
+Ordinary first Save calls `saveNewDraft`, which uses the pure
+`createPlannedExecutionFromDraftInRecord` transformation under the existing
+Store Writer. Source lookup, aggregate revision, duplicate Event ID and planning
+validation are checked before the single authoritative write. The new Event
+starts at entity revision 1 and runtime revision 0, retains source Template
+provenance and the submitted phase IDs/order, and contains the final canonical
+edited plan. There is no intermediate source-plan Event. An unchanged copied
+plan can be saved. Direct launch still uses its original two writes into READY;
+countdown Start, Runtime, Attempt, Active Lock and archives keep their contracts.
+
+A pending creation uses `{ kind: 'executionCreate', ticket: { draft,
+executionId, source, target } }`. The candidate ID is allocated once for that
+operation. `reconcileNewSave` validates the whole original transformation and
+reads only: exact target confirms, exact source permits explicit retry, and any
+other or unreadable Store stays unresolved. Existing `executionSave` and legacy
+`plan` tickets retain their original shapes and reconciliation rules. A legacy
+observed partial creation binds the same existing Event, rolls recovery to its
+confirmed source-plan baseline and preserves edits for an explicit update.
+
+`createNativeEventDraftRecoveryService` shares the existing recovery-service
+implementation and codec/Store with the Template service, using separate live
+sessions. New drafts checkpoint immediately; existing PLANNED drafts persist on
+edit. All raw invalid input, empty resource placeholders, stable phase identities
+and original baseline survive reload. Restoration requires exact savedAt,
+aggregate/entity revisions, source/baseline binding and PLANNED lifecycle;
+conflicts remain inspectable/exportable without writable restoration. Pending
+records restore only to guarded read-only reconciliation, without navigation
+intent. Pending Event recovery cannot be discarded while unresolved.
+
+For both Event creation and updates, the complete validated source/target ticket
+is checkpointed synchronously inside the writer callback **before** the Store
+write. A failed or unconfirmed checkpoint aborts the Store mutation; an
+interrupted document can recover the ticket and reconcile the exact source.
+A known rejected write returns recovery to the prior editable binding. Confirmed
+writes rebase from their exact committed snapshot before independent Library
+refresh/cleanup. Cleanup retires only the exact owned version and binding, then
+starts a fresh clean update session. Newer/foreign/unresolved checkpoints survive;
+cleanup or refresh failures cannot make a confirmed mutation retryable.
+
+Authoritative Store and draft-recovery schema versions remain unchanged. The
+new pending discriminator is additive; any future rollback reader must support
+it as well as all Package 02-compatible planning values and existing tickets.
+The separately scoped production safeguard and rollback gates remain open.
+
+The [review evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_2.md)
+records commands, results, acceptance coverage, actual remote/deployment state,
+execution-context exceptions and the independently reproducible review boundary.
+Initial independent review accepted the atomic creation implementation and its
+automated evidence subject to Major R-001 below. Focused re-review passed: R-001 is resolved with no new blocking findings.
+The Owner accepted proportionate revalidation and authorized finalizing this
+Slice 03.2 commit and pushing to `develop` without deployment. The commit uses
+`[skip ci]` to suppress the push-triggered staging workflow. No version bump,
+DEVENV-001 correction or sync change is included. Slice 03.3 is separately
+authorized and stops at independent review without a commit.
+
+
+### R-001 — Major legacy plan-ticket recovery rollover — correction checkpoint
+
+The focused independent review identified a retained-edit loss window: legacy
+`plan` Recheck awaited `acceptSavedDraft()` after that helper retired the old
+checkpoint and before the retained raw edits were checkpointed under the existing
+Event binding. A refresh interruption or replacement failure could lose edits
+that had never reached the authoritative Store. Only this correction was
+subsequently authorized; the accepted atomic creation and other 03.2 behavior
+remain the baseline.
+
+`rolloverLegacyPlan()` now creates a separate existing-Event recovery record
+synchronously. It validates the observed Event identity, original persisted
+plan at Event revision 1 and the complete retained raw plan. The replacement
+contains that canonical baseline, exact observed aggregate/Event revisions,
+raw invalid input and resource placeholders, and no pending operation. The
+existing recovery Store confirms the full replacement by exact readback before
+any attempt to retire the old record. Creation failure, readback mismatch or
+uncertainty keeps the old pending session and durable checkpoint intact; any
+possibly written replacement remains available for explicit recovery selection.
+
+Once replacement confirmation succeeds, only the full exact old record
+(including context, savedAt, baseline, raw edits and ticket) may be retired.
+Cleanup failure or uncertainty cannot undo the replacement. Foreign/newer old
+records and unrelated or overlapping records are preserved. Rechecking an old
+ticket never adopts or overwrites a newer overlapping draft. After an explicit
+Save advances the Event, old tickets stay unresolved and older draft alternatives
+become conflicts rather than borrowing newer revisions. No automatic Event
+creation, update, merge or recovery sweep occurs during reconciliation.
+
+The Workspace releases its legacy pending guard only after the durable transfer,
+then refreshes the Library separately. Interrupted/failed refresh leaves a
+recoverable existing-Event draft; retrying refresh retains the partial-creation
+message and cannot mark the retained edits as Saved or repeat a Store mutation.
+The general confirmed-Save and direct-launch paths retain their accepted behavior.
+
+Focused service and native Workspace browser tests cover successful rollover,
+interruption before cleanup and during refresh, replacement write/readback
+faults, cleanup failure/uncertainty, exact old-record preservation, newer edits
+in an overlapping context, ID collision, invalid transfer arguments, restored
+old tickets after explicit update, and zero authoritative Store writes during
+reconciliation. Updated commands, results and the isolated R-001 delta are in
+[the review evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_2.md#r-001-correction-and-focused-re-review-evidence).
+Status: **accepted after focused independent re-review**. R-001 is resolved;
+no new blocking findings remain. Final verification: 60 focused Node tests,
+621 full Node tests, 18 Workspace browser checkpoints, 41-file PWA v87 package
+and inventory; proportionate revalidation accepted. Reviewed-file integrity was
+verified against all 19 evidence hashes before acceptance-only documentation
+updates. Source and tests remain byte-identical to the reviewed snapshots.
+Commit/push of 03.2 are authorized without deployment; `[skip ci]` prevents
+automatic staging. The production safeguard and complete compatible-reader
+rollback requirements remain open.

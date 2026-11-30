@@ -8,6 +8,7 @@ import {
 } from './editor-domain.mjs';
 import {
     insertTemplateInRecord,
+    createPlannedExecutionFromDraftInRecord,
     updatePlannedExecutionPlanInRecord,
     updateTemplateInRecord,
     validateEditorStoreRecord,
@@ -262,6 +263,22 @@ function validatePending(pending, record) {
     }
     if (record.editorKind === 'newExecution' && pending.kind === 'plan') {
         return { kind: pending.kind, ticket: validatePlanPending(pending.ticket, record) };
+    }
+    if (record.editorKind === 'newExecution' && pending.kind === 'executionCreate') {
+        const ticket = pending.ticket;
+        exactFields(ticket, ['draft', 'executionId', 'source', 'target']);
+        const draft = validateNewExecutionDraft(ticket.draft);
+        if (JSON.stringify(draft) !== JSON.stringify(saveSnapshotFromRecoveryDraft(record.draft))) fail('recoveryValidation');
+        const executionId = identity(ticket.executionId);
+        const source = validateEditorStoreRecord(ticket.source);
+        const target = validateEditorStoreRecord(ticket.target);
+        const { id, ...currentPlan } = draft.template;
+        const expected = createPlannedExecutionFromDraftInRecord(source, {
+            templateId: draft.sourceTemplateId, executionId,
+            expectedAggregateRevision: draft.expectedAggregateRevision, currentPlan,
+        });
+        if (JSON.stringify(expected) !== JSON.stringify(target)) fail('recoveryValidation');
+        return { kind: pending.kind, ticket: { draft, executionId, source, target } };
     }
     fail('recoveryValidation');
 }
