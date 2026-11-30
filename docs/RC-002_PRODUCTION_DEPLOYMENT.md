@@ -9,6 +9,27 @@
 Local workflow preparation only. Production remains NO-GO. No deployment or
 GitHub configuration has been performed by this increment.
 
+## Package 03 reserved recovery supplement (2026-11-30)
+
+The local accepted v88 candidate is unchanged; separate recovery artifact v89
+uses the same accepted implementation and a distinct cache generation. The
+[Package 03 recovery runbook](PACKAGE_03_RECOVERY_V89.md) gives exact archive and
+inventory hashes, server/deployment-state and origin/profile data backup
+prerequisites, coordinated transfer, fresh-document/cache/offline checks and
+stop conditions. Focused independent re-review accepted the exact reserved v89
+artifact and unchanged v88 candidate. The
+[rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md)
+records durable local preservation and conditional v88 staging authorization.
+At this pre-deployment checkpoint no transfer or private-backup inspection is
+claimed. The Owner explicitly confirms staging shutdown including iPhone and
+fulfilled current FTP backup prerequisites. Full profile backups are waived only
+for this v88 staging rollout because all staging browser data is disposable test
+data; no production/future-rollout safeguard or operational v89 recovery approval
+is waived. The v87 situational shutdown exception does not apply. Real iPhone acceptance, the legacy refresh observation,
+accepted aggregate CDP exception and mandatory production safeguard remain open.
+Production remains NO-GO. Earlier version/count passages below retain their
+historical RC-002 context; the current package contains 41 files.
+
 ## Separation and paths
 
 `deploy.yaml` now deploys staging at `https://et.rbsnet.at/` automatically on

@@ -61,7 +61,10 @@ focused re-review with R-001 resolved and was finalized/pushed on develop at
 `5fb202d40b28e779e55d5b0d55e61501c49393da` without deployment; see the
 [checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review).
 
-Slice 03.3 is implemented locally for review. The one sticky action bar keeps
+Slice 03.3 passed focused re-review of R-001/R-002 and was finalized/pushed
+without deployment at `127065061163c764bc3fabc7e6d7ecfe8a52e750` (`[skip ci]`).
+PWA v88 release preparation is uncommitted and stops before version push/staging;
+see the [release evidence](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md). The one sticky action bar keeps
 Save in the Editor and offers Save & Back, clean Back to Library and confirmed
 dirty discard. Library and host exits share the guard and exact recovery cleanup.
 Save & Back uses the same confirmed baseline/revision boundary, then awaits the

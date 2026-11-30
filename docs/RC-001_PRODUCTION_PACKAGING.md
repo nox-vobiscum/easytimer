@@ -16,6 +16,33 @@
 > 18-file inventory below remains historical RC-001 evidence, not the current
 > allowlist; `tools/release/package.mjs` is authoritative.
 
+> **Package 03 candidate (2026-11-30):** The current deterministic allowlist
+> contains 41 files. PWA v88 is prepared locally on accepted implementation
+> `127065061163c764bc3fabc7e6d7ecfe8a52e750`, without release commit or deployment.
+> Actual packaged v87→v88 cache replacement, true offline Store/draft recovery
+> and complete compatible-reader rollback/forward are verified; operational
+> rollback approval, iPhone and the mandatory production safeguard remain open.
+> Deployed v87 is not a complete `executionCreate` rollback reader. Earlier
+> inventory counts below are historical; the packager remains authoritative.
+> [Exact release evidence and exceptions](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md).
+
+> **Reserved recovery preparation (2026-11-30):** Independent v88 release
+> review passed, retaining the aggregate CDP exception. The accepted v88
+> application/tests/artifact are unchanged. Compatible recovery v89 is prepared
+> separately with `easytimer-shell-v89`; all 41 package files, exact cache bytes,
+> v87/v88/failed-install/interrupted-activation paths and offline browser restarts
+> verify locally. Focused independent re-review passed. See the
+> [identity, backup prerequisites and operational runbook](PACKAGE_03_RECOVERY_V89.md)
+> and [focused evidence](archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md).
+> The exact archive is durably preserved locally. Conditional v88 staging
+> authorization and integrity checks are recorded in the
+> [rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md).
+> At this pre-deployment checkpoint no transfer has occurred. The Owner confirms
+> staging shutdown including iPhone and fulfilled FTP prerequisites, and explicitly
+> waives full profile backups for this disposable-test-data v88 staging rollout
+> only. No private-backup inspection is claimed. Real-device acceptance,
+> operational v89 recovery approval and all production safeguards remain open.
+
 Based on `4b2de246712f855d21b3e986280be5efbe06457f`, on
 `feature/rc-001-production-hardening`. Local RC-001 owner acceptance is COMPLETE
 for PWA v54. This is not production authorization. Production remains NO-GO.

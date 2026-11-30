@@ -6,6 +6,37 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Package 03 reserved recovery v89 (accepted, reserved):** a
+  separately packaged compatible reader uses a distinct coordinated cache
+  generation; actual v87/v88 and failed/incomplete v88 install/activation paths,
+  fresh initialization and offline browser restarts verify exact cache and
+  persisted bytes. The accepted v88 candidate is unchanged; its independent
+  review passed with the aggregate CDP exception retained. See the
+  [artifact identity and recovery runbook](docs/PACKAGE_03_RECOVERY_V89.md) and
+  [focused evidence](docs/archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md).
+  Focused independent re-review accepted the exact v89 artifact and unchanged
+  v88 candidate. The recovery archive and accepted evidence are preserved outside
+  temporary storage. A coordinated v88 staging rollout is authorized subject to
+  fresh cohort and current backup confirmation; see the
+  [rollout checkpoint](docs/archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md).
+  The Owner now confirms shutdown including iPhone and fulfilled FTP backup
+  prerequisites; full profile backups are waived only for this v88 staging
+  rollout because all existing browser data is disposable test data. No production
+  safeguard, future rollout, v89 recovery authorization or real-device acceptance
+  is waived. Those retained gates remain open. No deployment has occurred at this
+  pre-deployment checkpoint.
+
+- **Package 03 / PWA v88 (local staging candidate, uncommitted):** coordinated
+  shell/cache references and matching tests; 41-file package and real packaged
+  v87→v88 update, true offline recovery, compatible-reader rollback and
+  roll-forward are verified. Deployed v87 is not a complete `executionCreate`
+  rollback reader. Staging authorization and the Owner's fresh shutdown/FTP
+  confirmations with bounded profile-backup waiver are recorded above; the old
+  situational exception does not apply. iPhone, mandatory production safeguard, operational
+  rollback approval and the legacy recovery refresh observation stay open.
+  Aggregate CDP handoff exceptions are retained in the
+  [release evidence](docs/archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md).
+
 - **EDITOR-001 / Package 03 Slice 03.3 (accepted, unreleased):**
   one sticky Editor action bar provides Save, Save & Back and explicit discard
   with DE/EN labels. Clean persisted drafts show disabled Save and a write-free
@@ -19,8 +50,9 @@ commit, staging and production deployment are distinct events.
   Workspace loading. Untouched new, dirty and clean persisted drafts have
   distinct DE/EN status with unchanged Save/confirmation semantics. Focused
   re-review passed: both findings are resolved, no new blocking findings remain.
-  Finalization and push to develop without deployment are authorized at PWA v87
-  using `[skip ci]`. Installed iPhone Safari and production gates remain open.
+  Finalized and pushed at PWA v87 on develop,
+  `127065061163c764bc3fabc7e6d7ecfe8a52e750`, using `[skip ci]`, without
+  deployment. Installed iPhone Safari and production gates remain open.
 
 - **EDITOR-001 / Package 03 Slice 03.2 (accepted, unreleased):**
   the first ordinary PLANNED Event Save now persists the final edited plan in

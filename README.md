@@ -29,7 +29,17 @@ This overview describes the development version. See the
   confirmations across reload. Slice 03.2 is accepted and committed on develop.
   Accepted Slice 03.3 adds a sticky Save / Save & Back / explicit
   discard bar and write-free Back to Library for clean drafts;
-  see the [checkpoint](docs/PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md).
+  see the [checkpoint](docs/PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md). Package 03
+  PWA v88 passed independent release review and remains local and unchanged.
+  The separate reserved compatible v89 artifact also passed focused independent
+  re-review and is durably preserved; see its
+  [operational runbook](docs/PACKAGE_03_RECOVERY_V89.md).
+  The Owner authorized a coordinated v88 staging rollout after fresh cohort and
+  backup confirmation; see the [rollout checkpoint](docs/archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md).
+  The Owner confirms shutdown including iPhone and fulfilled FTP prerequisites,
+  and waives profile backups only for this disposable-test-data staging rollout.
+  iPhone acceptance and production safeguards remain open. No deployment has
+  occurred at this pre-deployment checkpoint.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

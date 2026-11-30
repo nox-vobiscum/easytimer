@@ -10,11 +10,29 @@ Slice 03.1 implementation and all final automated verification gates.
 Slice 03.2 passed focused independent re-review on 2026-11-30: R-001 is
 resolved, no new blocking findings remain, and proportionate revalidation is
 accepted. The Owner authorized finalization, commit and push to `develop` without
-deployment, followed by Slice 03.3 implementation. Slice 03.3 must stop at
-independent review without its own commit, deployment or version bump.
+deployment, followed by Slice 03.3 implementation. Focused independent re-review
+accepted 03.3: R-001/R-002 resolved, no new blocking findings; proportionate
+revalidation accepted. The Owner authorized its commit/push without deployment
+and subsequent Package 03 PWA v88 staging release preparation.
 Slice 03.2 was finalized at `5fb202d40b28e779e55d5b0d55e61501c49393da`
 and pushed to `develop` with `[skip ci]`; no deployment occurred. Slice 03.3
-is implemented locally for independent review; device verification remains open.
+was finalized at `127065061163c764bc3fabc7e6d7ecfe8a52e750` and pushed using
+`[skip ci]`; committed source/tests match the accepted review hashes and no
+Actions run/deployment occurred. PWA v88 passed independent release review;
+its changes remain unstaged/uncommitted and its candidate bytes are unchanged.
+Focused independent release re-review accepted both the unchanged v88 candidate
+and exact reserved v89 recovery artifact; technical preparation is complete.
+The Owner authorized coordinated v88 staging rollout only after fresh operational
+prerequisites. Earlier slice/preparation stop instructions are historical and
+superseded by this authorization. The Owner now confirms all participating staging
+tabs/app windows are closed, including iPhone, and current FTP backup prerequisites
+are fulfilled. All existing staging browser data is disposable test data; full
+profile backups are explicitly waived for this v88 staging rollout only. The
+operational gate is satisfied on this basis; no production/future-rollout safeguard
+or real-device acceptance is waived. No v89 deployment is authorized.
+The [rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md)
+records integrity, durable artifact preservation and remaining gates.
+Device verification remains open.
 The application baseline is
 desktop Owner-accepted Staging
 v87 at `742584093a518d29abff146ad9ec5a23428d3393`. The documentation closure
@@ -438,3 +456,59 @@ legacy recovery refresh-interruption observation remains explicitly unresolved;
 final passing repetition is not evidence of a root-cause correction.
 Installed iPhone Safari, production safeguard and complete compatible-reader
 rollback requirements remain open.
+
+
+## Package 03 staging release candidate — v88/v89 accepted; operational rollout gates
+
+Slice 03.3 acceptance and integrity closure is committed/pushed at
+`127065061163c764bc3fabc7e6d7ecfe8a52e750`, PWA v87, without deployment.
+The v88 candidate changes only coordinated shell/cache asset references and
+matching test versions. All 41 packaged files/inventory verify, and the actual
+packaged v87→v88 transition, stopped-server offline recovery, compatible-reader
+rollback and roll-forward pass ten checkpoints with exact persisted bytes.
+The accepted implementation's 621 Node/47 browser evidence is reused; 10 affected
+Node, 7 v88 offline, 3 Runtime and 6 navigation checkpoints pass. Two aggregate
+v88 runs abort at the documented CDP document handoff after 23 passing
+checkpoints; no complete new v88 aggregate pass is claimed. This execution
+exception is explicitly retained and accepted by the Owner for staging. Independent
+release review passed. The Owner subsequently authorized a coordinated v88 staging
+rollout conditional on the operational gates below; no commit/push or deployment
+has occurred.
+
+The intermittent legacy recovery refresh-interruption observation remains open,
+with no Store/recovery-service correction or evidenced root-cause resolution.
+Deployed v87 preserves but rejects `executionCreate`; it is not a complete
+Package 03 rollback target. The separately prepared accepted-reader v87 artifact
+supports all Package 02 values, Package 03 draft/ticket kinds, strict Runtime and
+archive validation. Its actual cache rollback and cold offline recovery pass;
+the same-worker negative control retains the old deployed-v87 cache before v88
+activation. The prepared v87 rollback is therefore conditional on verified v88
+cache retirement; a generic partial-transfer rollback needs a distinct reviewed
+cache generation. The separately prepared reserved v89 now supplies this local
+artifact, accepted after focused independent re-review, with the exact Package 03 reader and
+coordinated `easytimer-shell-v89` generation. Actual deployed v87→v89, active
+v88→v89, missing/in-flight v88 precache failures and an interrupted actual v88
+activation pass 23 focused checkpoints in total, including fresh-document
+initialization, exact cache bytes and real offline browser-process restarts.
+Store and all draft/pending/foreign/newer bytes remain unchanged with zero
+reconciliation writes. The accepted v88 application/tests/artifact are unchanged.
+See the [reserved artifact identity and operational recovery runbook](PACKAGE_03_RECOVERY_V89.md)
+and [focused review evidence](archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md).
+Operational rollback approval and verified current server/data backups remain
+gated. Version labels alone
+do not identify reader compatibility or an open document's executing code.
+
+Before a staging-triggering push obtain fresh Owner approval and confirmation
+that participating old tabs/app windows are closed and pending/live operations
+resolved. **The prior v87 unavailable-iPhone exception is not carried forward.**
+Real iPhone/Safari v88 transition, keyboard and safe-area acceptance remain open.
+The mandatory production safeguard still requires separate analysis, implementation
+and review; production is NO-GO. No release-version commit/push or staging
+deployment has occurred at this pre-deployment checkpoint. The Owner's fresh
+shutdown/FTP confirmations and this rollout's disposable-test-data profile-backup
+waiver satisfy the operational gate; the rollout checkpoint records their limits.
+The exact v89 archive and accepted evidence are durably preserved outside temporary
+storage, as recorded in the rollout checkpoint. No automatic v89 deployment,
+production release or Package 04. Exact artifacts, hashes, commands, exceptions,
+rollback boundaries and independent reconstruction are in the
+[v88 release evidence](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md).

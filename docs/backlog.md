@@ -143,11 +143,45 @@ Independent review accepted the slice except for R-001/R-002. Their focused
 correction unmounts obsolete controls during delayed reads, retains initial
 presentation/generation guards and distinguishes untouched new, dirty and clean
 persisted DE/EN status. Focused re-review passed: both findings are resolved,
-no new blocking findings. Finalization/push at v87 uses `[skip ci]`.
+no new blocking findings. Finalized/pushed at v87 using `[skip ci]`,
+`127065061163c764bc3fabc7e6d7ecfe8a52e750`, without deployment.
 Installed iPhone Safari/actual keyboard and safe-area verification remains open.
-No deployment or Package 04; v88 release preparation is separately authorized
-and must stop before committing/pushing version changes or staging. Production safeguard and
-complete compatible-reader rollback retain their separate gates.
+No deployment has occurred. Later v88 staging authorization is conditional on
+fresh operational gates below. Package 04 and production remain unauthorized;
+production safeguard and operational compatible-reader recovery retain their gates.
+
+**Package 03 / v88 release preparation (independent review passed, local):** 41-file
+candidate is verified with actual packaged cache transition, true offline
+recovery and accepted compatible-reader rollback/roll-forward. Version changes
+are unstaged/uncommitted. The Owner subsequently authorized coordinated v88
+staging rollout. The Owner now confirms shutdown including iPhone and fulfilled
+FTP backup prerequisites; full profile backups are explicitly waived for this
+single disposable-test-data v88 staging rollout only. No production/future-rollout
+safeguard or real-device acceptance is waived; see the [rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md).
+Deployed v87 rejects `executionCreate` and is not a complete rollback target.
+The previous situational exception is not reused.
+Real iPhone, production safeguard and operational rollback requirements remain
+open. The intermittent legacy recovery refresh observation and aggregate CDP
+execution exceptions are retained. See the
+[release checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md).
+
+**Package 03 / reserved v89 recovery (focused re-review accepted, reserved):**
+The Owner accepted v88 release review and proportionate staging revalidation,
+retaining the aggregate CDP execution exception. A separate compatible v89
+artifact from accepted `1270650` now supplies the distinct cache generation
+needed before/after failed or incomplete v88 activation. Deployed v87, active
+v88, missing/in-flight install and actual interrupted-activation paths pass
+23 focused checkpoints with fresh online/offline browser restarts, exact cache
+bytes and unchanged Store/drafts. Accepted v88 source/tests/artifact remain
+unchanged. [Artifact identity, backup prerequisites and operational runbook](PACKAGE_03_RECOVERY_V89.md);
+[focused evidence](archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md).
+The exact archive and accepted evidence are durably preserved locally outside
+temporary storage. The current v88 staging gate is satisfied by the Owner's
+shutdown/FTP confirmations and bounded profile-backup waiver above. Operational v89 recovery
+approval, iPhone and production safeguard stay open;
+legacy refresh and aggregate CDP observations are retained. Production read-only
+HTML/worker verification confirms v67; the earlier release-report v68 label was
+erroneous. No functional change, recovery architecture or Package 04.
 
 **Priority:** High / Near-term — strategic product direction. **Status:** The
 coordinated public Schema-2 cutover is implemented on staging. Package 01's

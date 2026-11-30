@@ -31,14 +31,45 @@ exact revisions and two-write direct launch remain preserved. The Owner
 approved finalization, commit and push of 03.2 to `develop` without deployment
 (using `[skip ci]`), then implementation of 03.3. Slice 03.3 passed focused independent
 re-review; R-001/R-002 are resolved with no new blocking findings. Finalization,
-commit and push to develop without deployment are authorized using `[skip ci]`. The production safeguard and
+commit and push without deployment completed at
+`127065061163c764bc3fabc7e6d7ecfe8a52e750` using `[skip ci]`;
+reviewed-file/committed-blob integrity matched and no Actions run occurred. The production safeguard and
 complete compatible-reader rollback remain open.
 03.2 closure is committed and pushed at `5fb202d40b28e779e55d5b0d55e61501c49393da`,
 with no deployment. Slice 03.3 global actions and sticky presentation are now
 accepted after focused re-review of asynchronous retarget and untouched-new-status
 findings R-001/R-002. The Owner authorizes subsequent local Package 03 PWA v88
-release preparation, stopping before release-version commit/push and staging
-deployment. The previous v87 situational rollout exception is not carried forward.
+release preparation. The local 41-file v88 artifact and actual packaged
+transition/compatible-reader rollback are verified. Versions remain uncommitted
+and unstaged. Later conditional staging authorization below supersedes the earlier
+preparation-only stop boundary.
+The legacy refresh-interruption observation and two new aggregate CDP handoff
+execution exceptions remain explicit; accepted source verification is reused.
+See the [release candidate evidence](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md). The previous v87 situational rollout exception is not carried forward.
+Independent v88 release review has passed; proportionate staging revalidation
+is accepted with the aggregate CDP execution exception retained. The separate
+reserved v89 artifact is prepared locally from the same accepted implementation,
+with a distinct cache generation and actual v87/v88/failed-install/interrupted-
+activation, fresh-document and offline browser-restart evidence. It leaves the
+v88 application/tests/artifact unchanged. Focused independent release re-review
+accepted both artifacts; technical preparation is complete. The Owner authorized
+coordinated v88 staging rollout only after fresh operational prerequisites.
+175 accepted file hashes matched, all 41 live staging files still match deployed
+v87, remote refs are unchanged and no workflow is active/queued. The exact v89
+archive and accepted evidence are durably preserved outside temporary storage.
+The Owner now explicitly confirms all participating staging tabs/app windows are
+closed, including iPhone, and current FTP backup prerequisites are fulfilled.
+All existing staging browser data is disposable test data; full profile backups
+are explicitly waived for this one v88 staging rollout only. This does not waive
+real-device acceptance or any production/future-rollout safeguard. Proceed with
+the authorized v88 commit/push after the repeated preflight. No automatic v89
+deployment, production release, main merge or Package 04. See the
+[rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md),
+[recovery runbook](PACKAGE_03_RECOVERY_V89.md) and
+[focused evidence](archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md).
+The Owner confirmations and bounded profile-backup exception are recorded in the
+rollout checkpoint; no previous situational exception applies. Recheck
+remote/live/workflow state immediately before push.
 Installed iPhone Safari verification
 remains explicitly open. See the [03.3 evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
 See the [Package 03 checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review)
@@ -143,11 +174,16 @@ due to intentional changes in behavior, UI, formatting, timing, or interaction.
 
 ## Current project state and reconstruction
 
-The verified production and staging release is PWA v67 at commit
+Historical snapshot: the 2026-11-01 production and staging release was PWA v67 at commit
 `72b2d28435ebb6b6e77739c454add57a49eee0f7` (2026-11-01). Production is
 [easytimer.at](https://easytimer.at/); staging is
 [et.rbsnet.at](https://et.rbsnet.at/). Both deployments were verified after the
-UX-011 release. Treat this snapshot as orientation, then obtain live state:
+UX-011 release. Fresh read-only verification on 2026-11-30 confirms production
+HTML and worker still use **v67**, matching main `81d8630`; staging uses **v87**,
+matching deployed `7425840`. The v68 label in the earlier Package 03 release
+report was erroneous and is corrected by the
+[raw-response evidence](archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md#read-only-production-reference-correction).
+Treat historical snapshots as orientation, then obtain live state:
 
 ```powershell
 git status --short
@@ -398,7 +434,7 @@ node tests/artifact-offline-browser.mjs
 # Development-only synchronization regression
 node tools/app-sync/browser-check.mjs
 
-# Packaging safeguards and deterministic 36-file artifact
+# Packaging safeguards and current deterministic 41-file artifact
 node --test tests/packaging.test.mjs
 node tools/release/package.mjs
 

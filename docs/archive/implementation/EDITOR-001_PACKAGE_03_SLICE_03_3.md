@@ -269,3 +269,15 @@ open: no root-cause correction or resolution is evidenced by final passing runs.
 Actual installed iPhone, mandatory production safeguard and complete compatible
 reader rollback gates remain open. The v87 situational rollout exception is not
 reused for the next staging release.
+
+
+## Commit/push closure and subsequent release gate
+
+Finalized at `127065061163c764bc3fabc7e6d7ecfe8a52e750`, pushed normally to
+develop without deployment. All 18 committed blobs match closure hashes; source/
+tests match accepted review hashes. Checkout was clean at v87; `[skip ci]`
+suppressed staging, and remote SHA/absence of Actions run were verified.
+PWA v88 is now a separate uncommitted release candidate. The
+[release evidence](EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md) records artifact
+transition/compatibility/rollback, open legacy refresh observation and aggregate
+CDP execution exceptions. Device/production/operational rollback gates remain open.
