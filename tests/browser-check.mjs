@@ -298,8 +298,8 @@ try {
         await evaluate(`Array.from(document.querySelectorAll('#planner button')).find(button=>button.textContent==='Add phase').click()`);
         await evaluate(`(()=>{const title=document.querySelector('#planner [data-field="title"]');title.value='Offline phase';title.dispatchEvent(new Event('input',{bubbles:true}));const duration=document.querySelector('#planner [data-field="duration"]');duration.value='1';duration.dispatchEvent(new Event('input',{bubbles:true}));})()`);
         await evaluate(`document.querySelector('#planner form').requestSubmit()`);
-        for (let i=0;i<100&&!await evaluate(`document.querySelector('#planner').textContent.includes('Saved.')`);i++) await delay(20);
-        assert.match(await text('#planner'), /Saved\./, 'The offline fixture saves before leaving the Editor');
+        for (let i=0;i<100&&!await evaluate(`(document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved')`);i++) await delay(20);
+        assert.equal(await text('#planner [data-native-draft-status]'), 'Saved', 'The offline fixture saves before leaving the Editor');
         const offlineTemplateId = await evaluate(`JSON.parse(localStorage.getItem('easyTimerEditor.v1')).templates.find(item=>item.plan.name==='Offline workshop').id`);
         await click('.planner-back');
         await waitForBrowserState('Boolean(navigator.serviceWorker.controller)', 'The service worker did not take control before going offline');

@@ -40,6 +40,7 @@ const copy = {
         resourceUrlInvalid: 'Enter a valid HTTP or HTTPS URL.',
         removeResource: 'Remove link', openResource: 'Open link in a new tab', earlier: 'Move earlier',
         later: 'Move later', removePhase: 'Remove phase', save: 'Save', cancel: 'Cancel',
+        saveBack: 'Save & Back', libraryBack: 'Back to Library', discardBack: 'Discard changes & Back', unsaved: 'Unsaved changes', notSaved: 'Not yet saved', savedStatus: 'Saved',
         discardDraft: 'Discard this unsaved draft?',
         delete: 'Delete', deleteHeading: 'Delete Event Template?', deleteBody: 'This removes only the selected Event Template. Existing events remain independent.',
         keep: 'Keep Event Template', confirmDelete: 'Delete Event Template', recheck: 'Recheck without writing',
@@ -113,6 +114,7 @@ const copy = {
         resourceUrlInvalid: 'Eine gültige HTTP- oder HTTPS-URL eingeben.',
         removeResource: 'Link entfernen', openResource: 'Link in neuem Tab öffnen', earlier: 'Nach vorne',
         later: 'Nach hinten', removePhase: 'Phase entfernen', save: 'Speichern', cancel: 'Abbrechen',
+        saveBack: 'Speichern & zurück', libraryBack: 'Zur Übersicht', discardBack: 'Änderungen verwerfen & zurück', unsaved: 'Ungespeicherte Änderungen', notSaved: 'Noch nicht gespeichert', savedStatus: 'Gespeichert',
         discardDraft: 'Diesen ungespeicherten Entwurf verwerfen?',
         delete: 'Löschen', deleteHeading: 'Event-Template löschen?', deleteBody: 'Nur das gewählte Event-Template wird gelöscht. Bestehende Events bleiben unabhängig.',
         keep: 'Event-Template behalten', confirmDelete: 'Event-Template löschen', recheck: 'Ohne Schreiben erneut prüfen',
@@ -236,6 +238,10 @@ export function createNativeEditorWorkspace({
     let recoveryCandidates = []; let recoveryErrors = []; let recoveryLoadError = null;
     let recoveryDetailId = null; let recoveryNotice = null; let workspaceLoadFailed = false;
     let templateCompletion = null;
+    let saveDestination = null;
+    let libraryFocusTarget = null;
+    let draftLoading = false; let presentationBarrier = null;
+    let actionLayoutCleanup = null; let actionLayoutFrame = null;
     const t = () => copy[language];
     const library = () => ({ revision: workspace.revision, templates: workspace.templates });
     const currentPlan = (source = draft) => { const { id, ...plan } = source.template; return plan; };
@@ -245,6 +251,16 @@ export function createNativeEditorWorkspace({
     function syncSaveButton() {
         const button = root.querySelector('[data-native-save]');
         if (button) button.disabled = mutationBlocked() || !needsSave();
+        const secondary = root.querySelector('[data-native-save-back]');
+        if (secondary) {
+            secondary.textContent = needsSave() ? t().saveBack : t().libraryBack;
+            secondary.classList.toggle('primary', !needsSave());
+            secondary.disabled = mutationBlocked();
+        }
+        const discard = root.querySelector('[data-native-discard]');
+        if (discard) { discard.hidden = !needsSave(); discard.disabled = mutationBlocked(); }
+        const status = root.querySelector('[data-native-draft-status]');
+        if (status) status.textContent = dirty() ? t().unsaved : needsSave() ? t().notSaved : t().savedStatus;
     }
     const setFeedback = (code, error = true) => { feedbackCode = code; feedbackError = error; };
     const feedbackText = () => feedbackCode ? (t()[feedbackCode] || t().unexpected) : '';
@@ -319,6 +335,7 @@ export function createNativeEditorWorkspace({
         destroyPhaseDragging();
         templateRecovery?.deactivate(); eventRecovery?.deactivate(); recoveryWarning = false;
         draft = null; editorKind = null; baseline = null; resourceErrors = new Map();
+        saveDestination = null; libraryFocusTarget = null;
         if (clearPending) pending = null;
         if (clearCompletion) templateCompletion = null;
     }
@@ -348,6 +365,7 @@ export function createNativeEditorWorkspace({
             } else {
                 render();
                 if (presentation && draft) restoreSavePresentation(presentation);
+                else if (libraryFocusTarget) { focusLibraryRecord(libraryFocusTarget); libraryFocusTarget = null; }
             }
         }
         return true;
@@ -356,8 +374,15 @@ export function createNativeEditorWorkspace({
     function deactivate() {
         destroyPhaseDragging();
         active = false; openGeneration += 1; fileReadId += 1; window.removeEventListener('beforeunload', beforeUnload);
+        window.removeEventListener('resize', scheduleActionLayout);
+        window.visualViewport?.removeEventListener('resize', scheduleActionLayout);
+        window.visualViewport?.removeEventListener('scroll', scheduleActionLayout);
+        root.removeEventListener('focusin', scheduleActionLayout);
+        actionLayoutCleanup?.(); actionLayoutCleanup = null;
+        if (actionLayoutFrame !== null) cancelAnimationFrame(actionLayoutFrame);
+        actionLayoutFrame = null;
         clearEditor(); workspace = null; importCandidate = null; deleteTarget = null; lifecycleRequest = null;
-        archiveId = null; editTarget = null;
+        archiveId = null; editTarget = null; draftLoading = false; presentationBarrier = null;
         root.replaceChildren(); root.classList.remove('planner', 'native-editor-workspace'); delete root.dataset.nativeEditorWorkspace;
     }
     function discardDraftChanges() {
@@ -369,12 +394,35 @@ export function createNativeEditorWorkspace({
         recoveryWarning = true; recoveryNotice = 'recoveryDiscardFailed'; render(); return false;
     }
     function close() {
+        if (!canLeaveDraft()) return false;
+        deactivate();
+        return true;
+    }
+    function canLeaveDraft() {
         if (mutationBlocked()) {
             render(); root.querySelector('[data-native-recheck], [data-template-save-retry]')?.focus({ preventScroll: true }); return false;
         }
-        if (!discardDraftChanges()) return false;
-        deactivate();
-        return true;
+        return discardDraftChanges();
+    }
+    function draftRecordTarget() {
+        return draft ? { kind: editorKind === 'template' ? 'template' : 'execution', id: draft.template.id } : null;
+    }
+    function showLibrary(target, message = null) {
+        clearEditor(); setFeedback(message, false); render();
+        if (mutationBusy) libraryFocusTarget = target;
+        focusLibraryRecord(target);
+    }
+    function focusLibraryRecord(target) {
+        const row = target && [...root.querySelectorAll('[data-native-record-id]')]
+            .find(item => item.dataset.nativeRecordId === target.id && item.dataset.nativeRecordKind === target.kind);
+        const title = row?.querySelector('h3');
+        if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); title.scrollIntoView({ block: 'nearest' }); }
+        else focusHeading();
+    }
+    function backToLibrary() {
+        const target = draftRecordTarget(); const changed = dirty();
+        if (!canLeaveDraft()) return false;
+        showLibrary(target, changed ? 'cancelled' : null); return true;
     }
     async function finishWrite(message) {
         if (!await loadWorkspace()) { render(); return; }
@@ -383,7 +431,7 @@ export function createNativeEditorWorkspace({
     function beginDraft(next, kind) {
         templateRecovery?.deactivate(); eventRecovery?.deactivate(); recoveryWarning = false;
         draft = structuredClone(next); editorKind = kind; baseline = JSON.stringify(draft);
-        pending = null; setFeedback(null, false);
+        pending = null; saveDestination = null; setFeedback(null, false);
         if (currentRecovery()) {
             try {
                 const result = currentRecovery().begin(draft, kind);
@@ -408,20 +456,20 @@ export function createNativeEditorWorkspace({
             recoveryId: record.recoveryId,
         });
     }
-    async function loadVisibleWorkspace(afterPresentation = null) {
+    async function loadVisibleWorkspace(afterPresentation = presentationBarrier) {
         const generation = openGeneration;
         if (afterPresentation) await afterPresentation;
-        if (!active || generation !== openGeneration) return;
+        if (!active || generation !== openGeneration) return false;
         const loaded = await loadWorkspace({ navigation: true });
-        if (!active || generation !== openGeneration) return;
+        if (!active || generation !== openGeneration) return false;
         if (loaded && editTarget) {
             const { kind, id } = editTarget;
             editTarget = null;
             if (kind === 'template') beginTemplate(id);
             else if (kind === 'planned') beginPlannedDraft(plannedExecutionService.prepareDraft(workspace, id));
-            if (draft) return;
+            if (draft) return true;
         }
-        render(); focusHeading();
+        render(); focusHeading(); return true;
     }
     function retryWorkspaceLoad() {
         workspaceLoadFailed = false; setFeedback(null, false); render();
@@ -448,6 +496,7 @@ export function createNativeEditorWorkspace({
                 refreshRecoveryCandidates(); return;
             }
             draft = structuredClone(result.record.draft); editorKind = result.record.editorKind;
+            saveDestination = null;
             baseline = JSON.stringify(result.record.baseline); pending = result.record.pending
                 ? structuredClone(result.record.pending) : null;
             recoveryWarning = false; recoveryNotice = null; recoveryDetailId = null; setFeedback(pending ? 'uncertain' : null, Boolean(pending));
@@ -466,11 +515,18 @@ export function createNativeEditorWorkspace({
         root.querySelector('[data-recovery-heading]')?.focus({ preventScroll: true });
     }
     async function beginExecution(executionId) {
-        if (mutationBlocked()) return;
-        const generation = openGeneration;
-        const result = await plannedExecutionService.loadDraft(executionId);
-        if (!active || generation !== openGeneration || mutationBlocked()) return;
+        if (mutationBlocked()) return false;
+        const generation = ++openGeneration;
+        clearEditor(); draftLoading = true; setFeedback(null, false);
+        render(); focusHeading();
+        let result;
+        try { result = await plannedExecutionService.loadDraft(executionId); }
+        catch { result = { status: 'error' }; }
+        // A cancelled or superseded read must not alter presentation, recovery or focus.
+        if (!active || generation !== openGeneration || mutationBlocked()) return false;
+        draftLoading = false;
         beginPlannedDraft(result);
+        return true;
     }
     function beginPlannedDraft(result) {
         if (result.status === 'success') beginDraft(result.draft, 'execution');
@@ -555,6 +611,7 @@ export function createNativeEditorWorkspace({
         const message = typeof templateCompletion === 'string' ? templateCompletion : 'saved';
         templateCompletion = null;
         setFeedback(message, false);
+        if (message === 'saved' && saveDestination === 'library') showLibrary(draftRecordTarget());
     }
     async function acceptSavedDraft(next) {
         const recovery = currentRecovery();
@@ -623,10 +680,11 @@ export function createNativeEditorWorkspace({
             + ` [data-resource-index="${issues[0].index}"] [data-resource-field="${issues[0].field}"]`);
         field?.focus({ preventScroll: true }); field?.scrollIntoView({ block: 'center', inline: 'nearest' });
     }
-    function save() {
+    function save(destination = null) {
         if (mutationBlocked() || !needsSave()) return Promise.resolve(false);
         const prepared = resourceSaveSnapshot();
         if (prepared.issues.length) { showResourceValidation(prepared.issues); return Promise.resolve(false); }
+        saveDestination = destination;
         resourceErrors = new Map();
         return runMutation(async () => {
             if (editorKind === 'template') await saveTemplate(prepared.snapshot);
@@ -699,6 +757,7 @@ export function createNativeEditorWorkspace({
                 await finishWrite(pendingKind === 'delete' ? 'deleted' : pendingKind === 'import' ? 'imported' : 'saved'); return;
             }
             if (result.status === 'absent') {
+                saveDestination = null;
                 if (pendingKind === 'templateSave') {
                     const recovery = templateRecovery.resolveAbsent();
                     if (recovery.status !== 'success') {
@@ -840,8 +899,9 @@ export function createNativeEditorWorkspace({
         });
     }
 
-    function renderFeedback(container) {
-        const line = el('p', feedbackText(), 'planner-feedback'); line.dataset.error = String(feedbackError);
+    function renderFeedback(container, { editorActions = false } = {}) {
+        const line = el('p', editorActions && feedbackCode === 'saved' ? '' : feedbackText(), 'planner-feedback'); line.dataset.error = String(feedbackError);
+        line.hidden = editorActions && (!feedbackCode || feedbackCode === 'saved');
         line.setAttribute('role', 'status'); line.setAttribute('aria-live', 'polite'); container.append(line);
         if (recoveryNotice) {
             const notice = el('p', t()[recoveryNotice], 'planner-feedback'); notice.dataset.error = 'true';
@@ -872,6 +932,7 @@ export function createNativeEditorWorkspace({
     }
     function templateRow(template) {
         const row = el('li'); const info = el('div');
+        row.dataset.nativeRecordId = template.id; row.dataset.nativeRecordKind = 'template';
         info.append(el('h3', template.plan.name), el('p', entityMeta(template)));
         const actions = el('div', undefined, 'planner-actions rundown-actions');
         const reason = startEligibilityReason(template.plan);
@@ -888,6 +949,7 @@ export function createNativeEditorWorkspace({
     }
     function executionRow(entry) {
         const execution = entry.execution; const row = el('li'); const info = el('div');
+        row.dataset.nativeRecordId = execution.id; row.dataset.nativeRecordKind = 'execution';
         info.append(el('h3', execution.currentPlan.name), el('p', entityMeta(execution)));
         info.append(el('p', execution.source?.kind === 'template'
             ? `${t().source}: ${execution.source.id}` : t().noSource));
@@ -1036,6 +1098,29 @@ export function createNativeEditorWorkspace({
         }
         window.scrollTo(...scroll);
     }
+    function scheduleActionLayout() {
+        if (!active || actionLayoutFrame !== null) return;
+        actionLayoutFrame = requestAnimationFrame(() => { actionLayoutFrame = null; updateActionLayout(); });
+    }
+    function updateActionLayout() {
+        const bar = root.querySelector('.native-workspace-save-actions');
+        if (!active || !bar) return;
+        const viewport = window.visualViewport;
+        const height = viewport?.height ?? window.innerHeight;
+        const top = viewport?.offsetTop ?? 0;
+        root.style.setProperty('--native-visible-height', `${height}px`);
+        root.style.setProperty('--native-keyboard-inset', `${Math.max(0, window.innerHeight - height - top)}px`);
+        root.style.setProperty('--native-actions-height', `${bar.getBoundingClientRect().height}px`);
+        const field = document.activeElement;
+        if (!root.contains(field) || bar.contains(field) || !field.matches('input, textarea, select')) return;
+        const rect = field.getBoundingClientRect();
+        const barTop = bar.getBoundingClientRect().top;
+        const availableBottom = barTop - 8 >= top + rect.height ? Math.min(top + height, barTop - 8) : top + height;
+        if (rect.top < top || rect.bottom > availableBottom) window.scrollBy({
+            top: rect.top + rect.height / 2 - (top + availableBottom) / 2,
+            left: 0, behavior: 'auto',
+        });
+    }
     function destroyPhaseDragging() {
         phaseDragToken += 1;
         phaseDragCleanup?.(); phaseDragCleanup = null;
@@ -1049,16 +1134,7 @@ export function createNativeEditorWorkspace({
         if (!field) return;
         const reveal = () => {
             if (!active || !field.isConnected || document.activeElement !== field) return;
-            const viewport = window.visualViewport;
-            const top = viewport?.offsetTop ?? 0;
-            const bottom = top + (viewport?.height ?? window.innerHeight);
-            const bounds = field.getBoundingClientRect();
-            if (bounds.top >= top && bounds.bottom <= bottom) return;
-            window.scrollBy({
-                top: bounds.top + bounds.height / 2 - (top + bottom) / 2,
-                left: 0,
-                behavior: 'auto',
-            });
+            updateActionLayout();
         };
         const viewport = window.visualViewport;
         if (viewport?.addEventListener) {
@@ -1203,14 +1279,14 @@ export function createNativeEditorWorkspace({
     function renderEditor() {
         destroyPhaseDragging();
         const section = el('section'); heading(section);
-        const form = el('form'); form.addEventListener('submit', event => { event.preventDefault(); save(); });
+        const form = el('form', undefined, 'native-workspace-editor');
+        form.addEventListener('submit', event => { event.preventDefault(); save(); });
         const title = editorKind === 'template' ? (draft.mode === 'create' ? t().newTemplate : t().templateEditor)
             : editorKind === 'newExecution' ? t().newExecution : t().executionEditor;
         form.append(el('h2', title), el('p', editorKind === 'template' ? t().templateEntity : t().executionEntity, 'planner-hint'));
         const recovery = el('p', recoveryWarning ? t().recoveryWarning : '', 'planner-feedback');
         recovery.dataset.templateRecoveryWarning = ''; recovery.dataset.error = 'true'; recovery.setAttribute('role', 'alert');
-        recovery.hidden = !recoveryWarning; form.append(recovery);
-        renderFeedback(form);
+        recovery.hidden = !recoveryWarning;
         const metadata = el('div', undefined, 'planner-metadata');
         const name = el('input'); name.type = 'text'; name.required = true; name.maxLength = 120; name.value = draft.template.name; name.dataset.field = 'name';
         name.addEventListener('input', () => editTemplate({ name: name.value })); metadata.append(controlLabel(t().name, name));
@@ -1245,14 +1321,22 @@ export function createNativeEditorWorkspace({
         missing.setAttribute('role', 'status');
         form.append(total, missing);
         const actions = el('div', undefined, 'planner-actions native-workspace-save-actions');
+        actions.setAttribute('role', 'group'); actions.setAttribute('aria-label', title);
+        const status = el('p', undefined, 'native-draft-status'); status.dataset.nativeDraftStatus = '';
+        status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+        actions.append(status, recovery); renderFeedback(actions, { editorActions: true });
         const saveButton = el('button', t().save, 'primary'); saveButton.type = 'submit';
         saveButton.dataset.nativeSave = ''; saveButton.disabled = mutationBlocked() || !needsSave();
-        actions.append(saveButton, button(t().cancel, () => {
+        const saveBack = button(t().saveBack, () => {
             if (mutationBlocked()) return;
-            if (!discardDraftChanges()) return;
-            clearEditor(); setFeedback('cancelled', false); render(); focusHeading();
-        }));
-        form.append(actions); section.append(form); root.replaceChildren(section); updateDurationSummary(); renderDeleteDialog();
+            if (!needsSave()) backToLibrary();
+            else if (form.reportValidity()) save('library');
+        }); saveBack.dataset.nativeSaveBack = '';
+        const discard = button(t().discardBack, backToLibrary); discard.dataset.nativeDiscard = '';
+        actions.append(saveButton, saveBack, discard);
+        form.append(actions); section.append(form); root.replaceChildren(section); updateDurationSummary(); syncSaveButton(); renderDeleteDialog();
+        const observer = new ResizeObserver(scheduleActionLayout); observer.observe(actions);
+        actionLayoutCleanup = () => observer.disconnect(); scheduleActionLayout();
         if (!mutationBlocked()) {
             const token = ++phaseDragToken;
             import('./editor-phase-drag.mjs').then(({ createNativePhaseDragging }) => {
@@ -1280,10 +1364,11 @@ export function createNativeEditorWorkspace({
     }
     function render() {
         if (!active) return;
+        actionLayoutCleanup?.(); actionLayoutCleanup = null;
         cancelPhaseTitleReveal();
         root.className = 'planner native-editor-workspace'; root.dataset.nativeEditorWorkspace = '';
-        if (!workspace) {
-            if (workspaceLoadFailed) renderWorkspaceLoadError();
+        if (!workspace || draftLoading) {
+            if (workspaceLoadFailed && !draftLoading) renderWorkspaceLoadError();
             else {
                 const loading = el('p', t().loading);
                 loading.tabIndex = -1; loading.dataset.workspaceLoading = '';
@@ -1303,14 +1388,37 @@ export function createNativeEditorWorkspace({
     return Object.freeze({
         async open(options = {}, afterPresentation = null) {
             const requestedArchive = options?.archiveId ?? null;
-            if (active) { if (requestedArchive) { archiveId = requestedArchive; render(); } focusHeading(); return; }
+            if (active) {
+                if (requestedArchive || options?.edit) {
+                    if (!canLeaveDraft()) return false;
+                    const generation = ++openGeneration;
+                    clearEditor(); draftLoading = false; archiveId = requestedArchive;
+                    editTarget = options?.edit ?? null;
+                    if (afterPresentation) presentationBarrier = Promise.all([presentationBarrier, afterPresentation]);
+                    if (!workspace) {
+                        workspaceLoadFailed = false; setFeedback(null, false); render(); focusHeading();
+                        return loadVisibleWorkspace();
+                    }
+                    editTarget = null;
+                    if (options?.edit?.kind === 'template') beginTemplate(options.edit.id);
+                    else if (options?.edit?.kind === 'planned') return beginExecution(options.edit.id);
+                    else render();
+                    if (!active || generation !== openGeneration) return false;
+                }
+                focusHeading(); return true;
+            }
             active = true; archiveId = requestedArchive; editTarget = options?.edit ?? null; workspaceLoadFailed = false;
+            presentationBarrier = afterPresentation;
             window.addEventListener('beforeunload', beforeUnload); render();
+            window.addEventListener('resize', scheduleActionLayout);
+            window.visualViewport?.addEventListener('resize', scheduleActionLayout);
+            window.visualViewport?.addEventListener('scroll', scheduleActionLayout);
+            root.addEventListener('focusin', scheduleActionLayout);
             focusHeading();
-            await loadVisibleWorkspace(afterPresentation);
+            return loadVisibleWorkspace();
         },
         close,
-        canChangeAccount: () => !draft && !importCandidate && !mutationBlocked(),
+        canChangeAccount: () => !draft && !draftLoading && (!active || workspace !== null) && !importCandidate && !mutationBlocked(),
         setLanguage(next) {
             if (!copy[next]) fail('invalidLanguage');
             if (language === next) return;

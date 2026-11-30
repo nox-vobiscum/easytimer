@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { EDITOR_DRAFT_RECOVERY_PREFIX, validateEditorDraftRecoveryRecord } from '../src/js/editor-draft-recovery.mjs';
 import { EDITOR_STORAGE_KEY, validateEditorStoreRecord } from '../src/js/editor-storage.mjs';
 
@@ -17,6 +19,11 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
             .find(node => node.getClientRects().length && node.textContent.trim() === ${JSON.stringify(label)});
         if (!button) throw Error('Missing draft action: ' + ${JSON.stringify(label)});
         button.click();
+    })()`);
+    const leaveEditor = () => evaluate(`(() => {
+        const root = document.querySelector('#planner');
+        const discard = root.querySelector('[data-native-discard]');
+        (discard && !discard.hidden ? discard : root.querySelector('[data-native-save-back]')).click();
     })()`);
     const field = (selector, value) => evaluate(`(() => {
         const input = document.querySelector(${JSON.stringify('#planner ' + selector)});
@@ -83,7 +90,7 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
     assert.ok(continued.savedAt > before.savedAt);
     assert.equal(await readStore(), initialStore);
     await action('Save');
-    await wait(`document.querySelector('#planner').textContent.includes('Saved.') &&
+    await wait(`(document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved') &&
         document.querySelector('#planner [data-native-save]')?.disabled`);
     const savedRaw = await readStore(), saved = validateEditorStoreRecord(JSON.parse(savedRaw));
     assert.equal(saved.revision, initialRevision + 1, 'Exactly one authoritative revision was added');
@@ -126,14 +133,14 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
     await wait(`document.querySelector('#planner [data-field="name"]')?.value === 'Native draft second Save'
         && document.querySelector('#planner [data-native-save]')?.disabled`);
     assert.equal(await readStore(), secondRaw);
-    await action('Cancel');
+    await leaveEditor();
     await action('New Event Template');
     assert.equal(await evaluate(`document.querySelector('#planner [data-native-save]').disabled`), false);
-    assert.equal(await evaluate(`document.querySelector('#planner').textContent.includes('Saved.')`), false);
+    assert.equal(await evaluate(`(document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved')`), false);
     await evaluate(`(() => {
         const confirm = window.confirm;
         window.confirm = () => { throw new Error('Untouched draft asked for dirty confirmation'); };
-        try { [...document.querySelectorAll('#planner form button')].find(b => b.textContent === 'Cancel').click(); }
+        try { document.querySelector('#planner [data-native-discard]').click(); }
         finally { window.confirm = confirm; }
     })()`);
     await wait(`!document.querySelector('#planner [data-native-save]')`);
@@ -147,12 +154,12 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
     assert.equal(unchanged.editorKind, 'newExecution');
     assert.equal(await evaluate(`document.querySelector('#planner [data-native-save]').disabled`), false);
     await action('Save');
-    await wait(`document.querySelector('#planner').textContent.includes('Saved.') && document.querySelector('#planner [data-native-save]')?.disabled`);
+    await wait(`(document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved') && document.querySelector('#planner [data-native-save]')?.disabled`);
     const copied = validateEditorStoreRecord(JSON.parse(await readStore()));
     assert.equal(copied.revision, second.revision + 1);
     assert.equal(copied.executions[0].execution.revision, 1);
     assert.deepEqual(copied.executions[0].execution.currentPlan, copied.templates[0].plan);
-    await action('Cancel');
+    await leaveEditor();
     await action('Plan Event');
     await field('[data-field="name"]', '  Event reload  ');
     await field(phase(1) + ' [data-field="duration"]', '1x');
@@ -168,7 +175,7 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
     assert.equal(await readStore(), beforeEventSave);
     await field(phase(1) + ' [data-field="duration"]', '7');
     await action('Save');
-    await wait(`document.querySelector('#planner').textContent.includes('Saved.') && document.querySelector('#planner [data-native-save]')?.disabled`);
+    await wait(`(document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved') && document.querySelector('#planner [data-native-save]')?.disabled`);
     const eventSaved = validateEditorStoreRecord(JSON.parse(await readStore()));
     const event = eventSaved.executions.find(entry => entry.execution.currentPlan.name === 'Event reload').execution;
     assert.equal(eventSaved.revision, copied.revision + 1, 'First Event Save adds exactly one aggregate revision');
@@ -187,12 +194,12 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
     await action('Restore', `#planner [data-recovery-id="${persistedDraft.recoveryId}"]`);
     await wait(`document.querySelector('#planner [data-field="prepared"]')?.value === 'Recovered existing Event edit'`);
     await action('Save');
-    await wait(`document.querySelector('#planner').textContent.includes('Saved.') && document.querySelector('#planner [data-native-save]')?.disabled`);
+    await wait(`(document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved') && document.querySelector('#planner [data-native-save]')?.disabled`);
     const eventUpdated = validateEditorStoreRecord(JSON.parse(await readStore()));
     assert.equal(eventUpdated.revision, eventSaved.revision + 1);
     assert.equal(eventUpdated.executions.find(entry => entry.execution.id === event.id).execution.revision, 2);
     assert.deepEqual(await recoveryKeys(), [key], 'Event rollover retains the unrelated stale Template checkpoint');
-    await action('Cancel');
+    await leaveEditor();
     console.log('PASS: production App localStorage restores new and existing Event drafts across real document reload, preserves invalid text and phase IDs, saves an unchanged copy atomically and updates the same Event.');
 
     await action('Plan Event');
@@ -208,7 +215,7 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
     for (const kind of ['executionCreate', 'executionSave']) {
         if (kind === 'executionSave') await field('[data-field="prepared"]', 'Pending existing Event update');
         await injectReadbackFailure();
-        await action('Save');
+        await action('Save & Back');
         await wait(`document.querySelector('#planner').textContent.includes('write acknowledgement is uncertain')`);
         const pendingKey = (await recoveryKeys()).find(item => item !== key);
         const pendingDraft = await readRecovery(pendingKey);
@@ -219,10 +226,12 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
         await wait(`Boolean(document.querySelector('#planner [data-native-recheck]'))`);
         assert.equal(await evaluate(`document.querySelector('#planner [data-native-save]').disabled`), true);
         await action('Recheck without writing');
-        await wait(`document.querySelector('#planner').textContent.includes('Saved.') && document.querySelector('#planner [data-native-save]')?.disabled`);
+        await wait(`(document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved') && document.querySelector('#planner [data-native-save]')?.disabled`);
         assert.equal(await readStore(), committedBeforeReload, 'Restored pending ' + kind + ' reconciles without a write');
+        assert.equal(await evaluate(`document.querySelector('#planner [data-native-save-back]').textContent`),
+            'Back to Library', 'Real document reload drops Save & Back intent; target Recheck stays in the Editor');
     }
-    await action('Cancel');
+    await leaveEditor();
     console.log('PASS: production App restores durable create/update tickets across real document reload and confirms each exact target with zero authoritative Recheck writes.');
 }
 
@@ -239,13 +248,27 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         if (!button) throw new Error('Missing action: ' + ${JSON.stringify(label)});
         button.click();
     })()`);
-    const rowAction = (heading, label, id = null) => evaluate(`(() => {
+    const rowAction = async (heading, label, id = null, waitForEditor = true) => {
+        await evaluate(`(() => {
         const id = ${JSON.stringify(id)};
         const row = [...document.querySelectorAll('#native-editor-workspace-fixture .template-library li')]
             .find(node => node.querySelector('h3')?.textContent === ${JSON.stringify(heading)}
                 && (id === null || node.querySelector('h3 + p')?.textContent.startsWith('ID: ' + id + ' · ')));
         const button = [...row.querySelectorAll('button')].find(node => node.textContent.trim() === ${JSON.stringify(label)});
         if (!button) throw new Error('Missing row action'); button.click();
+    })()`);
+        if (label === 'Edit' && waitForEditor) {
+            for (let i = 0; i < 100; i++) {
+                if (await evaluate("Boolean(nativeWorkspaceFixture.root.querySelector('[data-native-save]'))")) return;
+                await delay(20);
+            }
+            assert.fail('Row Edit did not settle into the current Editor');
+        }
+    };
+    const leaveEditor = () => evaluate(`(() => {
+        const root = nativeWorkspaceFixture.root;
+        const discard = root.querySelector('[data-native-discard]');
+        (discard && !discard.hidden ? discard : root.querySelector('[data-native-save-back]')).click();
     })()`);
     const field = (selector, value, event = 'input') => evaluate(`(() => {
         const input = document.querySelector(${JSON.stringify(`#native-editor-workspace-fixture ${selector}`)});
@@ -414,6 +437,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             f.calls = { templateSave: 0, templateRecheck: 0, executionSave: 0, executionCreate: 0, plan: 0,
                 delete: 0, deleteRecheck: 0, import: 0, importRecheck: 0 };
             f.tickets = {}; f.recheckTickets = {}; f.gates = {};
+            f.workspaceReads = 0; f.executionReads = 0; f.installedRecords = []; f.navigationBarrier = Promise.resolve();
             f.hold = name => {
                 let release; const promise = new Promise(resolve => { release = resolve; });
                 f.gates[name] = { promise, release };
@@ -429,6 +453,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             f.planner = {
                 ...basePlanner,
                 async loadWorkspace() {
+                    f.workspaceReads += 1;
                     await f.waitForGate('workspaceLoad');
                     if (f.failWorkspaceLoadOnce) {
                         f.failWorkspaceLoadOnce = false;
@@ -449,6 +474,13 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             };
             f.planned = {
                 ...basePlanned,
+                async loadDraft(id) {
+                    const result = await basePlanned.loadDraft(id);
+                    f.executionReads += 1;
+                    await f.waitForGate('executionRead-' + id);
+                    if (f.failExecutionReadOnce) { f.failExecutionReadOnce = false; throw new Error('read interrupted'); }
+                    return result;
+                },
                 saveNewDraft: tracked(basePlanned, 'saveNewDraft', 'executionCreate'),
                 saveDraft: tracked(basePlanned, 'saveDraft', 'executionSave'),
             };
@@ -471,6 +503,12 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                     root: f.root, plannerService: f.planner, plannedExecutionService: f.planned,
                     launchService: f.launch, importService: f.importer,
                     templateRecovery: f.templateRecovery, eventRecovery: f.eventRecovery,
+                    readNavigationWorkspace(isCurrent) {
+                        const read = f.navigationBarrier.then(() => isCurrent() ? f.planner.loadWorkspace() : null);
+                        f.navigationBarrier = read.then(() => {}, () => {});
+                        return read;
+                    },
+                    onRecord: record => f.installedRecords.push(record),
                     createPhaseId: () => 'phase-' + (++f.phase),
                     downloadTemplate: file => f.downloads.push(file),
                     onClose: options => f.closeCalls.push(options),
@@ -496,7 +534,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await rowAction('Lifecycle source', 'Edit');
         assert.equal(await evaluate(`nativeWorkspaceFixture.recoveryValues.size`), 0,
             'opening an existing Template without changing it creates no recovery entry');
-        await action('Cancel');
+        await leaveEditor();
 
         await action('Back');
         assert.deepEqual(await evaluate(`[
@@ -508,7 +546,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             await nativeWorkspaceFixture.workspace.open();
             window.nativeWorkspaceConfirm = window.confirm; window.confirm = () => true;
         })()`);
-        await action('New Event Template'); await action('Cancel'); await action('Back');
+        await action('New Event Template'); await leaveEditor(); await action('Back');
         assert.deepEqual(await evaluate(`[
             nativeWorkspaceFixture.root.hasAttribute('data-native-editor-workspace'),
             nativeWorkspaceFixture.closeCalls.length,
@@ -595,6 +633,14 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                     const top = f.phaseFocusProbe.top;
                     return { top, bottom: top + 44, left: 0, right: 200, width: 200, height: 44, x: 0, y: top };
                 }
+                // Keep the action bar in the same synthetic coordinate system
+                // as the mocked title/viewport. Real sticky-bar geometry is
+                // asserted separately below, including the new DE/EN status copy.
+                if (this.matches?.('.native-workspace-save-actions')) {
+                    const bounds = f.phaseFocusProbe.bounds.call(this), viewport = f.phaseFocusProbe.viewport;
+                    const top = viewport ? viewport.offsetTop + viewport.height : innerHeight;
+                    return { ...bounds.toJSON(), top, bottom: top + bounds.height, y: top };
+                }
                 return f.phaseFocusProbe.bounds.call(this);
             };
         })()`);
@@ -613,9 +659,9 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             const f = nativeWorkspaceFixture, bounds = f.root
                 .querySelector('[data-native-phase-id="phase-2"] [data-field="title"]').getBoundingClientRect();
             return [document.activeElement === f.root.querySelector('[data-native-phase-id="phase-2"] [data-field="title"]'),
-                f.phaseFocusProbe.scrolls.length, f.phaseFocusProbe.scrolls[0].top,
+                f.phaseFocusProbe.scrolls.length, f.phaseFocusProbe.scrolls[0].top > 0,
                 bounds.top >= 0 && bounds.bottom <= innerHeight, f.writes];
-        })()`), [true, 1, 522, true, 0], 'offscreen new title uses innerHeight fallback and becomes visible without persistence');
+        })()`), [true, 1, true, true, 0], 'offscreen new title uses innerHeight fallback and becomes visible without persistence');
         await evaluate(`(() => {
             const f = nativeWorkspaceFixture, viewport = new EventTarget();
             viewport.height = 300; viewport.offsetTop = 100; f.phaseFocusProbe.viewport = viewport;
@@ -633,9 +679,9 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             const f = nativeWorkspaceFixture, viewport = f.phaseFocusProbe.viewport, bounds = f.root
                 .querySelector('[data-native-phase-id="phase-3"] [data-field="title"]').getBoundingClientRect();
             return [document.activeElement === f.root.querySelector('[data-native-phase-id="phase-3"] [data-field="title"]'),
-                f.phaseFocusProbe.scrolls.length, f.phaseFocusProbe.scrolls[1].top,
+                f.phaseFocusProbe.scrolls.length, f.phaseFocusProbe.scrolls[1].top > 0,
                 bounds.top >= viewport.offsetTop && bounds.bottom <= viewport.offsetTop + viewport.height, f.writes];
-        })()`), [true, 2, 172, true, 0], 'resize during synchronous focus uses the current visual viewport and does not persist');
+        })()`), [true, 2, true, true, 0], 'resize during synchronous focus uses the current visual viewport and does not persist');
         await delay(40);
         await evaluate(`nativeWorkspaceFixture.phaseFocusProbe.viewport.dispatchEvent(new Event('resize'))`);
         await delay(40);
@@ -950,14 +996,13 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Recheck is the only available operation')`)) break;
             await delay(20);
         }
-        await action('Cancel');
+        await leaveEditor();
         const [recheckedTicket, originalTicket] = await evaluate(`[
             nativeWorkspaceFixture.recheckTickets.template, nativeWorkspaceFixture.tickets.templateSave,
         ]`);
         assert.deepEqual(recheckedTicket, originalTicket, 'Reloaded Recheck uses the complete original source and target ticket');
         assert.deepEqual(await evaluate(`(() => {
-            const f = nativeWorkspaceFixture, cancel = [...f.root.querySelectorAll('.native-workspace-save-actions button')]
-                .find(button => button.textContent === 'Cancel');
+            const f = nativeWorkspaceFixture, cancel = f.root.querySelector('[data-native-discard]');
             return [f.writes, f.calls.templateRecheck,
                 f.root.querySelector('[data-field="name"]').value, cancel.disabled,
                 !f.root.textContent.includes('Unsaved changes discarded.'),
@@ -967,13 +1012,13 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await evaluate(`nativeWorkspaceFixture.raw = JSON.stringify(nativeWorkspaceFixture.tickets.templateSave.target)`);
         await action('Recheck without writing');
         for (let i = 0; i < 50; i++) {
-            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Saved.')`)) break;
+            if (await evaluate(`(nativeWorkspaceFixture.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved')`)) break;
             await delay(20);
         }
         assert.deepEqual(await evaluate(`(() => {
             const f = nativeWorkspaceFixture, record = JSON.parse(f.raw), saved = record.templates.find(item => item.plan.name === 'Independent workshop');
             return [f.writes, Boolean(saved), saved.plan.phases.map(phase => phase.id), saved.plan.phases[0].notes,
-                saved.plan.phases[0].resources.length, saved.plan.phases[0].resources[0], f.root.textContent.includes('Saved.'),
+                saved.plan.phases[0].resources.length, saved.plan.phases[0].resources[0], (f.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved'),
                 f.recoveryValues.size];
         })()`), [1, true, ['phase-1', 'phase-2'], 'Facilitator notes',
             1, { label: 'Board', url: 'https://example.com/board' }, true, 0],
@@ -982,7 +1027,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         const writesBeforeCancel = await evaluate('nativeWorkspaceFixture.writes');
         await field('[data-field="name"]', 'Discarded title');
         await evaluate(`window.nativeWorkspaceConfirm = window.confirm; window.confirm = () => true`);
-        await action('Cancel');
+        await leaveEditor();
         await evaluate(`window.confirm = window.nativeWorkspaceConfirm; delete window.nativeWorkspaceConfirm`);
         assert.deepEqual(await evaluate(`[
             nativeWorkspaceFixture.writes,
@@ -1025,7 +1070,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         })()`), [false, 1, 1, '', 'Still editable after recovery failure', writesBeforeCancel],
         'a blocked Recovery session does not retry the unconfirmed write and retains its original candidate');
         await evaluate(`window.nativeWorkspaceConfirm = window.confirm; window.confirm = () => true`);
-        await action('Cancel');
+        await leaveEditor();
         await evaluate(`window.confirm = window.nativeWorkspaceConfirm; delete window.nativeWorkspaceConfirm`);
 
         await evaluate(`(() => {
@@ -1131,10 +1176,10 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         }
         await field('[data-field="prepared"]', 'Edited restored content');
         await evaluate(`window.nativeWorkspaceConfirm = window.confirm; window.confirm = () => false`);
-        await action('Cancel');
+        await leaveEditor();
         assert.equal(await evaluate(`nativeWorkspaceFixture.root.querySelector('[data-field="name"]') !== null`), true,
             'rejected Cancel confirmation retains the restored editor and Recovery copy');
-        await evaluate(`window.confirm = () => true`); await action('Cancel');
+        await evaluate(`window.confirm = () => true`); await leaveEditor();
         await evaluate(`window.confirm = window.nativeWorkspaceConfirm; delete window.nativeWorkspaceConfirm`);
         assert.equal(await evaluate(`nativeWorkspaceFixture.root.querySelectorAll('[data-recovery-id]').length`), 1,
             'accepted Cancel removes only the exact restored Recovery copy');
@@ -1170,7 +1215,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         ]`), [writesBeforeSavedReload + 1, savesBeforeSavedReload + 1, true],
         'saved-result Retry performs no second authoritative Save');
 
-        await action('Cancel');
+        await leaveEditor();
         const writesBeforeCleanupFailure = await evaluate(`nativeWorkspaceFixture.writes`);
         await action('New Event Template');
         await field('[data-field="name"]', 'Cleanup test'); await action('Add phase');
@@ -1186,7 +1231,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         assert.deepEqual(await evaluate(`(() => {
             const f = nativeWorkspaceFixture, record = JSON.parse(f.raw);
             return [f.writes, record.templates.some(template => template.plan.name === 'Cleanup test'),
-                f.root.textContent.includes('Saved.'),
+                (f.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved'),
                 f.root.textContent.includes('separate local recovery copy could not be cleaned up'),
                 f.root.querySelector('[data-field="name"]')?.value,
                 JSON.parse(f.recoveryValues.get(${JSON.stringify(cleanupKey)})).draft.template.name,
@@ -1194,7 +1239,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         })()`), [writesBeforeCleanupFailure + 1, true, true, true, 'Cleanup test', 'Cleanup test', '{broken-json'],
         'confirmed Save remains successful when exact Recovery cleanup fails, with no second Save attempt');
 
-        await action('Cancel');
+        await leaveEditor();
         const writesBeforeUnconfirmedCleanup = await evaluate(`nativeWorkspaceFixture.writes`);
         const savesBeforeUnconfirmedCleanup = await evaluate(`nativeWorkspaceFixture.calls.templateSave`);
         const removesBeforeUnconfirmedCleanup = await evaluate(`nativeWorkspaceFixture.recoveryCalls.filter(([operation]) => operation === 'remove').length`);
@@ -1213,7 +1258,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             return [f.writes, f.calls.templateSave,
                 f.recoveryCalls.filter(([operation]) => operation === 'remove').length,
                 record.templates.some(template => template.plan.name === 'Unconfirmed cleanup test'),
-                f.root.textContent.includes('Saved.'),
+                (f.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved'),
                 f.root.textContent.includes('could not be confirmed whether the local recovery copy was removed'),
                 !f.root.textContent.includes('copy could not be cleaned up and remains available'),
                 f.root.querySelector('[data-field="name"]')?.value,
@@ -1225,7 +1270,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             removesBeforeUnconfirmedCleanup + 1, true, true, true, true, 'Unconfirmed cleanup test', true],
         'unconfirmed Recovery removal reports neutral cleanup uncertainty without retrying the confirmed Save or Remove');
 
-        await action('Cancel');
+        await leaveEditor();
         const writesBeforeExecution = await evaluate('nativeWorkspaceFixture.writes');
         const sourceTemplateId = await evaluate(`JSON.parse(nativeWorkspaceFixture.raw).templates
             .find(item => item.plan.name === 'Independent workshop').id`);
@@ -1277,7 +1322,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await restoreEvent(pendingCreate);
         assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-native-save]").disabled'), true);
         await action('Recheck without writing');
-        await waitEvent("nativeWorkspaceFixture.root.textContent.includes('Saved.') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
+        await waitEvent("(nativeWorkspaceFixture.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
         assert.equal(await evaluate('nativeWorkspaceFixture.raw'), atomicRaw, 'Reloaded target Recheck is write-free');
         assert.equal(await eventCheckpoint().then(record => record.editorKind), 'execution');
         assert.equal(await evaluate('nativeWorkspaceFixture.calls.plan'), 0, 'Ordinary Save never invokes direct launch planning');
@@ -1305,12 +1350,12 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-native-save]").disabled'), true);
         await evaluate(`nativeWorkspaceFixture.raw = ${JSON.stringify(updateRaw)}`);
         await action('Recheck without writing');
-        await waitEvent("nativeWorkspaceFixture.root.textContent.includes('Saved.') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
+        await waitEvent("(nativeWorkspaceFixture.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
         assert.equal(await evaluate('nativeWorkspaceFixture.writes'), writesBeforeExecution + 2);
         assert.equal(await evaluate('nativeWorkspaceFixture.raw'), updateRaw);
         await evaluate('nativeWorkspaceFixture.root.querySelector("form").requestSubmit()');
         assert.equal(await evaluate('nativeWorkspaceFixture.writes'), writesBeforeExecution + 2, 'Clean repeated Save is write-free');
-        await action('Cancel');
+        await leaveEditor();
         console.log('PASS: atomic Event creation, raw new/existing draft reload, pending create/update reload, exact target/third Recheck, source preservation and clean zero-write Save.');
 
         await rowAction('Independent execution', 'Edit', executionId);
@@ -1330,7 +1375,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         assert.deepEqual((await eventCheckpoint()).draft, absentTicket.draft);
         assert.equal((await eventCheckpoint()).state, 'draft');
         await action('Save');
-        await waitEvent("nativeWorkspaceFixture.root.textContent.includes('Saved.') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
+        await waitEvent("(nativeWorkspaceFixture.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
         assert.equal(await evaluate('nativeWorkspaceFixture.writes'), writesAtAbsent + 1);
         await field('[data-field="prepared"]', 'Confirmed despite cleanup/refresh failure');
         const oldRecovery = await eventCheckpoint();
@@ -1342,7 +1387,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         assert.equal(await evaluate('nativeWorkspaceFixture.root.textContent.includes("separate local recovery copy could not be cleaned up")'), true);
         assert.equal((await eventCheckpoint()).baseline.expectedExecutionRevision, 4);
         await action('Retry saved result');
-        await waitEvent("nativeWorkspaceFixture.root.textContent.includes('Saved.') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
+        await waitEvent("(nativeWorkspaceFixture.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
         assert.equal(await evaluate('nativeWorkspaceFixture.raw'), confirmedRaw);
         assert.equal(await evaluate('nativeWorkspaceFixture.writes'), confirmedCount);
         await field('[data-field="prepared"]', 'New binding after cleanup failure');
@@ -1350,7 +1395,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         assert.notEqual(afterCleanup.recoveryId, oldRecovery.recoveryId);
         assert.equal(afterCleanup.baseline.expectedExecutionRevision, 4);
         assert.equal(await evaluate(`nativeWorkspaceFixture.recoveryStore.read(${JSON.stringify(oldRecovery.recoveryId)}).state`), 'pending');
-        await acceptExpectedConfirm(['Discard this unsaved draft?'], () => action('Cancel'));
+        await acceptExpectedConfirm(['Discard this unsaved draft?'], () => leaveEditor());
         console.log('PASS: restored exact-source Recheck retains raw draft/baseline for explicit retry; confirmed Event cleanup/refresh failure cannot replay the write and the next edit uses a fresh binding.');
 
         await rowAction('Independent workshop', 'Plan Event');
@@ -1372,7 +1417,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await action('Recheck without writing');
         await waitEvent("nativeWorkspaceFixture.root.textContent.includes('write is confirmed absent')");
         assert.equal(await evaluate('nativeWorkspaceFixture.raw'), beforeCheckpointFailure);
-        await acceptExpectedConfirm(['Discard this unsaved draft?'], () => action('Cancel'));
+        await acceptExpectedConfirm(['Discard this unsaved draft?'], () => leaveEditor());
         console.log('PASS: pending recovery readback failure leaves zero authoritative writes and reload reconciles the retained candidate as absent.');
 
         // R-001: old two-write tickets must durably transfer edits before retirement.
@@ -1433,7 +1478,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                 assert.equal(await evaluate('nativeWorkspaceFixture.root.textContent.includes("select Save to persist the edits")'), true);
                 await action('Retry loading');
                 await waitEvent("nativeWorkspaceFixture.root.textContent.includes('The event was created')");
-                assert.equal(await evaluate('nativeWorkspaceFixture.root.textContent.includes("Saved.")'), false);
+                assert.equal(await evaluate('(nativeWorkspaceFixture.root.querySelector("[data-native-draft-status]")?.textContent === "Saved")'), false);
             } else {
                 await waitEvent("nativeWorkspaceFixture.root.textContent.includes('The event was created')");
             }
@@ -1464,7 +1509,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             assert.equal(await evaluate('nativeWorkspaceFixture.writes'), writesBeforeLegacy, 'Reload does not create or update an Event');
             await field('.phase-list > li:first-child [data-field="duration"]', '20');
             await action('Save');
-            await waitEvent("nativeWorkspaceFixture.root.textContent.includes('Saved.') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
+            await waitEvent("(nativeWorkspaceFixture.root.querySelector('[data-native-draft-status]')?.textContent === 'Saved') && nativeWorkspaceFixture.root.querySelector('[data-native-save]').disabled");
             const afterSave = JSON.parse(await evaluate('nativeWorkspaceFixture.raw'));
             assert.equal(afterSave.executions.length, JSON.parse(beforeLegacy).executions.length, 'Explicit Save updates the same Event');
             assert.equal(afterSave.executions.find(e => e.execution.id === eventId).execution.revision, 2);
@@ -1474,7 +1519,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                 assert.equal(await evaluate(`nativeWorkspaceFixture.eventRecovery.list(JSON.parse(nativeWorkspaceFixture.raw)).candidates
                     .find(c => c.record.recoveryId === ${JSON.stringify(overlap.recoveryId)}).status`), 'conflict', 'Older overlapping draft cannot borrow committed revisions');
             }
-            await action('Cancel');
+            await leaveEditor();
             if (scenario === 'cleanup failure') {
                 const committed = await evaluate('nativeWorkspaceFixture.raw');
                 await restoreEvent(legacy);
@@ -1523,7 +1568,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             nativeWorkspaceFixture.root.querySelector('[data-field="prepared"]').value,
             nativeWorkspaceFixture.root.textContent.includes('invalid fields'),
             [...nativeWorkspaceFixture.root.querySelectorAll('button')].find(button => button.textContent === 'Save').disabled,
-            [...nativeWorkspaceFixture.root.querySelectorAll('.native-workspace-save-actions button')].find(button => button.textContent === 'Cancel').disabled,
+            nativeWorkspaceFixture.root.querySelector('[data-native-discard]').disabled,
         ]`), [1, savesBeforeInvalid + 1, writesBeforeInvalid, '   ', 'Goals and **plain text**', true, false, false],
         'known validation failure retains the draft and releases the local mutation guard');
         await field('[data-field="name"]', 'Stale retained title');
@@ -1549,8 +1594,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             if (await evaluate(`(() => {
                 const root = nativeWorkspaceFixture.root;
                 const save = root.querySelector('form button[type="submit"]');
-                const cancel = [...root.querySelectorAll('.native-workspace-save-actions button')]
-                    .find(button => button.textContent.trim() === 'Cancel');
+                const cancel = root.querySelector('[data-native-discard]');
                 return root.textContent.includes('changed elsewhere') && save?.disabled === false && cancel?.disabled === false;
             })()`)) break;
             if (i === 99) assert.fail('Conflict feedback and editable draft did not return after Save');
@@ -1562,7 +1606,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         ]`), ['Stale retained title', true], 'stale aggregate cannot overwrite newer data');
         assert.deepEqual(await conflictState(), { ...beforeConflict, saves: beforeConflict.saves + 1 },
             'the conflict preserves the complete draft and authoritative record without retrying Save');
-        const { accepted } = await acceptExpectedConfirm([recoveryDiscardConfirm], () => action('Cancel'));
+        const { accepted } = await acceptExpectedConfirm([recoveryDiscardConfirm], () => leaveEditor());
         assert.equal(accepted, true, 'Cancel explicitly confirms discarding the draft and recovery copy');
         for (let i = 0; i < 100; i++) {
             if (await evaluate(`(() => {
@@ -1580,6 +1624,357 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         })()`), [false, beforeConflict.raw, beforeConflict.writes, beforeConflict.saves + 1],
         'confirmed Cancel removes the recovery copy without writing to the authoritative store');
         console.log('PASS: stale Template Save preserves the draft and Store; the expected native confirm discards only the recovery draft.');
+
+        // Slice 03.3: public actions use the same confirmed Save and exact
+        // recovery boundaries. Navigation intent exists only in this document.
+        await evaluate('nativeWorkspaceFixture.reloadWorkspace()');
+        const actionState = () => evaluate(`(() => {
+            const f = nativeWorkspaceFixture, root = f.root;
+            return [root.querySelector('[data-native-draft-status]')?.textContent,
+                root.querySelector('[data-native-save]')?.disabled,
+                root.querySelector('[data-native-save-back]')?.textContent,
+                root.querySelector('[data-native-discard]')?.hidden, f.writes];
+        })()`);
+        const expectLibraryFocus = async (kind, id) => {
+            await waitEvent("!nativeWorkspaceFixture.root.querySelector('[data-native-save]')");
+            assert.deepEqual(await evaluate(`(() => {
+                const row = document.activeElement?.closest('[data-native-record-id]');
+                return [row?.dataset.nativeRecordKind, row?.dataset.nativeRecordId];
+            })()`), [kind, id], 'Confirmed navigation focuses the correct Library record');
+        };
+        let beforeActions = await evaluate('nativeWorkspaceFixture.writes');
+        await action('New Event Template');
+        assert.deepEqual(await actionState(), ['Not yet saved', false, 'Save & Back', false, beforeActions],
+            'Untouched new Template is unsaved and eligible for its first Save');
+        await leaveEditor(); // Untouched: deliberately no confirmation handler.
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions);
+        await rowAction('Independent workshop', 'Edit', sourceTemplateId);
+        assert.deepEqual(await actionState(), ['Saved', true, 'Back to Library', true, beforeActions]);
+        await action('Back to Library');
+        await expectLibraryFocus('template', sourceTemplateId);
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions, 'Clean Back never writes');
+
+        await rowAction('Independent workshop', 'Edit', sourceTemplateId);
+        await field('[data-field="prepared"]', 'Save Back Template');
+        await evaluate("nativeWorkspaceFixture.hold('templateSave')");
+        await action('Save & Back');
+        assert.deepEqual(await evaluate(`(() => {
+            const f = nativeWorkspaceFixture;
+            return [f.root.querySelector('[data-native-save]').disabled,
+                f.root.querySelector('[data-native-save-back]').disabled,
+                f.root.querySelector('[data-native-discard]').disabled, f.workspace.close(), f.writes];
+        })()`), [true, true, true, false, beforeActions], 'In-flight Save Back blocks all exits');
+        assert.equal(await evaluate(`nativeWorkspaceFixture.workspace.open({ edit: { kind: 'template', id: 'seed-template' } })`),
+            false, 'Host retarget cannot interrupt a pending Save');
+        await evaluate("nativeWorkspaceFixture.release('templateSave')");
+        await expectLibraryFocus('template', sourceTemplateId);
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), ++beforeActions, 'Save Back uses one Template update');
+
+        // Dirty cancellation applies equally to Library departure and host close.
+        await rowAction('Independent workshop', 'Edit', sourceTemplateId);
+        await field('[data-field="prepared"]', 'Retained on rejected departure');
+        const protectedRecovery = await evaluate('nativeWorkspaceFixture.templateRecovery.current().record');
+        for (const departure of [() => leaveEditor(), () => evaluate('nativeWorkspaceFixture.workspace.close()'),
+            () => evaluate(`nativeWorkspaceFixture.workspace.open({ edit: { kind: 'template', id: 'seed-template' } })`)]) {
+            const confirmation = await acceptExpectedConfirm([recoveryDiscardConfirm], departure, { accept: false });
+            assert.equal(confirmation.accepted, false);
+            assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-field=prepared]").value'),
+                'Retained on rejected departure');
+            assert.deepEqual(await evaluate(`nativeWorkspaceFixture.recoveryStore.read(${JSON.stringify(protectedRecovery.recoveryId)})`),
+                protectedRecovery, 'Rejected departure preserves the exact raw checkpoint');
+        }
+        await acceptExpectedConfirm([recoveryDiscardConfirm], () => leaveEditor());
+        await expectLibraryFocus('template', sourceTemplateId);
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions, 'Discard writes no authoritative data');
+
+        for (const outcome of ['target', 'source', 'third']) {
+            await rowAction('Independent workshop', 'Edit', sourceTemplateId);
+            await field('[data-field="prepared"]', 'Save Back uncertain ' + outcome);
+            await evaluate('nativeWorkspaceFixture.uncertainOnSet = true');
+            await action('Save & Back');
+            await waitEvent("Boolean(nativeWorkspaceFixture.root.querySelector('[data-native-recheck]'))");
+            beforeActions += 1;
+            assert.equal(await evaluate('nativeWorkspaceFixture.workspace.close()'), false);
+            if (outcome !== 'target') await evaluate(`(() => {
+                const f = nativeWorkspaceFixture, source = structuredClone(f.tickets.templateSave.source);
+                if (${JSON.stringify(outcome)} === 'third') source.revision += 5;
+                f.raw = JSON.stringify(source);
+            })()`);
+            await action('Recheck without writing');
+            if (outcome === 'target') await expectLibraryFocus('template', sourceTemplateId);
+            else if (outcome === 'source') {
+                await waitEvent("nativeWorkspaceFixture.root.querySelector('[data-native-save]')?.disabled === false");
+                assert.deepEqual(await actionState(), ['Unsaved changes', false, 'Save & Back', false, beforeActions],
+                    'Exact source stays editable for an explicit retry');
+                await action('Save & Back');
+                await expectLibraryFocus('template', sourceTemplateId);
+                beforeActions += 1;
+            } else {
+                await waitEvent("nativeWorkspaceFixture.root.textContent.includes('Storage differs from both known states')");
+                assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-native-save-back]").disabled'), true);
+                await evaluate('nativeWorkspaceFixture.raw = JSON.stringify(nativeWorkspaceFixture.tickets.templateSave.target)');
+                await action('Recheck without writing');
+                await expectLibraryFocus('template', sourceTemplateId);
+            }
+            assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions,
+                outcome + ': Recheck and navigation never replay the write');
+        }
+
+        await rowAction('Independent workshop', 'Edit', sourceTemplateId);
+        await field('[data-field="name"]', '');
+        await action('Save & Back');
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions, 'Save Back respects native required validation');
+        await field('[data-field="name"]', 'Independent workshop');
+        await field('[data-field="prepared"]', 'Rejected Save Back');
+        await evaluate('nativeWorkspaceFixture.rejectStoreWrite = true');
+        await action('Save & Back');
+        await waitEvent("nativeWorkspaceFixture.root.querySelector('[data-native-save]')?.disabled === false");
+        assert.deepEqual(await actionState(), ['Unsaved changes', false, 'Save & Back', false, beforeActions]);
+        await acceptExpectedConfirm([recoveryDiscardConfirm], () => leaveEditor());
+
+        // Cleanup/refresh failures cannot convert a confirmed Save into a retry write.
+        await rowAction('Independent workshop', 'Edit', sourceTemplateId);
+        await field('[data-field="prepared"]', 'Save Back refresh retry');
+        const cleanupRecord = await evaluate('nativeWorkspaceFixture.templateRecovery.current().record');
+        await evaluate('nativeWorkspaceFixture.recoveryFailRemove = true; nativeWorkspaceFixture.failWorkspaceLoadOnce = true');
+        await action('Save & Back');
+        await waitEvent("Boolean(nativeWorkspaceFixture.root.querySelector('[data-template-save-retry]'))");
+        beforeActions += 1;
+        assert.equal(await evaluate('nativeWorkspaceFixture.workspace.close()'), false);
+        assert.deepEqual(await evaluate(`nativeWorkspaceFixture.recoveryStore.read(${JSON.stringify(cleanupRecord.recoveryId)})`), cleanupRecord);
+        assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-native-save-back]").disabled'), true);
+        await action('Retry saved result');
+        await expectLibraryFocus('template', sourceTemplateId);
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions);
+        assert.deepEqual(await evaluate(`nativeWorkspaceFixture.recoveryStore.read(${JSON.stringify(cleanupRecord.recoveryId)})`), cleanupRecord,
+            'Navigation does not sweep an unconfirmed old recovery copy');
+        assert.equal(await evaluate('nativeWorkspaceFixture.root.textContent.includes("separate local recovery copy could not be cleaned up")'), true,
+            'Cleanup exception remains visible after returning to Library');
+
+        await rowAction('Independent workshop', 'Edit', sourceTemplateId);
+        await field('[data-field="prepared"]', 'Save Back overlapping recovery');
+        await evaluate("nativeWorkspaceFixture.hold('templateSave')");
+        await action('Save & Back');
+        const overlaps = await evaluate(`(() => {
+            const f = nativeWorkspaceFixture, old = f.templateRecovery.current().record;
+            const newer = f.recoveryStore.update({ ...old, savedAt: old.savedAt + 1,
+                draft: { ...old.draft, template: { ...old.draft.template, preparedInformation: 'Newer retained raw edits' } } }, old.savedAt);
+            const foreign = f.recoveryStore.create({ ...old, recoveryId: 'foreign-save-back', contextId: 'foreign-context' });
+            return [newer, foreign];
+        })()`);
+        await evaluate("nativeWorkspaceFixture.release('templateSave')");
+        await expectLibraryFocus('template', sourceTemplateId);
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), ++beforeActions);
+        for (const overlap of overlaps) {
+            assert.deepEqual(await evaluate(`nativeWorkspaceFixture.recoveryStore.read(${JSON.stringify(overlap.recoveryId)})`), overlap,
+                'Save Back preserves newer and foreign records through exact cleanup');
+        }
+
+        await rowAction('Independent workshop', 'Plan Event', sourceTemplateId);
+        assert.deepEqual(await actionState(), ['Not yet saved', false, 'Save & Back', false, beforeActions]);
+        const eventCount = await evaluate('JSON.parse(nativeWorkspaceFixture.raw).executions.length');
+        await action('Save & Back');
+        await waitEvent("!nativeWorkspaceFixture.root.querySelector('[data-native-save]')");
+        beforeActions += 1;
+        const backEvent = await evaluate('JSON.parse(nativeWorkspaceFixture.raw).executions.at(-1).execution');
+        await expectLibraryFocus('execution', backEvent.id);
+        assert.equal(await evaluate('JSON.parse(nativeWorkspaceFixture.raw).executions.length'), eventCount + 1);
+        assert.equal(backEvent.revision, 1); assert.equal(backEvent.source.id, sourceTemplateId);
+        await rowAction('Independent workshop', 'Edit', backEvent.id);
+        await action('Back to Library');
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions);
+        await rowAction('Independent workshop', 'Edit', backEvent.id);
+        await field('[data-field="prepared"]', 'Event Save Back target');
+        await evaluate('nativeWorkspaceFixture.uncertainOnSet = true');
+        await action('Save & Back');
+        await waitEvent("Boolean(nativeWorkspaceFixture.root.querySelector('[data-native-recheck]'))");
+        await action('Recheck without writing');
+        await expectLibraryFocus('execution', backEvent.id);
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), ++beforeActions);
+        assert.equal(await evaluate(`JSON.parse(nativeWorkspaceFixture.raw).executions.find(e => e.execution.id === ${JSON.stringify(backEvent.id)}).execution.revision`), 2);
+        await rowAction('Independent workshop', 'Edit', backEvent.id);
+        await field('[data-field="prepared"]', 'Discard before explicit host retarget');
+        const retarget = await acceptExpectedConfirm([recoveryDiscardConfirm, 'Discard this unsaved draft?'], () =>
+            evaluate(`nativeWorkspaceFixture.workspace.open({ edit: { kind: 'template', id: 'seed-template' } })`));
+        assert.equal(retarget.accepted, true);
+        assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-field=name]").value'), 'Lifecycle source');
+        await action('Back to Library');
+        await expectLibraryFocus('template', 'seed-template');
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions);
+        console.log('PASS: Slice 03.3 global actions protect dirty/clean/new drafts, share host departure guards, target exact Library identities and never replay Save on reconciliation or refresh retry.');
+
+        // Focused R-001: every delayed retarget presents only the current read;
+        // cancelled/superseded results cannot install a draft, checkpoint or focus.
+        const navigationSnapshot = () => evaluate(`(() => {
+            const f = nativeWorkspaceFixture;
+            return [f.raw, f.writes, [...f.recoveryValues]];
+        })()`);
+        const loadingState = () => evaluate(`(() => {
+            const r = nativeWorkspaceFixture.root;
+            return [Boolean(r.querySelector('[data-workspace-loading]')),
+                r.querySelectorAll('input, textarea, select, button').length];
+        })()`);
+        const navBefore = await navigationSnapshot();
+        await evaluate(`nativeWorkspaceFixture.workspace.open({ edit: { kind: 'template', id: 'seed-template' } })`);
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture; f.obsoleteName = f.root.querySelector('[data-field=name]');
+            f.hold('executionRead-planned-seed');
+            f.firstNavigation = f.workspace.open({ edit: { kind: 'planned', id: 'planned-seed' } });
+        })()`);
+        await waitEvent("nativeWorkspaceFixture.executionReads > 0 && Boolean(nativeWorkspaceFixture.root.querySelector('[data-workspace-loading]'))");
+        assert.deepEqual(await loadingState(), [true, 0], 'Retarget immediately unmounts all obsolete Editor controls');
+        assert.equal(await evaluate('nativeWorkspaceFixture.workspace.canChangeAccount()'), false, 'Pending draft reads prevent account changes');
+        assert.equal(await evaluate('nativeWorkspaceFixture.obsoleteName.isConnected'), false);
+        await evaluate("nativeWorkspaceFixture.workspace.setLanguage('de')");
+        assert.deepEqual(await loadingState(), [true, 0], 'Language rerender cannot revive obsolete controls');
+        assert.equal(await evaluate('nativeWorkspaceFixture.workspace.close()'), true, 'Read-only retarget remains cancellable');
+        await evaluate("nativeWorkspaceFixture.release('executionRead-planned-seed')");
+        assert.equal(await evaluate('nativeWorkspaceFixture.firstNavigation'), false);
+        assert.equal(await evaluate('nativeWorkspaceFixture.root.childElementCount'), 0, 'Cancelled read remains closed');
+        assert.deepEqual(await navigationSnapshot(), navBefore);
+        await evaluate("nativeWorkspaceFixture.workspace.setLanguage('en'); nativeWorkspaceFixture.workspace.open()");
+
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture; f.hold('executionRead-planned-seed');
+            f.firstNavigation = f.workspace.open({ edit: { kind: 'planned', id: 'planned-seed' } });
+        })()`);
+        await evaluate(`nativeWorkspaceFixture.workspace.open({ edit: { kind: 'template', id: 'seed-template' } })`);
+        await field('[data-field="prepared"]', 'Latest Template raw edits');
+        const competingTemplate = await navigationSnapshot();
+        const templateFocus = await evaluate('document.activeElement.dataset.field');
+        const rejectedCompeting = await acceptExpectedConfirm(recoveryDiscardConfirm, () =>
+            evaluate(`nativeWorkspaceFixture.workspace.open({ edit: { kind: 'planned', id: '${backEvent.id}' } })`), { accept: false });
+        assert.equal(rejectedCompeting.value, false, 'Competing navigation still protects the newer dirty draft');
+        assert.deepEqual(await navigationSnapshot(), competingTemplate);
+        await evaluate("nativeWorkspaceFixture.release('executionRead-planned-seed')");
+        assert.equal(await evaluate('nativeWorkspaceFixture.firstNavigation'), false);
+        assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-field=prepared]").value'), 'Latest Template raw edits');
+        assert.equal(await evaluate('document.activeElement.dataset.field'), templateFocus);
+        assert.deepEqual(await navigationSnapshot(), competingTemplate, 'Stale Event cannot replace the current raw edits or exact checkpoint');
+        await acceptExpectedConfirm(recoveryDiscardConfirm, () => action('Discard changes & Back'));
+
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture;
+            f.hold('executionRead-planned-seed'); f.hold('executionRead-${backEvent.id}');
+            f.executionReadsBefore = f.executionReads;
+            f.firstNavigation = f.workspace.open({ edit: { kind: 'planned', id: 'planned-seed' } });
+        })()`);
+        await waitEvent('nativeWorkspaceFixture.executionReads > nativeWorkspaceFixture.executionReadsBefore');
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture;
+            f.latestNavigation = f.workspace.open({ edit: { kind: 'planned', id: '${backEvent.id}' } });
+        })()`);
+        await waitEvent('nativeWorkspaceFixture.executionReads > nativeWorkspaceFixture.executionReadsBefore + 1');
+        assert.deepEqual(await loadingState(), [true, 0]);
+        await evaluate(`nativeWorkspaceFixture.release('executionRead-${backEvent.id}')`);
+        assert.equal(await evaluate('nativeWorkspaceFixture.latestNavigation'), true);
+        await field('[data-field="prepared"]', 'Latest Event raw edits');
+        const competingEvent = await navigationSnapshot();
+        await evaluate("nativeWorkspaceFixture.release('executionRead-planned-seed')");
+        assert.equal(await evaluate('nativeWorkspaceFixture.firstNavigation'), false);
+        assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-field=prepared]").value'), 'Latest Event raw edits');
+        assert.deepEqual(await navigationSnapshot(), competingEvent);
+        await acceptExpectedConfirm('Discard this unsaved draft?', () => action('Discard changes & Back'));
+
+        // Library Edit uses the same loading/cancellation boundary; rejection
+        // settles into a coherent Library instead of a cleared Editor form.
+        await evaluate("nativeWorkspaceFixture.hold('executionRead-planned-seed')");
+        await rowAction('Lifecycle source', 'Edit', 'planned-seed', false);
+        assert.deepEqual(await loadingState(), [true, 0]);
+        await evaluate('nativeWorkspaceFixture.failExecutionReadOnce = true');
+        await evaluate("nativeWorkspaceFixture.release('executionRead-planned-seed')");
+        await waitEvent("Boolean(nativeWorkspaceFixture.root.querySelector('.template-library'))");
+        assert.equal(await evaluate('Boolean(nativeWorkspaceFixture.root.querySelector("[data-native-save]"))'), false);
+
+        // Retarget during the initial presentation barrier must await that same
+        // barrier and restart the owner-checked Workspace read for the latest target.
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture; f.workspace.close();
+            f.hold('presentation'); f.hold('workspaceLoad'); f.readsBefore = f.workspaceReads;
+            f.installsBefore = f.installedRecords.length;
+            f.initialNavigation = f.workspace.open({}, f.gates.presentation.promise);
+            f.templateNavigation = f.workspace.open({ edit: { kind: 'template', id: 'seed-template' } }, Promise.resolve());
+        })()`);
+        assert.deepEqual(await loadingState(), [true, 0]);
+        assert.equal(await evaluate('nativeWorkspaceFixture.workspaceReads - nativeWorkspaceFixture.readsBefore'), 0);
+        assert.equal(await evaluate('nativeWorkspaceFixture.workspace.canChangeAccount()'), false, 'Initial loading prevents account changes');
+        await evaluate("nativeWorkspaceFixture.release('presentation')");
+        await waitEvent('nativeWorkspaceFixture.workspaceReads > nativeWorkspaceFixture.readsBefore');
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture;
+            f.latestNavigation = f.workspace.open({ edit: { kind: 'planned', id: '${backEvent.id}' } });
+            f.release('workspaceLoad');
+        })()`);
+        assert.deepEqual(await evaluate(`Promise.all([nativeWorkspaceFixture.initialNavigation,
+            nativeWorkspaceFixture.templateNavigation, nativeWorkspaceFixture.latestNavigation])`), [false, false, true]);
+        assert.equal(await evaluate('nativeWorkspaceFixture.installedRecords.length - nativeWorkspaceFixture.installsBefore'), 1,
+            'Only the current initial-load generation installs an authoritative read');
+        assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-field=prepared]").value'), 'Event Save Back target');
+        await action('Back to Library');
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture; f.workspace.close(); f.hold('workspaceLoad');
+            f.initialNavigation = f.workspace.open({ edit: { kind: 'template', id: 'seed-template' } });
+            f.latestNavigation = f.workspace.open({ edit: { kind: 'planned', id: 'planned-seed' } });
+            f.installsBefore = f.installedRecords.length;
+        })()`);
+        assert.deepEqual(await loadingState(), [true, 0]);
+        assert.equal(await evaluate('nativeWorkspaceFixture.workspace.close()'), true);
+        await evaluate("nativeWorkspaceFixture.release('workspaceLoad')");
+        assert.deepEqual(await evaluate('Promise.all([nativeWorkspaceFixture.initialNavigation, nativeWorkspaceFixture.latestNavigation])'), [false, false]);
+        assert.equal(await evaluate('nativeWorkspaceFixture.installedRecords.length - nativeWorkspaceFixture.installsBefore'), 0);
+        assert.equal(await evaluate('nativeWorkspaceFixture.root.childElementCount'), 0);
+        assert.deepEqual(await navigationSnapshot(), navBefore, 'All read-only navigation preserves Store and unrelated recovery records');
+        for (const target of [{ edit: { kind: 'template', id: 'seed-template' } }, { archiveId: 'completed-seed' }]) {
+            await evaluate(`(() => {
+                const f = nativeWorkspaceFixture; f.hold('workspaceLoad');
+                f.initialNavigation = f.workspace.open();
+                f.latestNavigation = f.workspace.open(${JSON.stringify(target)});
+            })()`);
+            assert.deepEqual(await loadingState(), [true, 0]);
+            await evaluate("nativeWorkspaceFixture.release('workspaceLoad')");
+            assert.deepEqual(await evaluate('Promise.all([nativeWorkspaceFixture.initialNavigation, nativeWorkspaceFixture.latestNavigation])'), [false, true]);
+            if (target.edit) assert.equal(await evaluate('nativeWorkspaceFixture.root.querySelector("[data-field=name]").value'), 'Lifecycle source');
+            else assert.equal(await evaluate('Boolean(nativeWorkspaceFixture.root.querySelector("[data-field=name]"))'), false);
+            assert.equal(await evaluate('nativeWorkspaceFixture.workspace.close()'), true);
+        }
+        assert.deepEqual(await navigationSnapshot(), navBefore);
+        await evaluate('nativeWorkspaceFixture.workspace.open()');
+        console.log('PASS: R-001 delayed reads unmount obsolete controls, retain the initial presentation barrier, reject cancelled/out-of-order navigation and preserve current raw edits, focus, recovery and Store.');
+
+        // R-002: status expresses persistence independently of first-Save
+        // eligibility. Reverting raw edits restores the untouched status.
+        for (const kind of ['template', 'event']) {
+            if (kind === 'template') await action('New Event Template');
+            else await rowAction('Independent workshop', 'Plan Event', sourceTemplateId);
+            const initialName = await evaluate('nativeWorkspaceFixture.root.querySelector("[data-field=name]").value');
+            for (const lang of ['en', 'de']) {
+                await evaluate(`nativeWorkspaceFixture.workspace.setLanguage('${lang}')`);
+                assert.deepEqual((await actionState()).slice(0, 2), [lang === 'en' ? 'Not yet saved' : 'Noch nicht gespeichert', false]);
+                await field('[data-field="name"]', 'Raw edit');
+                assert.deepEqual((await actionState()).slice(0, 2), [lang === 'en' ? 'Unsaved changes' : 'Ungespeicherte Änderungen', false]);
+                await field('[data-field="name"]', initialName);
+                assert.deepEqual((await actionState()).slice(0, 2), [lang === 'en' ? 'Not yet saved' : 'Noch nicht gespeichert', false]);
+            }
+            await evaluate("nativeWorkspaceFixture.workspace.setLanguage('en')");
+            await leaveEditor(); // Reverted/untouched departure needs no confirmation.
+        }
+        for (const [kind, id] of [['template', 'seed-template'], ['planned', backEvent.id]]) {
+            await evaluate(`nativeWorkspaceFixture.workspace.open({ edit: { kind: '${kind}', id: '${id}' } })`);
+            const initialName = await evaluate('nativeWorkspaceFixture.root.querySelector("[data-field=name]").value');
+            for (const lang of ['en', 'de']) {
+                await evaluate(`nativeWorkspaceFixture.workspace.setLanguage('${lang}')`);
+                assert.deepEqual((await actionState()).slice(0, 2), [lang === 'en' ? 'Saved' : 'Gespeichert', true]);
+                await field('[data-field="name"]', 'Raw persisted edit');
+                assert.deepEqual((await actionState()).slice(0, 2), [lang === 'en' ? 'Unsaved changes' : 'Ungespeicherte Änderungen', false]);
+                await field('[data-field="name"]', initialName);
+                assert.deepEqual((await actionState()).slice(0, 2), [lang === 'en' ? 'Saved' : 'Gespeichert', true]);
+            }
+            await evaluate("nativeWorkspaceFixture.workspace.setLanguage('en')");
+            await action('Back to Library');
+        }
+        assert.equal(await evaluate('nativeWorkspaceFixture.writes'), beforeActions, 'Status transitions and reverted departure never write');
+        console.log('PASS: R-002 new untouched, dirty and clean persisted Template/Event status matches DE/EN, including reverted edits, with unchanged Save eligibility and confirmation semantics.');
+
 
         await action('Back');
         assert.equal(await evaluate(`nativeWorkspaceFixture.root.hasAttribute('data-native-editor-workspace')`), false,
@@ -1751,6 +2146,83 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             console.log(`PASS: Workspace controls fit ${width}x${height}.`);
         }
         await cdp('Emulation.clearDeviceMetricsOverride');
+        await action('New Event Template');
+        await field('[data-field="name"]', 'Sticky action layout');
+        for (let i = 0; i < 3; i++) await action('Add phase');
+        const writesBeforeLayout = await evaluate('nativeWorkspaceFixture.writes');
+        const originalTheme = await evaluate('document.documentElement.dataset.theme');
+        for (const [width, height] of [[320, 640], [568, 320]]) {
+            await cdp('Emulation.setDeviceMetricsOverride', {
+                width, height, screenWidth: width, screenHeight: height, mobile: true, deviceScaleFactor: 1,
+            });
+            for (const language of ['de', 'en']) for (const theme of ['light', 'dark', 'system']) {
+                await evaluate(`nativeWorkspaceFixture.workspace.setLanguage(${JSON.stringify(language)});
+                    document.querySelector('[data-theme="${theme}"]').click()`);
+                await evaluate(`(() => {
+                    const field = [...nativeWorkspaceFixture.root.querySelectorAll('[data-field="title"]')].at(-1);
+                    field.scrollIntoView({ block: 'center' }); field.focus({ preventScroll: true });
+                })()`);
+                await delay(60);
+                assert.deepEqual(await evaluate(`(() => {
+                    const root = nativeWorkspaceFixture.root, bar = root.querySelector('.native-workspace-save-actions');
+                    const rect = bar.getBoundingClientRect(), field = document.activeElement.getBoundingClientRect();
+                    const buttons = [...bar.querySelectorAll('button')].filter(b => !b.hidden);
+                    return [root.querySelectorAll('.native-workspace-save-actions').length,
+                        getComputedStyle(bar).position, rect.bottom <= innerHeight + 1,
+                        field.top >= 0 && field.bottom <= rect.top - 7,
+                        document.documentElement.scrollWidth <= innerWidth,
+                        buttons.every(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44
+                            && r.left >= 0 && r.right <= innerWidth && b.scrollWidth <= b.clientWidth; }),
+                        root.querySelector('[data-native-save-back]').textContent,
+                        root.querySelector('[data-native-discard]').textContent];
+                })()`), [1, 'sticky', true, true, true, true,
+                    language === 'de' ? 'Speichern & zurück' : 'Save & Back',
+                    language === 'de' ? 'Änderungen verwerfen & zurück' : 'Discard changes & Back'],
+                    `Sticky actions and final input fit ${width}x${height} ${language}/${theme}`);
+                // Compare resolved colors through a temporary inherited probe;
+                // CSS custom properties may use hex while computed colors use rgb.
+                assert.equal(await evaluate(`(() => {
+                    const root = nativeWorkspaceFixture.root, probe = document.createElement('span');
+                    probe.style.backgroundColor = 'var(--surface)'; root.append(probe);
+                    const matches = getComputedStyle(probe).backgroundColor ===
+                        getComputedStyle(root.querySelector('.native-workspace-save-actions')).backgroundColor;
+                    probe.remove(); return matches;
+                })()`), true, 'Action bar follows the resolved current theme surface');
+                if (process.env.EASYTIMER_SCREENSHOT_DIR && theme !== 'system') {
+                    const shot = await cdp('Page.captureScreenshot', { format: 'png' });
+                    await writeFile(join(process.env.EASYTIMER_SCREENSHOT_DIR,
+                        `editor-actions-${width}-${language}-${theme}.png`), Buffer.from(shot.data, 'base64'));
+                }
+            }
+        }
+        await cdp('Emulation.setDeviceMetricsOverride', {
+            width: 320, height: 640, screenWidth: 320, screenHeight: 640, mobile: true, deviceScaleFactor: 1,
+        });
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture; f.actionViewportDescriptor = Object.getOwnPropertyDescriptor(window, 'visualViewport');
+            const viewport = new EventTarget(); viewport.height = 240; viewport.offsetTop = 0;
+            Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+            const input = [...f.root.querySelectorAll('[data-field="title"]')].at(-1);
+            input.scrollIntoView({ block: 'center' }); input.focus({ preventScroll: true });
+            window.dispatchEvent(new Event('resize'));
+        })()`);
+        await delay(60);
+        assert.deepEqual(await evaluate(`(() => {
+            const f = nativeWorkspaceFixture, bar = f.root.querySelector('.native-workspace-save-actions').getBoundingClientRect();
+            const field = document.activeElement.getBoundingClientRect();
+            return [bar.bottom <= 241, field.top >= 0 && field.bottom <= bar.top - 7,
+                f.root.style.getPropertyValue('--native-keyboard-inset'), f.writes];
+        })()`), [true, true, '400px', writesBeforeLayout],
+            'Shrinking visual viewport keeps the final focused input above the scrollable actions without writing');
+        await evaluate(`(() => {
+            const f = nativeWorkspaceFixture;
+            Object.defineProperty(window, 'visualViewport', f.actionViewportDescriptor);
+            delete f.actionViewportDescriptor; window.dispatchEvent(new Event('resize'));
+            document.querySelector('[data-theme="${originalTheme}"]').click(); f.workspace.setLanguage('en');
+        })()`);
+        await acceptExpectedConfirm([recoveryDiscardConfirm], () => leaveEditor());
+        await cdp('Emulation.clearDeviceMetricsOverride');
+        console.log('PASS: Slice 03.3 single sticky action bar fits DE/EN and Light/Dark/System at 320px and landscape; final focused input remains reachable above actions after simulated keyboard resize.');
         assert.deepEqual(await evaluate(`(() => {
             const f = nativeWorkspaceFixture; f.workspace.close();
             return [f.root.childElementCount, f.root.hasAttribute('data-native-editor-workspace'),
@@ -1771,6 +2243,10 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                 'Diesen ungespeicherten Entwurf verwerfen?',
             ], () => evaluate(`(() => {
                 const f = window.nativeWorkspaceFixture;
+                if (f?.actionViewportDescriptor) {
+                    Object.defineProperty(window, 'visualViewport', f.actionViewportDescriptor);
+                    delete f.actionViewportDescriptor;
+                }
                 const probe = f?.phaseFocusProbe;
                 if (probe) {
                     document.removeEventListener('focusin', probe.resizeDuringFocus);

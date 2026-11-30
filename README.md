@@ -26,7 +26,9 @@ This overview describes the development version. See the
   launch, explicit lifecycle actions, single Event Template JSON portability and a
   clearly labelled complete local-data export. Ordinary first Event Save is
   atomic, and local recovery retains new/existing planned drafts and pending Save
-  confirmations across reload. Slice 03.2 passed independent review and is accepted;
+  confirmations across reload. Slice 03.2 is accepted and committed on develop.
+  Accepted Slice 03.3 adds a sticky Save / Save & Back / explicit
+  discard bar and write-free Back to Library for clean drafts;
   see the [checkpoint](docs/PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md).
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.

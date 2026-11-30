@@ -1482,8 +1482,8 @@ async function openEditor(options = {}) {
         await exiting;
         if (plannerOpen && navigationRevision === openingRevision) updatePresentation();
     }
-    await opening;
-    return plannerOpen && navigationRevision === openingRevision;
+    const opened = await opening;
+    return opened !== false && plannerOpen && navigationRevision === openingRevision;
 }
 $('open-planner').addEventListener('click', () => openEditor());
 $('create-rundown').addEventListener('click', () => {

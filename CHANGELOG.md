@@ -6,6 +6,22 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **EDITOR-001 / Package 03 Slice 03.3 (accepted, unreleased):**
+  one sticky Editor action bar provides Save, Save & Back and explicit discard
+  with DE/EN labels. Clean persisted drafts show disabled Save and a write-free
+  Back to Library. Save & Back returns to the exact Library record only after
+  confirmed Save and successful refresh. Restored tickets reconcile in the
+  Editor without replaying navigation. Dirty host exits use the shared guard;
+  pending states and unsafe recovery cleanup protect drafts. Mobile/theme
+  verification is documented in the [review report](docs/archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md);
+  Independent review accepted the slice except for R-001/R-002; delayed Editor
+  retarget now presents loading and ignores obsolete reads, including initial
+  Workspace loading. Untouched new, dirty and clean persisted drafts have
+  distinct DE/EN status with unchanged Save/confirmation semantics. Focused
+  re-review passed: both findings are resolved, no new blocking findings remain.
+  Finalization and push to develop without deployment are authorized at PWA v87
+  using `[skip ci]`. Installed iPhone Safari and production gates remain open.
+
 - **EDITOR-001 / Package 03 Slice 03.2 (accepted, unreleased):**
   the first ordinary PLANNED Event Save now persists the final edited plan in
   one atomic write. New and existing Event drafts, including raw invalid input
@@ -16,8 +32,9 @@ commit, staging and production deployment are distinct events.
   retained raw edits under the existing Event binding before retiring the exact
   old checkpoint; failed or uncertain replacement preserves the original ticket.
   Focused independent re-review accepted R-001 as resolved and proportionate
-  revalidation. Finalization on `develop` is authorized without deployment or
-  version bump; `[skip ci]` suppresses automatic staging.
+  revalidation. Finalized and pushed to `develop` at
+  `5fb202d40b28e779e55d5b0d55e61501c49393da` without deployment or
+  version bump; `[skip ci]` suppressed automatic staging.
 
 - Home now opens with “Timing is everything.” and “Apparently.” in both
   languages. The redundant line below the mode tiles was removed. The staging

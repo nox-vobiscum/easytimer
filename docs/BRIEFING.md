@@ -29,9 +29,18 @@ re-review; R-001 is resolved with no new blocking findings and proportionate
 revalidation is accepted. Reviewed 03.1 and atomic Save, durable Event drafts,
 exact revisions and two-write direct launch remain preserved. The Owner
 approved finalization, commit and push of 03.2 to `develop` without deployment
-(using `[skip ci]`), then implementation of 03.3. Slice 03.3 stops at independent
-review without commit, deployment or version bump. The production safeguard and
+(using `[skip ci]`), then implementation of 03.3. Slice 03.3 passed focused independent
+re-review; R-001/R-002 are resolved with no new blocking findings. Finalization,
+commit and push to develop without deployment are authorized using `[skip ci]`. The production safeguard and
 complete compatible-reader rollback remain open.
+03.2 closure is committed and pushed at `5fb202d40b28e779e55d5b0d55e61501c49393da`,
+with no deployment. Slice 03.3 global actions and sticky presentation are now
+accepted after focused re-review of asynchronous retarget and untouched-new-status
+findings R-001/R-002. The Owner authorizes subsequent local Package 03 PWA v88
+release preparation, stopping before release-version commit/push and staging
+deployment. The previous v87 situational rollout exception is not carried forward.
+Installed iPhone Safari verification
+remains explicitly open. See the [03.3 evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
 See the [Package 03 checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review)
 and [accepted review evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_2.md).
 

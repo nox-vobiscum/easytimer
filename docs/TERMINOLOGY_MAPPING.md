@@ -56,6 +56,11 @@ code, storage and interchange. Localized labels apply to product copy only.
 | DE | EN | Technical meaning |
 | --- | --- | --- |
 | Neues Event-Template | New Event Template | Opens a reusable Template draft. Explicit Save persists it. |
+| Speichern | Save | Confirms the complete Editor draft through the existing Save boundary and remains in the Editor. Visible disabled for a clean persisted baseline. |
+| Speichern & zurück | Save & Back | Uses the same Save and returns to the matching Library record after exact confirmation and successful refresh. Navigation intent is memory-only and is not replayed after recovery adoption/reload. |
+| Zur Übersicht | Back to Library | Clean persisted Editor draft returns to the Library without an authoritative Store write. |
+| Änderungen verwerfen & zurück | Discard changes & Back | Discards edits since the last confirmed Save, requiring dirty confirmation and exact recovery cleanup before returning to the Library. Does not discard the persisted Event or Template. |
+| Noch nicht gespeichert / Ungespeicherte Änderungen / Gespeichert | Not yet saved / Unsaved changes / Saved | Subdued Editor status: untouched new draft / raw edits differ from baseline / clean persisted draft. First Save remains enabled for an untouched new draft; dirty confirmation depends on edits, not Save eligibility. |
 | Event planen | Plan Event | `beginNewExecution` opens an independent draft based on a template. The first Save calls `saveNewDraft` / `createPlannedExecutionFromDraftInRecord` and atomically persists the edited plan. `planFromTemplate` retains the separate direct-launch contract. |
 | Event starten | Start Event | `launchTemplateToReady` creates an independent Execution and activates it, or `activatePlanned` activates the selected existing Execution. The timer opens at phase 1 with its full duration in READY. |
 | Starten | Start | Starts the countdown in the timer. The first `START` uses `startReadyExecutionInRecord` and establishes the Attempt and its immutable start baseline. |

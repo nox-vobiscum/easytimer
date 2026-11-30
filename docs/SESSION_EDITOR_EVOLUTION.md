@@ -57,8 +57,21 @@ raw edits before exact old-checkpoint retirement. Failed/uncertain confirmation
 preserves the old pending ticket; overlapping records remain individually
 inspectable without automatic adoption, merge or cleanup. Stale writes never
 merge or acquire newer revisions. This Slice 03.2 implementation passed
-focused re-review with R-001 resolved and is accepted for finalization; see the
+focused re-review with R-001 resolved and was finalized/pushed on develop at
+`5fb202d40b28e779e55d5b0d55e61501c49393da` without deployment; see the
 [checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review).
+
+Slice 03.3 is implemented locally for review. The one sticky action bar keeps
+Save in the Editor and offers Save & Back, clean Back to Library and confirmed
+dirty discard. Library and host exits share the guard and exact recovery cleanup.
+Save & Back uses the same confirmed baseline/revision boundary, then awaits the
+Workspace refresh and focuses the matching Library record. Current-document
+Recheck and refresh retry honor the originating memory-only intent; recovered
+tickets remain in the Editor and never replay it. Pending/unresolved states
+block exits, and cleanup exceptions preserve foreign/newer records. Visual
+viewport measurements and theme/safe-area CSS keep fields and actions reachable.
+Installed iPhone Safari verification remains open. See the
+[03.3 review report](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
 
 The Workspace also exports one validated native Template document, reviews one
 imported Template copy before explicit persistence and provides a clearly

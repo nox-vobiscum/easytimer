@@ -621,7 +621,7 @@ body.clock-only.presentation main { padding-top:env(safe-area-inset-top); paddin
     .native-phase-fields .phase-actions { grid-column:5; grid-row:2; }
 }
 
-/* Internal native Editor Workspace; it is mounted only by the browser harness until cutover. */
+/* Native public Event Editor Workspace. */
 .native-editor-workspace { width:100%; max-width:58rem; margin:0 auto; container-type:inline-size; }
 .native-editor-workspace textarea,
 .native-editor-workspace .native-workspace-control {
@@ -639,8 +639,26 @@ body.clock-only.presentation main { padding-top:env(safe-area-inset-top); paddin
 .native-workspace-resource > a,
 .native-workspace-resource > button { display:inline-flex; align-items:center; min-height:44px; overflow-wrap:anywhere; }
 .native-resource-error { display:block; margin:.25rem 0 0; }
-.native-workspace-phase-actions,
-.native-workspace-save-actions { margin-top:.75rem; }
+.native-workspace-phase-actions { margin-top:.75rem; }
+.native-workspace-editor { padding-bottom:var(--native-keyboard-inset, 0px); }
+.native-workspace-save-actions {
+    position:sticky; bottom:var(--native-keyboard-inset, 0px); z-index:5;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem;
+    margin-top:1rem; padding:.75rem .75rem calc(.75rem + env(safe-area-inset-bottom, 0px));
+    background:var(--surface); border:1px solid var(--border); border-radius:.5rem;
+    max-height:max(44px, calc(var(--native-visible-height, 100dvh) * .4)); overflow:auto;
+}
+.native-workspace-save-actions > p,
+.native-workspace-save-actions > [data-native-discard],
+.native-workspace-save-actions > [data-native-recheck],
+.native-workspace-save-actions > [data-template-save-retry] { grid-column:1 / -1; }
+.native-workspace-save-actions > p { margin:0; }
+.native-workspace-save-actions > button { min-height:44px; min-width:0; padding-inline:.5rem; overflow-wrap:normal; }
+.native-workspace-save-actions > [data-native-discard] { color:var(--muted); background:transparent; border-color:transparent; }
+.native-workspace-save-actions .native-draft-status { color:var(--muted); font-size:.875rem; }
+.native-editor-workspace input,
+.native-editor-workspace textarea,
+.native-editor-workspace select { scroll-margin-bottom:calc(var(--native-actions-height, 10rem) + 1rem); }
 .native-editor-workspace details > summary { min-height:44px; }
 .native-editor-workspace .rundown-actions {
     width:100%; grid-template-columns:repeat(3,minmax(44px,1fr));

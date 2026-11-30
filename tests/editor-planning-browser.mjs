@@ -32,8 +32,8 @@ export async function checkZeroPhasePlanning({ evaluate, click, cdp, waitForBrow
             && ![...item.querySelectorAll('button')].some(button => button.textContent === 'Start Event');
     })()`);
     const leaveSavedDraft = async () => {
-        await wait("document.querySelector('#planner [data-native-save]')?.disabled && document.querySelector('#planner').textContent.includes('Saved.')", 'Confirmed Save did not stay in the Editor');
-        await action('Cancel', "document.querySelector('#planner .native-workspace-save-actions')");
+        await wait("document.querySelector('#planner [data-native-save]')?.disabled && (document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved')", 'Confirmed Save did not stay in the Editor');
+        await action('Back to Library', "document.querySelector('#planner .native-workspace-save-actions')");
         await library();
     };
     const saveToLibrary = async () => { await save(); await leaveSavedDraft(); };

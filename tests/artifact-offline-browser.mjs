@@ -109,7 +109,7 @@ async function checkOffline(negativeControl) {
             assert(dialogs.includes('beforeunload'), 'Native draft warning is preserved for information links');
             assert.equal(await evaluate('location.pathname'), '/');
             await click('#menu-toggle');
-            await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="Cancel").click()');
+            await click('#planner [data-native-discard]');
             await click('.planner-back');
         }
         const urls = await evaluate('(async()=>{const cache=await caches.open("easytimer-shell-v' + artifact.inventory.pwaVersion + '");return (await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)})()');
@@ -141,11 +141,11 @@ async function checkOffline(negativeControl) {
                 await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
             }
             await evaluate('document.querySelector("#planner form").requestSubmit()');
-            await wait('document.querySelector("#planner").textContent.includes("Saved.")');
+            await wait('(document.querySelector("#planner").querySelector("[data-native-draft-status]")?.textContent === "Saved")');
             const library = await evaluate('JSON.parse(localStorage.getItem("easyTimerEditor.v1"))');
             assert.equal(library.templates[0].plan.name, 'Offline artifact');
             assert.equal(await evaluate('document.querySelector("#planner [data-native-save]").disabled'), true);
-            await evaluate('[...document.querySelectorAll("#planner .native-workspace-save-actions button")].find(button => button.textContent === "Cancel").click()');
+            await click('#planner [data-native-save-back]');
             await evaluate('document.querySelector(".rundown-launch").click()');
             await wait('document.body.dataset.mode === "session"');
             assert.equal(await evaluate('document.body.dataset.mode'), 'session');

@@ -12,6 +12,9 @@ resolved, no new blocking findings remain, and proportionate revalidation is
 accepted. The Owner authorized finalization, commit and push to `develop` without
 deployment, followed by Slice 03.3 implementation. Slice 03.3 must stop at
 independent review without its own commit, deployment or version bump.
+Slice 03.2 was finalized at `5fb202d40b28e779e55d5b0d55e61501c49393da`
+and pushed to `develop` with `[skip ci]`; no deployment occurred. Slice 03.3
+is implemented locally for independent review; device verification remains open.
 The application baseline is
 desktop Owner-accepted Staging
 v87 at `742584093a518d29abff146ad9ec5a23428d3393`. The documentation closure
@@ -341,7 +344,97 @@ no new blocking findings remain. Final verification: 60 focused Node tests,
 621 full Node tests, 18 Workspace browser checkpoints, 41-file PWA v87 package
 and inventory; proportionate revalidation accepted. Reviewed-file integrity was
 verified against all 19 evidence hashes before acceptance-only documentation
-updates. Source and tests remain byte-identical to the reviewed snapshots.
-Commit/push of 03.2 are authorized without deployment; `[skip ci]` prevents
-automatic staging. The production safeguard and complete compatible-reader
+updates. The committed 03.2 source and tests were byte-identical to the reviewed
+snapshots. Commit `5fb202d40b28e779e55d5b0d55e61501c49393da` was pushed to
+`develop`; `[skip ci]` prevented automatic staging, and the commit had no Actions
+run. The production safeguard and complete compatible-reader
+rollback requirements remain open.
+
+## Slice 03.3 implementation checkpoint — awaiting independent review
+
+The Editor has one sticky global action bar. Untouched new drafts show subdued
+Not yet saved; dirty drafts show Unsaved changes. Both offer filled Save,
+outlined Save & Back and a separate text action Discard changes & Back.
+A clean persisted draft shows Saved, disabled Save and
+prominent Back to Library; discard is hidden. Untouched new drafts still permit
+their first Save and departure without dirty confirmation.
+
+Save retains the accepted confirmed baseline, focus, disclosures and scroll.
+Save & Back uses that same Save boundary and returns to the matching Template or
+Event Library record only after exact confirmation and successful Workspace
+refresh. An in-memory destination survives current-document Recheck/refresh
+retry, but is reset on reload/adoption and exact-source absence. A restored
+ticket therefore reconciles in the Editor without replaying navigation. Pending,
+uncertain and incomplete-refresh states block departure; failures keep the draft.
+Cleanup exceptions remain visible after returning to Library and never sweep
+foreign/newer records. Retry/Recheck cannot repeat an authoritative write.
+
+Library departure, host close and explicit active-Workspace retarget share one
+guard. Edited drafts require the existing localized confirmation; exact recovery
+discard must succeed before leaving. Navigation generations reject outdated
+async draft loads. Runtime, Store, planner, recovery format/service, ownership,
+direct-launch and import/export contracts are unchanged.
+
+The bar uses existing theme surfaces, wrapping DE/EN labels, at least 44px
+buttons, safe-area padding and measured visual-viewport/keyboard placement.
+It can scroll when vertical space is constrained. Focus reveal for added titles
+and keyboard resize uses one visibility correction, preserving the existing
+no-extra-scroll regression. Later Library layouts, responsive Editor columns,
+overlays, B2 and Package 04 are outside this slice.
+
+Verification and the exact review delta are recorded in the
+[03.3 evidence report](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
+Installed iPhone Safari/actual keyboard and safe-area verification is unexecuted
+locally and remains an explicit device gate. Production safeguard and complete
+compatible-reader rollback requirements remain open. 03.3 passed focused independent re-review; finalization/commit/push without
+deployment is authorized at v87 using `[skip ci]`. Subsequent release preparation
+is separately authorized and stops before version commit/push or staging.
+
+
+### Slice 03.3 focused review — R-001/R-002 correction checkpoint
+
+Independent review passed except for R-001 (asynchronous Editor retarget) and
+R-002 (untouched new draft status). The Owner authorized only these corrections;
+the remainder of reviewed 03.3 remains accepted. Corrections are implemented
+locally and **accepted after focused independent re-review**. Both findings are
+resolved; no new blocking findings. Finalization/commit/push without deployment
+is authorized. No unrelated work is authorized.
+
+R-001: PLANNED Event reads immediately replace the previous Editor controls
+with the existing localized loading presentation. Each read advances the open
+generation. Only the current active generation may install a draft, change
+recovery or focus; cancellation and competing retargets invalidate old results.
+Read rejection returns coherently to the Library. Retarget while the initial
+Workspace is loading restarts the owner-checked navigation read for the latest
+target and retains the original asynchronous presentation/ownership barrier, combining any
+additional barrier instead of replacing it.
+Obsolete reads cannot install a Workspace or consume a newer target. Read-only
+loading remains cancellable; account changes are blocked until the current read
+settles or the Workspace closes. Mutation/pending-write departure guards are unchanged.
+
+R-002: the status now distinguishes Not yet saved / Noch nicht gespeichert for
+untouched new drafts, Unsaved changes / Ungespeicherte Änderungen for raw edits
+that differ from their baseline, and Saved / Gespeichert for clean persisted
+drafts. Reverting edits restores the respective untouched/clean status. First
+Save eligibility, dirty confirmation and exact confirmed baselines are unchanged.
+The existing Saved. feedback copy outside the Editor status remains unchanged.
+
+Focused native browser regressions cover delayed active and Library reads,
+read rejection, cancellation, competing Event/Template navigation, initial
+presentation/loading retarget and cancellation, out-of-order completions,
+current raw edits/focus/exact recovery preservation and zero authoritative Store
+writes. DE/EN Template/Event tests cover all three statuses and reverted edits.
+Affected existing Save selectors assert the exact status while retaining all
+Store/revision/ownership assertions. Results, exceptions and the isolated diff
+from the reviewed 03.3 snapshots are in the
+[updated evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md#focused-r-001r-002-correction-evidence).
+Final verification: 621 native Node tests, 47 complete browser PASS checkpoints
+(including 22 Workspace checkpoints), 7 packaged offline checkpoints, 41-file
+PWA v87 package/inventory, exact reviewed/final hashes and both complete and
+isolated reconstruction checks. Proportionate revalidation is accepted.
+All 18 final reviewed hashes matched before acceptance-only documentation updates;
+source/tests remain byte-identical to the accepted evidence. The intermittent
+legacy recovery refresh-interruption observation remains explicitly unresolved;
+final passing repetition is not evidence of a root-cause correction.
+Installed iPhone Safari, production safeguard and complete compatible-reader
 rollback requirements remain open.

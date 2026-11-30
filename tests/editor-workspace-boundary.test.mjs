@@ -56,14 +56,16 @@ test('Workspace retains reconciliation state and serializes local mutations', as
     assert.match(workspace, /let pending = null; let mutationBusy = false/);
     assert.match(workspace, /if \(mutationBusy \|\| \(pending && !allowPending\) \|\| \(templateCompletion && !allowCompletion\)\) return false/);
     assert.match(workspace, /clearEditor\(\{ clearPending: true \}\)/);
-    assert.match(workspace, /if \(mutationBlocked\(\)\) return;\s*if \(!discardDraftChanges\(\)\) return;\s*clearEditor\(\)/);
+    assert.match(workspace, /function backToLibrary\(\)[\s\S]*if \(!canLeaveDraft\(\)\) return false;\s*showLibrary\(target/);
     assert.match(workspace, /data-native-recheck/);
     assert.match(workspace, /if \(mutationBlocked\(\)\)[\s\S]*return false/);
 });
 
 test('Workspace shares one guarded close path and validates resource snapshots before writing', async () => {
     const workspace = await read('src/js/editor-workspace.mjs');
-    assert.match(workspace, /function close\(\)[\s\S]*if \(mutationBlocked\(\)\)[\s\S]*if \(dirty\(\)/);
+    assert.match(workspace, /function close\(\)\s*\{\s*if \(!canLeaveDraft\(\)\) return false/);
+    assert.match(workspace, /function canLeaveDraft\(\)[\s\S]*if \(mutationBlocked\(\)\)[\s\S]*return discardDraftChanges\(\)/);
+    assert.match(workspace, /function discardDraftChanges\(\)[\s\S]*if \(dirty\(\) && !window.confirm/);
     assert.match(workspace, /if \(!close\(\)\) return;\s*onClose\(\{ focus: 'menu' \}\)/);
     assert.match(workspace, /return Object\.freeze\(\{[\s\S]*\n\s*close,/);
     assert.match(workspace, /function resourceSaveSnapshot\(\)/);

@@ -117,7 +117,8 @@ target and interaction with deliberately unlimited phases.
 
 **Package 03 / Slice 03.2 (2026-11-30):** Accepted after focused independent
 re-review: R-001 resolved, no new blocking findings, proportionate revalidation
-accepted. Finalization and commit/push to `develop` without deployment authorized. First ordinary PLANNED Event Save
+accepted. Finalized and pushed to `develop` at
+`5fb202d40b28e779e55d5b0d55e61501c49393da` without deployment (`[skip ci]`). First ordinary PLANNED Event Save
 commits the edited plan in one write. New/existing PLANNED drafts and exact
 pending Save/legacy observation tickets recover through the existing local
 Store. Legacy partial-creation reconciliation confirms the complete replacement
@@ -126,10 +127,27 @@ replacement confirmation preserves the old ticket and any overlap. Reviewed 03.1
 two-write direct launch, Runtime and compatibility contracts are preserved.
 [Implementation checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review)
 and [review evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_2.md).
-Slice 03.3 implementation is authorized and must stop at independent review
-without commit or deployment. Production safeguard, complete compatible-reader
+Slice 03.3 passed focused re-review and is authorized for commit/push without
+deployment; subsequent v88 preparation stops before version commit/push and staging. Production safeguard, complete compatible-reader
 rollback, iPhone Package 02 verification and all deferred work retain their gates;
 DEVENV-001/sync corrections are outside this slice.
+
+**Package 03 / Slice 03.3 (accepted, unreleased):** One sticky
+global action bar now exposes Save, Save & Back, clean Back to Library and
+explicit discard under the shared draft/host departure guard. Confirmed Save and
+refresh target the matching Library identity. Recheck/refresh retry do not write;
+reload/adoption drops navigation intent. Foreign/newer recovery records survive
+exact cleanup. DE/EN, themes, 320px/landscape and simulated keyboard verification
+are in the [review evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
+Independent review accepted the slice except for R-001/R-002. Their focused
+correction unmounts obsolete controls during delayed reads, retains initial
+presentation/generation guards and distinguishes untouched new, dirty and clean
+persisted DE/EN status. Focused re-review passed: both findings are resolved,
+no new blocking findings. Finalization/push at v87 uses `[skip ci]`.
+Installed iPhone Safari/actual keyboard and safe-area verification remains open.
+No deployment or Package 04; v88 release preparation is separately authorized
+and must stop before committing/pushing version changes or staging. Production safeguard and
+complete compatible-reader rollback retain their separate gates.
 
 **Priority:** High / Near-term — strategic product direction. **Status:** The
 coordinated public Schema-2 cutover is implemented on staging. Package 01's
