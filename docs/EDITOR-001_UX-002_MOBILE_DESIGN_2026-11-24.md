@@ -291,3 +291,16 @@ The 23–24 November conceptual design round is complete. This is not a claim of
 Before coding: inspect actual remote/local source, tests, branch state, deployed v84 and relevant canonical docs. Perform an explicit IST/SOLL matrix separating already delivered behavior, accepted but unimplemented requirements, exact supersessions, deferred scope and real unresolved issues. Propose small independently testable implementation slices with dependencies, risks, acceptance checks and any sequencing conflicts (including B2 / Facilitator Panel scheduling); do not silently change priorities or proceed without scoped owner approval. No speculative refactor or architecture replacement. Treat test/source evidence as authoritative for actual behavior, not screenshots or conceptual mockups. Preserve all user data, existing timer engine/semantics, native Schema-2 workspace, Store/ownership/recovery, lifecycle, archive, prepared-vs-execution notes, localization, offline operation and existing release gates. Use the decision-continuity contract at the top of this file. Future findings must be recorded promptly; genuinely unresolved details must not be invented as owner decisions.
 
 Acceptance planning (not tests run in this documentation change): all three library views and persistence; view switch preserves tab/page/hidden/group state; zero/example/hidden/incomplete and each lifecycle card; wide/narrow editor arrangement, initial defaults versus deliberate disclosure, phase global-control truth table incl. zero phases, dynamic add/delete, keyboard/drag/scroll and no dirty-state impact; responsive overlay with metadata, fixed editor height, independent drafts and dismissal safeguards; Light/Dark/System contrast and focus; DE/EN and actual 320px, tablet, short notebook and desktop; real iPhone Safari and relevant Firefox/browser coverage; existing regression/storage/runtime/recovery safeguards. Exact breakpoints, CSS dimensions, final copy, icon assets and integration mechanics must be validated against actual code and devices. Preserve known test-debt distinctions. No tests or deployment are required merely to publish this docs-only checkpoint.
+
+
+## Package 08 acceptance criterion — adding a phase
+
+Owner staging acceptance, 2026-12-01: adding a phase on v90 currently collapses
+previously expanded phase details, but retains all entered data. This observation
+is non-blocking for accepted Package 03 and IOS-001. It confirms the existing
+§4 instruction “Do not collapse other open phases” and is explicitly assigned
+to **Package 08**: **adding a phase must preserve each existing phase's disclosure
+state and entered data**. Expanded details stay expanded, collapsed details stay
+collapsed; verify a mixture of states while retaining established new-phase
+focus/disclosure behavior. No correction is authorized or implemented in the
+Package 03 documentation closure. [Tracked criterion](backlog.md#package-08--preserve-existing-phase-disclosure-states-acceptance-criterion).

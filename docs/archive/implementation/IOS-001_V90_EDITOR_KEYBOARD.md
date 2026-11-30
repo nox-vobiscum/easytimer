@@ -6,7 +6,12 @@ and 11/11 boundary/packaging tests PASS. Staging rollout is separately authorize
 after fresh operational confirmation; see the [execution checkpoint](IOS-001_V90_STAGING_ROLLOUT.md).
 The preparation-only stop boundaries below describe the original review snapshot.
 No implementation changes, production release, main merge or Package 04.
-Actual installed iPhone acceptance remains mandatory; IOS-001 is not closed.
+**Closure (2026-12-01):** Owner actual iPhone keyboard interaction/sticky
+restoration and desktop functional Package 03 acceptance PASS. IOS-001 and
+Package 03 are closed for staging on v90 `8a45cb3`. No broader device scenarios
+are inferred. Earlier device-pending passages below describe the review snapshot;
+historical observations and production safeguards remain open. See the
+[final acceptance record](../../PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01).
 
 ## Finding, authority and verified baseline
 

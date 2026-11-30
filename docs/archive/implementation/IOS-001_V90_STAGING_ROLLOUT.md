@@ -1,8 +1,9 @@
 # IOS-001 — exact reviewed v90 staging rollout
 
 Date: 2026-12-01. Independent review **PASS**; fresh operational gates **CONFIRMED**.
-**Resumed by explicit Owner GO:** repeated preflight PASS; iPhone window closed.
-No deployment yet. IOS-001 remains **OPEN until actual iPhone success**.
+**Package 03 and IOS-001 CLOSED FOR STAGING after Owner acceptance (2026-12-01).**
+Earlier pending-device and stop instructions below are historical execution records;
+unresolved observations and production safeguards remain open.
 
 ## Authority and immutable candidate
 
@@ -110,3 +111,76 @@ mismatch or a proven application outage. No implementation changes, repeated
 implementation review or redundant regression run. Proceed with the authorized
 commit/push, staging workflow and live verification. Actual iPhone acceptance
 and all production safeguards remain open.
+
+## Completed staging execution — actual evidence
+
+- Release commit `8a45cb3dac350a04134325ac7c8225c84cf447dd` pushed to develop. All 29
+  committed blobs matched precommit hashes; clean tree at push. Reviewed source
+  and tests are byte-identical to independent acceptance.
+- [Staging workflow 46535906517](https://github.com/nox-vobiscum/easytimer/actions/runs/46535906517)
+  succeeded, including packaging safeguards, exact artifact verification and
+  staging-only FTPS transfer.
+- All **41 live HTTP file bodies** match accepted v90 inventory SHA-256
+  `49811de31832c6cb1b48264a428cb46dae286fb414af32acbc32cea1a57c77ae`.
+  Remote develop matches the release commit; main remains unchanged.
+- Fresh isolated native Chrome profile: Home initialization, activated controlling
+  `easytimer-shell-v90`, coordinated CSS/App/header resources, **43 exact cache
+  URL/body hashes**, native Editor Library and information page initialization
+  all PASS. No browser Runtime exceptions. This verifies deployed bytes and
+  initialization, not actual iPhone keyboard behavior.
+- The first postdeployment Python urllib inventory read hit connection timeouts.
+  A bounded curl readback (10s connect / 20s total, at most three attempts per
+  file, concurrency two) completed all 41 files without artifact mismatch.
+  The initial supplementary information-page probe had a harness-only selector
+  error: the menu button is outside `header`. The corrected local selector passed;
+  no application change or deployment retry was made. Both original observations
+  are preserved in local evidence. The earlier v88 reload predicate was not
+  repeated; direct fresh-profile initialization/cache audit does not resolve it.
+- Reserved v89 checksum is still exact; no v89 or production deployment, main
+  merge, rollback or Package 04. Accepted implementation evidence was reused.
+
+Execution evidence: `ios-001-v90-rollout/` contains owner acceptance, bounded
+preflight attempts, indexed/committed hashes and patch, workflow polls/jobs,
+41 raw HTTP bodies/headers and live inventory, browser/cache results, verification
+harnesses and `execution-summary.json`. The original v90 review bundle is intact.
+The deployment-status documentation is locally updated and uncommitted after
+the release push, ready to accompany Owner device acceptance. No extra release
+commit or deployment is implied.
+
+**At the deployment checkpoint, pending Owner iPhone acceptance:** reopen staging/installed PWA
+on v90; repeatedly open the Editor keyboard, type, add phases, dismiss it, scroll
+and rotate in DE/EN. Verify focused inputs remain editable, no flicker/overlap,
+and sticky actions return on dismissal. IOS-001 remains OPEN until success.
+All historical observations and mandatory production safeguards remain open.
+
+
+## Owner acceptance — staging closure
+
+The Owner confirms actual iPhone keyboard interaction and restoration of the
+sticky action bar PASS, and desktop functional Package 03 acceptance PASS.
+Package 03 and IOS-001 are **closed for staging** on PWA v90, release
+`8a45cb3dac350a04134325ac7c8225c84cf447dd`, staging workflow
+[46535906517](https://github.com/nox-vobiscum/easytimer/actions/runs/46535906517).
+This records the Owner's reported checks only. It does not claim separate
+orientation, safe-area, DE/EN, accessibility zoom, offline/device-restart,
+interruption, or every iPhone/Safari/installed-PWA scenario was tested.
+
+Non-blocking Owner observation: adding a phase collapses previously expanded
+phase details while retaining all entered data. Defer the correction to
+**Package 08**: adding a phase must preserve every existing phase's expanded or
+collapsed disclosure state and all entered data. No fix is included now.
+
+Historical unresolved observations remain open: the accepted aggregate CDP
+handoff exception, intermittent legacy recovery refresh observation, undiagnosed
+v88 live reload probe, and development-only DEVENV-001/sync startup observation.
+The staging acceptance does not establish root-cause fixes for them. The mandatory
+incompatible-planning-write production safeguard remains OPEN; production is
+NO-GO. Complete compatible-reader requirements and separate operational recovery
+approval remain binding. Reserved v89 remains exact, retains the old keyboard
+presentation, and must never deploy automatically. No production release, main
+merge, version bump, deployment or Package 04 is authorized by this closure.
+
+The previously local deployment-status documentation is consolidated into the
+Owner-authorized documentation-only closure commit with `[skip ci]`. The original
+v90 review and staging-execution evidence archives remain immutable. No fresh
+regression or application change is required for this closure.

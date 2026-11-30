@@ -6,20 +6,28 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **IOS-001 / PWA v90 (independent review accepted; staging authorized conditionally):** address
+- **IOS-001 / Package 03 / PWA v90 (accepted and closed for staging):** address
   the iPhone Editor keyboard blocker reported on staging v88. Remove continuous
   viewport-driven padding/offset/height compensation and scroll corrections;
   use browser-native added-phase focus scrolling. With focused input and a
   reduced visual viewport, actions use document flow; dismissal restores the
   normal sticky bar. Safe-area padding, zoom, DE/EN and data/navigation contracts
   are retained. The v88 package reproduces repeated scroll requests in a focused
-  feedback model; v90 settles without JS scrolling. This is not actual iPhone
-  acceptance. Reserved v89 is byte-identical and does not include this fix.
+  feedback model; v90 settles without JS scrolling. That automated model alone
+  does not establish actual iPhone acceptance. Reserved v89 is byte-identical and does not include this fix.
   Independent review passed with exact inventory and 11/11 boundary/packaging
   checks. Fresh Owner shutdown/FTP backup confirmation and a v90-only profile
   backup waiver satisfy operational prerequisites; see the
   [rollout checkpoint](docs/archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md)
   and [focused evidence](docs/archive/implementation/IOS-001_V90_EDITOR_KEYBOARD.md).
+  Release `8a45cb3` and staging run 46535906517 succeeded: 41 exact live files,
+  43 exact cache entries and fresh-document initialization PASS. Owner accepts
+  actual iPhone keyboard/sticky restoration and desktop functional Package 03.
+  Other device scenarios are not inferred. Adding a phase collapses prior expanded
+  details without data loss; preserving existing disclosure states is a deferred
+  Package 08 acceptance criterion. Historical observations remain unresolved;
+  production remains NO-GO. This documentation-only closure uses `[skip ci]`
+  with no application/version/deployment changes.
 
 - **Package 03 reserved recovery v89 (accepted, reserved):** a
   separately packaged compatible reader uses a distinct coordinated cache
@@ -40,7 +48,7 @@ commit, staging and production deployment are distinct events.
   safeguard, future rollout, v89 recovery authorization or real-device acceptance
   is waived. Those retained gates remain open; v89 has not been deployed.
 
-- **Package 03 / PWA v88 (deployed on staging; acceptance pending):** coordinated
+- **Package 03 / PWA v88 (historical staging release; superseded by accepted v90):** coordinated
   shell/cache references and matching tests; 41-file package and real packaged
   v87→v88 update, true offline recovery, compatible-reader rollback and
   roll-forward are verified. Deployed v87 is not a complete `executionCreate`

@@ -115,22 +115,31 @@ target and interaction with deliberately unlimited phases.
 
 ### EDITOR-001 — Session Editor Evolution & Facilitator Panel
 
-**IOS-001 — staging acceptance blocker (2026-11-30):** Actual Owner iPhone
-verification of deployed v88 reports continuous rapid keyboard-triggered flicker
-and overlapping Editor controls. Minimal v90 correction passed expedited independent review (2026-12-01): remove viewport compensation/scroll feedback,
-use native focus scrolling and temporary document-flow actions during obscured
-input editing. Normal sticky actions return when the viewport is restored.
-The identical regression fails on packaged v88 with repeated scroll requests
-and passes on packaged v90 with zero JS scrolling. 622 Node, 48 aggregate browser,
-7 packaged offline and 4 actual v88→v90 transition checkpoints pass locally.
-These Chromium checks do not establish actual iPhone correctness. Independent
-reconstruction matches the exact v90 inventory; 11/11 independent boundary and
-packaging tests pass. Staging rollout is authorized with fresh Owner operational
-confirmation and v90-only profile-backup waiver; see the [v90 checkpoint](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
-Reserved v89 is byte-identical and retains the old keyboard presentation.
-All actual-device, fresh operational and production gates, accepted
-CDP exception, legacy refresh observation and undiagnosed live reload probe stay
-open. See [focused evidence](archive/implementation/IOS-001_V90_EDITOR_KEYBOARD.md).
+**Package 03 and IOS-001 — CLOSED FOR STAGING (2026-12-01):** Owner confirms
+actual iPhone keyboard interaction/sticky action restoration PASS and desktop
+functional Package 03 acceptance PASS on deployed v90 `8a45cb3`. All 41 live
+files and 43 cache entries match; staging workflow 46535906517 succeeded.
+No broader device/variant/scenario testing is inferred. Historical CDP handoff,
+legacy refresh, v88 reload and DEVENV-001/sync observations remain unresolved;
+mandatory production safeguard and compatible-reader/operational recovery gates
+remain open. Exact reserved v89 is unchanged. No production or Package 04.
+See [acceptance and limits](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01)
+and [execution evidence](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+
+#### Package 08 — preserve existing phase disclosure states (acceptance criterion)
+
+Owner observation on accepted staging v90: adding a phase collapses previously
+expanded phase details; **all entered data is retained**. This is non-blocking
+for Package 03. **Package 08 acceptance requires that adding a phase preserve
+all existing phases' disclosure states:** expanded details stay expanded and
+collapsed details stay collapsed, with every entered value retained. Verify mixed
+existing states when adding a phase, preserving established new-phase focus and
+disclosure behavior. This records a deferred requirement, not a current fix or
+Package 08 implementation authorization. See the [binding UX decision](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#package-08-acceptance-criterion--adding-a-phase).
+
+The slice and v88/v89 entries below retain historical checkpoints. Earlier
+pending-device/acceptance statements are superseded by v90 staging acceptance
+above; unresolved technical observations and production/recovery gates are not.
 
 **Package 03 / Slice 03.2 (2026-11-30):** Accepted after focused independent
 re-review: R-001 resolved, no new blocking findings, proportionate revalidation

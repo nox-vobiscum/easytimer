@@ -2,49 +2,22 @@
 
 ## Status and binding decisions
 
-The Product Owner accepted the analysis and three-slice
-decomposition in principle. The atomic initial PLANNED Event Save decision
-below is approved. Independent review of this document and explicit Slice
-03.1 implementation approval were granted. Independent review accepted the
-Slice 03.1 implementation and all final automated verification gates.
-Slice 03.2 passed focused independent re-review on 2026-11-30: R-001 is
-resolved, no new blocking findings remain, and proportionate revalidation is
-accepted. The Owner authorized finalization, commit and push to `develop` without
-deployment, followed by Slice 03.3 implementation. Focused independent re-review
-accepted 03.3: R-001/R-002 resolved, no new blocking findings; proportionate
-revalidation accepted. The Owner authorized its commit/push without deployment
-and subsequent Package 03 PWA v88 staging release preparation.
-Slice 03.2 was finalized at `5fb202d40b28e779e55d5b0d55e61501c49393da`
-and pushed to `develop` with `[skip ci]`; no deployment occurred. Slice 03.3
-was finalized at `127065061163c764bc3fabc7e6d7ecfe8a52e750` and pushed using
-`[skip ci]`; committed source/tests match the accepted review hashes and no
-Actions run/deployment occurred. PWA v88 passed independent release review;
-its candidate bytes are unchanged. The later authorized release is committed and
-pushed at `e888a942f874a6168614bf4a66140cb676f555dd`; staging deployment
-succeeded and all 41 live files match. A fresh-profile live reload probe timed
-out before post-reload/cache verification. Further rollout work is stopped;
-Owner acceptance remains pending. The checkpoint below retains preparation
-history and links to the actual execution/stop evidence.
-Focused independent release re-review accepted both the unchanged v88 candidate
-and exact reserved v89 recovery artifact; technical preparation is complete.
-The Owner authorized coordinated v88 staging rollout only after fresh operational
-prerequisites. Earlier slice/preparation stop instructions are historical and
-superseded by this authorization. The Owner now confirms all participating staging
-tabs/app windows are closed, including iPhone, and current FTP backup prerequisites
-are fulfilled. All existing staging browser data is disposable test data; full
-profile backups are explicitly waived for this v88 staging rollout only. The
-operational gate is satisfied on this basis; no production/future-rollout safeguard
-or real-device acceptance is waived. No v89 deployment is authorized.
-The [rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md)
-records integrity, durable artifact preservation and remaining gates.
-Device verification remains open.
-The application baseline is
-desktop Owner-accepted Staging
-v87 at `742584093a518d29abff146ad9ec5a23428d3393`. The documentation closure
-is on `develop` at `baa32891aa089f65b485c86e034356d06e36d809`. The
-[Package 02 checkpoint](PACKAGE_02_PLANNING_AND_START.md) records the pending
-iPhone verification, which does not block this work, and the mandatory
-production safeguard and compatible-reader rollback requirement.
+**Current status (2026-12-01): Package 03 and IOS-001 CLOSED FOR STAGING.**
+The Owner accepts actual iPhone keyboard interaction/sticky restoration and
+functional Package 03 on desktop. Staging remains PWA v90, `8a45cb3`.
+See [Owner acceptance and limits](#owner-staging-acceptance-and-closure--2026-12-01).
+Earlier slice/release preparation, device-pending and operational stop passages
+below are historical checkpoints superseded for staging by this closure. They
+do not lose their unresolved observations or production/recovery safeguards.
+
+03.1, 03.2 and 03.3 passed independent review and focused re-reviews; slice
+commits `81bb33d`, `5fb202d`, `1270650` preceded accepted v88 release `e888a94`.
+The Owner's actual iPhone keyboard blocker prompted independently accepted IOS-001
+v90 correction `8a45cb3`, deployed by successful workflow 46535906517. All 41 live
+files and 43 fresh-profile cache entries match accepted v90; initialization PASS.
+The exact reserved v89 recovery reader remains preserved and unchanged. Detailed
+review/rollout history follows; [execution evidence](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+No production release or Package 04 is authorized.
 
 Follow the six-point continuity contract in [BRIEFING](BRIEFING.md) and the
 [mobile decisions](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#collaboration-contract-binding-for-future-chats-and-developer-assignments).
@@ -520,7 +493,7 @@ rollback boundaries and independent reconstruction are in the
 [v88 release evidence](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md).
 
 
-## IOS-001 — iPhone keyboard blocker; local v90 correction awaiting expedited review
+## Historical IOS-001 preparation — local v90 correction awaiting expedited review
 
 The Owner's actual iPhone acceptance test of deployed v88 found extreme continuous
 flicker/overlap when opening the Editor keyboard. This blocks staging acceptance
@@ -587,3 +560,47 @@ stop boundary. See the [v90 execution checkpoint](archive/implementation/IOS-001
 IOS-001 remains OPEN until actual iPhone success. Reserved v89 remains exact;
 all retained observations and production safeguards remain open. No automatic
 rollback, production release, main merge or Package 04.
+
+
+### Historical IOS-001 v90 staging execution — before Owner iPhone acceptance
+
+Fresh operational confirmation, including closure of the reopened iPhone window,
+and bounded read-only retry passed. Release `8a45cb3dac350a04134325ac7c8225c84cf447dd`
+is pushed to develop; staging workflow 46535906517 succeeded. All 41 live files
+and 43 fresh-profile browser cache entries match the accepted v90 inventory.
+Home/worker control, native Editor Library and information initialization PASS.
+Original transport/harness observations are recorded without application changes
+or deployment retry. Exact v89 and main remain unchanged; accepted tests reused.
+Stop for actual iPhone acceptance. IOS-001, historical observations and mandatory
+production safeguard remain open. See the [execution evidence](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md#completed-staging-execution--actual-evidence).
+
+
+## Owner staging acceptance and closure — 2026-12-01
+
+The Owner confirms actual iPhone keyboard interaction and restoration of the
+sticky action bar PASS, and desktop functional Package 03 acceptance PASS.
+Package 03 and IOS-001 are **closed for staging** on PWA v90, release
+`8a45cb3dac350a04134325ac7c8225c84cf447dd`, staging workflow
+[46535906517](https://github.com/nox-vobiscum/easytimer/actions/runs/46535906517).
+This records the Owner's reported checks only. It does not claim separate
+orientation, safe-area, DE/EN, accessibility zoom, offline/device-restart,
+interruption, or every iPhone/Safari/installed-PWA scenario was tested.
+
+Non-blocking Owner observation: adding a phase collapses previously expanded
+phase details while retaining all entered data. Defer the correction to
+**Package 08**: adding a phase must preserve every existing phase's expanded or
+collapsed disclosure state and all entered data. No fix is included now.
+
+Historical unresolved observations remain open: the accepted aggregate CDP
+handoff exception, intermittent legacy recovery refresh observation, undiagnosed
+v88 live reload probe, and development-only DEVENV-001/sync startup observation.
+The staging acceptance does not establish root-cause fixes for them. The mandatory
+incompatible-planning-write production safeguard remains OPEN; production is
+NO-GO. Complete compatible-reader requirements and separate operational recovery
+approval remain binding. Reserved v89 remains exact, retains the old keyboard
+presentation, and must never deploy automatically. No production release, main
+merge, version bump, deployment or Package 04 is authorized by this closure.
+
+Documentation-only closure is authorized with `[skip ci]`, no application changes
+or redundant regressions. [Package 08 criterion](backlog.md#package-08--preserve-existing-phase-disclosure-states-acceptance-criterion)
+and [binding phase disclosure decision](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#package-08-acceptance-criterion--adding-a-phase).

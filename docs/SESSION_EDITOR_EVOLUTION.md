@@ -11,8 +11,10 @@
 > **UX-001 decision update (2026-11-16):** The binding, consolidated library/editor/phase/notes/resources interaction decisions are recorded in [`EDITOR-001_UX-001_DECISIONS_2026-11-16.md`](EDITOR-001_UX-001_DECISIONS_2026-11-16.md). For this UX-001 scope, that later decision record supersedes contradictory exploratory UX wording below (including underline, preview length, link-row editing and save boundaries). It does **not** supersede the existing timer, Schema-2, ACTIVE/recovery, archival or Facilitator Panel contracts. The note-editor library is a preferred candidate only, not a released feature.
 
 **Status:** Strategic direction agreed. The coordinated public Schema-2 cutover
-is implemented locally for independent review but is not committed, merged or
-deployed. One native Workspace now serves as the public Editor, and one native
+is implemented on staging. Package 03 and IOS-001 are accepted and closed for
+staging on PWA v90 `8a45cb3`; production remains NO-GO. The Owner accepts actual
+iPhone keyboard/sticky restoration and desktop functional Package 03 only; no
+broader device scenarios are inferred. See the [closure and limits](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01). One native Workspace now serves as the public Editor, and one native
 aggregate serves the Template/Execution library, Picker, Direct Launch,
 ownership-safe ACTIVE entry, lifecycle operations and minimal completed archive.
 The existing Timer/Session engine, Runtime Bridge, Store Writer, Active Lock,
@@ -63,7 +65,7 @@ focused re-review with R-001 resolved and was finalized/pushed on develop at
 
 Slice 03.3 passed focused re-review of R-001/R-002 and was finalized/pushed
 without deployment at `127065061163c764bc3fabc7e6d7ecfe8a52e750` (`[skip ci]`).
-PWA v88 release preparation is uncommitted and stops before version push/staging;
+The historical v88 preparation and subsequent v90 rollout are documented;
 see the [release evidence](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md). The one sticky action bar keeps
 Save in the Editor and offers Save & Back, clean Back to Library and confirmed
 dirty discard. Library and host exits share the guard and exact recovery cleanup.
@@ -71,9 +73,11 @@ Save & Back uses the same confirmed baseline/revision boundary, then awaits the
 Workspace refresh and focuses the matching Library record. Current-document
 Recheck and refresh retry honor the originating memory-only intent; recovered
 tickets remain in the Editor and never replay it. Pending/unresolved states
-block exits, and cleanup exceptions preserve foreign/newer records. Visual
-viewport measurements and theme/safe-area CSS keep fields and actions reachable.
-Installed iPhone Safari verification remains open. See the
+block exits, and cleanup exceptions preserve foreign/newer records. IOS-001 v90 removes continuous viewport compensation and JS scrolling; native
+focus scrolling and temporary document-flow actions stabilize keyboard editing.
+Owner actual iPhone keyboard/sticky restoration acceptance passed. Package 08
+must preserve existing phase disclosure states when adding a phase; see the
+[deferred criterion](backlog.md#package-08--preserve-existing-phase-disclosure-states-acceptance-criterion). See the
 [03.3 review report](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
 
 The Workspace also exports one validated native Template document, reviews one

@@ -1,13 +1,15 @@
 # RC-001 — Local Production Packaging and Offline Hardening
 
-> **IOS-001 / v90 independently accepted (2026-12-01):** Exact candidate review
-> passed; independent boundary/packaging tests 11/11 PASS. The Owner authorizes
-> staging rollout; fresh shutdown/backup and v90-only profile waiver are confirmed.
-> No implementation
-> changes or redundant full regression. Reserved v89 is exact and retains the old
-> presentation. IOS-001 remains open until actual iPhone success; all production
-> safeguards and prior observations remain. See the
-> [v90 rollout checkpoint](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+> **Package 03 / IOS-001 CLOSED FOR STAGING (2026-12-01):** Owner actual iPhone
+> keyboard/sticky restoration and desktop functional acceptance PASS on v90
+> `8a45cb3`; workflow 46535906517, all 41 live files and 43 cache entries verified.
+> Acceptance does not establish other device scenarios or resolve historical
+> CDP/legacy refresh/v88 reload/DEVENV-001 observations. Mandatory production
+> safeguard remains open; production NO-GO. Exact v89 remains reserved (old
+> keyboard presentation); no automatic recovery deployment. See the
+> [acceptance record](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01).
+> Later closure supersedes earlier staging-pending status below, preserving
+> all historical observations and production/compatible-reader recovery gates.
 
 > **Current context (2026-10-30):** The deterministic 24-file package and
 > offline safeguards are active in the verified PWA v62 staging and production

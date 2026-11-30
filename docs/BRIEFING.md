@@ -1,25 +1,16 @@
 # easyTimer — Developer Briefing
 
-> **Current handover — IOS-001 (2026-12-01):** Expedited independent review
-> passed for exact PWA v90 inventory
-> `49811de31832c6cb1b48264a428cb46dae286fb414af32acbc32cea1a57c77ae`;
-> independent boundary/packaging verification is 11/11 PASS. The Owner authorizes
-> finalization and staging deployment after fresh operational confirmation.
-> Accepted verification is reused, without implementation changes. Staging and
-> remote develop remain v88 at `e888a942f874a6168614bf4a66140cb676f555dd`
-> at preflight. All 41 live v88 files, 28 reviewed files and exact v90 inventory
-> match; no active/queued workflow. Reserved v89 remains exact and is not an
-> IOS-001 fix. IOS-001 stays OPEN until actual installed iPhone success.
-> The Owner freshly confirms all operational conditions: shutdown including
-> iPhone, current FTP backup with hidden state, and profile-backup waiver only
-> for this v90 staging rollout (no userdata to preserve). No previous waiver applies.
-> **Resumption authorized:** bounded read-only retry passed; all 41 live v88
-> files and remote/workflow gates match. Owner freshly confirms the reopened
-> iPhone test window is closed. Proceed with exact-candidate staging rollout.
-> See the [v90 rollout checkpoint](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
-> Legacy refresh, accepted CDP exception and undiagnosed live reload observation
-> remain explicit. Actual device acceptance and the mandatory production safeguard
-> remain open; production is NO-GO. No automatic v89, main merge or Package 04.
+> **Current handover — Package 03 / IOS-001 CLOSED FOR STAGING (2026-12-01):**
+> Owner acceptance passed for actual iPhone keyboard interaction/sticky action
+> restoration and desktop functional Package 03. Staging remains exact PWA v90
+> at `8a45cb3dac350a04134325ac7c8225c84cf447dd`; workflow 46535906517 succeeded.
+> Package 08 must preserve existing phase disclosure states when adding a phase;
+> entered data currently survives. No fix now. Acceptance does not imply other
+> device scenarios were tested. Historical CDP, legacy refresh, v88 reload and
+> DEVENV-001/sync observations remain open, as does the mandatory production
+> safeguard. Production is NO-GO; reserved v89 remains exact. Stop before Package 04.
+> See [Owner acceptance](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01)
+> and the [v90 execution record](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
 
 **Mandatory contributor and coding-agent reading:** Use the
 [terminology mapping](TERMINOLOGY_MAPPING.md) for public DE/EN copy and its
@@ -38,62 +29,25 @@ product decisions remain in
 [`EASYTIMER_UX_KONZEPT_v2.md`](EASYTIMER_UX_KONZEPT_v2.md); future work and
 unresolved decisions remain in [`backlog.md`](backlog.md).
 
-**Package 03 checkpoint (2026-11-30):** Slice 03.2 passed focused independent
-re-review; R-001 is resolved with no new blocking findings and proportionate
-revalidation is accepted. Reviewed 03.1 and atomic Save, durable Event drafts,
-exact revisions and two-write direct launch remain preserved. The Owner
-approved finalization, commit and push of 03.2 to `develop` without deployment
-(using `[skip ci]`), then implementation of 03.3. Slice 03.3 passed focused independent
-re-review; R-001/R-002 are resolved with no new blocking findings. Finalization,
-commit and push without deployment completed at
-`127065061163c764bc3fabc7e6d7ecfe8a52e750` using `[skip ci]`;
-reviewed-file/committed-blob integrity matched and no Actions run occurred. The production safeguard and
-complete compatible-reader rollback remain open.
-03.2 closure is committed and pushed at `5fb202d40b28e779e55d5b0d55e61501c49393da`,
-with no deployment. Slice 03.3 global actions and sticky presentation are now
-accepted after focused re-review of asynchronous retarget and untouched-new-status
-findings R-001/R-002. The Owner authorizes subsequent local Package 03 PWA v88
-release preparation. The local 41-file v88 artifact and actual packaged
-transition/compatible-reader rollback are verified. Versions remain uncommitted
-and unstaged at that preparation snapshot. Later authorization and deployment
-below supersede the earlier preparation-only stop boundary.
-The legacy refresh-interruption observation and two new aggregate CDP handoff
-execution exceptions remain explicit; accepted source verification is reused.
-See the [release candidate evidence](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md). The previous v87 situational rollout exception is not carried forward.
-Independent v88 release review has passed; proportionate staging revalidation
-is accepted with the aggregate CDP execution exception retained. The separate
-reserved v89 artifact is prepared locally from the same accepted implementation,
-with a distinct cache generation and actual v87/v88/failed-install/interrupted-
-activation, fresh-document and offline browser-restart evidence. It leaves the
-v88 application/tests/artifact unchanged. Focused independent release re-review
-accepted both artifacts; technical preparation is complete. The Owner authorized
-coordinated v88 staging rollout only after fresh operational prerequisites.
-175 accepted file hashes matched, all 41 live staging files still match deployed
-v87, remote refs are unchanged and no workflow is active/queued. The exact v89
-archive and accepted evidence are durably preserved outside temporary storage.
-The Owner now explicitly confirms all participating staging tabs/app windows are
-closed, including iPhone, and current FTP backup prerequisites are fulfilled.
-All existing staging browser data is disposable test data; full profile backups
-are explicitly waived for this one v88 staging rollout only. This does not waive
-real-device acceptance or any production/future-rollout safeguard. Proceed with
-the authorized v88 commit/push after the repeated preflight. No automatic v89
-deployment, production release, main merge or Package 04. See the
-[rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md),
-[recovery runbook](PACKAGE_03_RECOVERY_V89.md) and
-[focused evidence](archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md).
-The Owner confirmations and bounded profile-backup exception are recorded in the
-rollout checkpoint; no previous situational exception applies. Release commit
-`e888a942f874a6168614bf4a66140cb676f555dd` is pushed and staging run
-[46527909157](https://github.com/nox-vobiscum/easytimer/actions/runs/46527909157)
-succeeded. All 41 live file hashes match the accepted v88 inventory. The live
-browser's first fresh-profile initialization/control check passed, but the next
-reload predicate timed out before the executing-document/cache checks. Stop:
-no retry, fix or v89 deployment. Owner acceptance remains pending; the checkpoint
-records the incomplete verification and retained monitoring transport exception.
-Installed iPhone Safari verification
-remains explicitly open. See the [03.3 evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
-See the [Package 03 checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#slice-032-implementation-checkpoint--awaiting-independent-review)
-and [accepted review evidence](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_2.md).
+**Package 03 checkpoint (closed for staging 2026-12-01):** 03.1 confirmed Save,
+03.2 atomic initial PLANNED Event Save/durable drafts and 03.3 global actions/
+navigation passed independent review and focused re-reviews. Slice commits
+`81bb33d`, `5fb202d`, `1270650` were published without deployment. Accepted v88
+release `e888a94` deployed; actual iPhone keyboard testing then blocked acceptance.
+The minimal IOS-001 correction passed independent review (exact v90 inventory;
+11/11 independent boundary/packaging checks). v90 `8a45cb3` deployed with 41 exact
+live files, 43 exact cache entries and fresh Home/worker/Editor/information
+initialization PASS. The Owner now accepts the reported iPhone and desktop checks.
+The [Package 03 checkpoint](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md) is authoritative
+for closure limits and the deferred Package 08 criterion; the
+[rollout record](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md) retains
+operational confirmations, bounded staging-only profile-backup waivers, transport
+and harness observations, artifact identity and full execution evidence.
+The exact [reserved v89](PACKAGE_03_RECOVERY_V89.md) and accepted evidence remain
+preserved outside temporary storage. Prior staging waivers never carry forward.
+All historical unresolved observations, mandatory production safeguard and
+complete compatible-reader/operational recovery requirements remain open. No
+production approval, automatic v89 deployment, main merge or Package 04.
 
 ## Collaboration contract and definition of done
 
