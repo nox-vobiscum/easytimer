@@ -1,5 +1,17 @@
 # easyTimer — Future Backlog
 
+> **Slice 04.1 accepted local checkpoint (2026-12-01):** Library tabs, welcoming
+> empty states, lifecycle disclosures, localized A–Z / verified reverse-insertion
+> Event order, identity-based returns and mandatory shared Recovery presentation
+> improvement are locally implemented. [Package 04](PACKAGE_04_LIBRARY.md) owns
+> D1/D2, the ordering contract, scoped authorization and verification evidence.
+> Independent re-review is ACCEPTED; R-001/R-002 are closed with no blocking
+> findings. The Owner authorizes the local checkpoint commit. Package 04 staging
+> and physical-device acceptance remain outstanding; no push or deployment.
+> Pagination/target paging (04.2), regular cards/menus/layouts (05), protected
+> example/Hide/Show (06), Editor/phase work and all unrelated backlog remain
+> deferred. Older Package 04 stop wording below is historical for this local scope.
+
 > **Terminology and Home follow-up:** Package 01 passed independent review and automated browser regression. The Product Owner accepted Package 01 and reported a positive iPhone 15 Safari DE/Dark initial Home fit. Package 01 was accepted on Staging PWA v86. Production release remains unauthorized. See the [handover](PACKAGE_01_HANDOVER.md), [terminology checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) and [terminology mapping](TERMINOLOGY_MAPPING.md). B2, Facilitator Panel, NANO-001 and Stopwatch scheduling remain in place.
 
 > **Package 02 planning and Start:** Independent review and desktop Owner acceptance are complete on Staging v87. Pending iPhone verification does not block Package 03. The incompatible-planning-write safeguard is a mandatory production release blocker and requires separate analysis, implementation and review approval. Rollback builds must retain the complete Package 02-compatible planning and recovery reader. See the [Package 02 checkpoint](PACKAGE_02_PLANNING_AND_START.md).

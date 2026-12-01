@@ -6,6 +6,19 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **EDITOR-001 Slice 04.1 (accepted, unreleased):** split the Library into
+  visit-local Event Templates / Events tabs; add welcoming empty states,
+  counted independent lifecycle disclosures and identity-aware Library returns.
+  Templates use localized A–Z; Events use verified reverse insertion order
+  per lifecycle for newest-created first. Shared Recovery now emphasizes named
+  drafts and continuation, retaining pending/conflict/error distinctions,
+  diagnostics, exports and all safety rules. Existing import/full export and
+  regular record actions remain. [Decisions, contract and evidence](docs/PACKAGE_04_LIBRARY.md).
+  Focused independent re-review is ACCEPTED; R-001/R-002 are closed with no
+  blocking findings. The Owner authorizes the local checkpoint commit. Package 04
+  staging and physical-device acceptance remain separate; no push, deployment,
+  release preparation or version bump is authorized.
+
 - **IOS-001 / Package 03 / PWA v90 (accepted and closed for staging):** address
   the iPhone Editor keyboard blocker reported on staging v88. Remove continuous
   viewport-driven padding/offset/height compensation and scroll corrections;

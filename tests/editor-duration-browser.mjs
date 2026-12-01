@@ -5,11 +5,16 @@ export async function checkUnspecifiedTimeboxes({ evaluate, click, waitForBrowse
     const raw = () => evaluate("localStorage.getItem('easyTimerEditor.v1')");
     const record = async () => JSON.parse(await raw());
     const wait = (expression, message) => waitForBrowserState(expression, message);
-    const library = () => wait("!!document.querySelector('#planner:not([hidden]) > section > .planner-actions')", 'Library did not open');
+    const library = () => wait("!!document.querySelector('#planner:not([hidden]) [role=tablist]')", 'Library did not open');
     const row = name => `[...document.querySelectorAll('#planner .template-library > li')]
         .find(item => item.querySelector('h3')?.textContent === ${JSON.stringify(name)})`;
     const action = (label, scope = "document.querySelector('#planner')") => evaluate(`(() => {
-        const button = [...(${scope}).querySelectorAll('button')].find(item => item.textContent === ${JSON.stringify(label)});
+        const within = ${scope};
+        const panel = within.closest('[data-library-panel]');
+        if (panel?.hidden) document.querySelector('#planner [data-library-tab="' + panel.dataset.libraryPanel + '"]').click();
+        const disclosure = within.closest('[data-library-group]')?.querySelector('[data-library-disclosure]');
+        if (disclosure?.getAttribute('aria-expanded') === 'false') disclosure.click();
+        const button = [...within.querySelectorAll('button')].find(item => item.textContent === ${JSON.stringify(label)});
         if (!button || button.disabled) throw Error('Missing usable action: ' + ${JSON.stringify(label)});
         button.click();
     })()`);

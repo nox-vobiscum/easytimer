@@ -1,5 +1,18 @@
 # easyTimer — Developer Briefing
 
+> **Current accepted checkpoint — Slice 04.1 (2026-12-01):** Independent
+> re-review is ACCEPTED; R-001/R-002 are closed with no blocking findings. The
+> Owner authorizes the local checkpoint commit on `develop`, implementation
+> baseline `8d897af6ec7e258a5317382f4aadb6f5778b2503`. D1 (visit-local
+> tabs), D2 (shared Recovery with mandatory substantial presentation improvement)
+> and the verified insertion-order contract are authoritative in
+> [Package 04](PACKAGE_04_LIBRARY.md). Local verification is recorded separately
+> from subsequent Package 04 staging and physical-device acceptance. This
+> supersedes older “stop before Package 04” limits only for Slice 04.1 local
+> implementation/verification and the authorized local commit. No push, merge,
+> deployment, release preparation or version bump. Slice 04.2 and Packages 05/06 remain deferred;
+> all historical observations, production safeguards and exact reserved v89 remain.
+
 > **Current handover — Package 03 / IOS-001 CLOSED FOR STAGING (2026-12-01):**
 > Owner acceptance passed for actual iPhone keyboard interaction/sticky action
 > restoration and desktop functional Package 03. Staging remains exact PWA v90

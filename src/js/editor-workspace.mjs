@@ -14,7 +14,11 @@ const fail = code => { throw new Error(code); };
 const copy = {
     en: {
         heading: 'Event Editor', internal: 'Event Templates are reusable plans. Each event has its own Rundown and is stored in this browser.', back: 'Back',
-        templates: 'Event Templates', planned: 'Planned events', active: 'Active in Timer',
+        templates: 'Event Templates', events: 'Events', library: 'Library', planned: 'Planned', active: 'Active in Timer',
+        welcome: 'Make room for your next event', welcomeHint: 'Prepare a Rundown once, then use it for events of your own.',
+        emptyTemplates: 'Your next event starts here', emptyTemplatesHint: 'Create a reusable Event Template or import one to get started.',
+        emptyEvents: 'Ready for your next event?', emptyEventsHint: 'Choose an Event Template to plan an independent event or open it in the Timer.',
+        localHint: 'Your Event Templates and events are stored locally in this browser.', import: 'Import',
         suspended: 'Suspended', completed: 'Completed', empty: 'No entries.',
         identity: 'ID', revision: 'Revision', edit: 'Edit', create: 'New Event Template',
         createExecution: 'Plan Event', launchTemplate: 'Start Event', startExecution: 'Start Event',
@@ -54,10 +58,12 @@ const copy = {
         validation: 'Correct the highlighted or invalid fields. Nothing was saved.',
         storage: 'Storage could not confirm the operation. Your draft is retained.',
         recoveryWarning: 'Draft recovery could not confirm this checkpoint. Keep this editor open; later changes will not be retried automatically.',
-        recoveryHeading: 'Local recovery drafts', recoveryEmptyName: 'Unnamed local draft',
-        recoveryRestore: 'Restore', recoveryReview: 'View draft', recoveryExport: 'Export recovery JSON',
+        recoveryHeading: 'Pick up where you left off', recoveryEmptyName: 'Unnamed draft',
+        recoveryAttentionHeading: 'Review local drafts', recoveryMoreOptions: 'More options',
+        recoveryIntro: 'Your local drafts are here so you can continue your work.',
+        recoveryRestore: 'Continue editing', recoveryPendingAction: 'Review pending save', recoveryReview: 'Recovery details', recoveryExport: 'Export recovery JSON',
         recoveryDiscard: 'Discard local draft', recoveryRetry: 'Retry loading',
-        recoveryRestorable: 'This local draft can be restored without changing the saved library.',
+        recoveryRestorable: 'Continue with your changes. Save in the Editor when you are ready.',
         recoveryPending: 'Save confirmation is pending. Recheck reads storage without writing again.',
         recoveryConflict: 'The saved library changed. This draft is read-only and cannot overwrite it.',
         recoveryCorrupt: 'A local recovery entry could not be read. It was kept unchanged.',
@@ -73,7 +79,7 @@ const copy = {
         recoveryRetainedCleanupFailed: 'Your plan edits remain retained. The separate old recovery copy could not be cleaned up and remains available for review.',
         recoveryRetainedCleanupUncertain: 'Your plan edits remain retained. Removal of the separate old recovery copy could not be confirmed.',
         recoverySavedRetry: 'Retry saved result', recoveryDetails: 'Recovery details',
-        recoverySavedAt: 'Last confirmed checkpoint', recoveryCreate: 'New Event Template', recoveryUpdate: 'Edited Event Template',
+        recoverySavedAt: 'Last confirmed checkpoint', recoveryTimeUnavailable: 'Time unavailable', recoveryCreate: 'New Event Template', recoveryUpdate: 'Edited Event Template',
         unexpected: 'The operation failed. Your draft is retained.',
         readFailed: 'The Event Editor could not load saved data.',
         lifecycleInfo: 'Lifecycle actions are intentionally unavailable until the coordinated public cutover.',
@@ -88,7 +94,11 @@ const copy = {
     },
     de: {
         heading: 'Event-Editor', internal: 'Event-Templates sind wiederverwendbare Pläne. Jedes Event hat einen eigenen Rundown und wird in diesem Browser gespeichert.', back: 'Zurück',
-        templates: 'Event-Templates', planned: 'Geplante Events', active: 'Im Timer aktiv',
+        templates: 'Event-Templates', events: 'Events', library: 'Bibliothek', planned: 'Geplant', active: 'Im Timer aktiv',
+        welcome: 'Platz für dein nächstes Event', welcomeHint: 'Bereite einen Rundown vor und verwende ihn für deine eigenen Events.',
+        emptyTemplates: 'Hier beginnt dein nächstes Event', emptyTemplatesHint: 'Erstelle ein wiederverwendbares Event-Template oder importiere eines für den Anfang.',
+        emptyEvents: 'Bereit für dein nächstes Event?', emptyEventsHint: 'Wähle ein Event-Template, um ein unabhängiges Event zu planen oder im Timer zu öffnen.',
+        localHint: 'Deine Event-Templates und Events werden lokal in diesem Browser gespeichert.', import: 'Importieren',
         suspended: 'Unterbrochen', completed: 'Abgeschlossen', empty: 'Keine Einträge.',
         identity: 'ID', revision: 'Revision', edit: 'Bearbeiten', create: 'Neues Event-Template',
         createExecution: 'Event planen', launchTemplate: 'Event starten', startExecution: 'Event starten',
@@ -128,10 +138,12 @@ const copy = {
         validation: 'Ungültige Felder korrigieren. Es wurde nichts gespeichert.',
         storage: 'Der Speicher konnte den Vorgang nicht bestätigen. Der Entwurf bleibt erhalten.',
         recoveryWarning: 'Die Entwurfswiederherstellung konnte diesen Zwischenstand nicht bestätigen. Diesen Editor geöffnet lassen; weitere Änderungen werden nicht automatisch erneut gesichert.',
-        recoveryHeading: 'Lokale Wiederherstellungsentwürfe', recoveryEmptyName: 'Unbenannter lokaler Entwurf',
-        recoveryRestore: 'Wiederherstellen', recoveryReview: 'Entwurf ansehen', recoveryExport: 'Wiederherstellungs-JSON exportieren',
+        recoveryHeading: 'Mach weiter, wo du aufgehört hast', recoveryEmptyName: 'Unbenannter Entwurf',
+        recoveryAttentionHeading: 'Lokale Entwürfe prüfen', recoveryMoreOptions: 'Weitere Optionen',
+        recoveryIntro: 'Deine lokalen Entwürfe sind da, damit du weiterarbeiten kannst.',
+        recoveryRestore: 'Weiterbearbeiten', recoveryPendingAction: 'Ausstehendes Speichern prüfen', recoveryReview: 'Wiederherstellungsdetails', recoveryExport: 'Wiederherstellungs-JSON exportieren',
         recoveryDiscard: 'Lokalen Entwurf verwerfen', recoveryRetry: 'Laden erneut versuchen',
-        recoveryRestorable: 'Dieser lokale Entwurf kann wiederhergestellt werden, ohne die gespeicherte Bibliothek zu ändern.',
+        recoveryRestorable: 'Arbeite mit deinen Änderungen weiter. Speichere im Editor, wenn du so weit bist.',
         recoveryPending: 'Die Speicherbestätigung steht aus. Die erneute Prüfung liest nur den Speicher und schreibt nicht erneut.',
         recoveryConflict: 'Die gespeicherte Bibliothek wurde geändert. Dieser Entwurf ist schreibgeschützt und kann sie nicht überschreiben.',
         recoveryCorrupt: 'Ein lokaler Wiederherstellungseintrag konnte nicht gelesen werden. Er wurde unverändert beibehalten.',
@@ -147,7 +159,7 @@ const copy = {
         recoveryRetainedCleanupFailed: 'Deine Planänderungen bleiben erhalten. Die separate alte Wiederherstellungskopie konnte nicht bereinigt werden und bleibt zur Prüfung verfügbar.',
         recoveryRetainedCleanupUncertain: 'Deine Planänderungen bleiben erhalten. Das Entfernen der separaten alten Wiederherstellungskopie konnte nicht bestätigt werden.',
         recoverySavedRetry: 'Gespeichertes Ergebnis erneut laden', recoveryDetails: 'Wiederherstellungsdetails',
-        recoverySavedAt: 'Letzter bestätigter Zwischenstand', recoveryCreate: 'Neues Event-Template', recoveryUpdate: 'Bearbeitetes Event-Template',
+        recoverySavedAt: 'Letzter bestätigter Zwischenstand', recoveryTimeUnavailable: 'Zeitpunkt nicht darstellbar', recoveryCreate: 'Neues Event-Template', recoveryUpdate: 'Bearbeitetes Event-Template',
         unexpected: 'Der Vorgang ist fehlgeschlagen. Der Entwurf bleibt erhalten.',
         readFailed: 'Der Event-Editor konnte die gespeicherten Daten nicht laden.',
         lifecycleInfo: 'Lebenszyklusaktionen bleiben bis zur koordinierten öffentlichen Umstellung absichtlich nicht verfügbar.',
@@ -178,6 +190,17 @@ export function startUnavailableMessage(language, reason, plan) {
         return copy[language].startWithoutTimeboxes(missing);
     }
     return copy[language][reason === 'phasesRequired' ? 'startWithoutPhases' : 'startUnavailable'];
+}
+
+export function libraryTemplates(templates, language) {
+    const collator = new Intl.Collator(language, { usage: 'sort', sensitivity: 'base' });
+    const compareId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    return [...templates].sort((a, b) => collator.compare(a.plan.name, b.plan.name) || compareId(a, b));
+}
+
+export function libraryEvents(executions, lifecycle) {
+    // Supported creation appends; all updates/recovery retain positions. See Package 04's ordering contract.
+    return executions.filter(entry => entry.execution.lifecycle === lifecycle).reverse();
 }
 
 function startUnavailableHint(language, reason, plan) {
@@ -236,11 +259,15 @@ export function createNativeEditorWorkspace({
     let recoveryWarning = false;
     let recoveryCandidates = []; let recoveryErrors = []; let recoveryLoadError = null;
     let recoveryDetailId = null; let recoveryNotice = null; let workspaceLoadFailed = false;
+    const recoveryOptionsExpanded = new Set();
     let templateCompletion = null;
     let saveDestination = null;
     let libraryFocusTarget = null;
     let draftLoading = false; let presentationBarrier = null;
     let actionLayoutFrame = null;
+    let libraryTab = 'templates';
+    let libraryGroups = { planned: true, active: true, suspended: true, completed: false };
+    let importExpanded = false;
     const t = () => copy[language];
     const library = () => ({ revision: workspace.revision, templates: workspace.templates });
     const currentPlan = (source = draft) => { const { id, ...plan } = source.template; return plan; };
@@ -405,9 +432,16 @@ export function createNativeEditorWorkspace({
         return draft ? { kind: editorKind === 'template' ? 'template' : 'execution', id: draft.template.id } : null;
     }
     function showLibrary(target, message = null) {
-        clearEditor(); setFeedback(message, false); render();
+        clearEditor(); revealLibraryTarget(target); setFeedback(message, false); render();
         if (mutationBusy) libraryFocusTarget = target;
         focusLibraryRecord(target);
+    }
+    function revealLibraryTarget(target) {
+        if (target?.kind === 'template' && workspace?.templates.some(item => item.id === target.id)) libraryTab = 'templates';
+        if (target?.kind === 'execution') {
+            const execution = workspace?.executions.find(entry => entry.execution.id === target.id)?.execution;
+            if (execution) { libraryTab = 'events'; libraryGroups[execution.lifecycle] = true; }
+        }
     }
     function focusLibraryRecord(target) {
         const row = target && [...root.querySelectorAll('[data-native-record-id]')]
@@ -489,7 +523,7 @@ export function createNativeEditorWorkspace({
             });
             if (!['success', 'pending'].includes(result.status)) {
                 recoveryNotice = result.status === 'conflict' ? 'recoveryConflict' : 'recoveryRestoreFailed';
-                recoveryDetailId = result.status === 'conflict' ? selected.recoveryId : null;
+                recoveryDetailId = null;
                 refreshRecoveryCandidates(); return;
             }
             draft = structuredClone(result.record.draft); editorKind = result.record.editorKind;
@@ -900,7 +934,7 @@ export function createNativeEditorWorkspace({
         const line = el('p', editorActions && feedbackCode === 'saved' ? '' : feedbackText(), 'planner-feedback'); line.dataset.error = String(feedbackError);
         line.hidden = editorActions && (!feedbackCode || feedbackCode === 'saved');
         line.setAttribute('role', 'status'); line.setAttribute('aria-live', 'polite'); container.append(line);
-        if (recoveryNotice) {
+        if (recoveryNotice && (draft || archiveId)) {
             const notice = el('p', t()[recoveryNotice], 'planner-feedback'); notice.dataset.error = 'true';
             notice.setAttribute('role', 'alert'); container.append(notice);
         }
@@ -918,7 +952,10 @@ export function createNativeEditorWorkspace({
         const block = el('div'); const title = el('h1', t().heading); title.tabIndex = -1;
         block.append(title, el('p', t().internal, 'planner-hint'));
         const back = button(t().back, () => {
-            if (archiveId) { archiveId = null; render(); focusHeading(); return; }
+            if (archiveId) {
+                const target = { kind: 'execution', id: archiveId }; archiveId = null;
+                showLibrary(target); return;
+            }
             if (!close()) return;
             onClose({ focus: 'menu' });
         }, 'planner-back');
@@ -971,13 +1008,75 @@ export function createNativeEditorWorkspace({
         row.append(info, actions);
         return row;
     }
-    function group(container, title, entries, row) {
-        container.append(el('h2', title, 'rundown-list-heading'));
-        if (!entries.length) { container.append(el('p', t().empty, 'planner-hint')); return; }
-        const list = el('ul', undefined, 'template-library'); entries.forEach(item => list.append(row(item))); container.append(list);
+    function group(container, lifecycle) {
+        const entries = libraryEvents(workspace.executions, lifecycle);
+        if (!entries.length) return;
+        const section = el('section', undefined, 'native-library-group'); section.dataset.libraryGroup = lifecycle;
+        const title = el('h2', undefined, 'rundown-list-heading');
+        const list = el('ul', undefined, 'template-library'); list.id = `${root.id}-library-${lifecycle}`;
+        list.hidden = !libraryGroups[lifecycle];
+        const control = button('', () => {
+            libraryGroups[lifecycle] = !libraryGroups[lifecycle];
+            list.hidden = !libraryGroups[lifecycle];
+            control.setAttribute('aria-expanded', String(libraryGroups[lifecycle]));
+        }, 'native-library-disclosure');
+        control.dataset.libraryDisclosure = lifecycle;
+        control.setAttribute('aria-expanded', String(libraryGroups[lifecycle])); control.setAttribute('aria-controls', list.id);
+        const chevron = el('span', '›', 'native-library-chevron'); chevron.setAttribute('aria-hidden', 'true');
+        control.append(chevron, el('span', t()[lifecycle]), el('span', String(entries.length), 'native-library-count'));
+        title.append(control); entries.forEach(entry => list.append(executionRow(entry)));
+        section.append(title, list); container.append(section);
+    }
+    function selectLibraryTab(tab, focus = false) {
+        libraryTab = tab;
+        for (const control of root.querySelectorAll('[data-library-tab]')) {
+            const selected = control.dataset.libraryTab === tab;
+            control.setAttribute('aria-selected', String(selected)); control.tabIndex = selected ? 0 : -1;
+            if (selected && focus) control.focus({ preventScroll: true });
+        }
+        for (const panel of root.querySelectorAll('[data-library-panel]')) panel.hidden = panel.dataset.libraryPanel !== tab;
+    }
+    function renderLibraryTabs(container) {
+        const tabs = el('div', undefined, 'native-library-tabs'); tabs.setAttribute('role', 'tablist');
+        tabs.setAttribute('aria-label', t().library);
+        for (const key of ['templates', 'events']) {
+            const tab = button(t()[key], () => selectLibraryTab(key)); tab.dataset.libraryTab = key;
+            tab.id = `${root.id}-library-tab-${key}`; tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-controls', `${root.id}-library-panel-${key}`);
+            tab.setAttribute('aria-selected', String(libraryTab === key)); tab.tabIndex = libraryTab === key ? 0 : -1;
+            tab.addEventListener('keydown', event => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                selectLibraryTab(event.key === 'Home' ? 'templates' : event.key === 'End' ? 'events'
+                    : libraryTab === 'templates' ? 'events' : 'templates', true);
+            });
+            tabs.append(tab);
+        }
+        container.append(tabs);
+    }
+    function openImport() {
+        const details = root.querySelector('#data-backup');
+        if (!details) return;
+        details.open = true; importExpanded = true;
+        details.querySelector('summary').focus({ preventScroll: true }); details.scrollIntoView({ block: 'nearest' });
+    }
+    function libraryActions(container) {
+        const actions = el('div', undefined, 'planner-actions native-library-actions');
+        actions.append(button(t().create, () => beginTemplate(), 'primary'), button(t().import, openImport)); container.append(actions);
+    }
+    function libraryEmpty(container, templates) {
+        const empty = el('div', undefined, 'native-library-empty');
+        const fullyEmpty = !workspace.templates.length && !workspace.executions.length;
+        empty.append(el('h2', templates ? fullyEmpty ? t().welcome : t().emptyTemplates : t().emptyEvents),
+            el('p', templates ? fullyEmpty ? t().welcomeHint : t().emptyTemplatesHint : t().emptyEventsHint));
+        libraryActions(empty);
+        if (!templates && workspace.templates.length) empty.append(button(t().templates, () => selectLibraryTab('templates', true)));
+        empty.append(el('p', t().localHint, 'planner-hint')); container.append(empty);
     }
     function renderImport(container) {
         const details = el('details', undefined, 'data-backup');
+        details.open = importExpanded || Boolean(importCandidate);
+        details.addEventListener('toggle', () => { if (details.isConnected) importExpanded = details.open; });
         details.append(el('summary', t().importTemplate)); const body = el('div', undefined, 'backup-body');
         body.append(el('p', t().importHint));
         const input = el('input'); input.type = 'file'; input.accept = 'application/json,.json';
@@ -997,27 +1096,46 @@ export function createNativeEditorWorkspace({
         details.id = 'data-backup'; details.append(body); container.append(details);
     }
     function renderRecoveries(container) {
-        if (!templateRecovery || (!recoveryLoadError && !recoveryCandidates.length && !recoveryErrors.length)) return;
-        const section = el('section', undefined, 'data-backup'); section.dataset.templateRecoveries = '';
-        const title = el('h2', t().recoveryHeading); title.tabIndex = -1; title.dataset.recoveryHeading = ''; section.append(title);
+        if (!recoveryNotice && !recoveryLoadError && !recoveryCandidates.length && !recoveryErrors.length) return;
+        const section = el('section', undefined, 'native-library-recovery'); section.dataset.templateRecoveries = '';
+        const hasRestorable = !recoveryLoadError && recoveryCandidates.some(candidate => candidate.status === 'restorable');
+        const title = el('h2', t()[hasRestorable ? 'recoveryHeading' : 'recoveryAttentionHeading']);
+        title.tabIndex = -1; title.dataset.recoveryHeading = ''; section.append(title);
+        section.setAttribute('aria-labelledby', title.id = `${root.id}-recovery-heading`);
+        if (hasRestorable) section.append(el('p', t().recoveryIntro, 'planner-hint'));
+        if (recoveryNotice) {
+            const notice = el('p', t()[recoveryNotice], 'planner-feedback'); notice.dataset.error = 'true';
+            notice.setAttribute('role', 'alert'); section.append(notice);
+        }
         if (recoveryLoadError) {
             const error = el('p', t().recoveryLoadFailed, 'planner-feedback'); error.dataset.error = 'true'; error.setAttribute('role', 'alert');
             section.append(error, button(t().recoveryRetry, retryRecoveryLoad, 'primary')); container.append(section); return;
         }
-        const list = el('ul', undefined, 'template-library');
+        const list = el('ul', undefined, 'native-recovery-list');
         for (const candidate of recoveryCandidates) {
-            const { record, status } = candidate; const row = el('li'); row.dataset.recoveryId = record.recoveryId;
+            const { record, status } = candidate; const row = el('li', undefined, 'native-recovery-card');
+            row.dataset.recoveryId = record.recoveryId; row.dataset.recoveryStatus = status;
             const detailId = `native-recovery-detail-${record.recoveryId}`;
             const detailsOpen = recoveryDetailId === record.recoveryId;
-            const info = el('div'); info.append(el('h3', recoveryName(record)));
-            const kind = record.editorKind === 'newExecution' ? t().newExecution
-                : record.editorKind === 'execution' ? t().executionEditor
-                    : record.draft.mode === 'create' ? t().recoveryCreate : t().recoveryUpdate;
-            info.append(el('p', `${kind} · ${t().recoverySavedAt}: ${new Date(record.savedAt).toLocaleString(language)}`, 'planner-hint'));
+            const info = el('div', undefined, 'native-recovery-info');
+            info.append(el('p', record.editorKind === 'template' ? t().templateEntity : t().executionEntity, 'native-recovery-kind'),
+                el('h3', recoveryName(record)));
             info.append(el('p', t()[status === 'restorable' ? 'recoveryRestorable'
                 : status === 'pending' ? 'recoveryPending' : 'recoveryConflict'], 'planner-feedback'));
-            const actions = el('div', undefined, 'planner-actions');
-            if (status !== 'conflict') actions.append(button(t().recoveryRestore, () => restoreRecovery(candidate), 'primary'));
+            const savedAt = el('p', `${t().recoverySavedAt}: `, 'planner-hint');
+            const checkpoint = new Date(record.savedAt);
+            if (Number.isFinite(checkpoint.getTime())) {
+                const time = el('time', checkpoint.toLocaleString(language, { dateStyle: 'medium', timeStyle: 'short' }));
+                time.dateTime = checkpoint.toISOString(); savedAt.append(time);
+            } else savedAt.append(el('span', t().recoveryTimeUnavailable));
+            info.append(savedAt);
+            row.append(info);
+            if (status !== 'conflict') {
+                const continueEditing = button(t()[status === 'pending' ? 'recoveryPendingAction' : 'recoveryRestore'],
+                    () => restoreRecovery(candidate), 'primary native-recovery-continue');
+                row.append(continueEditing);
+            }
+            const actions = el('div', undefined, 'planner-actions native-recovery-secondary');
             const review = button(t().recoveryReview, () => {
                 const open = recoveryDetailId !== record.recoveryId;
                 recoveryDetailId = open ? record.recoveryId : null; render();
@@ -1032,27 +1150,58 @@ export function createNativeEditorWorkspace({
             if (record.editorKind === 'template' || record.state !== 'pending') {
                 actions.append(button(t().recoveryDiscard, () => discardRecovery(candidate)));
             }
-            row.append(info, actions);
-            const detail = el('section'); detail.id = detailId; detail.hidden = !detailsOpen;
+            const detail = el('section', undefined, 'native-recovery-detail'); detail.id = detailId; detail.hidden = !detailsOpen;
             detail.append(el('h4', t().recoveryDetails));
             const json = el('textarea'); json.rows = 8; json.readOnly = true; json.value = JSON.stringify(record, null, 2);
-            json.setAttribute('aria-label', t().recoveryDetails); detail.append(json); row.append(detail);
+            json.setAttribute('aria-label', t().recoveryDetails); detail.append(json);
+            if (status === 'restorable') {
+                const options = el('details', undefined, 'native-recovery-options'); options.dataset.recoveryOptions = '';
+                options.open = recoveryOptionsExpanded.has(record.recoveryId);
+                const rememberOptions = open => {
+                    if (open) recoveryOptionsExpanded.add(record.recoveryId);
+                    else recoveryOptionsExpanded.delete(record.recoveryId);
+                };
+                options.addEventListener('toggle', () => {
+                    if (!options.isConnected) return;
+                    rememberOptions(options.open);
+                });
+                const summary = el('summary', t().recoveryMoreOptions);
+                summary.setAttribute('aria-label', `${t().recoveryMoreOptions}: ${recoveryName(record)}`);
+                // Remember activation before a following action can rerender; native toggle is deferred.
+                summary.addEventListener('click', () => rememberOptions(!options.open));
+                options.append(summary, actions, detail); row.append(options);
+            } else row.append(actions, detail);
             list.append(row);
         }
         for (const item of recoveryErrors) {
-            const row = el('li'); const error = el('p', `${t().recoveryCorrupt} (${item.code})`, 'planner-feedback');
-            error.dataset.error = 'true'; error.setAttribute('role', 'alert'); row.append(error); list.append(row);
+            const row = el('li', undefined, 'native-recovery-card'); const error = el('p', t().recoveryCorrupt, 'planner-feedback');
+            error.dataset.error = 'true'; error.setAttribute('role', 'alert');
+            const details = el('details', undefined, 'native-recovery-detail'); details.append(el('summary', t().recoveryDetails),
+                el('p', `${item.code} · ${item.key}`, 'planner-hint'));
+            row.append(error, details); list.append(row);
         }
         section.append(list); container.append(section);
     }
     function renderLibrary() {
         const section = el('section'); heading(section);
-        const actions = el('div', undefined, 'planner-actions'); actions.append(button(t().create, () => beginTemplate(), 'primary')); section.append(actions);
         renderFeedback(section);
         renderRecoveries(section);
-        group(section, t().templates, workspace.templates, templateRow);
-        for (const lifecycle of ['planned', 'active', 'suspended', 'completed']) {
-            group(section, t()[lifecycle], workspace.executions.filter(entry => entry.execution.lifecycle === lifecycle), executionRow);
+        renderLibraryTabs(section);
+        for (const key of ['templates', 'events']) {
+            const panel = el('section', undefined, 'native-library-panel'); panel.dataset.libraryPanel = key;
+            panel.id = `${root.id}-library-panel-${key}`; panel.setAttribute('role', 'tabpanel');
+            panel.setAttribute('aria-labelledby', `${root.id}-library-tab-${key}`); panel.tabIndex = 0;
+            panel.hidden = libraryTab !== key;
+            const entries = key === 'templates' ? workspace.templates : workspace.executions;
+            if (!entries.length) libraryEmpty(panel, key === 'templates');
+            else {
+                libraryActions(panel);
+                if (key === 'templates') {
+                    const list = el('ul', undefined, 'template-library');
+                    libraryTemplates(workspace.templates, language).forEach(item => list.append(templateRow(item))); panel.append(list);
+                } else for (const lifecycle of ['planned', 'active', 'suspended', 'completed']) group(panel, lifecycle);
+            }
+            section.append(panel);
         }
         renderImport(section); root.replaceChildren(section); renderDeleteDialog();
     }
@@ -1367,6 +1516,9 @@ export function createNativeEditorWorkspace({
                 focusHeading(); return true;
             }
             active = true; archiveId = requestedArchive; editTarget = options?.edit ?? null; workspaceLoadFailed = false;
+            libraryTab = 'templates'; libraryGroups = { planned: true, active: true, suspended: true, completed: false };
+            importExpanded = false;
+            recoveryOptionsExpanded.clear(); recoveryDetailId = null;
             presentationBarrier = afterPresentation;
             window.addEventListener('beforeunload', beforeUnload); render();
             window.addEventListener('resize', scheduleActionLayout);

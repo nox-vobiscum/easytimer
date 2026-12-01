@@ -55,6 +55,9 @@ code, storage and interchange. Localized labels apply to product copy only.
 
 | DE | EN | Technical meaning |
 | --- | --- | --- |
+| Event-Templates / Events | Event Templates / Events | Library tabs for reusable Templates / independent Executions. Visit-local selection and shared Recovery follow [Package 04 D1/D2](PACKAGE_04_LIBRARY.md#approved-decisions--d1-and-d2). |
+| Weiterbearbeiten | Continue editing | Adopts an eligible ordinary local recovery draft into the Editor; does not itself Save. |
+| Ausstehendes Speichern prüfen | Review pending save | Opens a pending recovery ticket under existing blocked-edit/write boundaries; Recheck observes storage without replaying the Save. |
 | Neues Event-Template | New Event Template | Opens a reusable Template draft. Explicit Save persists it. |
 | Speichern | Save | Confirms the complete Editor draft through the existing Save boundary and remains in the Editor. Visible disabled for a clean persisted baseline. |
 | Speichern & zurück | Save & Back | Uses the same Save and returns to the matching Library record after exact confirmation and successful refresh. Navigation intent is memory-only and is not replayed after recovery adoption/reload. |

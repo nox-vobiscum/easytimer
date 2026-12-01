@@ -623,6 +623,44 @@ body.clock-only.presentation main { padding-top:env(safe-area-inset-top); paddin
 
 /* Native public Event Editor Workspace. */
 .native-editor-workspace { width:100%; max-width:58rem; margin:0 auto; container-type:inline-size; }
+/* Library presentation is visit-local; regular record cards retain their existing styles. */
+.native-library-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; margin:1.25rem 0 1rem; padding:.25rem; border:1px solid var(--border); border-radius:.75rem; background:var(--surface); }
+.native-library-tabs > button { min-width:0; min-height:44px; padding:.65rem .5rem; border-color:transparent; color:var(--muted); background:transparent; overflow-wrap:anywhere; }
+.native-library-tabs > [aria-selected="true"] { background:var(--selected); color:var(--accent); border-color:var(--accent); }
+.native-library-panel[hidden], .native-library-group > ul[hidden], .native-recovery-detail[hidden] { display:none; }
+.native-library-actions { margin:.75rem 0 1rem; }
+.native-library-actions > button { min-height:44px; min-width:44px; max-width:100%; }
+.native-library-empty { padding:clamp(1rem,4cqw,2rem); margin:.5rem 0; border:1px solid var(--border); border-radius:.75rem; background:var(--surface); }
+.native-library-empty h2 { margin:0; font-size:1.3rem; line-height:1.3; }
+.native-library-empty > p { max-width:42rem; line-height:1.6; overflow-wrap:anywhere; }
+.native-library-empty > .planner-hint { margin-bottom:0; }
+.native-library-disclosure { display:flex; align-items:center; gap:.625rem; width:100%; min-height:48px; text-align:left; color:var(--text); background:var(--surface); }
+.native-library-disclosure > span { min-width:0; overflow-wrap:anywhere; }
+.native-library-chevron { font-size:1.5rem; line-height:1; transform:rotate(0); }
+.native-library-disclosure[aria-expanded="true"] .native-library-chevron { transform:rotate(90deg); }
+.native-library-count { margin-left:auto; padding:.15rem .5rem; border-radius:1rem; font-size:.85rem; background:var(--bg); color:var(--muted); }
+.native-library-recovery { margin:1rem 0; padding:clamp(.75rem,3cqw,1.25rem); background:var(--surface); border:1px solid var(--border); border-radius:.75rem; }
+.native-library-recovery > h2 { margin:0; font-size:1.2rem; line-height:1.35; }
+.native-library-recovery > .planner-hint { margin:.4rem 0 1rem; line-height:1.5; }
+.native-recovery-list { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; }
+.native-recovery-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.75rem 1rem; padding:1rem; border:1px solid var(--border); border-radius:.6rem; background:var(--bg); }
+.native-recovery-card h3 { margin:.25rem 0 .4rem; overflow-wrap:anywhere; font-size:1.1rem; }
+.native-recovery-card p { margin:.35rem 0; line-height:1.5; overflow-wrap:anywhere; }
+.native-recovery-kind { color:var(--muted); font-size:.8rem; font-weight:600; }
+.native-recovery-continue { min-height:44px; max-width:18rem; white-space:normal; }
+.native-recovery-secondary, .native-recovery-detail, .native-recovery-options { grid-column:1 / -1; min-width:0; }
+.native-recovery-options { border-top:1px solid var(--border); }
+.native-recovery-options > summary { min-height:44px; padding:.65rem .25rem; cursor:pointer; color:var(--muted); font-size:.85rem; }
+.native-recovery-options > .native-recovery-secondary { border-top:0; padding-top:.25rem; }
+.native-recovery-secondary { gap:.25rem .75rem; border-top:1px solid var(--border); padding-top:.5rem; }
+.native-recovery-secondary > button { min-height:44px; min-width:44px; padding:.5rem .25rem; max-width:100%; font-size:.85rem; color:var(--muted); border-color:transparent; background:transparent; text-align:left; }
+.native-recovery-secondary > button:hover { color:var(--text); background:var(--selected); }
+.native-recovery-detail > summary { cursor:pointer; padding:.65rem 0; }
+.native-recovery-detail h4 { margin:.25rem 0 .75rem; }
+@container (max-width:34rem) {
+  .native-recovery-card { grid-template-columns:minmax(0,1fr); }
+  .native-recovery-continue { width:100%; max-width:none; }
+}
 .native-editor-workspace textarea,
 .native-editor-workspace .native-workspace-control {
     width:100%; min-width:0; min-height:44px; padding:.6rem;

@@ -10,9 +10,13 @@ export async function checkZeroPhasePlanning({ evaluate, click, cdp, waitForBrow
         return { id, status, deadlineMs, durationMs, adjustmentMs };
     })()`);
     const wait = (expression, message) => waitForBrowserState(expression, message);
-    const library = () => wait("!!document.querySelector('#planner:not([hidden]) > section > .planner-actions')", 'Editor library did not load');
+    const library = () => wait("!!document.querySelector('#planner:not([hidden]) [role=tablist]')", 'Editor library did not load');
     const action = (label, source = "document.querySelector('#planner')") => evaluate(`(() => {
         const scope = ${source};
+        const panel = scope.closest('[data-library-panel]');
+        if (panel?.hidden) document.querySelector('#planner [data-library-tab="' + panel.dataset.libraryPanel + '"]').click();
+        const disclosure = scope.closest('[data-library-group]')?.querySelector('[data-library-disclosure]');
+        if (disclosure?.getAttribute('aria-expanded') === 'false') disclosure.click();
         const button = [...scope.querySelectorAll('button')].find(item => item.textContent === ${JSON.stringify(label)});
         if (!button || button.disabled) throw Error('Missing usable action: ' + ${JSON.stringify(label)});
         button.click();
@@ -103,7 +107,7 @@ export async function checkZeroPhasePlanning({ evaluate, click, cdp, waitForBrow
     });
     assert.equal(unload.handled, true);
     const confirmedTemplate = await raw();
-    await action('Restore', "document.querySelector('#planner [data-template-recoveries]')");
+    await action('Review pending save', "document.querySelector('#planner [data-template-recoveries]')");
     await wait("!!document.querySelector('#planner [data-native-recheck]')", 'Recovery did not restore the pending Template ticket');
     await click('#planner [data-native-recheck]');
     await leaveSavedDraft();

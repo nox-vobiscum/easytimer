@@ -40,7 +40,13 @@ This overview describes the development version. See the
   Reserved v89 remains exact and does not contain the keyboard correction; its
   [runbook](docs/PACKAGE_03_RECOVERY_V89.md) remains binding. Historical unresolved
   observations and the mandatory production safeguard remain open. Production
-  is NO-GO; Package 04 has not started.
+  is NO-GO. Slice 04.1 is accepted after independent re-review: accessible Event
+  Templates / Events tabs, welcoming empty states, independent lifecycle
+  disclosures and a shared task-oriented draft Recovery area. Templates sort
+  by localized A–Z; Events show newest-created first using verified authoritative
+  insertion order. See [Package 04 decisions and local evidence](docs/PACKAGE_04_LIBRARY.md).
+  R-001/R-002 are closed and the Owner authorizes the local checkpoint commit.
+  Package 04 staging, deployment and physical-device acceptance remain separate.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

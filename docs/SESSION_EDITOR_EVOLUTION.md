@@ -708,6 +708,11 @@ Give the Session Editor more space and a clearer identity as a first-class featu
 
 ### Library navigation — agreed two-tab layout
 
+Current terminology and local Slice 04.1 implementation follow
+[Package 04](PACKAGE_04_LIBRARY.md): Event Templates / Events, D1 visit-local
+selection, D2 shared user-oriented Recovery and verified creation ordering.
+That scoped checkpoint does not implement later cards, pagination or visibility.
+
 - Use **one Rundown library with two distinct tabs**: **My Templates** / **Meine Vorlagen** and **My Executions** / **Meine Durchführungen**. Do not place both lists in one long stacked view. This is a deliberate responsive choice, particularly valuable on mobile, but applies to desktop too.
 - Keep reusable templates and individual planned/active-in-timer/suspended/completed executions visually and semantically distinct within their respective tabs. The exact per-item controls, lifecycle indicators and sorting remain for the next UX review.
 - Keep a subtle entry point to the built-in example rundowns in the **Templates** area rather than requiring a permanently visible third main tab or a large gallery. Exact placement remains open.

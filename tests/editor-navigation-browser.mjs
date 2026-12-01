@@ -19,7 +19,7 @@ export async function checkEditorNavigation({ evaluate, click, waitForBrowserSta
     const setRaw = value => evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)})`);
     const editorLoading = () => evaluate(`document.querySelector('#planner').textContent === 'Loading the Event Editor…'`);
     const libraryReady = () => waitForBrowserState(
-        "Boolean(document.querySelector('#planner:not([hidden]) > section > .planner-actions'))",
+        "Boolean(document.querySelector('#planner:not([hidden]) [role=tablist]'))",
         'Navigation did not load the Editor library');
     const pickerReady = () => waitForBrowserState(
         "Boolean(document.querySelector('#session-picker:not([hidden]) option[value=\"template:navigation-template\"]'))",

@@ -6,6 +6,7 @@ import { join, resolve, extname } from 'node:path';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkEditorKeyboard } from './editor-keyboard-browser.mjs';
+import { checkLibraryPresentation } from './editor-library-browser.mjs';
 import { checkNativePhaseFields } from './editor-phase-fields-browser.mjs';
 import { checkNativeEditorWorkspace, checkNativeDraftReload } from './editor-workspace-browser.mjs';
 import { checkMenuPolish } from './menu-browser.mjs';
@@ -141,6 +142,7 @@ try {
             await waitForDocument(initial, fixtureOrigin, 'home');
             await checkEditorKeyboard({ evaluate, click, cdp, waitForBrowserState, acceptExpectedConfirm });
             await click('#home-quick');
+            await checkLibraryPresentation({ evaluate, cdp, acceptExpectedConfirm, waitForBrowserState });
             await checkNativeEditorWorkspace({ evaluate, click, cdp, acceptExpectedConfirm });
             const leaving = await evaluate('performance.timeOrigin');
             // Simulated reloads deliberately abandon guarded fixtures in this
@@ -257,7 +259,7 @@ try {
         assert.fail(message);
     }
     function waitForWorkspaceLibrary() {
-        return waitForBrowserState("Boolean(document.querySelector('#planner:not([hidden]) > section > .planner-actions'))",
+        return waitForBrowserState("Boolean(document.querySelector('#planner:not([hidden]) [role=tablist]'))",
             'The Event Editor did not render its Template library');
     }
     async function checkWorkspaceBack() {
@@ -356,7 +358,7 @@ try {
         && process.env.EASYTIMER_EDITOR_RUNTIME_ONLY !== '1' && process.env.EASYTIMER_PUBLIC_CUTOVER_ONLY !== '1'
         && process.env.EASYTIMER_UX011_ONLY !== '1' && process.env.EASYTIMER_WORKSPACE_BACK_ONLY !== '1'
         && process.env.EASYTIMER_OFFLINE_FIRST_START_ONLY !== '1' && process.env.EASYTIMER_EDITOR_NAVIGATION_ONLY !== '1'
-        && process.env.EASYTIMER_EDITOR_KEYBOARD_ONLY !== '1'
+        && process.env.EASYTIMER_EDITOR_KEYBOARD_ONLY !== '1' && process.env.EASYTIMER_LIBRARY_ONLY !== '1'
         && process.env.EASYTIMER_ZERO_PHASE_PLANNING_ONLY !== '1' && process.env.EASYTIMER_UNSPECIFIED_DURATION_ONLY !== '1') {
         // Separate the fresh Draft Recovery scenario from the other tests' library and view state.
         draftReloadActive = true;
@@ -491,6 +493,9 @@ try {
     await click('#reset-timebox');
     if(timeTravelOptions.names.length) {
         await runTimeTravel({evaluate,click,text,cdp,configure},timeTravelOptions);
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_LIBRARY_ONLY === '1') {
+        await checkEditorInDisposableDocument(checkLibraryPresentation);
         assert.equal(errors.length,0,JSON.stringify(errors));
     } else if (process.env.EASYTIMER_EDITOR_KEYBOARD_ONLY === '1') {
         await checkEditorInDisposableDocument(checkEditorKeyboard);
