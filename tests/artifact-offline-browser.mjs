@@ -135,6 +135,7 @@ async function checkOffline(negativeControl) {
             await click('#primary'); await wait('document.getElementById("status").textContent==="Running"');
             await click('#primary'); assert.equal(await evaluate('document.getElementById("status").textContent'), 'Paused');
             await click('#stop'); await click('#menu-toggle'); await click('#open-planner');
+            await wait('Boolean(document.querySelector("#planner [role=tablist]")) && document.querySelector("#planner [data-library-tab=templates]")?.disabled === false');
             await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="New Event Template").click()');
             await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="Add phase").click()');
             for (const [selector, value] of [['#planner [data-field=name]','Offline artifact'],['#planner [data-field=title]','Opening'],['#planner [data-field=duration]','1']]) {
@@ -146,6 +147,7 @@ async function checkOffline(negativeControl) {
             assert.equal(library.templates[0].plan.name, 'Offline artifact');
             assert.equal(await evaluate('document.querySelector("#planner [data-native-save]").disabled'), true);
             await click('#planner [data-native-save-back]');
+            await wait('Boolean(document.querySelector("#planner [role=tablist]")) && document.querySelector("#planner [data-library-tab=templates]")?.disabled === false');
             await evaluate('document.querySelector(".rundown-launch").click()');
             await wait('document.body.dataset.mode === "session"');
             assert.equal(await evaluate('document.body.dataset.mode'), 'session');

@@ -1,5 +1,16 @@
 # easyTimer — Future Backlog
 
+> **Package 04 accepted local checkpoint (2026-12-02):** Slice 04.2 independent
+> review is ACCEPTED. All four regular suites and supplementary checks passed;
+> the implementation verification gate is closed and the Owner authorizes the
+> 20-file local commit on accepted Slice 04.1 parent `d0b1f5c`.
+> [Package 04](PACKAGE_04_LIBRARY.md) owns the contract and integrated acceptance
+> record. Three browser synchronization corrections and the bounded
+> [DEVENV-001 corrections](#devenv-001--linux-development-verification-and-migration-findings)
+> are accepted. Staging rollout/acceptance, physical-device and production gates
+> remain outstanding. No push/deployment/version bump; Packages 05/06 and all
+> unrelated backlog and safeguards retain their existing gates.
+
 > **Slice 04.1 accepted local checkpoint (2026-12-01):** Library tabs, welcoming
 > empty states, lifecycle disclosures, localized A–Z / verified reverse-insertion
 > Event order, identity-based returns and mandatory shared Recovery presentation
@@ -8,7 +19,7 @@
 > Independent re-review is ACCEPTED; R-001/R-002 are closed with no blocking
 > findings. The Owner authorizes the local checkpoint commit. Package 04 staging
 > and physical-device acceptance remain outstanding; no push or deployment.
-> Pagination/target paging (04.2), regular cards/menus/layouts (05), protected
+> Pagination/target paging (04.2) is now locally implemented as recorded above; regular cards/menus/layouts (05), protected
 > example/Hide/Show (06), Editor/phase work and all unrelated backlog remain
 > deferred. Older Package 04 stop wording below is historical for this local scope.
 
@@ -84,7 +95,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | CUSTOM-001 | Optional presentation customization | Someday | Stable core UI and audience-display requirements |
 | I18N-001 | On-demand translation of saved Rundowns | Later / Future idea | Explicit user action to translate a copy of title, phases, prepared notes and other authored content; no automatic mutation on UI language changes |
 | AI-001 | Image-to-Rundown conversion | Someday (low priority) | DATA-001 portability; separate design/feasibility review |
-| DEVENV-001 | Linux development verification and migration findings | Findings recorded; corrective work unscheduled | [Confirmed development-entry defect and environment/documentation debt](#devenv-001--linux-development-verification-and-migration-findings); EDITOR-001 priorities unchanged |
+| DEVENV-001 | Linux development verification and migration findings | Bounded Header URL and Account test corrections accepted; other follow-up unscheduled | [Scoped closure and remaining environment/documentation debt](#devenv-001--linux-development-verification-and-migration-findings); EDITOR-001 priorities unchanged |
 
 ## Session Planner improvements
 
@@ -622,7 +633,7 @@ acceptance; it is not deployment approval.
 
 ### SYNC-001 — Optional Google Drive synchronization
 
-**Current development-entry exception (2026-11-27):** DEVENV-001 confirmed an initialization regression at the current baseline; historical acceptance does not establish current startup readiness. See the [consolidated diagnosis and minimum corrective scope](#devenv-001--linux-development-verification-and-migration-findings). Existing sync production gates and priorities remain unchanged.
+**Development-entry status (2026-12-02):** The demonstrated DEVENV-001 Header URL initialization defect and obsolete Account test precondition are corrected and independently accepted; the complete mocked App-sync browser suite passes. See [scoped closure and remaining findings](#devenv-001--linux-development-verification-and-migration-findings). Historical real-Drive acceptance applies to its recorded baseline; current automated verification does not establish new real-account or cross-device acceptance. Existing sync production gates and priorities remain unchanged.
 
 **Idea:** Eventually let a user access their own workshop templates across devices with Google sign-in and Google Drive storage, without creating an easyTimer-specific server or database. The earlier candidate was a small JSON document via Drive API and Google Identity Services, potentially in `appDataFolder`; the `drive.file` approach is an alternative if user-visible files become important.
 
@@ -974,7 +985,24 @@ the active Session, deadline and fullscreen; confirmation retains the existing
 
 ### DEVENV-001 — Linux development verification and migration findings
 
-**Status / priority:** Checkpoints 3.1B, 3.1E and 3.1E.1 investigated and verified locally on 2026-11-27; this entry records findings only. Corrections require separate approval and remain unscheduled. Preserve EDITOR-001, B2, Facilitator Panel and NANO-001 priorities; no sync productization or production release is authorized.
+**Status / priority (2026-12-02):** Independently accepted bounded correction;
+close only the demonstrated development-entry Header URL/duplicate-mount defect
+and obsolete Account browser precondition. The development entry now imports
+Header v90, matching the canonical App's resolved module URL including its query;
+the existing gate tests include a URL-parity guard. The Account test explicitly
+enters Quick Timer from Home after Library Back and awaits independent Timer/
+visible fullscreen-control readiness. Home remains excluded from presentation;
+native Fullscreen and all semantic assertions are preserved. No production
+application change or sync productization is included. All unrelated environment,
+documentation, migration, sync and production follow-up below remains open and
+unscheduled. Preserve EDITOR-001, B2, Facilitator Panel and NANO-001 priorities.
+Detailed verification and retained diagnostics are owned by the existing
+[Package 04 acceptance record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md#integrated-verification-and-independent-acceptance--2026-12-02).
+
+The following 2026-11-27 diagnosis is retained as historical evidence; its Header
+URLs describe that baseline. Package 04 reproduced the same cause with App
+Header v90 before the bounded correction. Scoped closure does not resolve the
+other findings below or confer production readiness.
 
 **Evidence baseline:** `develop`, HEAD `81bb33d2c39c9df214b0e9beae69aa28a730c21c`, Ubuntu 26.04.1 LTS / WSL2 x86_64. 3.1B found no usable native Node/npm/browser on the inspected PATH. After environment preparation, 3.1E confirmed native Node 22.22.1 (`/usr/bin/node`), npm 9.2.0 (`/usr/share/nodejs/npm/bin/npm-cli.js`) and Chrome 158.0.8127.88 (`/usr/bin/google-chrome`, native binary `/opt/google/chrome/chrome`). All 598 Node tests across 37 tracked files passed, with zero failures/skips; full application/PWA browser regression, offline cold start/negative control, packaging verification and normal local HTTP startup passed. The isolated sync-browser regression failed. Investigation left the repository unchanged and removed its own temporary artifacts/processes; no security controls were disabled.
 

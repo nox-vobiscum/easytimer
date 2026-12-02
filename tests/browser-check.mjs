@@ -962,8 +962,7 @@ try {
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.brand-logo-standard')).display`), 'block');
     await click('[data-theme="light"]');
     await click('[data-language="de"]');
-    await cdp('Page.reload');
-    await delay(500);
+    await reloadReady();
     assert.equal(await evaluate('document.documentElement.lang'), 'de');
     assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
     await configure(99,59,59);

@@ -1,5 +1,22 @@
 # easyTimer — Developer Briefing
 
+> **Current accepted checkpoint — Package 04 (2026-12-02):** Slice 04.2
+> independent review is ACCEPTED. All four regular suites and supplementary
+> focused checks passed; the implementation verification gate is closed.
+> The Owner authorizes the 20-file local checkpoint commit with accepted
+> Slice 04.1 parent `d0b1f5c6e882ef594d7f391b53b095492e7fe2c6`
+> (`develop`; `origin/develop` stays `8d897af6ec7e258a5317382f4aadb6f5778b2503`).
+> [Package 04](PACKAGE_04_LIBRARY.md#pagination-and-current-snapshot-navigation--slice-042)
+> owns behavior and the integrated acceptance record, including three accepted
+> browser synchronization corrections and retained diagnostics.
+> [DEVENV-001](backlog.md#devenv-001--linux-development-verification-and-migration-findings)
+> closes only the demonstrated Header URL/duplicate-mount defect and obsolete
+> Account test precondition. Unrelated historical findings and safeguards remain.
+> Staging rollout/acceptance, physical-device acceptance and production gates
+> remain outstanding. No push, merge, deployment, release preparation, version
+> bump or Packages 05/06 work. Older stop wording is superseded only for this
+> authorized local checkpoint.
+
 > **Current accepted checkpoint — Slice 04.1 (2026-12-01):** Independent
 > re-review is ACCEPTED; R-001/R-002 are closed with no blocking findings. The
 > Owner authorizes the local checkpoint commit on `develop`, implementation
@@ -10,7 +27,7 @@
 > from subsequent Package 04 staging and physical-device acceptance. This
 > supersedes older “stop before Package 04” limits only for Slice 04.1 local
 > implementation/verification and the authorized local commit. No push, merge,
-> deployment, release preparation or version bump. Slice 04.2 and Packages 05/06 remain deferred;
+> deployment, release preparation or version bump. Slice 04.2 authority is recorded above; Packages 05/06 remain deferred;
 > all historical observations, production safeguards and exact reserved v89 remain.
 
 > **Current handover — Package 03 / IOS-001 CLOSED FOR STAGING (2026-12-01):**

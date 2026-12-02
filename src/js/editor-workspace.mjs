@@ -15,6 +15,7 @@ const copy = {
     en: {
         heading: 'Event Editor', internal: 'Event Templates are reusable plans. Each event has its own Rundown and is stored in this browser.', back: 'Back',
         templates: 'Event Templates', events: 'Events', library: 'Library', planned: 'Planned', active: 'Active in Timer',
+        previousPage: 'Previous', nextPage: 'Next', pages: 'Pages', page: (current, total) => `Page ${current} of ${total}`,
         welcome: 'Make room for your next event', welcomeHint: 'Prepare a Rundown once, then use it for events of your own.',
         emptyTemplates: 'Your next event starts here', emptyTemplatesHint: 'Create a reusable Event Template or import one to get started.',
         emptyEvents: 'Ready for your next event?', emptyEventsHint: 'Choose an Event Template to plan an independent event or open it in the Timer.',
@@ -95,6 +96,7 @@ const copy = {
     de: {
         heading: 'Event-Editor', internal: 'Event-Templates sind wiederverwendbare Pläne. Jedes Event hat einen eigenen Rundown und wird in diesem Browser gespeichert.', back: 'Zurück',
         templates: 'Event-Templates', events: 'Events', library: 'Bibliothek', planned: 'Geplant', active: 'Im Timer aktiv',
+        previousPage: 'Zurück', nextPage: 'Weiter', pages: 'Seiten', page: (current, total) => `Seite ${current} von ${total}`,
         welcome: 'Platz für dein nächstes Event', welcomeHint: 'Bereite einen Rundown vor und verwende ihn für deine eigenen Events.',
         emptyTemplates: 'Hier beginnt dein nächstes Event', emptyTemplatesHint: 'Erstelle ein wiederverwendbares Event-Template oder importiere eines für den Anfang.',
         emptyEvents: 'Bereit für dein nächstes Event?', emptyEventsHint: 'Wähle ein Event-Template, um ein unabhängiges Event zu planen oder im Timer zu öffnen.',
@@ -203,6 +205,13 @@ export function libraryEvents(executions, lifecycle) {
     return executions.filter(entry => entry.execution.lifecycle === lifecycle).reverse();
 }
 
+const LIBRARY_PAGE_SIZE = 5;
+export function libraryPage(entries, requestedPage = 0) {
+    const pageCount = Math.max(1, Math.ceil(entries.length / LIBRARY_PAGE_SIZE));
+    const page = Math.max(0, Math.min(requestedPage, pageCount - 1));
+    return { page, pageCount, entries: entries.slice(page * LIBRARY_PAGE_SIZE, (page + 1) * LIBRARY_PAGE_SIZE) };
+}
+
 function startUnavailableHint(language, reason, plan) {
     const hint = el('p', undefined, 'planner-hint start-unavailable');
     const namespace = 'http://www.w3.org/2000/svg';
@@ -262,11 +271,12 @@ export function createNativeEditorWorkspace({
     const recoveryOptionsExpanded = new Set();
     let templateCompletion = null;
     let saveDestination = null;
-    let libraryFocusTarget = null;
+    let libraryFocusTarget;
     let draftLoading = false; let presentationBarrier = null;
     let actionLayoutFrame = null;
     let libraryTab = 'templates';
     let libraryGroups = { planned: true, active: true, suspended: true, completed: false };
+    let libraryPages = { templates: 0, planned: 0, active: 0, suspended: 0, completed: 0 };
     let importExpanded = false;
     const t = () => copy[language];
     const library = () => ({ revision: workspace.revision, templates: workspace.templates });
@@ -360,7 +370,7 @@ export function createNativeEditorWorkspace({
         destroyPhaseDragging();
         templateRecovery?.deactivate(); eventRecovery?.deactivate(); recoveryWarning = false;
         draft = null; editorKind = null; baseline = null; resourceErrors = new Map();
-        saveDestination = null; libraryFocusTarget = null;
+        saveDestination = null; libraryFocusTarget = undefined;
         if (clearPending) pending = null;
         if (clearCompletion) templateCompletion = null;
     }
@@ -390,7 +400,7 @@ export function createNativeEditorWorkspace({
             } else {
                 render();
                 if (presentation && draft) restoreSavePresentation(presentation);
-                else if (libraryFocusTarget) { focusLibraryRecord(libraryFocusTarget); libraryFocusTarget = null; }
+                else if (libraryFocusTarget !== undefined) { focusLibraryRecord(libraryFocusTarget); libraryFocusTarget = undefined; }
             }
         }
         return true;
@@ -409,8 +419,11 @@ export function createNativeEditorWorkspace({
         archiveId = null; editTarget = null; draftLoading = false; presentationBarrier = null;
         root.replaceChildren(); root.classList.remove('planner', 'native-editor-workspace', 'native-editing-viewport'); delete root.dataset.nativeEditorWorkspace;
     }
-    function discardDraftChanges() {
-        if (dirty() && !window.confirm(t()[editorKind === 'template' ? 'recoveryDraftDiscardConfirm' : 'discardDraft'])) return false;
+    function confirmDraftDiscard() {
+        return !dirty() || window.confirm(t()[editorKind === 'template' ? 'recoveryDraftDiscardConfirm' : 'discardDraft']);
+    }
+    function discardDraftChanges({ confirmed = false } = {}) {
+        if (!confirmed && !confirmDraftDiscard()) return false;
         const current = currentRecovery()?.current();
         if (!current?.persisted && !current?.blocked) return true;
         const result = currentRecovery().discardCurrent();
@@ -429,7 +442,8 @@ export function createNativeEditorWorkspace({
         return discardDraftChanges();
     }
     function draftRecordTarget() {
-        return draft ? { kind: editorKind === 'template' ? 'template' : 'execution', id: draft.template.id } : null;
+        if (!draft || editorKind === 'newExecution' || (editorKind === 'template' && draft.mode === 'create')) return null;
+        return { kind: editorKind === 'template' ? 'template' : 'execution', id: draft.template.id };
     }
     function showLibrary(target, message = null) {
         clearEditor(); revealLibraryTarget(target); setFeedback(message, false); render();
@@ -437,23 +451,45 @@ export function createNativeEditorWorkspace({
         focusLibraryRecord(target);
     }
     function revealLibraryTarget(target) {
-        if (target?.kind === 'template' && workspace?.templates.some(item => item.id === target.id)) libraryTab = 'templates';
+        if (target?.kind === 'template') {
+            const index = libraryTemplates(workspace.templates, language).findIndex(item => item.id === target.id);
+            if (index !== -1) { libraryTab = 'templates'; libraryPages.templates = Math.floor(index / LIBRARY_PAGE_SIZE); }
+        }
         if (target?.kind === 'execution') {
             const execution = workspace?.executions.find(entry => entry.execution.id === target.id)?.execution;
-            if (execution) { libraryTab = 'events'; libraryGroups[execution.lifecycle] = true; }
+            if (execution) {
+                libraryTab = 'events'; libraryGroups[execution.lifecycle] = true;
+                const index = libraryEvents(workspace.executions, execution.lifecycle).findIndex(item => item.execution.id === target.id);
+                libraryPages[execution.lifecycle] = Math.floor(index / LIBRARY_PAGE_SIZE);
+            }
         }
+    }
+    function focusLibraryElement(node) {
+        node.focus({ preventScroll: true });
+        const bounds = node.getBoundingClientRect();
+        if (bounds.top < 0 || bounds.bottom > window.innerHeight) node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
     function focusLibraryRecord(target) {
         const row = target && [...root.querySelectorAll('[data-native-record-id]')]
             .find(item => item.dataset.nativeRecordId === target.id && item.dataset.nativeRecordKind === target.kind);
         const title = row?.querySelector('h3');
-        if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); title.scrollIntoView({ block: 'nearest' }); }
+        if (title) { title.tabIndex = -1; focusLibraryElement(title); }
         else focusHeading();
     }
     function backToLibrary() {
         const target = draftRecordTarget(); const changed = dirty();
-        if (!canLeaveDraft()) return false;
-        showLibrary(target, changed ? 'cancelled' : null); return true;
+        if (mutationBlocked()) { canLeaveDraft(); return false; }
+        if (!confirmDraftDiscard()) return false;
+        return returnToLibrary(target, changed ? 'cancelled' : null, true);
+    }
+    async function returnToLibrary(target, message = null, leaveDraft = false) {
+        const result = await runMutation(async () => {
+            if (!await loadWorkspace()) return;
+            if (leaveDraft && !discardDraftChanges({ confirmed: true })) return;
+            archiveId = null; showLibrary(target, message);
+        }, { preserveEditor: true });
+        if (archiveId && !mutationBlocked()) focusHeading();
+        return result;
     }
     async function finishWrite(message) {
         if (!await loadWorkspace()) { render(); return; }
@@ -864,7 +900,7 @@ export function createNativeEditorWorkspace({
     function renderArchive() {
         const entry = workspace.executions.find(item => item.execution.id === archiveId);
         if (!entry || entry.execution.lifecycle !== 'completed') { archiveId = null; renderLibrary(); return; }
-        const execution = entry.execution; const section = el('section'); heading(section);
+        const execution = entry.execution; const section = el('section'); heading(section); renderFeedback(section);
         section.append(el('h2', t().archive), el('h3', execution.currentPlan.name),
             el('p', entityMeta(execution)),
             el('p', `${t().completedAt}: ${new Date(execution.completion.completedAt).toLocaleString(language)}`),
@@ -953,8 +989,7 @@ export function createNativeEditorWorkspace({
         block.append(title, el('p', t().internal, 'planner-hint'));
         const back = button(t().back, () => {
             if (archiveId) {
-                const target = { kind: 'execution', id: archiveId }; archiveId = null;
-                showLibrary(target); return;
+                returnToLibrary({ kind: 'execution', id: archiveId }); return;
             }
             if (!close()) return;
             onClose({ focus: 'menu' });
@@ -1008,24 +1043,53 @@ export function createNativeEditorWorkspace({
         row.append(info, actions);
         return row;
     }
+    function renderLibraryCollection(container, key, entries, row) {
+        const body = el('div'); body.dataset.libraryCollection = key; body.id = `${root.id}-library-${key}`;
+        function renderPage() {
+            const page = libraryPage(entries, libraryPages[key]); libraryPages[key] = page.page;
+            const list = el('ul', undefined, 'template-library'); list.id = `${body.id}-list`;
+            page.entries.forEach(entry => list.append(row(entry))); body.replaceChildren(list);
+            if (page.pageCount === 1) return;
+            const nav = el('nav', undefined, 'native-library-pagination'); nav.dataset.libraryPagination = key;
+            nav.setAttribute('aria-label', `${t()[key]} · ${t().pages}`);
+            const info = el('span', t().page(page.page + 1, page.pageCount)); info.dataset.libraryPageInfo = '';
+            info.id = `${body.id}-page-info`;
+            info.tabIndex = -1; info.setAttribute('role', 'status'); info.setAttribute('aria-live', 'polite'); info.setAttribute('aria-atomic', 'true');
+            const move = direction => {
+                if (mutationBlocked()) return;
+                libraryPages[key] = page.page + (direction === 'next' ? 1 : -1); renderPage();
+                const control = body.querySelector(`[data-library-page-action="${direction}"]`);
+                focusLibraryElement(control.disabled ? body.querySelector('[data-library-page-info]') : control);
+            };
+            const previous = button(t().previousPage, () => move('previous'));
+            const next = button(t().nextPage, () => move('next'));
+            for (const [control, action, label] of [[previous, 'previous', t().previousPage], [next, 'next', t().nextPage]]) {
+                control.dataset.libraryPageAction = action;
+                control.setAttribute('aria-label', `${t()[key]} · ${t().pages} · ${label}`); control.setAttribute('aria-controls', list.id);
+                control.setAttribute('aria-describedby', info.id);
+            }
+            previous.disabled = page.page === 0; next.disabled = page.page === page.pageCount - 1;
+            nav.append(previous, info, next); body.append(nav);
+        }
+        renderPage(); container.append(body); return body;
+    }
     function group(container, lifecycle) {
         const entries = libraryEvents(workspace.executions, lifecycle);
         if (!entries.length) return;
         const section = el('section', undefined, 'native-library-group'); section.dataset.libraryGroup = lifecycle;
         const title = el('h2', undefined, 'rundown-list-heading');
-        const list = el('ul', undefined, 'template-library'); list.id = `${root.id}-library-${lifecycle}`;
-        list.hidden = !libraryGroups[lifecycle];
+        const body = renderLibraryCollection(section, lifecycle, entries, executionRow);
+        body.hidden = !libraryGroups[lifecycle];
         const control = button('', () => {
             libraryGroups[lifecycle] = !libraryGroups[lifecycle];
-            list.hidden = !libraryGroups[lifecycle];
+            body.hidden = !libraryGroups[lifecycle];
             control.setAttribute('aria-expanded', String(libraryGroups[lifecycle]));
         }, 'native-library-disclosure');
         control.dataset.libraryDisclosure = lifecycle;
-        control.setAttribute('aria-expanded', String(libraryGroups[lifecycle])); control.setAttribute('aria-controls', list.id);
+        control.setAttribute('aria-expanded', String(libraryGroups[lifecycle])); control.setAttribute('aria-controls', body.id);
         const chevron = el('span', '›', 'native-library-chevron'); chevron.setAttribute('aria-hidden', 'true');
         control.append(chevron, el('span', t()[lifecycle]), el('span', String(entries.length), 'native-library-count'));
-        title.append(control); entries.forEach(entry => list.append(executionRow(entry)));
-        section.append(title, list); container.append(section);
+        title.append(control); section.prepend(title); container.append(section);
     }
     function selectLibraryTab(tab, focus = false) {
         libraryTab = tab;
@@ -1183,6 +1247,10 @@ export function createNativeEditorWorkspace({
         section.append(list); container.append(section);
     }
     function renderLibrary() {
+        libraryPages.templates = libraryPage(workspace.templates, libraryPages.templates).page;
+        for (const lifecycle of ['planned', 'active', 'suspended', 'completed']) {
+            libraryPages[lifecycle] = libraryPage(libraryEvents(workspace.executions, lifecycle), libraryPages[lifecycle]).page;
+        }
         const section = el('section'); heading(section);
         renderFeedback(section);
         renderRecoveries(section);
@@ -1197,8 +1265,7 @@ export function createNativeEditorWorkspace({
             else {
                 libraryActions(panel);
                 if (key === 'templates') {
-                    const list = el('ul', undefined, 'template-library');
-                    libraryTemplates(workspace.templates, language).forEach(item => list.append(templateRow(item))); panel.append(list);
+                    renderLibraryCollection(panel, 'templates', libraryTemplates(workspace.templates, language), templateRow);
                 } else for (const lifecycle of ['planned', 'active', 'suspended', 'completed']) group(panel, lifecycle);
             }
             section.append(panel);
@@ -1517,6 +1584,7 @@ export function createNativeEditorWorkspace({
             }
             active = true; archiveId = requestedArchive; editTarget = options?.edit ?? null; workspaceLoadFailed = false;
             libraryTab = 'templates'; libraryGroups = { planned: true, active: true, suspended: true, completed: false };
+            libraryPages = { templates: 0, planned: 0, active: 0, suspended: 0, completed: 0 };
             importExpanded = false;
             recoveryOptionsExpanded.clear(); recoveryDetailId = null;
             presentationBarrier = afterPresentation;

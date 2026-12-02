@@ -6,6 +6,18 @@ import { startServer, developmentEntry } from './server.mjs';
 import { syncFeedback } from './panel.mjs';
 import { serializeRundowns, parseRundowns } from '../../src/js/portability.mjs';
 
+test('development entry and application resolve the same Header module URL', async () => {
+    const entry = await readFile(new URL('./entry.mjs', import.meta.url), 'utf8');
+    const application = await readFile(new URL('../../src/js/app.js', import.meta.url), 'utf8');
+    const headerImport = /import\s+\{\s*mountApplicationHeader\s*\}\s+from\s+['"]([^'"]+)['"]/;
+    const entryImport = entry.match(headerImport);
+    const applicationImport = application.match(headerImport);
+    assert.ok(entryImport, 'Development entry imports mountApplicationHeader');
+    assert.ok(applicationImport, 'Application imports mountApplicationHeader');
+    assert.equal(new URL(entryImport[1], 'http://localhost:8000/tools/app-sync/entry.mjs').href,
+        new URL(applicationImport[1], 'http://localhost:8000/js/app.js').href);
+});
+
 test('cleared editor feedback is empty; genuine failures are not hidden in either language', () => {
     for (const language of ['de', 'en']) {
         assert.equal(syncFeedback('', language), '');

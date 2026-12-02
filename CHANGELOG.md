@@ -6,6 +6,20 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **EDITOR-001 Slice 04.2 (accepted, locally verified, unreleased):** show five
+  entries per page with independent visit-local pages for Event Templates and
+  each Event lifecycle. Reconcile pages after confirmed changes and resolve
+  Editor/archive returns to the target's current sorted page, with accessible
+  focus and read-failure retention. Shared Recovery and authoritative data
+  contracts are preserved. [Behavior and local evidence](docs/PACKAGE_04_LIBRARY.md#pagination-and-current-snapshot-navigation--slice-042).
+  All four regular suites and supplementary checks passed; Package 04's
+  implementation verification gate is closed and its local checkpoint commit
+  is Owner-authorized. Three browser readiness corrections preserve all semantic
+  assertions. Bounded DEVENV-001 Header module URL parity and Account test
+  precondition corrections are accepted; unrelated findings remain open.
+  [Integrated acceptance record](docs/archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md#integrated-verification-and-independent-acceptance--2026-12-02).
+  Staging/device/release gates remain outstanding; no version bump or deployment.
+
 - **EDITOR-001 Slice 04.1 (accepted, unreleased):** split the Library into
   visit-local Event Templates / Events tabs; add welcoming empty states,
   counted independent lifecycle disclosures and identity-aware Library returns.

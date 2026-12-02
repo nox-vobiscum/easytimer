@@ -52,7 +52,12 @@ test('Workspace retains reconciliation state and serializes local mutations', as
     assert.match(workspace, /let pending = null; let mutationBusy = false/);
     assert.match(workspace, /if \(mutationBusy \|\| \(pending && !allowPending\) \|\| \(templateCompletion && !allowCompletion\)\) return false/);
     assert.match(workspace, /clearEditor\(\{ clearPending: true \}\)/);
-    assert.match(workspace, /function backToLibrary\(\)[\s\S]*if \(!canLeaveDraft\(\)\) return false;\s*showLibrary\(target/);
+    assert.match(workspace, /function backToLibrary\(\)[\s\S]*if \(mutationBlocked\(\)\) \{ canLeaveDraft\(\); return false; \}\s*if \(!confirmDraftDiscard\(\)\) return false;\s*return returnToLibrary\(target/);
+    const returning = workspace.slice(workspace.indexOf('async function returnToLibrary'), workspace.indexOf('async function finishWrite'));
+    assert.match(returning, /runMutation\(async \(\) =>/);
+    assert.match(returning, /if \(!await loadWorkspace\(\)\) return;\s*if \(leaveDraft && !discardDraftChanges\(\{ confirmed: true \}\)\) return;[\s\S]*showLibrary\(target, message\)/);
+    assert.match(returning, /preserveEditor: true/);
+    assert.doesNotMatch(returning, /saveDraft|writer\.write|reconcile/);
     assert.match(workspace, /data-native-recheck/);
     assert.match(workspace, /if \(mutationBlocked\(\)\)[\s\S]*return false/);
 });
@@ -61,7 +66,8 @@ test('Workspace shares one guarded close path and validates resource snapshots b
     const workspace = await read('src/js/editor-workspace.mjs');
     assert.match(workspace, /function close\(\)\s*\{\s*if \(!canLeaveDraft\(\)\) return false/);
     assert.match(workspace, /function canLeaveDraft\(\)[\s\S]*if \(mutationBlocked\(\)\)[\s\S]*return discardDraftChanges\(\)/);
-    assert.match(workspace, /function discardDraftChanges\(\)[\s\S]*if \(dirty\(\) && !window.confirm/);
+    assert.match(workspace, /function confirmDraftDiscard\(\)[\s\S]*return !dirty\(\) \|\| window.confirm/);
+    assert.match(workspace, /function discardDraftChanges\([\s\S]*if \(!confirmed && !confirmDraftDiscard\(\)\) return false/);
     assert.match(workspace, /if \(!close\(\)\) return;\s*onClose\(\{ focus: 'menu' \}\)/);
     assert.match(workspace, /return Object\.freeze\(\{[\s\S]*\n\s*close,/);
     assert.match(workspace, /function resourceSaveSnapshot\(\)/);

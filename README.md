@@ -47,6 +47,10 @@ This overview describes the development version. See the
   insertion order. See [Package 04 decisions and local evidence](docs/PACKAGE_04_LIBRARY.md).
   R-001/R-002 are closed and the Owner authorizes the local checkpoint commit.
   Package 04 staging, deployment and physical-device acceptance remain separate.
+  Slice 04.2 adds fixed-five independent Library pages and returns to a record's
+  current page. Package 04 is independently accepted and locally verified across
+  all four regular suites and focused checks. The Owner authorizes its local
+  checkpoint commit; staging, physical-device and production gates remain open.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

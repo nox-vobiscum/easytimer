@@ -4,6 +4,9 @@ import { join } from 'node:path';
 
 export async function checkAccountHeader({ evaluate, cdp, wait, drive, external, output, setProfile }) {
     await evaluate('document.querySelector(".planner-back").click()');
+    await wait('Boolean(document.querySelector("#home-view:not([hidden]) #home-quick:enabled")?.getClientRects().length)');
+    await evaluate('document.getElementById("home-quick").click()');
+    await wait('document.body.dataset.mode === "quick" && Boolean(document.querySelector("main:not([aria-busy]) #timer-view:not([hidden])")) && Boolean(document.querySelector("#fullscreen:not([hidden]):enabled")?.getClientRects().length)');
     await wait('Boolean(document.getElementById("account-toggle")?.getClientRects().length)');
     const before = await evaluate('easyTimerDevelopment.createStore().load()');
     const open = async () => {

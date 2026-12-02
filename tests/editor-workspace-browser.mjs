@@ -21,11 +21,14 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
         if (!button) throw Error('Missing draft action: ' + ${JSON.stringify(label)});
         button.click();
     })()`);
-    const leaveEditor = () => evaluate(`(() => {
+    const leaveEditor = async () => {
+        await evaluate(`(() => {
         const root = document.querySelector('#planner');
         const discard = root.querySelector('[data-native-discard]');
         (discard && !discard.hidden ? discard : root.querySelector('[data-native-save-back]')).click();
-    })()`);
+        })()`);
+        await wait(`Boolean(document.querySelector('#planner [role=tablist]'))`);
+    };
     const field = (selector, value) => evaluate(`(() => {
         const input = document.querySelector(${JSON.stringify('#planner ' + selector)});
         input.value = ${JSON.stringify(value)};
@@ -242,19 +245,46 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey });
         await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: virtualKey });
     };
-    const action = (label, within = '#native-editor-workspace-fixture') => evaluate(`(() => {
+    const waitEvent = async expression => {
+        for (let i = 0; i < 100; i++) { if (await evaluate(expression)) return; await delay(20); }
+        assert.fail('Event wait failed: ' + expression);
+    };
+    const waitForDeparture = () => waitEvent(`Boolean(nativeWorkspaceFixture.root.querySelector('[role=tablist], [data-native-recheck], [data-template-save-retry]'))
+        || nativeWorkspaceFixture.root.querySelector('[data-native-save-back]')?.disabled === false`);
+    const action = async (label, within = '#native-editor-workspace-fixture') => {
+        await evaluate(`(() => {
         const root = document.querySelector(${JSON.stringify(within)});
         const button = [...root.querySelectorAll('button')].find(node =>
             node.getClientRects().length && node.textContent.trim() === ${JSON.stringify(label)});
         if (!button) throw new Error('Missing action: ' + ${JSON.stringify(label)});
         button.click();
-    })()`);
+        })()`);
+        if (['Back to Library', 'Discard changes & Back'].includes(label)) {
+            await waitForDeparture();
+        }
+    };
     const rowAction = async (heading, label, id = null, waitForEditor = true) => {
         await evaluate(`(() => {
         const id = ${JSON.stringify(id)};
-        const row = [...document.querySelectorAll('#native-editor-workspace-fixture .template-library li')]
+        const root = nativeWorkspaceFixture.root;
+        const findRow = () => [...root.querySelectorAll('.template-library li')]
             .find(node => node.querySelector('h3')?.textContent === ${JSON.stringify(heading)}
                 && (id === null || node.querySelector('h3 + p')?.textContent.startsWith('ID: ' + id + ' · ')));
+        if (!findRow()) {
+            const record = JSON.parse(nativeWorkspaceFixture.raw);
+            const template = record.templates.find(item => item.plan.name === ${JSON.stringify(heading)} && (id === null || item.id === id));
+            const event = record.executions.find(item => item.execution.currentPlan.name === ${JSON.stringify(heading)} && (id === null || item.execution.id === id));
+            const key = template ? 'templates' : event?.execution.lifecycle;
+            if (!key) throw Error('Missing fixture record: ' + ${JSON.stringify(heading)});
+            root.querySelector('[data-library-tab=' + (template ? 'templates' : 'events') + ']').click();
+            const disclosure = root.querySelector('[data-library-disclosure=' + key + ']');
+            if (disclosure?.getAttribute('aria-expanded') === 'false') disclosure.click();
+            const control = direction => root.querySelector('[data-library-collection=' + key + '] [data-library-page-action=' + direction + ']');
+            while (control('previous') && !control('previous').disabled) control('previous').click();
+            while (!findRow() && control('next') && !control('next').disabled) control('next').click();
+        }
+        const row = findRow();
+        if (!row) throw Error('Missing paginated Library record: ' + ${JSON.stringify(heading)});
         const panel = row.closest('[data-library-panel]');
         if (panel?.hidden) document.querySelector('#native-editor-workspace-fixture [data-library-tab="' + panel.dataset.libraryPanel + '"]').click();
         const group = row.closest('[data-library-group]');
@@ -272,11 +302,16 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             assert.fail('Row Edit did not settle into the current Editor');
         }
     };
-    const leaveEditor = () => evaluate(`(() => {
+    const leaveEditor = async () => {
+        const returning = await evaluate(`(() => {
         const root = nativeWorkspaceFixture.root;
         const discard = root.querySelector('[data-native-discard]');
-        (discard && !discard.hidden ? discard : root.querySelector('[data-native-save-back]')).click();
-    })()`);
+        const control = discard && !discard.hidden ? discard : root.querySelector('[data-native-save-back]');
+        const enabled = !control.disabled; control.click(); return enabled;
+        })()`);
+        if (!returning) return;
+        await waitForDeparture();
+    };
     const field = (selector, value, event = 'input') => evaluate(`(() => {
         const input = document.querySelector(${JSON.stringify(`#native-editor-workspace-fixture ${selector}`)});
         input.value = ${JSON.stringify(value)}; input.dispatchEvent(new Event(${JSON.stringify(event)}, { bubbles: true }));
@@ -1193,10 +1228,6 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         const writesBeforeExecution = await evaluate('nativeWorkspaceFixture.writes');
         const sourceTemplateId = await evaluate(`JSON.parse(nativeWorkspaceFixture.raw).templates
             .find(item => item.plan.name === 'Independent workshop').id`);
-        const waitEvent = async expression => {
-            for (let i = 0; i < 100; i++) { if (await evaluate(expression)) return; await delay(20); }
-            assert.fail('Event wait failed: ' + expression);
-        };
         const eventCheckpoint = () => evaluate(`nativeWorkspaceFixture.eventRecovery.current().record`);
         const restoreEvent = async record => {
             await evaluate('nativeWorkspaceFixture.reloadWorkspace()');

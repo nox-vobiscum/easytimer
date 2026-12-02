@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { checkLibraryPagination } from './editor-library-pagination-browser.mjs';
 
 export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedConfirm, waitForBrowserState }) {
     const root = '#library-fixture';
@@ -92,7 +93,10 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
             templates: [source, template('tie-b', 'alpha'), template('accent', 'Ähre'), template('tie-a', 'Alpha')],
             executions, activeRuntime: runtime.prepareReadyExecutionRuntime(executions[3].execution, 'active-run', 1000) });
         f.raw = JSON.stringify(f.seed);
-        const data = { getItem: () => f.raw, setItem(key, value) { f.raw = value; f.writes++; } };
+        const data = { getItem: () => {
+            if (f.failStoreRead) throw Error('Read unavailable');
+            return f.raw;
+        }, setItem(key, value) { f.raw = value; f.writes++; } };
         f.writer = lock.createEditorStoreWriter({ getStorage: () => data, locks: navigator.locks });
         const nativeIntegration = integration.createNativeEditorTemplateIntegration({ writer: f.writer });
         f.planner = planner.createNativePlannerService({ integration: nativeIntegration, createId: () => 'new-template-' + (++f.id) });
@@ -122,6 +126,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
             eventRecovery: { ...f.eventRecovery, list: record => f.failEventList
                 ? { status: 'error', error: 'storageRead' } : f.eventRecovery.list(record) },
             downloadTemplate: file => f.downloads.push(file), createPhaseId: () => 'phase-' + (++f.id),
+            onRequest: request => f.onRequest ? f.onRequest(request) : { status: 'error' },
         });
         f.reset = async record => {
             if (!f.workspace.close()) throw Error('Fixture reset cannot discard protected work');
@@ -155,6 +160,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         await tab('templates'); await click('[data-native-record-id=source] button:nth-child(3)');
         await wait(`Boolean(root.querySelector('[data-native-save-back]'))`);
         await click('[data-native-save-back]');
+        await wait(`Boolean(root.querySelector('[role=tablist]'))`);
         assert.equal(await selected(), 'templates');
         assert.equal(await state(`document.activeElement.closest('[data-native-record-id]')?.dataset.nativeRecordId`), 'source');
         await tab('events');
@@ -163,6 +169,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         const beforeNavigation = await state('f.writes');
         await evaluate(`libraryFixture.workspace.open({ edit: { kind: 'planned', id: 'planned-old' } })`);
         await click('[data-native-save-back]');
+        await wait(`Boolean(root.querySelector('[role=tablist]'))`);
         assert.equal(await selected(), 'events');
         assert.equal(await state(`root.querySelector('[data-library-disclosure=planned]').getAttribute('aria-expanded')`), 'true');
         assert.equal(await state('f.writes'), beforeNavigation);
@@ -182,6 +189,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         await evaluate(`libraryFixture.workspace.open({ edit: { kind: 'planned', id: 'planned-old' } })`);
         await evaluate(`(() => { const field = libraryFixture.root.querySelector('[data-field=name]'); field.value = 'Discarded'; field.dispatchEvent(new Event('input')); })()`);
         const discarded = await acceptExpectedConfirm(['Discard this unsaved draft?'], () => click('[data-native-discard]'));
+        await wait(`Boolean(root.querySelector('[role=tablist]'))`);
         assert.equal(discarded.handled, true); assert.equal(await selected(), 'events');
         assert.equal(await state('f.writes'), beforeNavigation + 1);
         assert.equal(await state(`document.activeElement.closest('[data-native-record-id]')?.dataset.nativeRecordId`), 'planned-old');
@@ -193,6 +201,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         await tab('events'); await click('[data-library-panel=events] .native-library-actions button');
         await evaluate(`(() => { const field = libraryFixture.root.querySelector('[data-field=name]'); field.value = 'Discard new Template'; field.dispatchEvent(new Event('input')); })()`);
         const newDiscard = await acceptExpectedConfirm(['Discard this unsaved draft and its local recovery copy? This cannot be undone.'], () => click('[data-native-discard]'));
+        await wait(`Boolean(root.querySelector('[role=tablist]'))`);
         assert.equal(newDiscard.handled, true); assert.equal(await selected(), 'events');
         assert.equal(await state('f.writes'), beforeNavigation + 2);
         await click('[data-library-disclosure=planned]');
@@ -274,6 +283,9 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         assert.deepEqual(await state('JSON.parse(f.downloads.at(-1).text).record.executions'), []);
         assert.equal(await state('f.writes'), beforeExport);
         console.log('PASS: both empty tabs, returning empty experience, Import entry/focus and retained disclosure, complete local-data export without a Store write.');
+
+        await checkLibraryPagination({ evaluate, cdp, acceptExpectedConfirm, waitForBrowserState,
+            click, state, tab, press, geometry, screenshot });
 
         await evaluate(`(async () => {
             const f = libraryFixture; await f.reset(f.seed);
@@ -421,6 +433,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         await click('[data-native-recheck]'); await wait(`root.querySelector('[data-native-draft-status]')?.textContent === 'Saved'`);
         assert.equal(await state('f.writes'), writesBeforeRecheck);
         await click('[data-native-save-back]');
+        await wait(`Boolean(root.querySelector('[role=tablist]'))`);
         console.log('PASS: shared Recovery in both tabs; localized restorable Template/Event names/types/time/actions, deliberate diagnostics/export, corrupt entry, list failure/retry, conflicts and pending Event no-discard/read-only recheck boundaries.');
         console.log('PASS: R-001 ordinary secondary actions use independent, keyboard-operable More options disclosures retained through rerenders; diagnostics stay deliberately closed, export and cancel preserve exact data; >=20% two-card height saving at 320px. R-002 neutral DE/EN headings for pending-only, conflict-only, corrupt-only and failed reads, including partial candidate reads; warnings and pending review stay visible.');
 
@@ -445,6 +458,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         await evaluate(`(() => { const field = libraryFixture.root.querySelector('[data-field=name]'); field.value += ' continued'; field.dispatchEvent(new Event('input')); })()`);
         const firstDiscard = await acceptExpectedConfirm(['Discard this unsaved draft and its local recovery copy? This cannot be undone.'], () => click('[data-native-discard]'));
         assert.equal(firstDiscard.handled, true);
+        await wait(`Boolean(root.querySelector('[role=tablist]'))`);
         assert.equal(await state(`Boolean(root.querySelector('[data-template-recoveries]'))`), false);
         console.log('PASS: ordinary Recovery coexists with both genuinely empty tabs in DE/EN, continues the named draft and disappears after confirmed discard.');
 

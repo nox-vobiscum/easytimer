@@ -2,17 +2,22 @@
 
 ## Status and scope
 
-**2026-12-01: Slice 04.1 accepted; local checkpoint commit authorized.**
-Implementation baseline: clean `develop` at
-`8d897af6ec7e258a5317382f4aadb6f5778b2503`, matching then-fetched
-`origin/develop`. Following local implementation and verification, the Owner
-reports independent re-review ACCEPTED and explicitly authorizes the local
-checkpoint commit. No push, merge, staging deployment, release preparation or
-version bump is authorized or performed. This scoped authorization supersedes earlier
-“stop before Package 04” handover limits for Slice 04.1 only.
+**2026-12-02: Package 04 implementation accepted and locally verified.**
+Slice 04.2 independent review is ACCEPTED, with no blocking findings. All four
+regular verification suites and supplementary focused checks passed; the Owner
+closes the implementation verification gate and authorizes the local checkpoint
+commit. Slice 04.2 builds on accepted Slice 04.1 local checkpoint
+`d0b1f5c6e882ef594d7f391b53b095492e7fe2c6` on `develop`;
+`origin/develop` remains `8d897af6ec7e258a5317382f4aadb6f5778b2503`.
+Preflight confirmed an empty index and clean tracked working tree. Existing
+untracked review evidence is retained unchanged. The accepted 20-file inventory
+includes the independently accepted test synchronization and bounded DEVENV-001
+corrections, plus documentation-only acceptance updates. No push, merge, staging
+deployment, release preparation or version bump is authorized. This scoped local
+checkpoint authorization supersedes older Package 04 stop wording.
 
 Approved design, local implementation, automated verification and Owner
-acceptance are distinct. Independent review accepts the architecture, ordering,
+acceptance are distinct. For Slice 04.1, independent review accepts the architecture, ordering,
 functional Library structure and regression evidence. Focused independent
 re-review accepts both Recovery corrections: R-001/R-002 are closed, with no
 remaining blocking findings. This is implementation acceptance; subsequent
@@ -24,11 +29,13 @@ observations, mandatory production safeguard, complete compatible-reader
 requirements and [exact reserved v89 artifact](PACKAGE_03_RECOVERY_V89.md)
 remain binding. No previous staging waiver carries forward.
 
-Pagination and page-aware target resolution belong to Slice 04.2. Regular
+Pagination and page-aware target resolution are accepted in Slice 04.2. Regular
 card redesign, general context menus and three layouts belong to Package 05;
 protected example and persistent Hide/Show belong to Package 06. No new
 lifecycle actions, editing permissions, Editor/phase redesign, Schema, Store,
 timer, ownership, synchronization or recovery architecture change is included.
+The separate development-entry Header URL and Account browser precondition
+corrections close only the demonstrated [DEVENV-001 scope](backlog.md#devenv-001--linux-development-verification-and-migration-findings).
 
 ## Approved decisions — D1 and D2
 
@@ -139,8 +146,53 @@ muted text and focus styles, with narrow-screen stacking and 44px targets.
 
 ## Local verification and evidence
 
-Evidence is recorded in the [Slice 04.1 verification record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_1.md).
+Slice 04.1 evidence is recorded in the [accepted verification record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_1.md).
 Automated/simulated browser checks and screenshot inspection do not establish
 physical iPhone acceptance. Independent implementation acceptance and the Owner's
 local commit authorization are recorded in that report; neither establishes
 Package 04 staging or physical-device acceptance or release authorization.
+
+## Pagination and current-snapshot navigation — Slice 04.2
+
+Each of Event Templates, Planned, Active in Timer, Suspended and Completed owns
+an independent zero-based page in Workspace memory. Page size is fixed at five.
+Select, group and apply the existing ordering contract before slicing presentation
+copies. Every Library render clamps all five pages to their current collection,
+including an empty or currently collapsed group. Creation, import, rename,
+deletion, lifecycle changes and refresh use the confirmed snapshot; no page
+reconciliation writes to authoritative data. Other pages and disclosure choices
+are retained. A fresh Library visit resets all pages to the first, alongside
+the existing D1 defaults; temporary Editor navigation does not. Nothing persists
+page preferences or replays navigation intent after recovery adoption/reload.
+
+Only multi-page collections show Previous / Next and Page n of total (DE:
+Zurück / Weiter, Seite n von total). Controls have collection-specific accessible
+names, list/status relationships, disabled boundaries, visible focus and 44px
+targets. Paging rerenders only its collection, preserving the shared Recovery
+DOM and accepted R-001/R-002 presentation. If the activated control becomes
+disabled, focus moves to its page information; otherwise it stays on that action.
+
+Existing record-target returns take precedence over retained context: resolve
+identity against the current sorted collection, select the tab, reveal the
+current lifecycle, select its page and focus its title. Scroll only when the
+title is outside the viewport. Save & Back uses the existing exact persistence
+confirmation and successful refresh. Clean Back, discard and archive Back read
+a fresh snapshot through the existing serialized operation boundary without
+authoritative writes. Read failure retains the Editor draft, recovery copy and
+focus; discard confirmation stays synchronous and cleanup follows only after a successful read. Existing
+pending/completion/departure guards remain. Missing or never-persisted identities
+retain the previous valid context, clamp pages and focus the heading, without
+selecting a phantom record.
+
+The authoritative Store still permits at most one Active Event. Its page state
+uses the same presentation path; multi-page Active regression fixtures explicitly
+bypass persistence as synthetic read-only presentation data. Valid Store fixtures
+and screenshots respect that invariant. No Schema/Store or ordering change is made.
+
+Focused results, reproduction commands, screenshots and limitations are in the
+[Slice 04.2 verification record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md).
+That existing record owns integrated results, accepted synchronization corrections,
+retained diagnostic evidence and verification limits. Package 04 implementation
+is complete, independently accepted and locally verified. Staging rollout,
+staging acceptance, physical-device acceptance and production release gates
+remain outstanding; this checkpoint does not establish production readiness.
