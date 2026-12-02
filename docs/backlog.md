@@ -88,6 +88,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | BUG-001 | Fullscreen-safe Workshop Stop confirmation | Released in PWA v67 | Document-modal confirmation replaces the browser-native prompt |
 | BUG-002 | Session next-phase transition unexpectedly enters recovery lockout | Fix implemented in unreleased PWA v79; Firefox acceptance open | Exact confirmed-action installation fixes the false local conflict without weakening Store/runtime safeguards |
 | UX-017 | Recovery Candidate Management | Future UX refinement | Explicit management of obsolete runtime candidates; protect meaningful Runs and active ownership |
+| UX-020 | Startup & Timer Recovery UX | Deferred — design and implementation | Evaluate startup triggers and recovery presentation; preserve safety; no Package 04 acceptance blocker |
 | SW-001 | Stopwatch with Time Marks | Candidate / Design Review | Optional third mode; elapsed-time semantics and mark presentation require approval |
 | ST-004 | Hybrid countdown and unlimited Session phases | Later / Future idea | Evaluate alongside or after SW-001; one authoritative Session timer |
 | ST-003 | Live Session editing and workshop statistics | Later | ST-002 runtime, stable phase IDs |
@@ -745,6 +746,20 @@ REL-001A and REL-001B provide durable Quick Timer and Session Timer recovery and
 **Owner observation:** Repeated local testing accumulates old Quick Timer and Session Timer recovery candidates. Provide a safe, understandable future way to manage or explicitly discard obsolete recoverable timers.
 
 **Requirements for later design:** Never silently delete meaningful recoverable Runs. Respect active ownership and Web Locks; never discard a timer owned by another live tab. Distinguish active, recoverable, completed and deliberately discarded Runs. Define retention, cleanup criteria, confirmation and recovery consequences with the product owner before implementation. Do not choose automatic deletion, age thresholds or a storage migration now. Keep local runtime management separate from Google Drive snapshot cleanup (SYNC-099), Rundown definitions and account UX. Preserve normal recovery and its durable unresolved-choice safeguards.
+
+### UX-020 — Startup & Timer Recovery UX
+
+**Status:** Deferred; design and implementation require separate approval.
+This item is not a Package 04 acceptance blocker.
+
+- Evaluate the actual startup recovery triggers and avoid unnecessary interruptions.
+- Prefer normal Home entry whenever no recovery decision is required.
+- Redesign remaining recovery interactions with clear, user-oriented wording,
+  meaningful timer information and consistent visual presentation.
+- Preserve existing recovery and data-safety semantics.
+
+Keep this presentation work distinct from [UX-017 candidate management](#ux-017--recovery-candidate-management)
+and the remaining [REL-001 hardening](#rel-001--durable-runtime-restoration).
 
 ### SIGNAL-001 — Visual and audible event signals
 
