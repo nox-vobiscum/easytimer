@@ -88,7 +88,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | BUG-001 | Fullscreen-safe Workshop Stop confirmation | Released in PWA v67 | Document-modal confirmation replaces the browser-native prompt |
 | BUG-002 | Session next-phase transition unexpectedly enters recovery lockout | Fix implemented in unreleased PWA v79; Firefox acceptance open | Exact confirmed-action installation fixes the false local conflict without weakening Store/runtime safeguards |
 | UX-017 | Recovery Candidate Management | Future UX refinement | Explicit management of obsolete runtime candidates; protect meaningful Runs and active ownership |
-| UX-020 | Startup & Timer Recovery UX | Deferred — design and implementation | Evaluate startup triggers and recovery presentation; preserve safety; no Package 04 acceptance blocker |
+| UX-020 | Startup & Timer Recovery UX | Deferred — design and implementation | Functional recovery eligibility and UX; exclude unstarted Quick Timers safely; no Package 04 acceptance blocker |
 | SW-001 | Stopwatch with Time Marks | Candidate / Design Review | Optional third mode; elapsed-time semantics and mark presentation require approval |
 | ST-004 | Hybrid countdown and unlimited Session phases | Later / Future idea | Evaluate alongside or after SW-001; one authoritative Session timer |
 | ST-003 | Live Session editing and workshop statistics | Later | ST-002 runtime, stable phase IDs |
@@ -758,7 +758,20 @@ This item is not a Package 04 acceptance blocker.
   meaningful timer information and consistent visual presentation.
 - Preserve existing recovery and data-safety semantics.
 
-Keep this presentation work distinct from [UX-017 candidate management](#ux-017--recovery-candidate-management)
+**Owner functional requirement:** Unstarted Quick Timers must not be persisted
+as recoverable timer instances, regardless of their configured duration. This is
+a functional requirement, not merely a presentation improvement.
+
+**Owner observation (staging v91):** Eleven unstarted Quick Timers with a duration
+of `00:00` were offered for recovery.
+
+**Required investigation and safe handling:** Investigate persistence triggers
+and recovery eligibility. Existing obsolete entries must no longer clutter the
+recovery selection. Define safe handling of legacy entries without compromising
+valid recovery data. Investigation, design and implementation remain deferred;
+no runtime or stored-data changes are authorized by this backlog entry.
+
+Keep this work distinct from [UX-017 candidate management](#ux-017--recovery-candidate-management)
 and the remaining [REL-001 hardening](#rel-001--durable-runtime-restoration).
 
 ### SIGNAL-001 — Visual and audible event signals
