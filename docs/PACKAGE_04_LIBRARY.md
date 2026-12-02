@@ -2,6 +2,16 @@
 
 ## Status and scope
 
+**Staging delivery preparation (2026-12-02):** The Owner accepts local checkpoint
+`7b1c47bdfa5ba6f31dc08020d6e2b3fbacd65240` and authorizes established staging
+versioning, commit/push to `develop` and technical delivery verification. The
+coordinated v91 candidate is locally packaged and checked; fresh operational
+backup/cohort confirmation is pending before push. The exact v89 reservation
+remains untouched. [Delivery record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md#staging-delivery-preparation--2026-12-02)
+owns current evidence and execution status. This supersedes the earlier local-only
+authorization below for staging delivery only. Manual staging acceptance and
+production gates remain open; no main merge or Package 05 work.
+
 **2026-12-02: Package 04 implementation accepted and locally verified.**
 Slice 04.2 independent review is ACCEPTED, with no blocking findings. All four
 regular verification suites and supplementary focused checks passed; the Owner

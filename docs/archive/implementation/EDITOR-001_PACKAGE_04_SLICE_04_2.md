@@ -353,3 +353,48 @@ The three new files are this report and the two pagination tests. Documentation-
 only acceptance updates are Owner-authorized; application/test contents remain
 the accepted inputs. The checkpoint permits no push, staging/production
 deployment, release preparation, version bump or Package 05 work.
+
+## Staging delivery preparation — 2026-12-02
+
+The Owner accepts local checkpoint `7b1c47bdfa5ba6f31dc08020d6e2b3fbacd65240`
+and now authorizes established staging versioning, local release commit, push to
+`develop` and technical deployment verification. This supersedes the earlier
+local-only stop condition for this staging delivery. Production remains NO-GO;
+no main merge or Package 05 work.
+
+Fresh preflight confirms `develop`, accepted HEAD, empty index and clean governed
+tree. Actual remote `develop` is `8d897af6ec7e258a5317382f4aadb6f5778b2503`;
+remote `main` remains `81d86305a6ad84230675290c7d0ad35042d48177`.
+Remote workflows match the established staging push allowlist and manual-only
+production trigger. All five non-completed workflow status queries are empty;
+latest staging run 46535906517 succeeded for v90 `8a45cb3`. All 41 live HTTP
+bodies match the accepted v90 artifact. This is readback evidence, not a complete
+server/hidden FTP-state backup.
+
+The new generation is v91; exact reserved v89 and its checksum remain unchanged.
+Thirteen source/test/development-entry files change only coordinated version
+references/cache generation and corresponding version assertions. Reversing those
+exact substitutions yields byte-identical accepted implementation and tests,
+including all three synchronization corrections and bounded DEVENV-001 fixes.
+No application behavior or deployment-workflow change is included.
+
+The candidate contains 41 allowlisted files and 43 exact precache URLs; packaging
+and artifact verification pass. Inventory SHA-256:
+`e90ea24107bacb16f4b902c37761065211eafbe2aacdfd562e281aae6a5f8739`.
+All 18 version-affected packaging, Workspace shell and App-sync gate tests pass
+without failures/skips. Accepted complete suites were not rerun. Distinct
+[staging evidence](../../../.local-evidence/package-04-staging-v91/) retains
+preflight fingerprints, version-only diff, inventory, live readback and the
+[focused raw log](../../../.local-evidence/package-04-staging-v91/version-focused-node.log).
+Existing implementation/verification evidence, external artifacts and all prior
+local release material are preserved unchanged.
+
+**Operational gate pending:** Before push/transfer, obtain fresh Owner
+confirmation of the isolated staging account/root, current server and hidden
+FTP-deploy-state backup, closed participating tabs/app windows including iPhone,
+and preserved relevant browser/Recovery data. The v90 profile-backup exception
+was limited to that rollout and is not reused. See [RC-002](../../RC-002_PRODUCTION_DEPLOYMENT.md)
+and the historical [v90 operational gate](IOS-001_V90_STAGING_ROLLOUT.md#fresh-preflight-and-operational-gate).
+No release commit, push or server transfer has occurred at this preparation
+checkpoint. Manual staging acceptance, physical-device acceptance and all
+production/compatible-reader safeguards remain outstanding after technical delivery.

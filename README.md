@@ -51,6 +51,9 @@ This overview describes the development version. See the
   current page. Package 04 is independently accepted and locally verified across
   all four regular suites and focused checks. The Owner authorizes its local
   checkpoint commit; staging, physical-device and production gates remain open.
+  The Owner has subsequently accepted checkpoint `7b1c47b` and authorized
+  staging delivery; coordinated v91 preparation is locally verified, awaiting
+  fresh operational confirmation before push. See [delivery status](docs/PACKAGE_04_LIBRARY.md).
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

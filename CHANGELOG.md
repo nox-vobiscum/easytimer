@@ -6,6 +6,14 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Package 04 staging v91 preparation:** the Owner accepts local checkpoint
+  `7b1c47b` and authorizes staging delivery. Coordinate shell, HTML, CSS/App/info/
+  Header URLs and matching version assertions; retain all accepted implementation
+  and synchronization semantics. The 41-file candidate verifies and all 18
+  version-affected checks pass. Fresh operational gates remain pending before
+  push; [delivery status](docs/PACKAGE_04_LIBRARY.md) is separate from manual
+  staging acceptance. Exact reserved v89 remains unchanged; production NO-GO.
+
 - **EDITOR-001 Slice 04.2 (accepted, locally verified, unreleased):** show five
   entries per page with independent visit-local pages for Event Templates and
   each Event lifecycle. Reconcile pages after confirmed changes and resolve

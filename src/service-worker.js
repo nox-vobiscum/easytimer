@@ -1,4 +1,4 @@
-const CACHE_NAME = 'easytimer-shell-v90';
+const CACHE_NAME = 'easytimer-shell-v91';
 const APP_SHELL = [
     './',
     './index.html',
@@ -6,10 +6,10 @@ const APP_SHELL = [
     './faq.html',
     './imprint.html',
     './privacy.html',
-    './js/info.js?v=90',
-    './js/header.mjs?v=90',
-    './css/styles.css?v=90',
-    './js/app.js?v=90',
+    './js/info.js?v=91',
+    './js/header.mjs?v=91',
+    './css/styles.css?v=91',
+    './js/app.js?v=91',
     './js/editor-active-lock.mjs',
     './js/editor-domain.mjs',
     './js/editor-draft-recovery.mjs',

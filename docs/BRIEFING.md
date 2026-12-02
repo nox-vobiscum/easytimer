@@ -1,5 +1,13 @@
 # easyTimer — Developer Briefing
 
+> **Package 04 staging delivery preparation (2026-12-02):** Accepted local
+> checkpoint `7b1c47b` is Owner-authorized for staging versioning and delivery.
+> The coordinated v91 candidate is packaged and locally checked; fresh backup/
+> cohort confirmation remains pending before push. [Package 04](PACKAGE_04_LIBRARY.md)
+> owns the delivery record and current status. Reserved v89 stays exact; manual
+> staging acceptance and all production gates remain open. This supersedes the
+> prior local-only stop wording solely for this staging delivery.
+
 > **Current accepted checkpoint — Package 04 (2026-12-02):** Slice 04.2
 > independent review is ACCEPTED. All four regular suites and supplementary
 > focused checks passed; the implementation verification gate is closed.

@@ -1,5 +1,12 @@
 # easyTimer — Future Backlog
 
+> **Package 04 staging delivery preparation (2026-12-02):** The Owner accepts
+> checkpoint `7b1c47b` and authorizes v91 staging delivery. Candidate packaging
+> and version-affected checks pass; fresh operational confirmation is pending
+> before push. [Package 04](PACKAGE_04_LIBRARY.md) owns delivery status. Manual
+> staging acceptance, physical-device and production gates remain open; exact
+> v89 and unrelated backlog are preserved. No Package 05 work or main merge.
+
 > **Package 04 accepted local checkpoint (2026-12-02):** Slice 04.2 independent
 > review is ACCEPTED. All four regular suites and supplementary checks passed;
 > the implementation verification gate is closed and the Owner authorizes the

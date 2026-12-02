@@ -1,7 +1,7 @@
 import { createApplicationSync } from './controller.mjs';
 import { renderSyncPanel, syncFeedback } from './panel.mjs';
 import { createAccountControl } from './account.mjs';
-import { mountApplicationHeader } from '/js/header.mjs?v=90';
+import { mountApplicationHeader } from '/js/header.mjs?v=91';
 if (location.origin !== 'http://localhost:8000') throw Error('DEVELOPMENT_ORIGIN_REQUIRED');
 if (navigator.serviceWorker?.controller) {
     document.body.textContent = 'Use a fresh test browser profile without a localhost service worker. / Bitte ein frisches Testprofil ohne localhost-Service-Worker verwenden.';
