@@ -5,10 +5,13 @@
 > corrections. Coordinated version-only changes, 18 affected checks, eight syntax
 > checks and 41-file/43-cache-URL packaging verification pass. The
 > [UX-021 preparation record](backlog.md#staging-v92-preparation--2026-12-03)
-> owns artifact identity, evidence and the fresh operational gate. No push or
-> deployment before new Owner confirmation; v91-only backup waivers do not carry
-> forward. Phase focus remains unchanged/open and physical iPhone acceptance of
-> UX-021 remains open. Production NO-GO; exact v89 and prior evidence are preserved.
+> owns artifact identity, evidence and the fresh operational gate. The subsequent
+> documentation checkpoint is authorized for publication with `[skip ci]`, including
+> the accepted local ancestry, without deployment. Fresh Owner operational
+> confirmation is required for rollout; v91-only backup waivers do not carry
+> forward. Subsequent physical iPhone findings are dispositioned as Owner-accepted
+> non-blocking residual UX debt under UX-021; neither issue is fully resolved.
+> Production NO-GO; exact v89 and prior evidence are preserved.
 
 > **Package 04 closed for staging v91 (2026-12-03):** Owner manual acceptance
 > is **40/40 PASS**, including physical iPhone verification and successful IOS-001
@@ -19,8 +22,11 @@
 > Independent review accepts resource-creation native focus and the local 16px
 > textarea/select font floor. Focused verification passes; the Owner authorizes
 > the consolidated local commit and staging v92 preparation. Phase focus stays
-> unchanged; its investigation and physical iPhone acceptance of UX-021 remain
-> open. Fresh operational confirmation is required before push/deployment.
+> unchanged. The Owner's subsequent physical iPhone follow-up accepts the residual
+> UX-021 findings as non-blocking debt, including for production release; further
+> work is deferred. IOS-001 remains closed. Fresh operational confirmation is
+> required before deployment of the prepared release; the subsequent documentation
+> publication authorization is recorded in the UX-021 preparation record.
 > Production remains NO-GO. This supersedes older pending staging/
 > device acceptance wording only within the Owner's reported scope; historical
 > observations, production safeguards and exact reserved v89 remain binding.

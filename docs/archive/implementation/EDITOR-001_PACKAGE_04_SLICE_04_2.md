@@ -7,9 +7,13 @@ earlier staging/device-pending passages within its reported scope. Non-blocking
 mobile follow-ups remain separate. The subsequent bounded resource-focus/font
 corrections are independently accepted under
 [UX-021](../../backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom);
-the Owner authorizes their local commit and staging v92 preparation. Phase-focus
-investigation and physical iPhone acceptance of UX-021 remain open. No
-push/deployment before fresh Owner operational confirmation; production NO-GO.
+the Owner authorizes their local commit and staging v92 preparation. Subsequent
+physical iPhone findings and explicit Owner acceptance of non-blocking residual
+debt are recorded there; neither issue is fully resolved. Package 04 remains
+ACCEPTED and IOS-001 closed. These findings are not production release blockers.
+Subsequent documentation publication is authorized with `[skip ci]` and accepted
+local ancestry, without deployment; fresh operational rollout confirmation is
+still required. Production NO-GO.
 Consolidated acceptance/corrections are committed locally as `fd193da`; subsequent
 [v92 preparation](../../backlog.md#staging-v92-preparation--2026-12-03) owns the
 version-only checks, local artifact identity and outstanding operational gate.
@@ -522,9 +526,11 @@ The manual-acceptance step authorized documentation and focused investigation
 only. Subsequent independent review accepts the two bounded UX-021 corrections
 and their focused verification; the Owner now authorizes their consolidated local
 commit and staging v92 preparation. The UX-021 backlog record owns correction
-details and retained evidence. No push/deployment before fresh operational
-confirmation; phase-focus investigation and physical iPhone acceptance of UX-021
-remain open. Production remains
+details and retained evidence. Fresh operational confirmation remains required
+before deployment of that prepared release. Subsequent Owner physical iPhone findings
+are dispositioned as accepted residual UX debt in the canonical UX-021 record;
+neither issue is fully resolved and further work is deferred. They do not block
+production release, whose overall authorization remains separate. Production remains
 **NO-GO**. All unrelated historical unresolved observations, mandatory production
 safeguards, complete compatible-reader requirements and separate operational
 recovery gates remain binding. The exact reserved v89 artifact and prior evidence

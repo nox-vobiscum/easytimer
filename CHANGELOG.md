@@ -6,13 +6,24 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **UX-021 physical iPhone follow-up (2026-12-03):** Owner accepts the residual
+  findings as non-blocking UX debt with manageable native workarounds; neither
+  issue is fully resolved. Retain the bounded corrections; further work is
+  deferred. [Canonical findings and risk acceptance](docs/backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom).
+  Package 04 remains ACCEPTED and IOS-001 closed. These findings are not
+  production release blockers; overall production remains NO-GO. Documentation
+  only, without further diagnosis or regression runs. Owner-authorized publication
+  includes accepted local ancestry with `[skip ci]`, without deployment; the
+  fresh operational rollout gate remains unchanged.
+
 - **UX-021 staging v92 preparation (2026-12-03):** accepted implementation
   `fd193da` is packaged locally with coordinated shell/asset generation v92 and
   matching version assertions. All 18 version-affected checks, eight script syntax
   checks and the 41-file/43-cache-URL artifact verification pass. No further
   behavior change or complete-suite rerun. [Preparation and operational gate](docs/backlog.md#staging-v92-preparation--2026-12-03).
-  No push/deployment before fresh Owner operational confirmation; physical iPhone
-  UX-021 acceptance and phase-focus investigation remain open. Reserved v89 and
+  Fresh Owner operational confirmation remains required before deployment.
+  Subsequent UX-021 residual-debt disposition and publication authority are
+  recorded above. Reserved v89 and
   all prior evidence are unchanged; production remains NO-GO.
 
 - **UX-021 (independently accepted, locally verified):** adding a resource uses
@@ -20,8 +31,8 @@ commit, staging and production deployment are distinct events.
   behavior. Event/Phase Information textareas and the category select use a
   `max(1rem, 16px)` font floor while preserving larger text and manual zoom.
   Focused Workspace, keyboard and responsive checks pass. Phase focus remains
-  unchanged; phase-specific investigation and physical iPhone acceptance of
-  these corrections remain open. [Status and evidence](docs/backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom).
+  unchanged. Subsequent physical findings are accepted as residual UX debt,
+  not claimed resolved. [Status and evidence](docs/backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom).
 
 - **Package 04 staging v91 delivery (2026-12-03):** Owner-accepted release
   `dbd2a454` is pushed to `develop`; workflow 46991806003 succeeded. All 41 live

@@ -21,7 +21,9 @@ auto-zoom follow-ups are tracked separately under [UX-021](../../backlog.md#ux-0
 they do not reopen the accepted IOS-001 feedback-loop correction. No application
 change or broader device/zoom acceptance is inferred from that report. Subsequent
 independently accepted UX-021 resource-focus/font corrections preserve IOS-001 and
-leave phase focus unchanged; their physical iPhone acceptance remains open.
+leave phase focus unchanged. Subsequent Owner physical iPhone follow-up accepts
+the residual UX-021 findings as non-blocking debt, without claiming resolution;
+the canonical UX-021 record owns that disposition. IOS-001 remains closed.
 Production remains NO-GO.
 
 ## Finding, authority and verified baseline

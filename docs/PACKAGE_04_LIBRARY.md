@@ -11,13 +11,17 @@ This navigation distinction is accepted behavior, not a defect. The
 owns the acceptance scope and limits. Two non-blocking mobile follow-ups are
 tracked once under [UX-021](backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom);
 its bounded resource-focus/font corrections are independently accepted and locally
-verified. Phase focus remains unchanged and open for investigation; physical
-iPhone acceptance of UX-021 remains outstanding. The Owner authorizes the
-consolidated local commit and v92 preparation. Accepted implementation `fd193da`
+verified. Subsequent physical iPhone findings and explicit Owner risk acceptance
+are recorded there as non-blocking residual UX debt; neither issue is fully
+resolved. Phase focus remains unchanged, further work is deferred, and IOS-001
+remains closed. These findings are not production release blockers. The Owner
+authorizes the consolidated local commit and v92 preparation. Accepted implementation `fd193da`
 is now packaged locally as v92; the
 [UX-021 preparation record](backlog.md#staging-v92-preparation--2026-12-03)
 owns version-only verification, artifact identity and the fresh operational gate.
-No push/deployment before new Owner confirmation. Production remains NO-GO.
+The subsequent documentation publication is Owner-authorized with `[skip ci]`
+and accepted local ancestry, without deployment. Fresh operational confirmation
+remains required for rollout. Production remains NO-GO.
 
 **Staging v91 technically verified (2026-12-03):** Owner-accepted release
 `dbd2a454fd30013a3167d2697cf4300541f3c601` is pushed to `develop`.

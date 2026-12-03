@@ -7,9 +7,11 @@
 > acceptance and limitations; [UX-021](#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
 > records the two non-blocking mobile follow-ups and independently accepted local
 > resource-focus/font corrections once. The consolidated local commit is `fd193da`;
-> [v92 is prepared locally](#staging-v92-preparation--2026-12-03). Fresh operational confirmation is required before
-> push/deployment. Phase focus and physical iPhone acceptance of UX-021 remain
-> open. This supersedes older
+> [v92 is prepared locally](#staging-v92-preparation--2026-12-03). The subsequent
+> documentation checkpoint is authorized for publication without deployment;
+> fresh operational confirmation is still required for rollout. Physical iPhone
+> findings and Owner acceptance of residual non-blocking UX debt are recorded
+> under UX-021; neither issue is fully resolved. This supersedes older
 > staging/device-pending wording within the reported scope. Production NO-GO;
 > historical observations, production safeguards and reserved v89 are preserved.
 
@@ -105,7 +107,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | BUG-002 | Session next-phase transition unexpectedly enters recovery lockout | Fix implemented in unreleased PWA v79; Firefox acceptance open | Exact confirmed-action installation fixes the false local conflict without weakening Store/runtime safeguards |
 | UX-017 | Recovery Candidate Management | Future UX refinement | Explicit management of obsolete runtime candidates; protect meaningful Runs and active ownership |
 | UX-020 | Startup & Timer Recovery UX | Deferred — design and implementation | Functional recovery eligibility and UX; exclude unstarted Quick Timers safely; no Package 04 acceptance blocker |
-| UX-021 | Mobile Editor focus visibility and iOS auto-zoom | Corrections accepted in fd193da; staging v92 prepared locally, not pushed | Physical iPhone correction acceptance and phase-focus investigation remain open; preserve IOS-001 and manual zoom |
+| UX-021 | Mobile Editor focus visibility and iOS auto-zoom | Owner-accepted non-blocking residual UX debt after physical iPhone follow-up; bounded corrections retained | Neither issue fully resolved; further work deferred; not a production release blocker; v92 deployment gate unchanged |
 | SW-001 | Stopwatch with Time Marks | Candidate / Design Review | Optional third mode; elapsed-time semantics and mark presentation require approval |
 | ST-004 | Hybrid countdown and unlimited Session phases | Later / Future idea | Evaluate alongside or after SW-001; one authoritative Session timer |
 | ST-003 | Live Session editing and workshop statistics | Later | ST-002 runtime, stable phase IDs |
@@ -659,12 +661,28 @@ acceptance; it is not deployment approval.
 **Status:** Non-blocking Owner findings on staging v91, after Package 04 manual
 acceptance (40/40 PASS including physical iPhone/IOS-001 verification).
 The two bounded resource-focus/font corrections are implemented locally and
-**independently accepted** (2026-12-03); focused verification passes. The Owner
-authorizes the consolidated documentation/product commit and staging v92
-preparation. **Phase focus remains unchanged and open for investigation;
-physical iPhone acceptance of UX-021 remains open.** No push/deployment before
-fresh Owner operational confirmation. These findings do not reopen the accepted
-IOS-001 correction or block Package 04 acceptance. Production remains NO-GO.
+**independently accepted** (2026-12-03); focused verification passes. The Owner's
+subsequent physical iPhone follow-up is complete with **explicit acceptance of
+both residual issues as non-blocking UX debt**, not full resolution. Retain the
+bounded corrections; phase focus remains unchanged. Further investigation or
+implementation is deferred and requires separate authorization. Package 04
+remains **ACCEPTED** and IOS-001 remains **closed**. These findings are **not
+production release blockers**; overall production authorization is separate and
+remains **NO-GO**. The prepared v92 rollout retains its operational gate below.
+
+**Physical iPhone findings and Owner risk acceptance — 2026-12-03:**
+
+- Adding phases or resources reveals the focused input in many, but not all,
+  cases. No reliable reproduction conditions have been identified.
+- Auto-zoom when editing notes remains unchanged.
+- Both issues have manageable native workarounds. The Owner explicitly accepts
+  their residual risk as non-blocking UX debt and retains the bounded corrections.
+  Neither remaining issue is claimed resolved.
+
+This disposition supersedes the earlier pending physical-acceptance and
+phase-investigation gate wording for UX-021. It does not establish a root cause,
+broader device coverage or a new deployed version. No further diagnosis,
+runtime changes or regression runs accompany this documentation checkpoint.
 
 **1. New phase/resource input visibility.** The Owner reports that adding a phase
 or resource focuses the new input outside the visible viewport; it becomes visible
@@ -705,8 +723,10 @@ the sole cause of persistent zoom on the reported device.
 **Accepted local correction:** add `font-size: max(1rem, 16px)` after
 `font: inherit` in the existing Workspace textarea/control rule, covering the
 information fields and the same-sized select. This local font floor preserves
-larger user font settings and manual zoom. Physical iPhone confirmation remains
-required; no zoom reset or viewport restriction is introduced.
+larger user font settings and manual zoom. The subsequent physical findings and
+residual-risk disposition are recorded above; the font floor is not evidence
+that the reported auto-zoom is resolved. No zoom reset or viewport restriction
+is introduced.
 
 **Accepted focused verification:** a disposable native Chrome 158.0.8127.88 /
 Node 22.22.1 profile verifies immediate resource-label focus before typing,
@@ -724,7 +744,7 @@ failed runner/log remain retained with the explanation in
 [correction evidence](../.local-evidence/ux-021-correction-2026-12-03/), alongside
 complete passing logs, metrics, screenshots and integrity fingerprints.
 
-**Preserved boundaries and remaining physical verification:**
+**Preserved boundaries and original physical verification plan:**
 preserve native keyboard scrolling, manual pinch zoom, synchronous focus, the
 IOS-001 static-while-editing/sticky-after-dismissal solution, and all draft/Save/
 Recovery/data-safety behavior. No viewport architecture changes, scroll feedback
@@ -734,6 +754,9 @@ long content and an already-open keyboard; retain focus/disclosures/raw values,
 normal sticky restoration, and resource deletion behavior. Check computed fonts,
 DE/EN, Light/Dark/System, 320px geometry, keyboard navigation and manual zoom.
 The IOS-001 zero-programmatic-scroll feedback regression already passes locally.
+This was the proposed verification scope before the Owner's physical follow-up
+above; unreported variants are not inferred tested or required as a UX-021 release
+gate. No further checks are authorized by the residual-debt disposition.
 
 Compact [diagnostic evidence](../.local-evidence/package-04-mobile-findings-2026-12-03/)
 contains the Owner report, unchanged-source fingerprints, raw probe, metrics and
@@ -789,14 +812,29 @@ The v91-only disposable-data backup waiver does **not** carry forward. Follow
 [operational gate](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md#fresh-preflight-and-operational-gate).
 No private-backup inspection or operational readiness is claimed here.
 
+**Subsequent documentation publication authorization (2026-12-03):** With the
+physical iPhone residual-debt disposition above, the Owner authorizes finalizing,
+committing and pushing the documentation to `develop`, explicitly without runtime
+changes, a version bump or deployment. Remote preflight still finds `develop` at
+`9ae29c8`, so publication also carries the two already accepted local ancestors:
+implementation `fd193da` and v92 preparation
+`ed8b2a10c73756a3e089f2be5edeacdbdcddcefa`. Use the established `[skip ci]`
+commit convention to prevent the allowlisted ancestor changes from starting
+staging deployment. The runtime/version bytes remain unchanged in this
+documentation checkpoint. This publication authorization does not supply or
+waive the fresh operational confirmations required before a later deployment.
+
 Exact reserved v89 remains unchanged, SHA-256
 `16408de58c481a04b8ef486d52106fdbcbd4f8418750c5f4ca5bd7ae59c95556`;
 it was neither regenerated nor deployed. Package 04's v91 manual acceptance and
-physical IOS-001 acceptance stand. **UX-021 physical iPhone acceptance and the
-phase-focus investigation remain open**, as do unrelated historical findings,
-mandatory production safeguards and compatible-reader/operational recovery
-requirements. No main merge, Package 05 work or production approval is implied.
-Stop at local v92 preparation; production remains **NO-GO**.
+physical IOS-001 acceptance stand. At preparation, UX-021 physical acceptance and
+phase-focus investigation were pending; the subsequent Owner residual-debt
+disposition above supersedes that status without claiming resolution. Unrelated
+historical findings, mandatory production safeguards and compatible-reader/
+operational recovery requirements remain open. No main merge, Package 05 work or
+production approval is implied.
+The original preparation stopped locally; subsequent publication authority is
+recorded above. No deployment is authorized; production remains **NO-GO**.
 
 ## Template portability and optional synchronization
 
@@ -1116,6 +1154,11 @@ UX-008 endgame highlighting is implemented locally and always enabled in both ti
 
 ## Reliability and browser compatibility
 
+**Accepted mobile UX debt:** [UX-021](#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
+owns the physical iPhone residual findings and explicit Owner risk acceptance.
+They are non-blocking, including for production release; overall production
+authorization and unrelated safeguards remain separate. Keep the canonical
+description there rather than creating duplicate debt items.
 
 ### BUG-002 — Session next-phase transition enters recovery lockout (owner report 2026-11-18)
 
