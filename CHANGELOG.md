@@ -6,6 +6,15 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **UX-021 staging v92 preparation (2026-12-03):** accepted implementation
+  `fd193da` is packaged locally with coordinated shell/asset generation v92 and
+  matching version assertions. All 18 version-affected checks, eight script syntax
+  checks and the 41-file/43-cache-URL artifact verification pass. No further
+  behavior change or complete-suite rerun. [Preparation and operational gate](docs/backlog.md#staging-v92-preparation--2026-12-03).
+  No push/deployment before fresh Owner operational confirmation; physical iPhone
+  UX-021 acceptance and phase-focus investigation remain open. Reserved v89 and
+  all prior evidence are unchanged; production remains NO-GO.
+
 - **UX-021 (independently accepted, locally verified):** adding a resource uses
   synchronous native focus scrolling; resource removal retains its prior focus
   behavior. Event/Phase Information textareas and the category select use a

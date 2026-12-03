@@ -1,5 +1,15 @@
 # easyTimer — Developer Briefing
 
+> **UX-021 staging v92 prepared locally (2026-12-03):** accepted implementation
+> `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile
+> corrections. Coordinated version-only changes, 18 affected checks, eight syntax
+> checks and 41-file/43-cache-URL packaging verification pass. The
+> [UX-021 preparation record](backlog.md#staging-v92-preparation--2026-12-03)
+> owns artifact identity, evidence and the fresh operational gate. No push or
+> deployment before new Owner confirmation; v91-only backup waivers do not carry
+> forward. Phase focus remains unchanged/open and physical iPhone acceptance of
+> UX-021 remains open. Production NO-GO; exact v89 and prior evidence are preserved.
+
 > **Package 04 closed for staging v91 (2026-12-03):** Owner manual acceptance
 > is **40/40 PASS**, including physical iPhone verification and successful IOS-001
 > keyboard/sticky-action verification. “Übersicht” restores Library context/page;

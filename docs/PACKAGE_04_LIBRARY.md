@@ -13,8 +13,11 @@ tracked once under [UX-021](backlog.md#ux-021--mobile-editor-focus-visibility-an
 its bounded resource-focus/font corrections are independently accepted and locally
 verified. Phase focus remains unchanged and open for investigation; physical
 iPhone acceptance of UX-021 remains outstanding. The Owner authorizes the
-consolidated local commit and v92 preparation, with fresh operational confirmation
-required before push/deployment. Production remains NO-GO.
+consolidated local commit and v92 preparation. Accepted implementation `fd193da`
+is now packaged locally as v92; the
+[UX-021 preparation record](backlog.md#staging-v92-preparation--2026-12-03)
+owns version-only verification, artifact identity and the fresh operational gate.
+No push/deployment before new Owner confirmation. Production remains NO-GO.
 
 **Staging v91 technically verified (2026-12-03):** Owner-accepted release
 `dbd2a454fd30013a3167d2697cf4300541f3c601` is pushed to `develop`.

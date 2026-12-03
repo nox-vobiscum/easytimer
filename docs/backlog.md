@@ -6,8 +6,8 @@
 > “Zurück” returns Home, as intended. [Package 04](PACKAGE_04_LIBRARY.md) owns
 > acceptance and limitations; [UX-021](#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
 > records the two non-blocking mobile follow-ups and independently accepted local
-> resource-focus/font corrections once. The consolidated local commit and v92
-> preparation are authorized; fresh operational confirmation is required before
+> resource-focus/font corrections once. The consolidated local commit is `fd193da`;
+> [v92 is prepared locally](#staging-v92-preparation--2026-12-03). Fresh operational confirmation is required before
 > push/deployment. Phase focus and physical iPhone acceptance of UX-021 remain
 > open. This supersedes older
 > staging/device-pending wording within the reported scope. Production NO-GO;
@@ -105,7 +105,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | BUG-002 | Session next-phase transition unexpectedly enters recovery lockout | Fix implemented in unreleased PWA v79; Firefox acceptance open | Exact confirmed-action installation fixes the false local conflict without weakening Store/runtime safeguards |
 | UX-017 | Recovery Candidate Management | Future UX refinement | Explicit management of obsolete runtime candidates; protect meaningful Runs and active ownership |
 | UX-020 | Startup & Timer Recovery UX | Deferred — design and implementation | Functional recovery eligibility and UX; exclude unstarted Quick Timers safely; no Package 04 acceptance blocker |
-| UX-021 | Mobile Editor focus visibility and iOS auto-zoom | Local resource-focus/font corrections accepted; v92 preparation authorized | Physical iPhone correction acceptance and phase-focus investigation remain open; preserve IOS-001 and manual zoom |
+| UX-021 | Mobile Editor focus visibility and iOS auto-zoom | Corrections accepted in fd193da; staging v92 prepared locally, not pushed | Physical iPhone correction acceptance and phase-focus investigation remain open; preserve IOS-001 and manual zoom |
 | SW-001 | Stopwatch with Time Marks | Candidate / Design Review | Optional third mode; elapsed-time semantics and mark presentation require approval |
 | ST-004 | Hybrid countdown and unlimited Session phases | Later / Future idea | Evaluate alongside or after SW-001; one authoritative Session timer |
 | ST-003 | Live Session editing and workshop statistics | Later | ST-002 runtime, stable phase IDs |
@@ -741,6 +741,62 @@ v90/v91 source comparisons. Automated Chromium geometry is separate from the
 Owner's physical acceptance. This item is distinct from the existing
 [Package 08 disclosure-preservation requirement](#package-08--preserve-existing-phase-disclosure-states-acceptance-criterion),
 which remains deferred and unchanged.
+
+#### Staging v92 preparation — 2026-12-03
+
+The Owner authorizes committing the accepted documentation and bounded product
+corrections and preparing staging v92, **without push/deployment before fresh
+operational confirmation**. Consolidated implementation commit
+`fd193da90bbafb3613ec594aefccba9dd316983b` has parent
+`9ae29c81858c930fdedf10b94532e61fa6a62780` and exactly nine files: the accepted
+two product corrections plus seven existing documentation files. Accepted UX-021
+product bytes match their reviewed evidence; no versioned tests changed in that
+commit. All previous evidence is retained. The local-only
+`/.local-evidence/` rule is added to `.git/info/exclude`; tracked ignore rules
+and evidence files are untouched.
+
+The separate v92 preparation changes thirteen source/test/development-entry files
+only for coordinated shell/asset versions and corresponding version assertions.
+Reversing those exact v91→v92 substitutions yields byte-identical accepted
+implementation/tests, including all three browser synchronization corrections and
+the DEVENV-001 fixes. The existing deterministic packager and deployment workflows
+are unchanged. Staging still deploys automatically on an allowlisted `develop`
+push; production remains manual-only. No push or workflow dispatch occurred.
+
+Only version-affected verification ran under Node 22.22.1:
+
+- `node --test --test-reporter=tap tests/packaging.test.mjs tests/editor-workspace-boundary.test.mjs tools/app-sync/gate.test.mjs`:
+  **18/18 PASS**, zero failures/skips. This includes Header URL parity and package
+  rejection/negative controls. All eight changed scripts pass syntax checks.
+- The established packager creates and verifies **41 allowlisted files** and
+  **43 exact precache URLs**. Every upload file matches current source bytes
+  with the established LF normalization. Version/cache and dependency closure
+  checks pass; no complete suite or accepted UX-021 browser check was rerun.
+- Local artifact: `/home/noxvo/easytimer-handover/UX-021-staging-v92/`, upload tree
+  `ftp/src/`, inventory outside `ftp/`. Inventory SHA-256:
+  `88e25dba87baf5339c33730654497961c448e904bf623799920b7fa4392f4f1e`.
+  [Preparation evidence](../.local-evidence/ux-021-staging-v92-preparation/)
+  retains fingerprints, exact diffs, full raw logs and artifact verification.
+
+Remote preflight: `develop` equals `9ae29c81858c930fdedf10b94532e61fa6a62780`;
+`main` remains `81d86305a6ad84230675290c7d0ad35042d48177`. Before any push/transfer,
+reconfirm remote state and obtain **fresh Owner confirmation** that participating
+staging tabs/app windows including iPhone are closed; current server files and
+hidden FTP deployment state are backed up; relevant browser/Recovery data are
+preserved; and the isolated staging FTP account/DocumentRoot mapping is unchanged.
+The v91-only disposable-data backup waiver does **not** carry forward. Follow
+[RC-002](RC-002_PRODUCTION_DEPLOYMENT.md) and the existing
+[operational gate](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md#fresh-preflight-and-operational-gate).
+No private-backup inspection or operational readiness is claimed here.
+
+Exact reserved v89 remains unchanged, SHA-256
+`16408de58c481a04b8ef486d52106fdbcbd4f8418750c5f4ca5bd7ae59c95556`;
+it was neither regenerated nor deployed. Package 04's v91 manual acceptance and
+physical IOS-001 acceptance stand. **UX-021 physical iPhone acceptance and the
+phase-focus investigation remain open**, as do unrelated historical findings,
+mandatory production safeguards and compatible-reader/operational recovery
+requirements. No main merge, Package 05 work or production approval is implied.
+Stop at local v92 preparation; production remains **NO-GO**.
 
 ## Template portability and optional synchronization
 

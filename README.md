@@ -60,8 +60,9 @@ This overview describes the development version. See the
   Subsequent [UX-021 corrections](docs/backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
   for resource-creation focus and information-field font sizes are independently
   accepted and locally verified. Physical iPhone acceptance of those corrections
-  and phase-focus investigation remain open; staging v92 preparation is authorized,
-  with no push/deployment before fresh Owner operational confirmation.
+  and phase-focus investigation remain open. [Staging v92 is prepared locally](docs/backlog.md#staging-v92-preparation--2026-12-03)
+  from accepted commit `fd193da`, with no push/deployment before fresh Owner
+  operational confirmation.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.
