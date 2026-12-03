@@ -1,5 +1,15 @@
 # easyTimer — Developer Briefing
 
+> **Package 05 design/scope consolidation (2026-12-03):** The Owner accepts the
+> capability preflight and approves documentation only. The authoritative
+> [Package 05 record](PACKAGE_05_LIBRARY_UX.md) owns confirmed Cards, context
+> actions, layouts, explicit supersessions and separately gated slices 05.1–05.3.
+> Only READY completed-Event JSON export may be newly exposed from the investigated
+> capabilities. Baseline `develop` `2072be54`: v92 prepared and pushed, not deployed;
+> staging v91, production NO-GO. Earlier Package 05 STOP wording is superseded
+> only for documentation/local verification. Stop uncommitted for Owner review;
+> no implementation, commit, push, version change or deployment is authorized.
+
 > **UX-021 staging v92 prepared locally (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile
 > corrections. Coordinated version-only changes, 18 affected checks, eight syntax
@@ -544,6 +554,8 @@ Operational detail belongs in
 Keep the documentation root small and current:
 
 - [`backlog.md`](backlog.md) — future work and unresolved decisions.
+- [`PACKAGE_05_LIBRARY_UX.md`](PACKAGE_05_LIBRARY_UX.md) — authoritative Package 05
+  Library design, verified capability boundary and separately gated slice sequence.
 - [`EDITOR-001_UX-001_DECISIONS_2026-11-16.md`](EDITOR-001_UX-001_DECISIONS_2026-11-16.md) — accepted UX-001 library/editor/notes/resources decisions and remaining integration checks.
 - [`EASYTIMER_UX_KONZEPT_v2.md`](EASYTIMER_UX_KONZEPT_v2.md) — detailed binding
   UX/product decisions.

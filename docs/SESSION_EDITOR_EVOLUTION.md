@@ -1,5 +1,14 @@
 # Session Editor Evolution & Facilitator Panel
 
+> **Package 05 design/scope baseline (2026-12-03):** The
+> [Package 05 record](PACKAGE_05_LIBRARY_UX.md) consolidates the Owner-approved
+> Library presentation and verified capability boundary. Its scoped action matrix
+> supersedes conflicting presentation instructions below for this package only;
+> active/suspended editing, Event-to-Template copy, archive reuse/deletion and
+> source-template update remain long-term intentions, not delivered capabilities.
+> No lifecycle, archive or ownership contract is relaxed. Documentation only;
+> implementation slices require separate authorization and review.
+
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 
 > **Responsive design closure (2026-11-24):** The 24 November §§10–14 now define the accepted adaptive library, asymmetric two-column editor and shared information overlay, global phase disclosures and persistent read-only phase context. Existing lifecycle, timer, ownership, persistence and prepared/execution note contracts remain unchanged. [Decision record §§10–14](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#10-responsive-library-and-session-editor--confirmed-design).
@@ -712,8 +721,11 @@ Current terminology and Library implementation follow
 [Package 04](PACKAGE_04_LIBRARY.md): Event Templates / Events, D1 visit-local
 selection, D2 shared user-oriented Recovery and verified creation ordering.
 Both slices are independently accepted; Package 04 pagination and page-aware
-returns are implemented and locally verified. Staging and physical-device
-acceptance remain outstanding. Later card redesign and visibility remain deferred.
+returns are implemented, and Package 04 is accepted and closed for staging v91,
+including the Owner's reported physical-device scope. The linked Package 04
+record owns acceptance limits. [Package 05](PACKAGE_05_LIBRARY_UX.md) now owns
+the approved Card/context/layout design and separate implementation gates;
+protected example and persistent Hide/Show remain Package 06. Production NO-GO.
 
 - Use **one Rundown library with two distinct tabs**: **My Templates** / **Meine Vorlagen** and **My Executions** / **Meine Durchführungen**. Do not place both lists in one long stacked view. This is a deliberate responsive choice, particularly valuable on mobile, but applies to desktop too.
 - Keep reusable templates and individual planned/active-in-timer/suspended/completed executions visually and semantically distinct within their respective tabs. The exact per-item controls, lifecycle indicators and sorting remain for the next UX review.

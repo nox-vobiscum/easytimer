@@ -1,5 +1,13 @@
 # easyTimer — Future Backlog
 
+> **Package 05 consolidation (2026-12-03):** Owner-approved design/scope and
+> accepted capability preflight are consolidated in the
+> [single Package 05 record](PACKAGE_05_LIBRARY_UX.md). Documentation only;
+> implementation slices require separate authorization/review. Baseline `develop`
+> `2072be54`: v92 prepared and pushed, not deployed; staging v91, production NO-GO.
+> Earlier Package 05 stop wording is superseded only for this documentation and
+> local verification. No commit, push, version change or deployment is authorized.
+
 > **Package 04 manual staging acceptance (2026-12-03):** Owner reports **40/40
 > PASS**, including physical iPhone and IOS-001 keyboard/sticky-action verification.
 > Package 04 is closed for staging v91. “Übersicht” restores Library context/page;
@@ -175,6 +183,21 @@ mandatory production safeguard and compatible-reader/operational recovery gates
 remain open. Exact reserved v89 is unchanged. No production or Package 04.
 See [acceptance and limits](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01)
 and [execution evidence](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
+
+#### Package 05 — approved design and scoped implementation sequence
+
+[Package 05](PACKAGE_05_LIBRARY_UX.md) owns the Card/Info design, final action
+matrix, three layouts, precise supersessions and slices 05.1–05.3. The accepted
+preflight permits only completed-Event individual JSON export as an additional
+capability; no implementation GO is implied. Deferred Library capabilities and
+future creation/update-date information remain discoverable through that scope
+record under this existing EDITOR-001 ownership, with Event-to-Template creation
+under [E](#e-create-personal-template-from-any-execution--explicit-copy-not-mutation)
+and runtime editing under [ST-003](#st-003--editing-and-statistics-during-a-session).
+No duplicate backlog tickets are introduced. The deferred category-color concept
+also includes the Library alongside Event Editor, Facilitator Panel and Audience
+View; no palette or implementation is approved. Package 06 retains protected
+example and persistent Hide/Show; unrelated scheduling stays unchanged.
 
 #### Package 08 — preserve existing phase disclosure states (acceptance criterion)
 

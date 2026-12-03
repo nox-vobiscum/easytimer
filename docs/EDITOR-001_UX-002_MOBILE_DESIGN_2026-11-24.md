@@ -1,5 +1,14 @@
 # EDITOR-001 — Session Editor UX evolution: mobile design checkpoint, 2026-11-24
 
+> **Package 05 scope baseline (2026-12-03):** The later
+> [authoritative Package 05 record](PACKAGE_05_LIBRARY_UX.md) explicitly supersedes
+> conflicting Library wording below: mandatory phase count, responsive title
+> lines, resting outline actions and the capability-verified action matrix in
+> all three layouts. The active pencil and other non-READY operations remain
+> long-term intentions, outside Package 05. Category-color scope also includes
+> the Library. This is documentation only; each slice needs separate authorization
+> and review. All unrelated contracts, including Package 06 intentions, remain.
+
 > **Later handover:** Package 01 and the v86 Home claim are on staging.
 > The [handover](PACKAGE_01_HANDOVER.md) records the current evidence and open
 > gates. The roadmap below remains a design record, not an implementation claim.
@@ -167,6 +176,10 @@ Owner confirmed mobile local actions A: icon-only trash, cancel/undo, apply/chec
 Restore full three-action contract from 16 Nov §10, not simplified two-button IST or earlier sketch. Compact sticky bottom action bar, safe areas and keyboard/visible viewport, never obscure content; test 320px DE/EN. Dirty: subdued status 'Ungespeicherte Änderungen', filled blue primary 'Speichern' (persist and remain), secondary outlined 'Speichern & zurück' (save then navigate only on confirmed success), third clearly labeled 'Änderungen verwerfen & zurück' as secondary text action below (discard since last successful save, focused confirmation if dirty). Clean: status 'Gespeichert', Save visible disabled, 'Zur Übersicht' prominent and navigates without redundant write; reserve space as feasible to avoid jumps, no misleading discard action. Preserve error/uncertain-write reconciliation; do not falsely claim saved. Interim save preserves scroll, expansion and focus where feasible. Final labels localized and verified at real widths. No semantics change; no timestamp/toast noise. Explicit text for global actions even mobile. Existing navigation guard behavior retained. Primary visual importance follows actual state, not equal visual weight for all actions.
 
 ## 8. Deferred item recovered from owner confirmation
+
+The later [Package 05 scope baseline](PACKAGE_05_LIBRARY_UX.md#feasibility-limits-continuity-and-exclusions)
+explicitly includes Library presentation in this same deferred cross-application
+category-color concept. No palette or implementation is authorized.
 
 Category-based color coding across Session Editor, Facilitator Panel and Audience View: owner confirms explicitly previously discussed and backlogged for later. Original conversation/source not recovered; targeted check of four existing documents did not find direct category-color wording. Preserve as deferred, not implementation scope. Icons remain distinguishable without color, Light/Dark/System contrast, no specific palette approved. Do not conflate with timer warning colors or start/stop signal-color work. No new category model.
 
