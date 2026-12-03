@@ -242,7 +242,7 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
 export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptExpectedConfirm }) {
     const recoveryDiscardConfirm = 'Discard this unsaved draft and its local recovery copy? This cannot be undone.';
     const press = async (key, code, virtualKey) => {
-        await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey });
+        await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: virtualKey, ...(key === 'Enter' ? { text: '\r' } : {}) });
         await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: virtualKey });
     };
     const waitEvent = async expression => {
@@ -269,7 +269,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         const root = nativeWorkspaceFixture.root;
         const findRow = () => [...root.querySelectorAll('.template-library li')]
             .find(node => node.querySelector('h3')?.textContent === ${JSON.stringify(heading)}
-                && (id === null || node.querySelector('h3 + p')?.textContent.startsWith('ID: ' + id + ' · ')));
+                && (id === null || node.dataset.nativeRecordId === id));
         if (!findRow()) {
             const record = JSON.parse(nativeWorkspaceFixture.raw);
             const template = record.templates.find(item => item.plan.name === ${JSON.stringify(heading)} && (id === null || item.id === id));
@@ -646,7 +646,27 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         })()`), ['Independent workshop', 'Event-Editor', true],
         'a real language change rerenders localized UI while preserving the complete draft');
         recoveryWritesBefore = await recoveryWriteCount();
-        await field('.native-workspace-control', 'training', 'change');
+        await click('[data-action=rundown-category]');
+        assert.deepEqual(await evaluate(`(() => {
+            const f=nativeWorkspaceFixture, trigger=f.root.querySelector('[data-action=rundown-category]');
+            return [trigger.getAttribute('aria-expanded'), trigger.textContent, trigger.querySelector('svg').getAttribute('aria-hidden'),
+                [...f.root.querySelectorAll('[data-rundown-category]')].map(option => [option.dataset.rundownCategory,option.textContent,Boolean(option.querySelector('svg')),option.getAttribute('aria-pressed')]),
+                document.activeElement.dataset.rundownCategory,f.writes];
+        })()`), ['true','Uncategorized','true',[
+            ['uncategorized','Uncategorized',true,'true'],['workshop','Workshop',true,'false'],
+            ['meeting','Meeting',true,'false'],['training','Training',true,'false'],['conference','Conference',true,'false']],
+            'uncategorized',0], 'Rundown popover reuses button/group controls with complete distinct icon/label options and selected focus');
+        await press('Escape', 'Escape', 27);
+        assert.equal(await evaluate(`(() => { const f=nativeWorkspaceFixture, c=f.root.querySelector('[data-action=rundown-category]');
+            return c.getAttribute('aria-expanded')==='false' && document.activeElement===c; })()`), true, 'Rundown Escape restores trigger focus');
+        assert.equal(await recoveryWriteCount(), recoveryWritesBefore, 'opening and cancellation do not checkpoint or mutate');
+        await press('Enter', 'Enter', 13);
+        await press('Tab', 'Tab', 9); await press(' ', 'Space', 32);
+        assert.equal(await evaluate(`nativeWorkspaceFixture.root.querySelector('[data-action=rundown-category]').textContent`), 'Workshop',
+            'Tab and Space select through native buttons and close to the selected icon/label');
+        await click('[data-action=rundown-category]');
+        recoveryWritesBefore = await recoveryWriteCount();
+        await click('[data-rundown-category=training]');
         await expectRecoveryCheckpoint(recoveryWritesBefore, plan => plan.category, 'training',
             'Rundown category checkpoints immediately');
         recoveryWritesBefore = await recoveryWriteCount();

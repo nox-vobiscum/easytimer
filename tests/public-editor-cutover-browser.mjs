@@ -288,7 +288,7 @@ export async function checkPublicEditorCutover({ evaluate, click, text, cdp }) {
         await evaluate(`window.quickLifecycleConfirm=window.confirm`);
         const selectLifecycle = label => `(() => {
             const row = [...document.querySelectorAll('#planner li')].find(item =>
-                item.querySelector('h3 + p')?.textContent.startsWith(${JSON.stringify(`ID: ${executionId} ·`)}));
+                item.dataset.nativeRecordId === ${JSON.stringify(executionId)} && item.dataset.nativeRecordKind === 'execution');
             [...row.querySelectorAll('button')].find(button => button.textContent === ${JSON.stringify(label)}).click();
         })()`;
         for (const [label, lifecycle] of [

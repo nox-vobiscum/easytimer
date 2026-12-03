@@ -2,13 +2,38 @@
 
 ## Status and authority
 
-**2026-12-03: Owner-approved design and scope; documentation only.** The Owner
-accepts the Capability & Feasibility Preflight and selects **visual redesign
-with verified existing capability integration**. This is the single authoritative
-Package 05 design/scope record. No product implementation, commit, push, version
-change or deployment is authorized. Stop after documentation and local
-verification for Owner review. Each implementation slice needs separate
-authorization and review.
+**Slice 05.1 acceptance checkpoint (2026-12-03):** independent technical
+re-review **ACCEPTED**; Product Owner visual acceptance **CONFIRMED**. All findings
+**F-001, F-002, F-003, F-003a, F-004, F-005 and F-006 are closed**. Shared Cards,
+explicit Info, the bounded Rundown-category refinement and every existing action
+and safeguard are accepted. The Owner authorizes documentation closure and a
+local acceptance commit from `6a8eabc9840b5e4dd5820f6ecd343dd117f737b8`.
+No push, version change, deployment or Slice 05.2/05.3 implementation is authorized.
+Stop after the local acceptance checkpoint.
+
+The accepted final correction evidence is
+`package-05-slice-05.1-final-corrections-review.tar.gz`
+(SHA-256 `386385b7d0bb7d0f18f71311c3a1134c75c4f590627db74b68f18e320ef984ce`).
+Before closure edits, all eleven implementation/documentation files matched its
+accepted hashes exactly. Verification: 585 Node tests, focused Library and full
+application browser regressions, packaged offline cold start with missing-cache
+negative control, and development-only mocked sync browser regressions passed.
+Firefox 159 and Chromium 158 verified actual pointer activation, viewport edges,
+scroll, resize and narrow widths; Chromium covered actual 175% pinch/visual-viewport
+zoom, Firefox normal and 150% CSS pixel scaling. DE/EN, Light/Dark, zero phases,
+long titles, all lifecycle actions and selector draft/Save behavior were covered.
+Owner visual acceptance is separately confirmed; automated touch, screenshots and
+Firefox pixel scaling **do not establish physical-device or browser-UI zoom
+acceptance**. No physical-device acceptance is claimed. Live deployment state was
+not rechecked; no deployment occurred.
+
+**Preceding design checkpoint (2026-12-03):** the Owner accepted the Capability &
+Feasibility Preflight and selected **visual redesign with verified existing
+capability integration**. This remains the single authoritative Package 05
+record. That checkpoint authorized documentation only; the later separate Slice
+05.1 implementation, correction and acceptance authorizations above supersede
+that earlier STOP within their stated scope. Each later slice still needs
+separate authorization and review.
 
 Baseline: `nox-vobiscum/easytimer`, `develop`,
 `2072be54a184f192847d7dad236481db82c6a3bf`. Packages 01–04 are accepted;
@@ -59,8 +84,17 @@ lifecycle, retaining the same information, actions and permissions in all layout
   title lines; Compact List prefers one. Adapt to usable space, using ellipsis
   only where necessary; the Info popover retains the full name.
 - Display the agreed Event/Rundown category icon, without ordinary Card category
-  text. Retain accessible localized category names and labeled category-selection
-  options where applicable. Rundown and Phase categories are distinct.
+  text. The binding vocabulary is **tag** (uncategorized), **lightbulb with a
+  small lower-right gear** (workshop), **users-round** (meeting),
+  **graduation-cap** (training) and **presentation** (conference), from
+  [UX-001 §4](EDITOR-001_UX-001_DECISIONS_2026-11-16.md#4-phase-list-categories-and-actions)
+  with the later neutral-tag supersession in
+  [UX-002 §3](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md).
+  F-001 explicitly confirms this mapping for Library. No exact standalone assets
+  exist for the missing symbols; reproduce them in the existing inline SVG line
+  vocabulary, reusing the existing presentation-board path. Retain accessible
+  localized category names and labeled category-selection options where applicable.
+  Rundown and Phase categories are distinct.
 - Show planned total duration with a clock icon and **mandatory actual phase
   count** with a list icon, including zero and localized singular/plural forms
   (`0 Phasen` / `0 phases`, `1 Phase` / `1 phase`). Derive the count from the
@@ -75,6 +109,10 @@ lifecycle, retaining the same information, actions and permissions in all layout
   when necessary to preserve meaningful title space. No rigid device layouts,
   unnecessarily fixed heights or horizontal scrolling; interactive targets stay
   at least **44 × 44 CSS px**.
+- F-002: use moderately smaller Library type and tighter Card padding, internal
+  spacing and vertical gaps at wide and narrow widths. Preserve dominant titles,
+  readable metadata, clear actions and the 44 × 44 CSS px target floor. Keep all
+  adjustments scoped to Library; editable-field iOS font floors are unchanged.
 - Keep central task actions explicitly labeled. In their ordinary resting state,
   both primary and secondary buttons are outlines without area-filling
   backgrounds. Primary uses a restrained theme-compatible accent; secondary a
@@ -91,10 +129,40 @@ lifecycle, retaining the same information, actions and permissions in all layout
   full-width **Back to Timer** action in Card layouts. Retain equivalent priority
   in Compact List. There is no active edit pencil in the Package 05 matrix.
 
+F-005 places the existing restrained lifecycle counter directly beside its label.
+The full-width disclosure control, accessible name, counts, grouping and pagination
+remain unchanged.
+
+### Bounded Editor category refinement (F-006)
+
+The Rundown category selector displays the selected category icon and localized
+label, and the same icon/label pair for every option. Reuse the established Phase
+category button/group popover presentation and native button activation, Tab,
+Escape, cancellation, selected-option focus and focus restoration. Share the
+Library Rundown SVG mapping; keep the Phase vocabulary distinct. Selection uses
+the existing draft edit/checkpoint path and unchanged Save/validation/recovery
+contracts. No new dropdown framework, dependency or wider Editor restructuring.
+This explicit Owner-authorized presentation exception is within final Slice 05.1.
+
 ### Info popover
 
-Every regular entry has a discreet circled-info control, accessible by mouse
-hover, keyboard focus/activation and touch tap. Show the full untruncated name
+Every regular entry has a discreet circled-info control. **F-003 supersedes
+hover/focus opening:** open only by click, tap, Enter or Space. Repeated trigger
+activation, Escape, outside click or the existing close action dismisses Info.
+Hover supplies visual feedback only; keyboard focus alone never opens it. No
+hover preview, pinning or hybrid model. Preserve accessible names and expanded
+state, nonmodal keyboard access, appropriate focus restoration and viewport-safe
+positioning. F-004 measures native opening only once the panel is displayed,
+right-aligns to the trigger and clamps to the visible visual viewport on opening,
+scroll, resize and zoom. When metadata is taller than the available side, scroll
+it within that space to keep the trigger accessible. Verify actual pointer
+activation, including Firefox where available; programmatic clicks alone do not
+exercise native-opening timing.
+
+F-003a adds the established short native tooltip: **Details & Metadaten anzeigen**
+(DE) / **Show details & metadata** (EN). Hover/focus never opens metadata;
+remove the tooltip while Info is open and restore it on dismissal.
+Show the full untruncated name
 and useful existing metadata: identity, revision and applicable source provenance,
 actual Attempt start or Event completion information. Only display truthful
 available fields. Actual start/completion dates are not record creation/update
@@ -106,8 +174,8 @@ from revisions, or substitute runtime/Recovery checkpoint timestamps. The
 limitation remains explicit until a separately approved data-contract decision.
 
 Provide accessible dismissal, appropriate focus behavior/restoration and
-viewport-safe positioning for keyboard, pointer and touch. Hover must not be the
-only access path.
+viewport-safe positioning for keyboard, pointer and touch under this explicit
+toggle contract.
 
 ## Context actions and final presentation matrix
 
@@ -202,6 +270,12 @@ and spacing require actual visual verification; they are not device constants.
 | 05.2 — Context Actions | Final context menus and approved matrix, informational Empty State, READY completed-Event JSON export and verification of existing action/safety contracts. | Must be independently usable and visually coherent without 05.3. |
 | 05.3 — Adaptive Library Layouts | Three selectable layouts, shared persistent local preference, preserved Library context and integrated responsive visual verification. | Design direction approved; independently prioritizable. Only a subsequent explicit Owner decision may defer or omit it. |
 
+**Deferred Import/Export UX concept discussion:** schedule the discussion after
+Slice 05.2 and before the Owner's decision to implement Slice 05.3. This is a
+concept-discussion sequencing record only: no Import/Export UX design or
+implementation authorization exists. It does not alter the already approved
+capability and action boundaries, including Slice 05.2 completed-Event JSON export.
+
 No premature layout selector or placeholder controls in 05.1/05.2. Each slice
 requires separate implementation authorization and review; this documentation
 does not start any slice. Verify real narrow/wide and intermediate compositions,
@@ -214,12 +288,11 @@ schematic evidence does not establish physical-device or Owner visual acceptance
 The accepted preflight establishes presentation feasibility without changing
 authoritative data contracts. Relevant implementation facts remain explicit:
 
-- Rundown category values and DE/EN labels exist, but the native implementation
-  has **no Rundown-category icon mapping**. The private
+- At accepted preflight, Rundown category values and DE/EN labels existed but
+  the native implementation had **no Rundown-category icon mapping**. Slice 05.1
+  now supplies the agreed Library symbols above. The private
   [Phase icon mapping](../src/js/editor-phase-fields.mjs) covers different
-  categories. Earlier references to an existing Rundown mapping describe design
-  intent, not delivered infrastructure. In 05.1 verify the agreed icon vocabulary
-  and suitable assets; do not substitute Phase categories or invent a new taxonomy.
+  categories; neither taxonomy changes.
 - The [duration helper](../src/js/editor-domain.mjs) and current
   [Workspace formatting](../src/js/editor-workspace.mjs) are reusable. Phase
   count derives directly from the selected plan, including zero. Existing
@@ -245,7 +318,8 @@ Targeted supersessions, limited to Package 05:
 | UX-001 §2 and UX-002 §2a: one-line Card title; subtly filled primary; broadly direct Edit | Card titles preferably allow two lines; Compact List prefers one. Resting actions are outlines without area-filling backgrounds. Direct Edit/pencil placement follows this matrix. |
 | UX-002 §2a: active pencil, suspended Edit, completed Create new Event, wider overflow intentions | Only verified capabilities are exposed in this package. The omitted long-term operations remain deferred; archive immutability and ownership rules are unchanged. |
 | UX-002 §10.1 refers to its earlier full action matrix; §13 allows a filled Card primary surface | All layouts use this Package 05 matrix and resting outline styling. Global Editor primary actions and unrelated theme/timer signals are unaffected. |
-| Older Package 05 STOP wording | Superseded only for this documentation consolidation and local verification, not implementation or publication. |
+| Earlier Package 05 Info hover/focus-opening design | F-003: explicit click/tap/Enter/Space toggle only; hover feedback and focus alone never open. Repeated activation, Escape, outside click and Close dismiss. |
+| Older Package 05 STOP wording | Separate Owner authorizations cover Slice 05.1 implementation, corrections, documentation closure and local acceptance commit only. Push/deployment and later slices remain gated. |
 
 Preserve all accepted Package 01–04 contracts, especially visit-local tabs,
 localized ordering, independent lifecycle disclosures, five entries per

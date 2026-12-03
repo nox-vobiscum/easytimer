@@ -186,7 +186,7 @@ test('Editor keyboard layout cannot feed its own geometry or scrolling back into
     const layout = workspace.slice(workspace.indexOf('function scheduleActionLayout'), workspace.indexOf('function destroyPhaseDragging'));
     assert.doesNotMatch(layout, /getBoundingClientRect|scrollBy|scrollTo|scrollIntoView|setProperty|setTimeout/);
     assert.doesNotMatch(workspace, /ResizeObserver|native-keyboard-inset|native-visible-height|native-actions-height/);
-    assert.doesNotMatch(workspace, /visualViewport\?\.addEventListener\('scroll'/);
+    assert.doesNotMatch(workspace, /visualViewport\?\.addEventListener\('scroll', scheduleActionLayout/);
     assert.match(workspace, /removeEventListener\('focusout', scheduleActionLayout\)/);
     assert.doesNotMatch(css, /native-keyboard-inset|native-visible-height|native-actions-height/);
     assert.match(css, /native-editing-viewport \.native-workspace-save-actions\s*\{\s*position:static; max-height:none; overflow:visible/);

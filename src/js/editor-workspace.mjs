@@ -22,6 +22,9 @@ const copy = {
         localHint: 'Your Event Templates and events are stored locally in this browser.', import: 'Import',
         suspended: 'Suspended', completed: 'Completed', empty: 'No entries.',
         identity: 'ID', revision: 'Revision', edit: 'Edit', create: 'New Event Template',
+        entryInfo: 'Entry information', entryInfoTooltip: 'Show details & metadata', closeInfo: 'Close information', runtimeRevision: 'Runtime revision',
+        attemptStarted: 'Attempt started', builtinSource: 'Built-in source',
+        phaseCount: count => `${count} phase${count === 1 ? '' : 's'}`,
         createExecution: 'Plan Event', launchTemplate: 'Start Event', startExecution: 'Start Event',
         startWithoutPhases: 'Add at least one phase before starting.',
         startWithoutTimeboxes: count => count === 1
@@ -103,6 +106,9 @@ const copy = {
         localHint: 'Deine Event-Templates und Events werden lokal in diesem Browser gespeichert.', import: 'Importieren',
         suspended: 'Unterbrochen', completed: 'Abgeschlossen', empty: 'Keine Einträge.',
         identity: 'ID', revision: 'Revision', edit: 'Bearbeiten', create: 'Neues Event-Template',
+        entryInfo: 'Informationen zum Eintrag', entryInfoTooltip: 'Details & Metadaten anzeigen', closeInfo: 'Informationen schließen', runtimeRevision: 'Laufzeitrevision',
+        attemptStarted: 'Durchführung gestartet', builtinSource: 'Mitgelieferte Quelle',
+        phaseCount: count => `${count} ${count === 1 ? 'Phase' : 'Phasen'}`,
         createExecution: 'Event planen', launchTemplate: 'Event starten', startExecution: 'Event starten',
         startWithoutPhases: 'Zum Starten mindestens eine Phase hinzufügen.',
         startWithoutTimeboxes: count => count === 1
@@ -186,6 +192,26 @@ const el = (tag, text, className) => {
 const button = (text, action, className) => {
     const node = el('button', text, className); node.type = 'button'; node.addEventListener('click', action); return node;
 };
+
+// UX-001 §4 vocabulary, with UX-002 §3's later neutral tag for uncategorized.
+// Rundown categories are distinct from Phase categories; no category colors.
+const libraryIconPaths = {
+    uncategorized: 'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8M7 7h.01',
+    workshop: 'M6 15c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 2-1 3.5-2 4M6 17h5M7 20h3M8 14V9l3-2M16.5 13.5h2l.3 1.2.9.5 1.2-.3 1 1.7-.9.9v1l.9.9-1 1.7-1.2-.3-.9.5-.3 1.2h-2l-.3-1.2-.9-.5-1.2.3-1-1.7.9-.9v-1l-.9-.9 1-1.7 1.2.3.9-.5zM16.1 17.85a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0-2.8 0',
+    meeting: 'M18 21a8 8 0 0 0-16 0M10 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10M22 20a8 8 0 0 0-4-6.93M17 3.9a5 5 0 0 1 0 8.2',
+    training: 'M2 9l10-6 10 6-10 6zM6 11.4V17c4 3 8 3 12 0v-5.6M22 9v8',
+    conference: 'M3 4h18v13H3zM8 21l4-4 4 4',
+    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2',
+    list: 'M4 6h1M9 6h11M4 12h1M9 12h11M4 18h1M9 18h11',
+    info: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 11v6M12 7h.01',
+};
+function libraryIcon(name) {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(namespace, 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('focusable', 'false');
+    const path = document.createElementNS(namespace, 'path'); path.setAttribute('d', libraryIconPaths[name]);
+    icon.append(path); return icon;
+}
 export function startUnavailableMessage(language, reason, plan) {
     if (reason === 'missingPhaseDuration') {
         const { missing } = summarizePhaseDurations(plan.phases.map(phase => phase.durationSeconds));
@@ -278,6 +304,7 @@ export function createNativeEditorWorkspace({
     let libraryGroups = { planned: true, active: true, suspended: true, completed: false };
     let libraryPages = { templates: 0, planned: 0, active: 0, suspended: 0, completed: 0 };
     let importExpanded = false;
+    let libraryInfoClose = null; let libraryInfoId = 0;
     const t = () => copy[language];
     const library = () => ({ revision: workspace.revision, templates: workspace.templates });
     const currentPlan = (source = draft) => { const { id, ...plan } = source.template; return plan; };
@@ -407,6 +434,7 @@ export function createNativeEditorWorkspace({
     }
 
     function deactivate() {
+        libraryInfoClose?.();
         destroyPhaseDragging();
         active = false; openGeneration += 1; fileReadId += 1; window.removeEventListener('beforeunload', beforeUnload);
         window.removeEventListener('resize', scheduleActionLayout);
@@ -448,7 +476,7 @@ export function createNativeEditorWorkspace({
     function showLibrary(target, message = null) {
         clearEditor(); revealLibraryTarget(target); setFeedback(message, false); render();
         if (mutationBusy) libraryFocusTarget = target;
-        focusLibraryRecord(target);
+        else focusLibraryRecord(target);
     }
     function revealLibraryTarget(target) {
         if (target?.kind === 'template') {
@@ -999,11 +1027,118 @@ export function createNativeEditorWorkspace({
     function entityMeta(entity) {
         return `${t().identity}: ${entity.id} · ${t().revision}: ${entity.revision}`;
     }
+    function entryInfo(entity, plan) {
+        const control = el('button', undefined, 'native-entry-info'); control.type = 'button';
+        control.append(libraryIcon('info'));
+        control.setAttribute('aria-label', `${t().entryInfo}: ${plan.name}`);
+        control.title = t().entryInfoTooltip;
+        control.setAttribute('aria-haspopup', 'dialog'); control.setAttribute('aria-expanded', 'false');
+        const panel = el('div', undefined, 'native-entry-popover'); panel.setAttribute('popover', 'auto');
+        panel.id = `${root.id}-entry-info-${++libraryInfoId}`; panel.setAttribute('role', 'dialog');
+        control.setAttribute('aria-controls', panel.id);
+        // Retain the native invoker association for dismissal/focus semantics.
+        control.setAttribute('popovertarget', panel.id);
+        const title = el('h4', plan.name); title.id = `${panel.id}-title`;
+        panel.setAttribute('aria-labelledby', title.id);
+        const dismiss = button(t().closeInfo, () => close(true));
+        const metadata = el('dl');
+        const detail = (label, value) => metadata.append(el('dt', label), el('dd', value));
+        detail(t().identity, entity.id); detail(t().revision, entity.revision);
+        if (entity.kind === 'execution') {
+            detail(t().runtimeRevision, entity.runtimeRevision);
+            if (entity.source) detail(entity.source.kind === 'template' ? t().source : t().builtinSource, entity.source.id);
+            else detail(t().source, t().noSource);
+            const date = (label, timestamp) => {
+                const value = new Date(timestamp);
+                detail(label, Number.isNaN(value.getTime()) ? t().recoveryTimeUnavailable : value.toLocaleString(language));
+            };
+            if (entity.attempt) date(t().attemptStarted, entity.attempt.startedAt);
+            if (entity.completion) date(t().completedAt, entity.completion.completedAt);
+        }
+        panel.append(title, metadata, dismiss);
+        let open = false; let positionFrame;
+        function position() {
+            if (!open || !panel.matches(':popover-open')) return;
+            const viewport = window.visualViewport;
+            const left = viewport?.offsetLeft ?? 0; const top = viewport?.offsetTop ?? 0;
+            const width = viewport?.width ?? window.innerWidth; const height = viewport?.height ?? window.innerHeight;
+            panel.style.maxWidth = `${Math.max(0, width - 16)}px`;
+            panel.style.maxHeight = `${Math.max(0, height - 16)}px`;
+            const anchor = control.getBoundingClientRect();
+            const natural = panel.getBoundingClientRect();
+            const belowSpace = Math.max(0, top + height - 8 - anchor.bottom - 6);
+            const aboveSpace = Math.max(0, anchor.top - 6 - top - 8);
+            const below = natural.height <= belowSpace || belowSpace >= aboveSpace;
+            const space = below ? belowSpace : aboveSpace;
+            // Scroll tall metadata on the roomier side instead of covering its invoker.
+            if (space >= 44) panel.style.maxHeight = `${Math.min(height - 16, space)}px`;
+            const box = panel.getBoundingClientRect();
+            panel.style.left = `${Math.max(left + 8, Math.min(anchor.right - box.width, left + width - box.width - 8))}px`;
+            panel.style.top = `${Math.max(top + 8, Math.min(below ? anchor.bottom + 6 : anchor.top - box.height - 6,
+                top + height - box.height - 8))}px`;
+        }
+        function close(restore = false, nativeClosing = false) {
+            if (!open) return;
+            open = false; libraryInfoClose = null;
+            cancelAnimationFrame(positionFrame);
+            control.title = t().entryInfoTooltip;
+            control.setAttribute('aria-expanded', 'false');
+            window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true);
+            window.visualViewport?.removeEventListener('resize', position);
+            window.visualViewport?.removeEventListener('scroll', position);
+            document.removeEventListener('keydown', escape, true);
+            const returnFocus = restore || panel.contains(document.activeElement);
+            if (!nativeClosing && panel.matches(':popover-open')) panel.hidePopover();
+            if (returnFocus && control.isConnected) control.focus({ preventScroll: true });
+        }
+        function escape(event) {
+            if (event.key !== 'Escape') return;
+            event.preventDefault(); event.stopPropagation(); close(true);
+        }
+        function opening() {
+            libraryInfoClose?.(); open = true; libraryInfoClose = close;
+            control.setAttribute('aria-expanded', 'true');
+            // A real native activation checkpoints microtasks before showPopover finishes.
+            // Measure after opening, before paint; toggle also covers programmatic activation.
+            control.removeAttribute('title');
+            positionFrame = requestAnimationFrame(position);
+            window.addEventListener('resize', position); window.addEventListener('scroll', position, true);
+            window.visualViewport?.addEventListener('resize', position);
+            window.visualViewport?.addEventListener('scroll', position);
+            document.addEventListener('keydown', escape, true);
+        }
+        // Native popovertarget owns click/tap/Enter/Space toggling and light dismissal.
+        panel.addEventListener('beforetoggle', event => {
+            if (event.newState === 'closed') close(false, true);
+            else opening();
+        });
+        panel.addEventListener('toggle', event => { if (event.newState === 'open') position(); });
+        return { control, panel };
+    }
+    function libraryCard(entity, plan, kind) {
+        const row = el('li', undefined, 'native-library-card'); const info = el('div', undefined, 'native-entry-content');
+        row.dataset.nativeRecordId = entity.id; row.dataset.nativeRecordKind = kind;
+        if (entity.lifecycle === 'active') row.classList.add('native-library-card-active');
+        const header = el('div', undefined, 'native-entry-header');
+        const category = el('span', undefined, 'native-entry-category');
+        category.setAttribute('role', 'img'); category.setAttribute('aria-label', `${t().category}: ${t()[plan.category]}`);
+        category.append(libraryIcon(plan.category));
+        const { control, panel } = entryInfo(entity, plan);
+        header.append(category, el('h3', plan.name), control, panel);
+        const metadata = el('div', undefined, 'native-entry-summary');
+        const { totalSeconds, missing } = summarizePhaseDurations(plan.phases.map(phase => phase.durationSeconds));
+        const duration = el('span'); duration.append(libraryIcon('clock'), `${totalSeconds / 60} ${t().minutes}`);
+        duration.setAttribute('aria-label', `${t().total}: ${totalSeconds / 60} ${t().minutes}`);
+        const phases = el('span'); phases.append(libraryIcon('list'), t().phaseCount(plan.phases.length));
+        metadata.append(duration, phases);
+        // Eligibility hints below carry the concrete missing-timebox reason where Start is offered.
+        if (missing && !['template', 'planned'].includes(entity.lifecycle ?? kind)) metadata.append(el('span', t().missingTimeboxes(missing)));
+        header.append(metadata); info.append(header);
+        const actions = el('div', undefined, 'planner-actions rundown-actions native-entry-actions');
+        row.append(info, actions); return { row, info, actions };
+    }
     function templateRow(template) {
-        const row = el('li'); const info = el('div');
-        row.dataset.nativeRecordId = template.id; row.dataset.nativeRecordKind = 'template';
-        info.append(el('h3', template.plan.name), el('p', entityMeta(template)));
-        const actions = el('div', undefined, 'planner-actions rundown-actions');
+        const { row, info, actions } = libraryCard(template, template.plan, 'template');
         const reason = startEligibilityReason(template.plan);
         const edit = () => beginTemplate(template.id);
         if (reason !== null) {
@@ -1014,15 +1149,11 @@ export function createNativeEditorWorkspace({
         if (reason === null) actions.append(button(t().edit, edit));
         actions.append(button(t().exportTemplate, () => exportOne(template)));
         const remove = button(t().delete, event => openDeleteDialog(template, event.currentTarget)); actions.append(remove);
-        row.append(info, actions); return row;
+        return row;
     }
     function executionRow(entry) {
-        const execution = entry.execution; const row = el('li'); const info = el('div');
-        row.dataset.nativeRecordId = execution.id; row.dataset.nativeRecordKind = 'execution';
-        info.append(el('h3', execution.currentPlan.name), el('p', entityMeta(execution)));
-        info.append(el('p', execution.source?.kind === 'template'
-            ? `${t().source}: ${execution.source.id}` : t().noSource));
-        const actions = el('div', undefined, 'planner-actions rundown-actions');
+        const execution = entry.execution;
+        const { row, info, actions } = libraryCard(execution, execution.currentPlan, 'execution');
         if (execution.lifecycle === 'planned') {
             const reason = startEligibilityReason(execution.currentPlan);
             if (reason !== null) info.append(startUnavailableHint(language, reason, execution.currentPlan));
@@ -1038,14 +1169,14 @@ export function createNativeEditorWorkspace({
             if (execution.attempt !== null) actions.append(button(t().completeExecution,
                 event => openLifecycleDialog('completeExecution', entry, event.currentTarget)));
         } else {
-            actions.append(button(t().openArchive, () => { archiveId = execution.id; render(); }));
+            actions.append(button(t().openArchive, () => { archiveId = execution.id; render(); }, 'rundown-launch'));
         }
-        row.append(info, actions);
         return row;
     }
     function renderLibraryCollection(container, key, entries, row) {
         const body = el('div'); body.dataset.libraryCollection = key; body.id = `${root.id}-library-${key}`;
         function renderPage() {
+            libraryInfoClose?.();
             const page = libraryPage(entries, libraryPages[key]); libraryPages[key] = page.page;
             const list = el('ul', undefined, 'template-library'); list.id = `${body.id}-list`;
             page.entries.forEach(entry => list.append(row(entry))); body.replaceChildren(list);
@@ -1081,6 +1212,7 @@ export function createNativeEditorWorkspace({
         const body = renderLibraryCollection(section, lifecycle, entries, executionRow);
         body.hidden = !libraryGroups[lifecycle];
         const control = button('', () => {
+            libraryInfoClose?.();
             libraryGroups[lifecycle] = !libraryGroups[lifecycle];
             body.hidden = !libraryGroups[lifecycle];
             control.setAttribute('aria-expanded', String(libraryGroups[lifecycle]));
@@ -1092,6 +1224,7 @@ export function createNativeEditorWorkspace({
         title.append(control); section.prepend(title); container.append(section);
     }
     function selectLibraryTab(tab, focus = false) {
+        libraryInfoClose?.();
         libraryTab = tab;
         for (const control of root.querySelectorAll('[data-library-tab]')) {
             const selected = control.dataset.libraryTab === tab;
@@ -1468,10 +1601,47 @@ export function createNativeEditorWorkspace({
         const metadata = el('div', undefined, 'planner-metadata');
         const name = el('input'); name.type = 'text'; name.required = true; name.maxLength = 120; name.value = draft.template.name; name.dataset.field = 'name';
         name.addEventListener('input', () => editTemplate({ name: name.value })); metadata.append(controlLabel(t().name, name));
-        const category = el('select'); category.className = 'native-workspace-control';
-        RUNDOWN_CATEGORIES.forEach(value => { const option = el('option', t()[value]); option.value = value; category.append(option); });
-        category.value = draft.template.category; category.addEventListener('change', () => editTemplate({ category: category.value }));
-        metadata.append(controlLabel(t().category, category)); form.append(metadata);
+        // Reuse Phase category button/group vocabulary and native button keyboard semantics.
+        // Rundown options use the same SVG mapping as Library, with their distinct taxonomy.
+        const category = el('div', undefined, 'phase-category-control native-rundown-category');
+        const categoryLabel = el('span', t().category); categoryLabel.id = `${root.id}-rundown-category-label`;
+        const categoryButton = el('button', undefined, 'phase-category-button native-rundown-category-button');
+        categoryButton.type = 'button'; categoryButton.dataset.action = 'rundown-category';
+        const categoryPanel = el('div', undefined, 'phase-category-popover'); categoryPanel.hidden = true;
+        categoryPanel.id = `${root.id}-rundown-category-options`; categoryPanel.setAttribute('role', 'group');
+        categoryPanel.setAttribute('aria-labelledby', categoryLabel.id);
+        categoryButton.setAttribute('aria-controls', categoryPanel.id); categoryButton.setAttribute('aria-expanded', 'false');
+        const categoryOptions = new Map();
+        function refreshCategory() {
+            const selected = draft.template.category;
+            categoryButton.replaceChildren(libraryIcon(selected), el('span', t()[selected]));
+            categoryButton.setAttribute('aria-label', `${t().category}: ${t()[selected]}`);
+            categoryButton.title = t()[selected];
+            for (const [value, option] of categoryOptions) option.setAttribute('aria-pressed', String(value === selected));
+        }
+        function closeCategory(restore = false) {
+            categoryPanel.hidden = true; categoryButton.setAttribute('aria-expanded', 'false');
+            if (restore) categoryButton.focus({ preventScroll: true });
+        }
+        categoryButton.addEventListener('click', () => {
+            if (!categoryPanel.hidden) { closeCategory(true); return; }
+            refreshCategory(); categoryPanel.hidden = false; categoryButton.setAttribute('aria-expanded', 'true');
+            categoryOptions.get(draft.template.category)?.focus({ preventScroll: true });
+        });
+        for (const value of RUNDOWN_CATEGORIES) {
+            const option = button('', () => {
+                editTemplate({ category: value }); refreshCategory(); closeCategory(true);
+            });
+            option.dataset.rundownCategory = value; option.append(libraryIcon(value), el('span', t()[value]));
+            categoryOptions.set(value, option); categoryPanel.append(option);
+        }
+        categoryPanel.append(button(t().cancel, () => closeCategory(true)));
+        category.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || categoryPanel.hidden) return;
+            event.preventDefault(); event.stopPropagation(); closeCategory(true);
+        });
+        category.append(categoryLabel, categoryButton, categoryPanel); refreshCategory();
+        metadata.append(category); form.append(metadata);
         const transition = el('fieldset', undefined, 'transition-choice-group'); transition.append(el('legend', t().transition));
         const choices = el('div', undefined, 'transition-options');
         for (const value of ['manual', 'automatic']) {
@@ -1541,6 +1711,7 @@ export function createNativeEditorWorkspace({
     }
     function render() {
         if (!active) return;
+        libraryInfoClose?.();
         root.className = 'planner native-editor-workspace'; root.dataset.nativeEditorWorkspace = '';
         if (!workspace || draftLoading) {
             if (workspaceLoadFailed && !draftLoading) renderWorkspaceLoadError();

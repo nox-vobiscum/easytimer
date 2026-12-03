@@ -6,6 +6,22 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **EDITOR-001 Slice 05.1 (technically and visually accepted):** shared
+  Library Cards show accessible Rundown category icons, dominant names, planned
+  duration and actual phase counts (including zero). A keyboard, pointer and
+  touch accessible, explicitly toggled Info popover holds full names, identity,
+  revision and existing provenance/Attempt/completion metadata. Responsive outline actions, neutral
+  preparation hints and a stronger neutral active Event preserve every existing
+  action and safeguard. Focused Owner corrections restore the agreed category
+  symbols, moderately tighten Library density and remove hover/focus opening.
+  Final scoped refinements correct native Info viewport positioning, add a localized
+  short tooltip, place lifecycle counts beside labels and reuse the existing
+  icon/label category popover for Rundown selection.
+  Context actions, completed-Event export integration and
+  layout selection remain in later slices. No data-contract or version change;
+  local acceptance checkpoint, not pushed or deployed. All focused findings are
+  closed. [Acceptance and verification limits](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority).
+
 - **UX-021 physical iPhone follow-up (2026-12-03):** Owner accepts the residual
   findings as non-blocking UX debt with manageable native workarounds; neither
   issue is fully resolved. Retain the bounded corrections; further work is

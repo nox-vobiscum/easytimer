@@ -186,6 +186,16 @@ and [execution evidence](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
 
 #### Package 05 — approved design and scoped implementation sequence
 
+**Slice 05.1 acceptance checkpoint (2026-12-03):** independent technical re-review
+ACCEPTED and Owner visual acceptance CONFIRMED; F-001–F-006, including F-003a,
+are closed. The [Package 05 record](PACKAGE_05_LIBRARY_UX.md#status-and-authority)
+owns acceptance, evidence and actual verification limits; no physical-device
+acceptance is claimed. Documentation closure and a local acceptance commit are
+authorized. Slice 05.2/05.3 remain unimplemented; no push, version change or
+deployment is authorized. The deferred Import/Export UX concept discussion is
+sequenced [after 05.2 and before the 05.3 implementation decision](PACKAGE_05_LIBRARY_UX.md#approved-sequence-and-review-gates),
+without design or implementation GO.
+
 [Package 05](PACKAGE_05_LIBRARY_UX.md) owns the Card/Info design, final action
 matrix, three layouts, precise supersessions and slices 05.1–05.3. The accepted
 preflight permits only completed-Event individual JSON export as an additional

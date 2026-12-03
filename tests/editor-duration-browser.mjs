@@ -144,7 +144,7 @@ export async function checkUnspecifiedTimeboxes({ evaluate, click, waitForBrowse
     const copied = (await record()).templates.find(item => item.id !== template.id);
     assert.deepEqual(copied.plan, template.plan);
     const originalRow = `[...document.querySelectorAll('#planner .template-library > li')]
-        .find(item => item.querySelector('h3 + p')?.textContent.startsWith(${JSON.stringify(`ID: ${template.id} ·`)}))`;
+        .find(item => item.dataset.nativeRecordId === ${JSON.stringify(template.id)})`;
     await action('Plan Event', originalRow);
     assert.deepEqual(await evaluate("[...document.querySelectorAll('#planner [data-field=duration]')].map(input=>input.value)"), ['7','','']);
     await field('#planner [data-field=name]', 'Independent timeboxes');

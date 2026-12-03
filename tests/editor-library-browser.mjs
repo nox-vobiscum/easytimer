@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkLibraryPagination } from './editor-library-pagination-browser.mjs';
+import { checkLibraryCards } from './editor-library-cards-browser.mjs';
 
 export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedConfirm, waitForBrowserState }) {
     const root = '#library-fixture';
@@ -136,6 +137,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         await f.workspace.open();
     })()`);
     try {
+        await checkLibraryCards({ evaluate, cdp, waitForBrowserState });
         assert.equal(await selected(), 'templates');
         assert.equal(await state(`[...root.querySelectorAll('[role=tab]')].every(control => {
             const panel = document.getElementById(control.getAttribute('aria-controls'));
@@ -157,7 +159,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         assert.deepEqual(await state(`[...root.querySelectorAll('[data-library-disclosure]')].map(node => node.getAttribute('aria-expanded'))`),
             ['false', 'true', 'true', 'true']);
         assert.equal(await selected(), 'events');
-        await tab('templates'); await click('[data-native-record-id=source] button:nth-child(3)');
+        await tab('templates'); await click('[data-native-record-id=source] .rundown-actions > button:nth-child(3)');
         await wait(`Boolean(root.querySelector('[data-native-save-back]'))`);
         await click('[data-native-save-back]');
         await wait(`Boolean(root.querySelector('[role=tablist]'))`);
