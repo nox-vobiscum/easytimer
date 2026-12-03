@@ -45,15 +45,23 @@ This overview describes the development version. See the
   disclosures and a shared task-oriented draft Recovery area. Templates sort
   by localized A–Z; Events show newest-created first using verified authoritative
   insertion order. See [Package 04 decisions and local evidence](docs/PACKAGE_04_LIBRARY.md).
-  R-001/R-002 are closed and the Owner authorizes the local checkpoint commit.
-  Package 04 staging, deployment and physical-device acceptance remain separate.
+  R-001/R-002 are closed in accepted Slice 04.1 commit `d0b1f5c`.
   Slice 04.2 adds fixed-five independent Library pages and returns to a record's
   current page. Package 04 is independently accepted and locally verified across
-  all four regular suites and focused checks. The Owner authorizes its local
-  checkpoint commit; staging, physical-device and production gates remain open.
-  The Owner has subsequently accepted checkpoint `7b1c47b` and authorized
-  staging delivery; coordinated v91 preparation is locally verified, awaiting
-  fresh operational confirmation before push. See [delivery status](docs/PACKAGE_04_LIBRARY.md).
+  all four regular suites and focused checks, in accepted commit `7b1c47b`.
+  The subsequent Owner-accepted v91 release `dbd2a454` is deployed to staging:
+  workflow 46991806003 succeeded, all 41 live files and 43 cache entries match,
+  and fresh-profile Home/Library/information initialization passes. The Owner
+  subsequently reports 40/40 manual staging checks PASS, including physical iPhone
+  and IOS-001 keyboard/sticky-action verification. Package 04 is closed for staging;
+  production remains NO-GO. See [acceptance and delivery status](docs/PACKAGE_04_LIBRARY.md)
+  for navigation clarification, non-blocking mobile follow-ups, operational
+  confirmation, the v91-only disposable-data backup waiver and verification limits.
+  Subsequent [UX-021 corrections](docs/backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
+  for resource-creation focus and information-field font sizes are independently
+  accepted and locally verified. Physical iPhone acceptance of those corrections
+  and phase-focus investigation remain open; staging v92 preparation is authorized,
+  with no push/deployment before fresh Owner operational confirmation.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

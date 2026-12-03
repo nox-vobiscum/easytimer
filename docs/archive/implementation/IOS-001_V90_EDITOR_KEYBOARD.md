@@ -13,6 +13,17 @@ are inferred. Earlier device-pending passages below describe the review snapshot
 historical observations and production safeguards remain open. See the
 [final acceptance record](../../PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01).
 
+**Reconfirmed on staging v91 (2026-12-03):** Package 04 Owner manual acceptance
+is 40/40 PASS, including physical iPhone verification and successful IOS-001
+keyboard/sticky-action verification. See the [Package 04 acceptance record](EDITOR-001_PACKAGE_04_SLICE_04_2.md#owner-manual-staging-acceptance--2026-12-03)
+for the reported scope. Non-blocking added-input visibility and information-field
+auto-zoom follow-ups are tracked separately under [UX-021](../../backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom);
+they do not reopen the accepted IOS-001 feedback-loop correction. No application
+change or broader device/zoom acceptance is inferred from that report. Subsequent
+independently accepted UX-021 resource-focus/font corrections preserve IOS-001 and
+leave phase focus unchanged; their physical iPhone acceptance remains open.
+Production remains NO-GO.
+
 ## Finding, authority and verified baseline
 
 The Owner reports rapid continuous flicker, overlapping controls and an unusable

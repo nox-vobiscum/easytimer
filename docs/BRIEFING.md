@@ -1,12 +1,29 @@
 # easyTimer — Developer Briefing
 
-> **Package 04 staging delivery preparation (2026-12-02):** Accepted local
-> checkpoint `7b1c47b` is Owner-authorized for staging versioning and delivery.
-> The coordinated v91 candidate is packaged and locally checked; fresh backup/
-> cohort confirmation remains pending before push. [Package 04](PACKAGE_04_LIBRARY.md)
-> owns the delivery record and current status. Reserved v89 stays exact; manual
-> staging acceptance and all production gates remain open. This supersedes the
-> prior local-only stop wording solely for this staging delivery.
+> **Package 04 closed for staging v91 (2026-12-03):** Owner manual acceptance
+> is **40/40 PASS**, including physical iPhone verification and successful IOS-001
+> keyboard/sticky-action verification. “Übersicht” restores Library context/page;
+> “Zurück” returns Home, as intended. [Package 04](PACKAGE_04_LIBRARY.md) owns
+> acceptance and limitations. Non-blocking Editor focus/auto-zoom findings and
+> corrections are tracked under [UX-021](backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom).
+> Independent review accepts resource-creation native focus and the local 16px
+> textarea/select font floor. Focused verification passes; the Owner authorizes
+> the consolidated local commit and staging v92 preparation. Phase focus stays
+> unchanged; its investigation and physical iPhone acceptance of UX-021 remain
+> open. Fresh operational confirmation is required before push/deployment.
+> Production remains NO-GO. This supersedes older pending staging/
+> device acceptance wording only within the Owner's reported scope; historical
+> observations, production safeguards and exact reserved v89 remain binding.
+
+> **Package 04 staging v91 technically verified (2026-12-03):** Owner-accepted
+> release `dbd2a454` is pushed to `develop`; workflow 46991806003 succeeded.
+> All 41 live files and 43 fresh-profile cache entries match; Home, Library and
+> information initialization pass. [Package 04](PACKAGE_04_LIBRARY.md) owns the
+> execution record, fresh Owner operational confirmation and v91-only disposable
+> browser-data backup waiver. Reserved v89 stays exact; subsequent manual/iPhone
+> acceptance is recorded above. Production is NO-GO. Earlier local-only
+> and preparation-pending status below is superseded solely for this staging
+> rollout. No main merge, further push/deployment or Package 05 work.
 
 > **Current accepted checkpoint — Package 04 (2026-12-02):** Slice 04.2
 > independent review is ACCEPTED. All four regular suites and supplementary

@@ -2,15 +2,31 @@
 
 ## Status and scope
 
-**Staging delivery preparation (2026-12-02):** The Owner accepts local checkpoint
-`7b1c47bdfa5ba6f31dc08020d6e2b3fbacd65240` and authorizes established staging
-versioning, commit/push to `develop` and technical delivery verification. The
-coordinated v91 candidate is locally packaged and checked; fresh operational
-backup/cohort confirmation is pending before push. The exact v89 reservation
-remains untouched. [Delivery record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md#staging-delivery-preparation--2026-12-02)
-owns current evidence and execution status. This supersedes the earlier local-only
-authorization below for staging delivery only. Manual staging acceptance and
-production gates remain open; no main merge or Package 05 work.
+**Package 04 accepted and closed for staging v91 (2026-12-03):** The Owner
+reports **40/40 manual checks PASS**, including physical iPhone verification and
+successful verification of the accepted IOS-001 keyboard/sticky-action solution.
+“Übersicht” correctly restores the Library context/page; “Zurück” returns Home.
+This navigation distinction is accepted behavior, not a defect. The
+[manual acceptance record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md#owner-manual-staging-acceptance--2026-12-03)
+owns the acceptance scope and limits. Two non-blocking mobile follow-ups are
+tracked once under [UX-021](backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom);
+its bounded resource-focus/font corrections are independently accepted and locally
+verified. Phase focus remains unchanged and open for investigation; physical
+iPhone acceptance of UX-021 remains outstanding. The Owner authorizes the
+consolidated local commit and v92 preparation, with fresh operational confirmation
+required before push/deployment. Production remains NO-GO.
+
+**Staging v91 technically verified (2026-12-03):** Owner-accepted release
+`dbd2a454fd30013a3167d2697cf4300541f3c601` is pushed to `develop`.
+[Workflow 46991806003](https://github.com/nox-vobiscum/easytimer/actions/runs/46991806003)
+succeeded; all 41 live file bodies and 43 fresh-profile cache entries match the
+accepted artifact. Home, Library and information-page initialization pass.
+Fresh Owner shutdown/backup/account confirmation and the v91-only disposable-data
+backup waiver are recorded in the [execution record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md#staging-v91-execution--2026-12-03),
+which owns operational evidence and limitations. This supersedes earlier local-only
+and preparation-pending status solely for this staging rollout. Subsequent Owner
+manual/iPhone acceptance is recorded above. Exact reserved v89 is preserved;
+production remains NO-GO, with no main merge or Package 05 work.
 
 **2026-12-02: Package 04 implementation accepted and locally verified.**
 Slice 04.2 independent review is ACCEPTED, with no blocking findings. All four
@@ -31,9 +47,11 @@ acceptance are distinct. For Slice 04.1, independent review accepts the architec
 functional Library structure and regression evidence. Focused independent
 re-review accepts both Recovery corrections: R-001/R-002 are closed, with no
 remaining blocking findings. This is implementation acceptance; subsequent
-Package 04 staging and physical-device acceptance remain separate and outstanding.
-Staging remains the accepted Package 03 / IOS-001
-v90 baseline. The [Package 03 closure](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md),
+Package 04 staging and physical-device acceptance were separate and outstanding
+at that implementation checkpoint; the later acceptance is recorded above.
+At implementation acceptance, staging was the accepted Package 03 / IOS-001
+v90 baseline; the subsequent v91 rollout is recorded above.
+The [Package 03 closure](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md),
 [Package 02 safeguards](PACKAGE_02_PLANNING_AND_START.md), historical unresolved
 observations, mandatory production safeguard, complete compatible-reader
 requirements and [exact reserved v89 artifact](PACKAGE_03_RECOVERY_V89.md)
@@ -203,6 +221,7 @@ Focused results, reproduction commands, screenshots and limitations are in the
 [Slice 04.2 verification record](archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md).
 That existing record owns integrated results, accepted synchronization corrections,
 retained diagnostic evidence and verification limits. Package 04 implementation
-is complete, independently accepted and locally verified. Staging rollout,
-staging acceptance, physical-device acceptance and production release gates
-remain outstanding; this checkpoint does not establish production readiness.
+is complete, independently accepted and locally verified. The subsequent v91
+staging rollout and Owner manual acceptance, including physical iPhone verification,
+are complete within the reported scope. Production release gates remain open;
+this does not establish production readiness.

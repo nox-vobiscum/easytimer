@@ -6,13 +6,27 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **Package 04 staging v91 preparation:** the Owner accepts local checkpoint
-  `7b1c47b` and authorizes staging delivery. Coordinate shell, HTML, CSS/App/info/
-  Header URLs and matching version assertions; retain all accepted implementation
-  and synchronization semantics. The 41-file candidate verifies and all 18
-  version-affected checks pass. Fresh operational gates remain pending before
-  push; [delivery status](docs/PACKAGE_04_LIBRARY.md) is separate from manual
-  staging acceptance. Exact reserved v89 remains unchanged; production NO-GO.
+- **UX-021 (independently accepted, locally verified):** adding a resource uses
+  synchronous native focus scrolling; resource removal retains its prior focus
+  behavior. Event/Phase Information textareas and the category select use a
+  `max(1rem, 16px)` font floor while preserving larger text and manual zoom.
+  Focused Workspace, keyboard and responsive checks pass. Phase focus remains
+  unchanged; phase-specific investigation and physical iPhone acceptance of
+  these corrections remain open. [Status and evidence](docs/backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom).
+
+- **Package 04 staging v91 delivery (2026-12-03):** Owner-accepted release
+  `dbd2a454` is pushed to `develop`; workflow 46991806003 succeeded. All 41 live
+  files and 43 fresh-profile cache entries match the accepted artifact; Home,
+  Library and information initialization pass. Coordinated version references
+  preserve accepted implementation and synchronization semantics; all 18
+  version-affected checks passed during preparation. [Delivery status](docs/PACKAGE_04_LIBRARY.md)
+  records fresh Owner operational confirmation and the v91-only disposable-data
+  backup waiver. Subsequent Owner manual acceptance is 40/40 PASS, including
+  physical iPhone and IOS-001 keyboard/sticky-action verification. Package 04 is
+  closed for staging; two non-blocking mobile follow-ups are recorded under
+  [UX-021](docs/backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom),
+  with subsequently accepted localized corrections recorded above. Exact reserved v89 remains unchanged;
+  production NO-GO and still Unreleased.
 
 - **EDITOR-001 Slice 04.2 (accepted, locally verified, unreleased):** show five
   entries per page with independent visit-local pages for Event Templates and
@@ -26,7 +40,8 @@ commit, staging and production deployment are distinct events.
   assertions. Bounded DEVENV-001 Header module URL parity and Account test
   precondition corrections are accepted; unrelated findings remain open.
   [Integrated acceptance record](docs/archive/implementation/EDITOR-001_PACKAGE_04_SLICE_04_2.md#integrated-verification-and-independent-acceptance--2026-12-02).
-  Staging/device/release gates remain outstanding; no version bump or deployment.
+  The subsequent v91 staging rollout and Owner manual/iPhone acceptance are
+  recorded above; production release gates remain outstanding.
 
 - **EDITOR-001 Slice 04.1 (accepted, unreleased):** split the Library into
   visit-local Event Templates / Events tabs; add welcoming empty states,

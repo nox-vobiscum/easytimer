@@ -1,11 +1,27 @@
 # easyTimer — Future Backlog
 
-> **Package 04 staging delivery preparation (2026-12-02):** The Owner accepts
-> checkpoint `7b1c47b` and authorizes v91 staging delivery. Candidate packaging
-> and version-affected checks pass; fresh operational confirmation is pending
-> before push. [Package 04](PACKAGE_04_LIBRARY.md) owns delivery status. Manual
-> staging acceptance, physical-device and production gates remain open; exact
-> v89 and unrelated backlog are preserved. No Package 05 work or main merge.
+> **Package 04 manual staging acceptance (2026-12-03):** Owner reports **40/40
+> PASS**, including physical iPhone and IOS-001 keyboard/sticky-action verification.
+> Package 04 is closed for staging v91. “Übersicht” restores Library context/page;
+> “Zurück” returns Home, as intended. [Package 04](PACKAGE_04_LIBRARY.md) owns
+> acceptance and limitations; [UX-021](#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
+> records the two non-blocking mobile follow-ups and independently accepted local
+> resource-focus/font corrections once. The consolidated local commit and v92
+> preparation are authorized; fresh operational confirmation is required before
+> push/deployment. Phase focus and physical iPhone acceptance of UX-021 remain
+> open. This supersedes older
+> staging/device-pending wording within the reported scope. Production NO-GO;
+> historical observations, production safeguards and reserved v89 are preserved.
+
+> **Package 04 staging v91 technically verified (2026-12-03):** Owner-accepted
+> release `dbd2a454` is pushed to `develop`; workflow 46991806003 succeeded.
+> All 41 live files and 43 fresh-profile cache entries match the accepted artifact;
+> Home, Library and information initialization pass. [Package 04](PACKAGE_04_LIBRARY.md)
+> owns the execution record, fresh operational confirmation and v91-only backup
+> waiver. This supersedes older local-only/preparation status for this rollout.
+> Subsequent Owner manual/iPhone acceptance is recorded above; production gates remain open;
+> exact v89 and unrelated backlog are preserved. Production NO-GO; no Package 05
+> work, main merge or further push/deployment.
 
 > **Package 04 accepted local checkpoint (2026-12-02):** Slice 04.2 independent
 > review is ACCEPTED. All four regular suites and supplementary checks passed;
@@ -89,6 +105,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | BUG-002 | Session next-phase transition unexpectedly enters recovery lockout | Fix implemented in unreleased PWA v79; Firefox acceptance open | Exact confirmed-action installation fixes the false local conflict without weakening Store/runtime safeguards |
 | UX-017 | Recovery Candidate Management | Future UX refinement | Explicit management of obsolete runtime candidates; protect meaningful Runs and active ownership |
 | UX-020 | Startup & Timer Recovery UX | Deferred — design and implementation | Functional recovery eligibility and UX; exclude unstarted Quick Timers safely; no Package 04 acceptance blocker |
+| UX-021 | Mobile Editor focus visibility and iOS auto-zoom | Local resource-focus/font corrections accepted; v92 preparation authorized | Physical iPhone correction acceptance and phase-focus investigation remain open; preserve IOS-001 and manual zoom |
 | SW-001 | Stopwatch with Time Marks | Candidate / Design Review | Optional third mode; elapsed-time semantics and mark presentation require approval |
 | ST-004 | Hybrid countdown and unlimited Session phases | Later / Future idea | Evaluate alongside or after SW-001; one authoritative Session timer |
 | ST-003 | Live Session editing and workshop statistics | Later | ST-002 runtime, stable phase IDs |
@@ -636,6 +653,94 @@ acceptance; it is not deployment approval.
 **Scope boundary:** This is **not** a mandate for autosave on typing, periodic background storage, a second recovery engine, cross-device sync, draft versioning or an additional notes library. The explicitly accepted save behavior on phase/Panel close, navigation into the Session Editor, suspend and archive remains **part of EDITOR-001**, along with safe storage and recovery of already committed note content and timer progress. Unexpected-reload recovery of **uncommitted drafts only** is deferred; do not promise it currently works.
 
 **Optional mini-spike:** If a genuinely small and safe local approach appears plausible, a separately approved, narrowly scoped feasibility check may examine multi-phase draft ownership, conflict/staleness protection, explicit discard/reset/exit rules, browser reload/mobile PWA behavior and the interaction with authoritative timer recovery. Require a concrete low-complexity design and credible tests before proposing implementation. **If it is not clearly manageable, stop; leave this item parked for a long winter evening.** No delivery date or hidden dependency for EDITOR-001.
+
+### UX-021 — Mobile Editor focus visibility and iOS auto-zoom
+
+**Status:** Non-blocking Owner findings on staging v91, after Package 04 manual
+acceptance (40/40 PASS including physical iPhone/IOS-001 verification).
+The two bounded resource-focus/font corrections are implemented locally and
+**independently accepted** (2026-12-03); focused verification passes. The Owner
+authorizes the consolidated documentation/product commit and staging v92
+preparation. **Phase focus remains unchanged and open for investigation;
+physical iPhone acceptance of UX-021 remains open.** No push/deployment before
+fresh Owner operational confirmation. These findings do not reopen the accepted
+IOS-001 correction or block Package 04 acceptance. Production remains NO-GO.
+
+**1. New phase/resource input visibility.** The Owner reports that adding a phase
+or resource focuses the new input outside the visible viewport; it becomes visible
+only after typing the first character. Inspection of the accepted v91 baseline
+found different paths: [resource mutation focus](../src/js/editor-workspace.mjs) used
+`focus({ preventScroll: true })` after rendering and restoring disclosures;
+added-phase title focus already uses synchronous native `focus()` as required by
+[IOS-001](archive/implementation/IOS-001_V90_EDITOR_KEYBOARD.md).
+
+An isolated native Chromium probe at 390 × 844 CSS pixels shows normal additions
+visible before typing (six phases, five resources). A synthetic activation of an
+offscreen Add resource control proves that `preventScroll` can retain offscreen
+focus; ordinary native refocus reveals
+the same input. This isolates scroll suppression, **not** the exact physical
+iPhone keyboard/first-character sequence. Both focus paths match accepted v90;
+no new Package 04 regression is established.
+
+**Accepted local correction:** resource creation now uses normal synchronous
+native focus without scroll suppression. The existing helper accepts focus
+options; resource removal explicitly retains `{ preventScroll: true }`. The target,
+restored disclosures, user gesture and draft semantics are preserved. No custom
+reveal loop, delayed focus or viewport logic is added.
+The phase-specific cause remains unresolved and is **deferred**: do not replace
+its already-native focus or add a workaround without a short actual iPhone
+focus/viewport trace demonstrating the remaining obstruction.
+
+**2. Persistent iOS auto-zoom on information fields.** The Owner reports zoom
+when editing information fields that persists afterwards. At widths 320, 390 and
+1280 CSS pixels with a 16px root, baseline Event Information and Phase Information
+textarea fonts computed to **13.6px**; the category select was also 13.6px, while
+ordinary name/title/duration/resource inputs were 16px. In [central CSS](../src/css/styles.css),
+`.planner label` sets `.85rem`; the baseline Workspace textarea/control rule used
+`font: inherit` without the explicit `1rem` used for inputs. The same rule existed
+in accepted v90. The below-16px text is demonstrated and is a plausible iOS focus
+auto-zoom trigger; Chromium cannot establish WebKit's actual scale transition or
+the sole cause of persistent zoom on the reported device.
+
+**Accepted local correction:** add `font-size: max(1rem, 16px)` after
+`font: inherit` in the existing Workspace textarea/control rule, covering the
+information fields and the same-sized select. This local font floor preserves
+larger user font settings and manual zoom. Physical iPhone confirmation remains
+required; no zoom reset or viewport restriction is introduced.
+
+**Accepted focused verification:** a disposable native Chrome 158.0.8127.88 /
+Node 22.22.1 profile verifies immediate resource-label focus before typing,
+including controlled offscreen activation, preserved disclosures/removal behavior,
+raw text and zero authoritative writes. Computed textarea/select fonts are 16px
+at 320/390/1280px in DE/EN and Light/Dark/System, with fitting 44px controls and
+desktop layout. A 12px root retains the 16px floor; a 20px root is respected.
+Existing Workspace and IOS-001 keyboard regressions pass, including zero JS
+scroll under viewport feedback, static/sticky restoration and unchanged persisted
+bytes. Versioned tests and all prior evidence are unchanged; full suites were
+not rerun. The first disposable Workspace invocation omitted the established
+Quick host precondition and failed its Recovery geometry check. Only that
+temporary invocation was corrected; unchanged assertions then pass. The original
+failed runner/log remain retained with the explanation in
+[correction evidence](../.local-evidence/ux-021-correction-2026-12-03/), alongside
+complete passing logs, metrics, screenshots and integrity fingerprints.
+
+**Preserved boundaries and remaining physical verification:**
+preserve native keyboard scrolling, manual pinch zoom, synchronous focus, the
+IOS-001 static-while-editing/sticky-after-dismissal solution, and all draft/Save/
+Recovery/data-safety behavior. No viewport architecture changes, scroll feedback
+loops, JavaScript zoom resets, delayed focus or speculative workaround. Check real
+iPhone repeated add/type/switch/dismiss interactions before the first keystroke,
+long content and an already-open keyboard; retain focus/disclosures/raw values,
+normal sticky restoration, and resource deletion behavior. Check computed fonts,
+DE/EN, Light/Dark/System, 320px geometry, keyboard navigation and manual zoom.
+The IOS-001 zero-programmatic-scroll feedback regression already passes locally.
+
+Compact [diagnostic evidence](../.local-evidence/package-04-mobile-findings-2026-12-03/)
+contains the Owner report, unchanged-source fingerprints, raw probe, metrics and
+v90/v91 source comparisons. Automated Chromium geometry is separate from the
+Owner's physical acceptance. This item is distinct from the existing
+[Package 08 disclosure-preservation requirement](#package-08--preserve-existing-phase-disclosure-states-acceptance-criterion),
+which remains deferred and unchanged.
 
 ## Template portability and optional synchronization
 

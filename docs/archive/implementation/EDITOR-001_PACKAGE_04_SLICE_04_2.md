@@ -1,5 +1,16 @@
 # EDITOR-001 — Slice 04.2 verification and acceptance
 
+**Current staging closure (2026-12-03):** Owner manual staging v91 acceptance is
+40/40 PASS, including physical iPhone and IOS-001 verification. The
+[manual acceptance record](#owner-manual-staging-acceptance--2026-12-03) supersedes
+earlier staging/device-pending passages within its reported scope. Non-blocking
+mobile follow-ups remain separate. The subsequent bounded resource-focus/font
+corrections are independently accepted under
+[UX-021](../../backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom);
+the Owner authorizes their local commit and staging v92 preparation. Phase-focus
+investigation and physical iPhone acceptance of UX-021 remain open. No
+push/deployment before fresh Owner operational confirmation; production NO-GO.
+
 **Updated:** 2026-12-02 · **Stage:** independently accepted, locally verified
 Package 04 checkpoint. Slice 04.2 independent review is ACCEPTED, with no blocking
 findings. The Owner accepts all four regular suites and supplementary focused
@@ -398,3 +409,120 @@ and the historical [v90 operational gate](IOS-001_V90_STAGING_ROLLOUT.md#fresh-p
 No release commit, push or server transfer has occurred at this preparation
 checkpoint. Manual staging acceptance, physical-device acceptance and all
 production/compatible-reader safeguards remain outstanding after technical delivery.
+
+## Staging v91 execution — 2026-12-03
+
+This execution supersedes the preparation-pending operational gate above. The
+Owner accepts prepared release commit `dbd2a454fd30013a3167d2697cf4300541f3c601`
+(parent `7b1c47bdfa5ba6f31dc08020d6e2b3fbacd65240`) and explicitly authorizes
+push to `develop` and staging deployment.
+
+**Fresh Owner operational confirmation:**
+
+- All participating staging tabs and application windows, including iPhone, are closed.
+- Current server backup, including the hidden FTP deployment state file, is available.
+- The isolated staging FTP account and DocumentRoot remain unchanged:
+  account root `/noxvobiscum/wordpress/projects/et/`, DocumentRoot
+  `/noxvobiscum/wordpress/projects/et/src/`; artifact `ftp/` uploads to account-relative `/`.
+- Browser and Recovery data are exclusively disposable test data. Browser-data
+  backup is explicitly waived **for this v91 staging rollout only**.
+
+This records the Owner attestation, without inspecting private backups or secrets.
+HTTP readback is not a complete server/hidden deployment-state backup. The waiver
+does not carry forward or waive device acceptance, production safeguards or
+compatible-reader/operational recovery requirements. No previous waiver is reused.
+
+**Actual rollout and technical verification:**
+
+- Fresh preflight confirmed exact release HEAD/parent, `develop`, empty index,
+  clean tracked tree and all 226 tracked files equal to committed blobs. All
+  prepared upload bytes match HEAD. Remote `develop` was `8d897af6`; `main` was
+  `81d86305a6ad84230675290c7d0ad35042d48177`. Both remote workflow files match
+  local bytes; all five non-completed workflow status queries returned zero runs.
+- One non-force push delivered exactly the accepted release. No new commit,
+  amendment, implementation change or further version bump was made.
+- [Workflow 46991806003](https://github.com/nox-vobiscum/easytimer/actions/runs/46991806003)
+  succeeded for exact release SHA and `develop` push. Packaging, both existing
+  packaging safeguard tests, artifact verification and staging-only strict FTPS
+  transfer succeeded. Serialization and no-clean-slate safeguards are unchanged.
+- All **41 live HTTPS file bodies** match the accepted v91 artifact by byte count
+  and SHA-256. Inventory SHA-256 remains
+  `e90ea24107bacb16f4b902c37761065211eafbe2aacdfd562e281aae6a5f8739`.
+- Fresh disposable native Chrome 158.0.8127.88 with Node 22.22.1: Home initializes,
+  the activated worker controls the document, coordinated CSS/App/Header resources
+  use v91, and all **43 exact cache URLs/body hashes** match. Native Library and
+  information-page initialization pass. Zero Runtime exceptions and zero failed
+  resource requests were observed. No Owner browser profile was accessed.
+- Remote `develop` equals the release; `main` is unchanged. Accepted application
+  and tests, prepared artifact, previous evidence and exact reserved v89 remain
+  unchanged. v89 archive SHA-256 remains
+  `16408de58c481a04b8ef486d52106fdbcbd4f8418750c5f4ca5bd7ae59c95556`;
+  it was not regenerated or deployed.
+
+Distinct [execution evidence](../../../.local-evidence/package-04-staging-v91-rollout/)
+retains Owner confirmation, preflight fingerprints, remote workflow/branch reads,
+push result, workflow polls/jobs/raw masked log, all live HTTP bodies, browser/cache
+results and final integrity checks. The original
+[preparation evidence](../../../.local-evidence/package-04-staging-v91/) is intact.
+Its unexecuted smoke harness contained stale `v=90` resource expectations; a new
+disposable copy corrects only those expectations to v91 and its artifact path.
+The original is preserved, with no application/versioned-test change or semantic
+assertion weakening. No redundant complete-suite runs were performed.
+
+These are automated headless browser checks, not physical iPhone acceptance or
+verification of every existing-profile upgrade/keyboard scenario. The historical
+v88 second-reload observation was not repeated or resolved. Unrelated historical
+findings, mandatory production safeguards and release gates remain open.
+
+**Stop for manual staging acceptance:** Package 04 is technically available on
+staging v91; manual staging and physical-device acceptance remain outstanding.
+Production is NO-GO. No main merge, production deployment, v89 recovery transfer
+or Package 05 work. Deployment-status documentation is locally updated and
+uncommitted after the accepted release push, following the established rollout
+checkpoint procedure; no extra commit or deployment is implied.
+
+## Owner manual staging acceptance — 2026-12-03
+
+The Owner reports **40/40 manual staging v91 checks PASS**, including **physical
+iPhone verification** and successful verification of the accepted **IOS-001
+keyboard/sticky-action solution**. Package 04 is **accepted and closed for
+staging** on release `dbd2a454fd30013a3167d2697cf4300541f3c601`, workflow
+[46991806003](https://github.com/nox-vobiscum/easytimer/actions/runs/46991806003).
+The subsequent backlog-only commits `55e8b61` and `9ae29c8` do not change the
+deployed artifact. This records the Owner's real-device report, separately from
+the automated Chromium execution above; no additional unreported device, browser,
+OS version, orientation, accessibility-zoom or offline scenario is inferred.
+
+**Navigation clarification:** “Übersicht” correctly restores the Library context
+and page; “Zurück” returns to Home. This is intended behavior, not a defect.
+
+The Owner also reports two **non-blocking** mobile UX findings: a newly added
+phase/resource input can remain outside the visible viewport until the first
+character; information-field editing can leave iOS zoomed.
+[UX-021](../../backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
+owns the source findings, measured font sizes, demonstrated scroll suppression,
+accepted localized corrections, unresolved phase/iOS-specific causes and focused
+verification. At manual acceptance no correction was implemented; the phase-focus portion is
+deferred pending evidence rather than a speculative workaround. These findings
+do not reopen IOS-001's accepted feedback-loop correction or Package 04 acceptance.
+
+Investigation preflight: `develop`, HEAD `9ae29c81858c930fdedf10b94532e61fa6a62780`,
+empty index; the six pre-existing deployment-status document changes and untracked
+evidence were present and preserved. The isolated local native Chrome probe uses
+disposable drafts/profile, with no Owner data or live staging mutation. It is not
+an iOS keyboard emulator and establishes no full reproduction of the reported
+iPhone sequence. No accepted complete suite was rerun. Compact
+[evidence](../../../.local-evidence/package-04-mobile-findings-2026-12-03/) retains
+the report, fingerprints, probe/log, computed fonts and source comparisons.
+
+The manual-acceptance step authorized documentation and focused investigation
+only. Subsequent independent review accepts the two bounded UX-021 corrections
+and their focused verification; the Owner now authorizes their consolidated local
+commit and staging v92 preparation. The UX-021 backlog record owns correction
+details and retained evidence. No push/deployment before fresh operational
+confirmation; phase-focus investigation and physical iPhone acceptance of UX-021
+remain open. Production remains
+**NO-GO**. All unrelated historical unresolved observations, mandatory production
+safeguards, complete compatible-reader requirements and separate operational
+recovery gates remain binding. The exact reserved v89 artifact and prior evidence
+remain unchanged; no recovery transfer, main merge or Package 05 work is authorized.

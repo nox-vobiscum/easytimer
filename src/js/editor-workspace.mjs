@@ -1353,11 +1353,11 @@ export function createNativeEditorWorkspace({
             }
         }
     }
-    function renderResourceMutation(phaseId, focusSelector) {
+    function renderResourceMutation(phaseId, focusSelector, focusOptions) {
         const expanded = expandedPhaseIds(); expanded.add(phaseId); resourceErrors = new Map();
         render(); restorePhaseDisclosures(expanded);
         root.querySelector(`[data-native-phase-id="${CSS.escape(phaseId)}"] ${focusSelector}`)
-            ?.focus({ preventScroll: true });
+            ?.focus(focusOptions);
     }
     const emptyResource = resource => !resource.label.trim() && !resource.url.trim();
     function renderResources(details, phase) {
@@ -1396,7 +1396,7 @@ export function createNativeEditorWorkspace({
                 const focusIndex = Math.min(index, resources.length - 1);
                 renderResourceMutation(phase.id, focusIndex >= 0
                     ? `[data-resource-index="${focusIndex}"] [data-resource-field="label"]`
-                    : '[data-action="add-resource"]');
+                    : '[data-action="add-resource"]', { preventScroll: true });
             });
             const labelControl = controlLabel(t().resourceLabel, label);
             const urlControl = controlLabel(t().resourceUrl, url);
