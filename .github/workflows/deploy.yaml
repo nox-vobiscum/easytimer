@@ -1,5 +1,11 @@
 name: Deploy staging (et.rbsnet.at)
 on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Authorized Staging release (full lowercase 40-character SHA from the existing GO)
+        required: true
+        type: string
   push:
     branches: [ develop ]
     paths:
@@ -22,6 +28,7 @@ concurrency:
 
 jobs:
   staging-deploy:
+    if: github.ref == 'refs/heads/develop'
     name: Deploy staging
     runs-on: ubuntu-latest
     environment:
@@ -30,6 +37,19 @@ jobs:
     steps:
     - name: 🚚 Get latest code
       uses: actions/checkout@v4
+
+    - name: Verify authorized Staging release
+      if: github.event_name == 'workflow_dispatch'
+      shell: bash
+      env:
+        EXPECTED_SHA: ${{ inputs.expected_sha }}
+        WORKFLOW_SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo 'A full lowercase expected SHA is required.'; exit 1; }
+        [[ "$WORKFLOW_SHA" == "$EXPECTED_SHA" ]] || { echo 'Workflow SHA does not match the authorized release.'; exit 1; }
+        [[ "$(git rev-parse HEAD)" == "$EXPECTED_SHA" ]] || { echo 'Checkout SHA does not match the authorized release.'; exit 1; }
+        echo "Authorized Staging release: $EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Prepare allowlisted production artifact
       run: node tools/release/package.mjs --output "$RUNNER_TEMP/easytimer-release"
