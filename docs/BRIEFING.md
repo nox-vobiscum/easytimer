@@ -1,25 +1,37 @@
 # easyTimer — Developer Briefing
 
-> **Package 05 design/scope consolidation (2026-12-03):** The Owner accepts the
-> capability preflight and approves documentation only. The authoritative
-> [Package 05 record](PACKAGE_05_LIBRARY_UX.md) owns confirmed Cards, context
-> actions, layouts, explicit supersessions and separately gated slices 05.1–05.3.
-> Only READY completed-Event JSON export may be newly exposed from the investigated
-> capabilities. Baseline `develop` `2072be54`: v92 prepared and pushed, not deployed;
-> staging v91, production NO-GO. Earlier Package 05 STOP wording is superseded
-> only for documentation/local verification. Stop uncommitted for Owner review;
-> no implementation, commit, push, version change or deployment is authorized.
+> **Release policy supersession (2026-12-04):** Owner-approved D-001–D-003 and
+> subsequent decisions are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).
+> It owns the risk-based process, two release GOs, disposable-by-default Staging
+> data, bounded low-risk hotfix override and explicit supersession of blanket v92
+> confirmations. Earlier checkpoint wording below is historical where it conflicts.
+> The manual Staging trigger, develop-only job guard and required expected-SHA
+> validation are prepared locally; the agent supplies the SHA from the existing GO;
+> default-branch registration is not yet performed. Scope is preparation/review
+> only: no commit, push, deployment, version or product change. Production NO-GO;
+> unresolved incompatible Planning-write and recovery gates remain binding.
+
+> **Accepted Library development state (2026-12-04):**
+> [Package 05](PACKAGE_05_LIBRARY_UX.md#status-and-authority) owns accepted Slices
+> 05.1/05.2, closed findings, exact local commits and verification limits. Cards,
+> lifecycle context actions and completed-Event individual JSON export are accepted
+> locally and not yet deployed. Slice 05.3, Package 06, Import/Export redesign and
+> deferred visual/copy work remain separately gated. Dated earlier checkpoints
+> below preserve their original scopes; their old STOP/pending wording does not
+> reopen accepted work. No physical-device acceptance is inferred.
 
 > **UX-021 staging v92 prepared locally (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile
 > corrections. Coordinated version-only changes, 18 affected checks, eight syntax
 > checks and 41-file/43-cache-URL packaging verification pass. The
 > [UX-021 preparation record](backlog.md#staging-v92-preparation--2026-12-03)
-> owns artifact identity, evidence and the fresh operational gate. The subsequent
+> owns artifact identity, evidence and the original operational gate. The subsequent
 > documentation checkpoint is authorized for publication with `[skip ci]`, including
-> the accepted local ancestry, without deployment. Fresh Owner operational
-> confirmation is required for rollout; v91-only backup waivers do not carry
-> forward. Subsequent physical iPhone findings are dispositioned as Owner-accepted
+> the accepted local ancestry, without deployment. Fresh operational confirmations
+> were originally required for rollout; the later
+> [risk-based release policy](RC-002_PRODUCTION_DEPLOYMENT.md) supersedes that
+> blanket gate, without reusing the v91-only waiver. Subsequent physical iPhone
+> findings are dispositioned as Owner-accepted
 > non-blocking residual UX debt under UX-021; neither issue is fully resolved.
 > Production NO-GO; exact v89 and prior evidence are preserved.
 
@@ -34,9 +46,9 @@
 > the consolidated local commit and staging v92 preparation. Phase focus stays
 > unchanged. The Owner's subsequent physical iPhone follow-up accepts the residual
 > UX-021 findings as non-blocking debt, including for production release; further
-> work is deferred. IOS-001 remains closed. Fresh operational confirmation is
-> required before deployment of the prepared release; the subsequent documentation
-> publication authorization is recorded in the UX-021 preparation record.
+> work is deferred. IOS-001 remains closed. Current deployment prerequisites
+> follow [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md); historical publication authority
+> remains recorded in the UX-021 preparation record.
 > Production remains NO-GO. This supersedes older pending staging/
 > device acceptance wording only within the Owner's reported scope; historical
 > observations, production safeguards and exact reserved v89 remain binding.
@@ -152,8 +164,11 @@ Work is incremental:
 11. Publish to production only with separate explicit authorization and verify
     the live application.
 
-Inspection, implementation, commit, staging deployment and production release
-are distinct stages. Permission for one never implies permission for the next.
+Inspection, implementation and release remain distinct stages. Permission is
+limited to the stated scope. Under [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md), one
+Staging GO covers necessary publication and deployment of the accepted candidate;
+Production requires its own separate GO after Staging acceptance. Do not insert
+routine intermediate confirmation rounds within an authorized release.
 Never silently overwrite, stage, reset, stash or discard existing uncommitted
 work. Unexpected state, contradictions and missing decisions must be reported,
 not resolved by guessing. The owner may request either a small individual step
@@ -210,8 +225,9 @@ due to intentional changes in behavior, UI, formatting, timing, or interaction.
 - Preserve meaningful assertions; never weaken tests merely to obtain a passing
   result.
 - Execute relevant focused tests and report their actual results.
-- Run the complete regression suite before merging; document any unresolved
-  failures or execution blockers explicitly.
+- Before merging, provide the appropriate regression evidence; release reuse,
+  risk-based scope and any explicit low-risk hotfix reduction follow
+  [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md). Document failures and execution limits.
 - Keep test maintenance and relevant documentation updates within the same slice
   and commit.
 - Do not declare a slice fully verified while relevant tests remain failing or
@@ -424,8 +440,9 @@ accepted framework-free dnd-kit interaction behind a dedicated six-dot handle.
 It lazy-loads a locally bundled offline asset only for an editable Workspace,
 uses the same stable-ID draft reposition operation exactly once per confirmed
 drop, and retains the position chooser as its keyboard/precision fallback.
-R6 remains a rejected historical experiment; this native integration is
-pending independent review and browser acceptance.
+R6 remains a rejected historical experiment. Independent review and browser
+acceptance were pending at the v80 integration checkpoint; the later linked
+release and acceptance records above own current status.
 
 - `src/index.html` and `src/js/app.js` coordinate application views, localized
   presentation and protected navigation.
@@ -466,15 +483,18 @@ any operation and preserve unrelated work. Do not add dependencies, change data
 formats, widen OAuth scope or alter infrastructure unless the owner explicitly
 approves that scope.
 
-The usual lifecycle is analysis → approved implementation → verification → owner
-acceptance → reviewed local commit → approved staging push → staging acceptance →
-separately approved production release. Each arrow is a decision gate, never an
-automatic permission.
+The usual lifecycle is analysis → approved implementation → verification → Owner
+acceptance → reviewed authorized commit → Staging GO (publication/deployment) →
+Staging acceptance → separate Production GO. Publication without deployment remains
+possible. [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md) owns release authorization,
+proportionate checks, operational precautions and exceptions.
 
 ## Testing and quality gates
 
-Use the smallest relevant checks first, then proportionate regressions. Current
-commands include:
+Use the smallest relevant checks first, then proportionate regressions. Release
+verification reuse and risk-based scope follow
+[RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#proportionate-verification-and-precautions).
+Current commands include:
 
 ```powershell
 # Node unit/integration tests
@@ -514,8 +534,11 @@ Never force-push a release branch or include unrelated working-tree changes.
 - Branch: `develop`
 - URL: [et.rbsnet.at](https://et.rbsnet.at/)
 - Workflow: `.github/workflows/deploy.yaml`
-- Trigger: automatic only on pushes to `develop` that change an allowlisted
-  application, packaging, validation or deployment path
+- Triggers: existing automatic pushes to `develop` for allowlisted paths, plus
+  prepared manual `workflow_dispatch` with required `expected_sha`, pre-transfer
+  workflow/checkout identity validation and an explicit develop-only job guard.
+  Manual operation requires registration on default branch `main`; see
+  [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#workflow-and-hosting-changes).
 - GitHub Environment: `staging`
 - Dedicated `STAGING_FTP_*` secrets and account root
 
@@ -523,7 +546,10 @@ Documentation-only changes to the root README/changelog or `docs/**` do not
 deploy staging. The allowlist covers `src/**`, `tools/release/**`, `tests/**`,
 `.github/workflows/**`, `.github/actions/**`, root package metadata and
 `.gitattributes`. A commit containing both documentation and an allowlisted path
-does deploy. When a future change introduces another source, packaging,
+does deploy unless suppressed with the existing `[skip ci]` convention. A
+Staging GO must cover any deploy-triggering push; manual dispatch permits later
+deployment independently of publication. When a future change introduces another
+source, packaging,
 validation or deployment dependency, update the workflow allowlist and its
 focused test in the same reviewed commit.
 

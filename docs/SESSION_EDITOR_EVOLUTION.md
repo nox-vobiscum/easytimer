@@ -1,19 +1,23 @@
 # Session Editor Evolution & Facilitator Panel
 
-> **Package 05 design/scope baseline (2026-12-03):** The
+> **Package 05 accepted development scope (updated 2026-12-04):** The
 > [Package 05 record](PACKAGE_05_LIBRARY_UX.md) consolidates the Owner-approved
 > Library presentation and verified capability boundary. Its scoped action matrix
 > supersedes conflicting presentation instructions below for this package only;
 > active/suspended editing, Event-to-Template copy, archive reuse/deletion and
 > source-template update remain long-term intentions, not delivered capabilities.
-> No lifecycle, archive or ownership contract is relaxed. Documentation only;
-> implementation slices require separate authorization and review.
+> Slices 05.1/05.2 are now accepted and committed locally; the linked Package 05
+> record owns closed findings, exact commits and verification limits. Individual
+> JSON export of completed Events is exposed; layouts and other deferred intentions
+> remain separately gated. No lifecycle, archive or ownership contract is relaxed.
+> Current release authority follows [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md);
+> local acceptance is not deployment or physical-device acceptance.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 
 > **Responsive design closure (2026-11-24):** The 24 November §§10–14 now define the accepted adaptive library, asymmetric two-column editor and shared information overlay, global phase disclosures and persistent read-only phase context. Existing lifecycle, timer, ownership, persistence and prepared/execution note contracts remain unchanged. [Decision record §§10–14](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#10-responsive-library-and-session-editor--confirmed-design).
 
-> **Library design follow-up (2026-11-24):** The 24 November checkpoint §2a resolves the conditional active-row action design: direct edit pencil plus dominant Return to Timer. It also confirms the shared compact card layout and state-specific labeled actions. No change to lifecycle/ownership or editing safeguards. [Decision record §2a](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#2a-populated-library--subsequent-confirmed-decisions-2026-11-24).
+> **Historical Library design follow-up (2026-11-24):** The 24 November checkpoint §2a proposed a conditional active-row edit pencil plus Return to Timer. Package 05's verified capability boundary and accepted action matrix supersede that placement: active/suspended full-plan editing is not implemented. Shared Cards and state-specific actions follow the later Package 05 record; lifecycle/ownership and editing safeguards remain unchanged. [Decision record §2a](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#2a-populated-library--subsequent-confirmed-decisions-2026-11-24).
 
 > **Current design checkpoint (2026-11-24):** [23–24 November 2026 mobile UX design checkpoint](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md) records accepted mobile design, rationale, supersessions and open items. Staging v84 at `debfc66f7431039f9cf2ecbbc295481fe84f8927`; local-only status passages below are historical, not current release evidence. No production approval for v84. Preserve all unrelated runtime/lifecycle/Facilitator Panel contracts.
 
@@ -41,7 +45,7 @@ Session recovery remains stored until explicit DE/EN discard confirmation and is
 never resumed or converted; discarding a candidate preserves the current Quick
 Recovery.
 
-**Native Editor Workspace (implemented locally, unreleased):**
+**Native Editor Workspace (implemented; unreleased to Production):**
 `createNativeEditorWorkspace()` mounts one coherent Schema-2 Library and Editor
 into a caller-supplied root. It reads the complete native Workspace snapshot and
 groups Templates plus PLANNED, ACTIVE, SUSPENDED and COMPLETED Executions with
@@ -91,8 +95,10 @@ must preserve existing phase disclosure states when adding a phase; see the
 
 The Workspace also exports one validated native Template document, reviews one
 imported Template copy before explicit persistence and provides a clearly
-labelled complete local-data export through `serializeEditorBackup()`. Full
-backup restore, Execution import and bulk Template import remain unsupported.
+labelled complete local-data export through `serializeEditorBackup()`. Accepted
+Slice 05.2 additionally exposes the existing completed-Event individual JSON
+export. Full backup restore, Execution import and bulk Template import remain
+unsupported; export does not imply a matching import/restore path.
 DE/EN copy, semantic
 forms, expandable phases, safe external links, 44 px controls, accessible
 Delete confirmation with Escape/focus restoration and responsive portrait/
@@ -627,7 +633,7 @@ Give the Session Editor more space and a clearer identity as a first-class featu
 - An execution may be planned, active in the timer, deliberately suspended, and eventually deliberately ended. **Archiving is optional:** only executions the facilitator chooses to archive become persistent **Abgeschlossen** historical records in the library; they remain independently available rather than disappearing or being silently merged into their source template. Deliberately ending an execution must not require adding an archive entry. Precise end-without-archive disposal/preservation choices still require UX review.
 - Deleting a reusable Template is permitted and never cascades into independent Executions. Their plans, progress and historical source Template ID remain unchanged, including while an ACTIVE runtime exists. This applies to PLANNED, ACTIVE, SUSPENDED and COMPLETED records.
 - A future separately approved operation may use an existing Execution as the source for a new independent cloned Execution. The clone receives a new identity and independent progress; this capability is not implemented by the current Template Library contract.
-- A complete native backup includes all currently supported Templates and Executions, including suspended checkpoints and the matching saved runtime for an ACTIVE Execution. Individual Template and Execution exports are supported by the same versioned passive format. An ACTIVE snapshot does not transfer timer ownership, and parsing never restores, activates or persists anything. Public import/export UI and restore policy remain pending. COMPLETED/archive documents now retain their frozen history and single reflection through passive serialization/parsing; no Execution import, backup restore, V1 migration or compatibility import is involved.
+- A complete native backup includes all currently supported Templates and Executions, including suspended checkpoints and the matching saved runtime for an ACTIVE Execution. Individual Template and Execution exports are supported by the same versioned passive format. An ACTIVE snapshot does not transfer timer ownership, and parsing never restores, activates or persists anything. Further Import/Export UX and full restore policy remain pending; [Package 05](PACKAGE_05_LIBRARY_UX.md) defines the current exposed export boundary. COMPLETED/archive documents now retain their frozen history and single reflection through passive serialization/parsing; no Execution import, backup restore, V1 migration or compatibility import is involved.
 - Make the distinction **unmistakable in the UI** through a meaningful icon and/or a short text label; don't rely on subtle iconography alone when template edits might be mistaken for changes to an individual execution. Decide the exact placement against real desktop/mobile layouts.
 - An ongoing execution may evolve without retroactively changing completed phases' **structure, timekeeping, progress, or outcomes**. Edits to the **current and upcoming phase structure and timing** must respect already accepted ET-001 decisions 39–43, 45–48, 53–56: completed phases remain structurally/timekeeping-protected; the current phase cannot be deleted/reordered, but allowed title/duration adjustments follow approved timing/conflict rules; upcoming phases may be changed. **Separate informational-content correction (agreed exception):** During an individual execution that has **not yet been deliberately finalized** (including READY, running, paused, suspended), the facilitator may correct or add **prepared rundown/phase information and resource links in the Session Editor, even for a previously conducted phase**, without altering that phase's historic measured time, completion status, order/history, or the immutable original first-Start planning baseline. Such changes update **only that individual execution's latest configured information** and are reflected in its final snapshot if archived; **never automatically change the reusable source template**. Once the entire execution is **Abgeschlossen**, the archived information is read-only under the separately agreed archive rule. Safe execution-aware editing, concurrency and persistence remain prerequisites. **No timer or recovery behavior change is authorized by this concept document.** Runtime-edit implementation remains separately scoped under ST-003.
 - Retain the execution's actual changes, phase outcomes, overtime and other relevant history when the facilitator deliberately archives it (precise historical data and retention contract to be designed). **Optionally** allow reusable planning content from an archived execution to be applied to its originating template, but only via an unambiguous, deliberate overwrite confirmation. **There is no template version history, automatic backup or restore flow**: confirmed changes replace the previous template content. Which planning fields are transferable, whether to offer a preview, and exclusion of actual runtime statistics from the template require a separate focused UX/data-contract review.
@@ -724,8 +730,10 @@ Both slices are independently accepted; Package 04 pagination and page-aware
 returns are implemented, and Package 04 is accepted and closed for staging v91,
 including the Owner's reported physical-device scope. The linked Package 04
 record owns acceptance limits. [Package 05](PACKAGE_05_LIBRARY_UX.md) now owns
-the approved Card/context/layout design and separate implementation gates;
-protected example and persistent Hide/Show remain Package 06. Production NO-GO.
+the accepted local Card/context-action implementation and separately gated layout
+design; protected example and persistent Hide/Show remain Package 06. The linked
+record also retains deferred Import/Export concept input, context-sensitive intro
+and final visual refinement intentions. Production NO-GO.
 
 - Use **one Rundown library with two distinct tabs**: **My Templates** / **Meine Vorlagen** and **My Executions** / **Meine Durchführungen**. Do not place both lists in one long stacked view. This is a deliberate responsive choice, particularly valuable on mobile, but applies to desktop too.
 - Keep reusable templates and individual planned/active-in-timer/suspended/completed executions visually and semantically distinct within their respective tabs. The exact per-item controls, lifecycle indicators and sorting remain for the next UX review.
@@ -840,10 +848,11 @@ These increments may be split or reordered after the detailed UX review. Nothing
 
 The R6 custom Pointer Events drag presentation remains a rejected historical
 experiment. The corrected R7 framework-free dnd-kit spike was accepted by the
-Product Owner on desktop and iPhone Safari. Its native Schema-2 Editor
-integration is now pending independent review and subsequent acceptance; the
-position chooser remains the accessible fallback and global Save remains the
-only persistence boundary.
+Product Owner on desktop and iPhone Safari. At the v80 integration checkpoint,
+native Schema-2 Editor review and subsequent acceptance were still pending;
+this historical statement does not establish current deployment or additional
+device acceptance. The position chooser remains the accessible fallback and
+global Save remains the only persistence boundary.
 
 ## 6. Questions for the later design review
 

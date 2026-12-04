@@ -9,9 +9,12 @@ JSON export and final visual corrections are accepted. Before documentation
 closure, all twelve files matched the accepted final visual correction evidence
 byte-for-byte: `package-05-slice-05.2-final-visual-corrections-review.tar.gz`,
 SHA-256 `76aacb67e77a107c9104132450576e14a658e6ae22c4338b4c8d01dcfb2ddcab`.
-The Owner authorizes a local acceptance commit from
-`60aed03cd0224033a6bc69308d5da3971838d74d` only. This supersedes pending-review
-and no-commit wording in the historical local checkpoints below.
+The accepted checkpoint is committed locally as
+`3479aa32b6245caedc5101fba7792a814d2a59d2`, with parent
+`60aed03cd0224033a6bc69308d5da3971838d74d`. This supersedes pending-review and
+no-commit wording in the historical implementation/correction checkpoints below.
+Current release authority follows [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md);
+publication, registration and v92 deployment evidence remain pending.
 
 Newly executed after F-007–F-010: focused Library and full application browser
 regressions; supplementary Firefox 159 (normal and 150% CSS pixel scaling) and
@@ -86,8 +89,9 @@ commit, push, version change or deployment occurred.
 re-review **ACCEPTED**; Product Owner visual acceptance **CONFIRMED**. All findings
 **F-001, F-002, F-003, F-003a, F-004, F-005 and F-006 are closed**. Shared Cards,
 explicit Info, the bounded Rundown-category refinement and every existing action
-and safeguard are accepted. The Owner authorizes documentation closure and a
-local acceptance commit from `6a8eabc9840b5e4dd5820f6ecd343dd117f737b8`.
+and safeguard are accepted. Documentation closure and implementation were
+committed locally as `60aed03cd0224033a6bc69308d5da3971838d74d`, with parent
+`6a8eabc9840b5e4dd5820f6ecd343dd117f737b8`.
 That acceptance checkpoint authorized no push, version change, deployment or
 later-slice implementation; the separate Slice 05.2 GO above supersedes its STOP
 only within the newly authorized scope.
@@ -356,6 +360,10 @@ Slice 05.2 and before the Owner's decision to implement Slice 05.3. This is a
 concept-discussion sequencing record only: no Import/Export UX design or
 implementation authorization exists. It does not alter the already approved
 capability and action boundaries, including Slice 05.2 completed-Event JSON export.
+Owner input for that discussion (2026-12-04): maintain an importable sample
+collection of Event Templates and Rundowns for repeatable Staging tests. This is
+an intention for concept discussion, not an approved format, new import/restore
+capability, design or implementation scope.
 
 No premature layout selector or placeholder controls in 05.1/05.2. Each slice
 requires separate implementation authorization and review; this documentation

@@ -6,6 +6,16 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Release-process preparation (2026-12-04):** Owner-approved risk-based release
+  policy is consolidated in [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md), explicitly
+  superseding blanket v92 operational confirmations. Manual Staging dispatch and
+  a develop-only job guard are prepared alongside unchanged push deployment.
+  Required `expected_sha` from the existing GO is checked against workflow and
+  checkout SHA before FTP; no extra Owner input round. Registration on main
+  remains pending. Workflow, documentation and focused regression changes only;
+  no application/version change, commit, publication or deployment.
+  Production safeguards and NO-GO remain in force.
+
 - **EDITOR-001 Slice 05.2 (technically and visually accepted):** final focused
   visual corrections F-007–F-010 use vertical overflow dots, shared wide-header
   management placement, a duration/phase divider and tighter Library density. Library
@@ -15,7 +25,7 @@ commit, staging and production deployment are distinct events.
   completed Events export their existing full individual JSON. Shared native
   popover positioning/dismissal preserves Info and visible confirmation focus
   return. No new lifecycle/data contracts, Import/Export redesign or layouts.
-  F-007–F-010 closed; local acceptance commit authorized. Newly executed browser
+  F-007–F-010 closed; local acceptance commit `3479aa32`. Newly executed browser
   checks and prior regression evidence are distinguished in the acceptance record.
   No push, version change or deployment. [Acceptance and scope](docs/PACKAGE_05_LIBRARY_UX.md).
 
@@ -30,9 +40,9 @@ commit, staging and production deployment are distinct events.
   Final scoped refinements correct native Info viewport positioning, add a localized
   short tooltip, place lifecycle counts beside labels and reuse the existing
   icon/label category popover for Rundown selection.
-  Context actions, completed-Event export integration and
-  layout selection remain in later slices. No data-contract or version change;
-  local acceptance checkpoint, not pushed or deployed. All focused findings are
+  Context actions and completed-Event export are accepted separately in 05.2;
+  layout selection remains gated in 05.3. No data-contract or version change;
+  local acceptance commit `60aed03c`, not pushed or deployed. All focused findings are
   closed. [Acceptance and verification limits](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority).
 
 - **UX-021 physical iPhone follow-up (2026-12-03):** Owner accepts the residual
@@ -43,14 +53,16 @@ commit, staging and production deployment are distinct events.
   production release blockers; overall production remains NO-GO. Documentation
   only, without further diagnosis or regression runs. Owner-authorized publication
   includes accepted local ancestry with `[skip ci]`, without deployment; the
-  fresh operational rollout gate remains unchanged.
+  then-current operational rollout gate is historical; the later
+  [RC-002 policy](docs/RC-002_PRODUCTION_DEPLOYMENT.md) now applies.
 
 - **UX-021 staging v92 preparation (2026-12-03):** accepted implementation
   `fd193da` is packaged locally with coordinated shell/asset generation v92 and
   matching version assertions. All 18 version-affected checks, eight script syntax
   checks and the 41-file/43-cache-URL artifact verification pass. No further
   behavior change or complete-suite rerun. [Preparation and operational gate](docs/backlog.md#staging-v92-preparation--2026-12-03).
-  Fresh Owner operational confirmation remains required before deployment.
+  The original blanket confirmation gate is explicitly superseded by the later
+  [RC-002 policy](docs/RC-002_PRODUCTION_DEPLOYMENT.md).
   Subsequent UX-021 residual-debt disposition and publication authority are
   recorded above. Reserved v89 and
   all prior evidence are unchanged; production remains NO-GO.

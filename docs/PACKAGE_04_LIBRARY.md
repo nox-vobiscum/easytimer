@@ -18,10 +18,12 @@ remains closed. These findings are not production release blockers. The Owner
 authorizes the consolidated local commit and v92 preparation. Accepted implementation `fd193da`
 is now packaged locally as v92; the
 [UX-021 preparation record](backlog.md#staging-v92-preparation--2026-12-03)
-owns version-only verification, artifact identity and the fresh operational gate.
-The subsequent documentation publication is Owner-authorized with `[skip ci]`
-and accepted local ancestry, without deployment. Fresh operational confirmation
-remains required for rollout. Production remains NO-GO.
+owns version-only verification and original artifact identity. The subsequent
+documentation publication is Owner-authorized with `[skip ci]` and accepted local
+ancestry, without deployment. The later Owner-approved
+[risk-based release policy](RC-002_PRODUCTION_DEPLOYMENT.md) explicitly supersedes
+the blanket v92 operational gate; historical rollout evidence and unresolved
+Production safeguards remain intact. Production remains NO-GO.
 
 **Staging v91 technically verified (2026-12-03):** Owner-accepted release
 `dbd2a454fd30013a3167d2697cf4300541f3c601` is pushed to `develop`.

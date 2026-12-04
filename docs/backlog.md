@@ -1,13 +1,19 @@
 # easyTimer — Future Backlog
 
-> **Package 05 consolidation (2026-12-03):** Owner-approved design/scope and
-> accepted capability preflight are consolidated in the
-> [single Package 05 record](PACKAGE_05_LIBRARY_UX.md). Documentation only;
-> implementation slices require separate authorization/review. Baseline `develop`
-> `2072be54`: v92 prepared and pushed, not deployed; staging v91, production NO-GO.
-> Later scoped authorizations and current Slice 05.2 review status are recorded
-> in the [Package 05 checkpoint](PACKAGE_05_LIBRARY_UX.md#status-and-authority).
-> No push, version change or deployment is authorized.
+> **Release process preparation (2026-12-04):** Owner decisions D-001–D-003 and
+> subsequent refinements are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md),
+> the single authority for release GOs, risk-based precautions, disposable Staging
+> data, low-risk hotfix overrides and the explicit v92-gate supersession. The
+> minimal manual Staging trigger/develop guard, required expected-SHA validation
+> and isolated main-only workflow patch are prepared for focused re-review. No commit, push, registration,
+> deployment, version change or product implementation; Production NO-GO.
+
+> **Package 05 accepted development checkpoint (2026-12-04):**
+> [Package 05](PACKAGE_05_LIBRARY_UX.md#status-and-authority) owns accepted local
+> Slices 05.1/05.2, closed findings, commit identity and verification limits.
+> Staging rollout remains pending; Slice 05.3 and all deferred intentions retain
+> their separate gates. No product implementation or deployment is authorized
+> by the current release-process refinement.
 
 > **Package 04 manual staging acceptance (2026-12-03):** Owner reports **40/40
 > PASS**, including physical iPhone and IOS-001 keyboard/sticky-action verification.
@@ -18,7 +24,8 @@
 > resource-focus/font corrections once. The consolidated local commit is `fd193da`;
 > [v92 is prepared locally](#staging-v92-preparation--2026-12-03). The subsequent
 > documentation checkpoint is authorized for publication without deployment;
-> fresh operational confirmation is still required for rollout. Physical iPhone
+> current rollout precautions follow [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).
+> Physical iPhone
 > findings and Owner acceptance of residual non-blocking UX debt are recorded
 > under UX-021; neither issue is fully resolved. This supersedes older
 > staging/device-pending wording within the reported scope. Production NO-GO;
@@ -116,7 +123,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | BUG-002 | Session next-phase transition unexpectedly enters recovery lockout | Fix implemented in unreleased PWA v79; Firefox acceptance open | Exact confirmed-action installation fixes the false local conflict without weakening Store/runtime safeguards |
 | UX-017 | Recovery Candidate Management | Future UX refinement | Explicit management of obsolete runtime candidates; protect meaningful Runs and active ownership |
 | UX-020 | Startup & Timer Recovery UX | Deferred — design and implementation | Functional recovery eligibility and UX; exclude unstarted Quick Timers safely; no Package 04 acceptance blocker |
-| UX-021 | Mobile Editor focus visibility and iOS auto-zoom | Owner-accepted non-blocking residual UX debt after physical iPhone follow-up; bounded corrections retained | Neither issue fully resolved; further work deferred; not a production release blocker; v92 deployment gate unchanged |
+| UX-021 | Mobile Editor focus visibility and iOS auto-zoom | Owner-accepted non-blocking residual UX debt after physical iPhone follow-up; bounded corrections retained | Neither issue fully resolved; further work deferred; not a production release blocker; rollout follows RC-002 |
 | SW-001 | Stopwatch with Time Marks | Candidate / Design Review | Optional third mode; elapsed-time semantics and mark presentation require approval |
 | ST-004 | Hybrid countdown and unlimited Session phases | Later / Future idea | Evaluate alongside or after SW-001; one authoritative Session timer |
 | ST-003 | Live Session editing and workshop statistics | Later | ST-002 runtime, stable phase IDs |
@@ -189,22 +196,26 @@ and [execution evidence](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
 
 **Slice 05.2 acceptance checkpoint (2026-12-04):** independent technical re-review
 ACCEPTED; Owner visual acceptance CONFIRMED; F-007–F-010 closed. Local acceptance
-commit authorized after verifying all twelve files against the accepted final
-evidence. The [Package 05 record](PACKAGE_05_LIBRARY_UX.md#status-and-authority)
+commit `3479aa32b6245caedc5101fba7792a814d2a59d2` follows verification of all twelve
+files against the accepted final evidence. The [Package 05 record](PACKAGE_05_LIBRARY_UX.md#status-and-authority)
 owns acceptance and the distinction between newly executed browser checks and
 prior Node/offline/mock-sync evidence. Its
 [deferred Owner intentions](PACKAGE_05_LIBRARY_UX.md#deferred-owner-intentions-after-slice-052-acceptance)
 record the context-sensitive Library introduction (DE/EN; no wording decision)
 and final cross-surface visual pass after structural UX evolution (no implementation
-GO). The deferred Import/Export discussion sequence remains unchanged. No push,
+GO). The deferred Import/Export discussion sequence remains unchanged; the
+[existing concept record](PACKAGE_05_LIBRARY_UX.md#approved-sequence-and-review-gates)
+also captures the Owner's reusable Staging sample-collection intention, without
+feature authorization. No push,
 version change, deployment, Import/Export redesign or 05.3/Package 06 implementation.
 
 **Slice 05.1 acceptance checkpoint (2026-12-03):** independent technical re-review
 ACCEPTED and Owner visual acceptance CONFIRMED; F-001–F-006, including F-003a,
 are closed. The [Package 05 record](PACKAGE_05_LIBRARY_UX.md#status-and-authority)
 owns acceptance, evidence and actual verification limits; no physical-device
-acceptance is claimed. Documentation closure and a local acceptance commit are
-authorized. That checkpoint did not authorize later slices; no push, version change or
+acceptance is claimed. Implementation and documentation closure are committed
+locally at `60aed03cd0224033a6bc69308d5da3971838d74d`. That checkpoint did not
+authorize later slices; no push, version change or
 deployment is authorized. The deferred Import/Export UX concept discussion is
 sequenced [after 05.2 and before the 05.3 implementation decision](PACKAGE_05_LIBRARY_UX.md#approved-sequence-and-review-gates),
 without design or implementation GO.
@@ -611,8 +622,9 @@ iPhone Safari. Its full-card feedback, neighboring-row displacement, drop and
 touch behavior supersede R6 as the accepted interaction. R6 remains a rejected
 historical UX experiment. Native Schema-2 Editor integration is implemented on
 the feature branch with the existing stable-ID draft operation as its sole
-domain reorder boundary and is pending independent review and separate browser
-acceptance; it is not deployment approval.
+domain reorder boundary. Independent review and separate browser acceptance
+were pending at that integration checkpoint; this is historical evidence, not
+current deployment status or additional acceptance.
 
 #### B2. Editor responsive layout and desktop real-estate review (PO decision 2026-11-20)
 
@@ -714,7 +726,9 @@ bounded corrections; phase focus remains unchanged. Further investigation or
 implementation is deferred and requires separate authorization. Package 04
 remains **ACCEPTED** and IOS-001 remains **closed**. These findings are **not
 production release blockers**; overall production authorization is separate and
-remains **NO-GO**. The prepared v92 rollout retains its operational gate below.
+remains **NO-GO**. The prepared v92 rollout now follows
+[RC-002](RC-002_PRODUCTION_DEPLOYMENT.md); its earlier blanket gate below is
+explicitly superseded.
 
 **Physical iPhone findings and Owner risk acceptance — 2026-12-03:**
 
@@ -812,6 +826,18 @@ Owner's physical acceptance. This item is distinct from the existing
 which remains deferred and unchanged.
 
 #### Staging v92 preparation — 2026-12-03
+
+**Later policy supersession (2026-12-04):** the Owner explicitly replaces this
+record's blanket fresh operational-confirmation gate with the permanent
+[risk-based policy](RC-002_PRODUCTION_DEPLOYMENT.md). Original confirmations,
+waivers, artifact hashes and verification limits below remain historical evidence;
+they do not impose repeated routine backup/shutdown/mapping attestations. Actual
+candidate-specific risks and unresolved Production gates still apply. The earlier
+v92 artifact predates accepted Package 05 changes; current release preparation
+must assess and package the cumulative candidate. The
+[required rollout documentation closure](RC-002_PRODUCTION_DEPLOYMENT.md#versioning-current-v92-candidate-and-historical-continuity)
+is part of the upcoming v92 rollout scope, including final deployment-dependent
+status reconciliation. No rollout is authorized here.
 
 The Owner authorizes committing the accepted documentation and bounded product
 corrections and preparing staging v92, **without push/deployment before fresh

@@ -1,5 +1,14 @@
 # RC-001 — Local Production Packaging and Offline Hardening
 
+> **Current operating authority (2026-12-04):**
+> [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md) owns release authorization, risk-based
+> verification/backup/client precautions and their explicit supersession of older
+> blanket instructions below. This document retains packaging guidance and
+> historical RC-001/release evidence; old main-push migration, version/file-count,
+> transport and initial-hosting statements are historical. The current packager
+> is authoritative for artifact contents. Exact reserved recovery and unresolved
+> Production product gates remain binding. No release is authorized by this update.
+
 > **Package 03 / IOS-001 CLOSED FOR STAGING (2026-12-01):** Owner actual iPhone
 > keyboard/sticky restoration and desktop functional acceptance PASS on v90
 > `8a45cb3`; workflow 46535906517, all 41 live files and 43 cache entries verified.
@@ -83,7 +92,8 @@ content produces identical bytes and checksums across LF/CRLF checkouts.
 every file. `--verify` checks exact upload-tree membership, hashes and dependencies.
 Archive the inventory with the release artifact and source commit identity.
 
-The explicit allowlist contains exactly 18 files:
+The original RC-001 allowlist below contains 18 files (historical). The current
+packager, not this historical inventory, determines the release contents:
 
 ```text
 src/assets/branding/android-chrome-192x192.png
@@ -182,7 +192,7 @@ Actual iOS/PWA and screen-reader acceptance remain OPEN. Hosting DocumentRoot,
 remote file inventory, server backup/rollback, transport security and owner-approved
 publication/privacy information remain separate release gates. Production remains NO-GO.
 
-## Workflow preparation and unresolved remote gates
+## Historical workflow preparation and remote gates
 
 The existing main-push workflow now builds, tests and verifies the package before
 FTP, using `<runner.temp>/easytimer-release/ftp/` as `local-dir`. Existing
