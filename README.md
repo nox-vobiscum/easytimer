@@ -27,8 +27,8 @@ This overview describes the development version. See the
   clearly labelled complete local-data export. Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON
-  export; these changes are deployed to Staging v92, awaiting Owner Staging
-  acceptance. Ordinary first Event Save is
+  export; these changes are deployed and Owner-accepted on Staging v92.
+  Ordinary first Event Save is
   atomic, and local recovery retains new/existing planned drafts and pending Save
   confirmations across reload. Slice 03.2 is accepted and committed on develop.
   Accepted Slice 03.3 adds a sticky Save / Save & Back / explicit
@@ -71,7 +71,7 @@ This overview describes the development version. See the
   has been reused for the accepted cumulative Library release. The
   [verified Staging rollout](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
   records the deployed source separately from the later documentation-only HEAD,
-  fresh release verification and pending Owner acceptance. Manual Staging dispatch
+  fresh release verification and confirmed Owner acceptance. Manual Staging dispatch
   is registered with required expected-SHA validation. Current release precautions
   follow the risk-based policy; Production remains v67 and NO-GO.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,

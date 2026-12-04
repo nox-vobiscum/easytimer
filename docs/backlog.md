@@ -8,7 +8,8 @@
 > accepted and registered through the isolated main workflow exception. The
 > [rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
 > owns deployed source, verification and documentation closure. Owner Staging
-> acceptance remains pending; Production v67 remains NO-GO.
+> acceptance is CONFIRMED; Slices 05.1/05.2 and release-process simplification
+> are closed. Production v67 remains NO-GO.
 
 > **Package 05 accepted development checkpoint (2026-12-04):**
 > [Package 05](PACKAGE_05_LIBRARY_UX.md#status-and-authority) owns accepted
@@ -836,7 +837,7 @@ candidate-specific risks and unresolved Production gates still apply. The earlie
 v92 artifact predates accepted Package 05 changes and was replaced by the freshly
 verified cumulative release artifact. The
 [v92 rollout and required documentation closure](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
-are completed under the later single Owner GO; Staging acceptance remains pending.
+are completed under the later single Owner GO; Owner Staging acceptance is confirmed.
 The original preparation and authorization limits below remain historical.
 
 The Owner authorizes committing the accepted documentation and bounded product

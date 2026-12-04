@@ -11,8 +11,8 @@
 > JSON export of completed Events is exposed; layouts and other deferred intentions
 > remain separately gated. No lifecycle, archive or ownership contract is relaxed.
 > [RC-002's rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
-> owns current delivery and verification. Owner Staging acceptance is pending;
-> local visual acceptance and automation do not establish physical-device acceptance.
+> owns current delivery, verification and confirmed Owner Staging acceptance.
+> Slices 05.1/05.2 are closed; no physical-device acceptance is inferred.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 

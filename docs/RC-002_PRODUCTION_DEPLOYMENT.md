@@ -71,13 +71,20 @@ delivery and documentation closure. **Production remains NO-GO**, including the 
   rollout evidence is `easytimer-v92-staging-rollout.tar.gz`. This is a local
   evidence location, not a second normative release record.
 
-**Documentation closure:** the subsequent documentation-only checkpoint reconciles
+**Documentation closure:** documentation-only checkpoint
+`e0bb387b38f5bf35d04f627ffe9738b67ea174a6` reconciled
 README, BRIEFING, backlog, SESSION_EDITOR_EVOLUTION, Package 05, CHANGELOG and
-RC-001/RC-002. It advances `develop` beyond the deployed source above with no
-application/version changes and no additional deployment; its identity is in Git
-history. Historical evidence and deferred decisions are preserved. **Owner Staging
-acceptance remains PENDING.** STOP after verified publication of this closure;
-Production and further product work require their separate authorization.
+RC-001/RC-002. It advanced `develop` beyond the deployed source above with no
+application/version changes and no additional deployment. Historical evidence
+and deferred decisions are preserved.
+
+**Final Owner acceptance (2026-12-04): CONFIRMED.** The deployed Library
+presentation and Context Actions are accepted; Slices 05.1/05.2 and the
+release-process simplification are closed. This documentation-only acceptance
+update adds no regression runs, device-verification claims, version change or
+deployment. The recorded verification limits remain unchanged. STOP after its
+authorized publication; Production remains NO-GO and further product work
+requires separate authorization.
 
 ## Permanent technical safeguards
 
@@ -257,7 +264,7 @@ verification separately from prior visual-only evidence. No hotfix override.
 **Required v92 rollout documentation closure completed:** the eight named records
 are reconciled against actual publication/registration, deployed source,
 artifact/version, workflow result, newly executed versus reused checks, remaining
-limits and pending Owner Staging acceptance. The checkpoint above owns release
+limits and confirmed Owner Staging acceptance. The checkpoint above owns release
 evidence; linked records retain their subject-specific authority and history.
 
 Original pipeline-migration warnings, old inventory/version counts and repeated

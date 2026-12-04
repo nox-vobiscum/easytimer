@@ -2,9 +2,10 @@
 
 ## Status and authority
 
-**Staging delivery checkpoint (2026-12-04):** accepted Slices 05.1/05.2 and the
-reviewed release-process changes are published; Staging **v92 is technically
-verified**, with **Owner Staging acceptance PENDING**. The
+**Staging acceptance and closure (2026-12-04):** the Owner confirms acceptance
+of the deployed Library presentation and Context Actions. Slices **05.1/05.2**
+and the release-process simplification are **closed**; Staging **v92 is technically
+verified and Owner-accepted**. The
 [RC-002 rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
 owns exact deployed source, main workflow registration, fresh release suites,
 artifact/live/cache integrity and the subsequent documentation-only HEAD
@@ -390,7 +391,10 @@ schematic evidence does not establish physical-device or Owner visual acceptance
   tab, with DE/EN parity. No wording decision or implementation is authorized.
 - **Final visual fine-tuning:** after the structural UX evolution is complete,
   conduct a coherent cross-surface refinement of typography, spacing, alignment
-  and visual consistency. No implementation is authorized.
+  and visual consistency. Deferred Owner observation (2026-12-04): the absent
+  Edit pencil on nonstartable Event Templates can resemble a missing or defective
+  control. Revisit management-icon consistency while preserving the accepted
+  action matrix. No design decision or implementation is authorized.
 
 The existing deferred Import/Export concept discussion above remains unchanged:
 after 05.2 and before the decision to implement 05.3. These intentions do not

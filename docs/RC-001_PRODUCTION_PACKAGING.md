@@ -12,8 +12,8 @@
 > **Current delivery (2026-12-04):** the
 > [RC-002 v92 rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
 > records verified cumulative Staging delivery, exact source/artifact identity,
-> registered manual workflow and fresh release checks. Owner Staging acceptance
-> remains pending. Historical inventory/preparation statements below retain their
+> registered manual workflow, fresh release checks and confirmed Owner Staging
+> acceptance. Historical inventory/preparation statements below retain their
 > original scope; Production remains v67 and NO-GO.
 
 > **Package 03 / IOS-001 CLOSED FOR STAGING (2026-12-01):** Owner actual iPhone

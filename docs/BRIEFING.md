@@ -9,7 +9,8 @@
 > validation are accepted, published and registered on main. The
 > [v92 rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
 > owns deployed identity, fresh verification, live/cache checks and documentation
-> closure. Owner Staging acceptance is pending. Production NO-GO;
+> closure. Owner Staging acceptance is CONFIRMED; Slices 05.1/05.2 and
+> release-process simplification are closed. Production NO-GO;
 > unresolved incompatible Planning-write and recovery gates remain binding.
 
 > **Accepted Library development state (2026-12-04):**

@@ -17,8 +17,10 @@ commit, staging and production deployment are distinct events.
   live assets/cache and representative Library smokes pass; the
   [rollout record](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
   owns exact SHAs, workflow and limits. Final documentation-only closure performs
-  no additional deployment or version change. Owner Staging acceptance is pending;
-  Production v67, safeguards and NO-GO remain unchanged.
+  no additional deployment or version change. Owner Staging acceptance is
+  **CONFIRMED**: Slices 05.1/05.2 and release-process simplification are closed.
+  The acceptance update runs no additional regressions; prior verification limits
+  remain unchanged. Production v67, safeguards and NO-GO remain unchanged.
 
 - **EDITOR-001 Slice 05.2 (technically and visually accepted):** final focused
   visual corrections F-007–F-010 use vertical overflow dots, shared wide-header
