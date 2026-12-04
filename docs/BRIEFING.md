@@ -6,21 +6,22 @@
 > data, bounded low-risk hotfix override and explicit supersession of blanket v92
 > confirmations. Earlier checkpoint wording below is historical where it conflicts.
 > The manual Staging trigger, develop-only job guard and required expected-SHA
-> validation are prepared locally; the agent supplies the SHA from the existing GO;
-> default-branch registration is not yet performed. Scope is preparation/review
-> only: no commit, push, deployment, version or product change. Production NO-GO;
+> validation are accepted, published and registered on main. The
+> [v92 rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+> owns deployed identity, fresh verification, live/cache checks and documentation
+> closure. Owner Staging acceptance is pending. Production NO-GO;
 > unresolved incompatible Planning-write and recovery gates remain binding.
 
 > **Accepted Library development state (2026-12-04):**
 > [Package 05](PACKAGE_05_LIBRARY_UX.md#status-and-authority) owns accepted Slices
-> 05.1/05.2, closed findings, exact local commits and verification limits. Cards,
+> 05.1/05.2, closed findings, exact acceptance commits and verification limits. Cards,
 > lifecycle context actions and completed-Event individual JSON export are accepted
-> locally and not yet deployed. Slice 05.3, Package 06, Import/Export redesign and
+> and deployed to Staging v92. Slice 05.3, Package 06, Import/Export redesign and
 > deferred visual/copy work remain separately gated. Dated earlier checkpoints
 > below preserve their original scopes; their old STOP/pending wording does not
 > reopen accepted work. No physical-device acceptance is inferred.
 
-> **UX-021 staging v92 prepared locally (2026-12-03):** accepted implementation
+> **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile
 > corrections. Coordinated version-only changes, 18 affected checks, eight syntax
 > checks and 41-file/43-cache-URL packaging verification pass. The
@@ -535,9 +536,9 @@ Never force-push a release branch or include unrelated working-tree changes.
 - URL: [et.rbsnet.at](https://et.rbsnet.at/)
 - Workflow: `.github/workflows/deploy.yaml`
 - Triggers: existing automatic pushes to `develop` for allowlisted paths, plus
-  prepared manual `workflow_dispatch` with required `expected_sha`, pre-transfer
+  registered manual `workflow_dispatch` with required `expected_sha`, pre-transfer
   workflow/checkout identity validation and an explicit develop-only job guard.
-  Manual operation requires registration on default branch `main`; see
+  Registration on default branch `main` is verified; see
   [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#workflow-and-hosting-changes).
 - GitHub Environment: `staging`
 - Dedicated `STAGING_FTP_*` secrets and account root

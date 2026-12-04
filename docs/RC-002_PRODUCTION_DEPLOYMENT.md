@@ -1,6 +1,6 @@
 # RC-002 — Risk-based Staging and Production release policy
 
-## Authority and current preparation status
+## Authority and current release checkpoint
 
 Owner decisions D-001, D-002 and D-003 approve this permanent policy: **one
 explicit GO deploys an accepted development state to Staging; one separate GO
@@ -18,16 +18,66 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Implementation preparation, 2026-12-04:** documentation and the minimal Staging
-workflow patch, including release-process F-001 expected-SHA validation, are local
-and uncommitted for focused independent re-review. The same workflow definition
-is prepared against an isolated snapshot of `main`, without changing that branch.
-No publication, registration, deployment or version change has occurred. Baseline:
+**Historical preparation baseline, 2026-12-04:** the reviewed documentation and
+minimal Staging workflow, including release-process F-001 expected-SHA validation,
+were prepared locally against both branches. Before the accepted rollout GO:
 local `develop` `3479aa32b6245caedc5101fba7792a814d2a59d2`, remote `develop`
 `2072be54a184f192847d7dad236481db82c6a3bf`, remote `main`
 `81d86305a6ad84230675290c7d0ad35042d48177`; Staging v91, prepared v92,
-Production v67. **Production remains NO-GO**, including the unresolved
+Production v67. Independent focused re-review is **ACCEPTED**, release-process
+**F-001 closed**. One Owner GO covers acceptance commits, publication, Staging
+delivery and documentation closure. **Production remains NO-GO**, including the unresolved
 [incompatible Planning-write safeguard](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md#rollback-boundaries-and-remaining-release-gates).
+
+## v92 Staging rollout checkpoint — 2026-12-04
+
+- **Published/deployed source:** `a36afe02bd488ea098ed32b342b12690c03ed30c` on
+  `develop`. All eleven release-process files matched the accepted refinement
+  archive before commit. Publication preserved the accepted Package 05 ancestry
+  through normal fast-forwards and used `[skip ci]` to prevent automatic deployment.
+- **Registered main exception:** `f430c78a2e1e762d01178b8b31894643ab97f0b7`,
+  parent `81d86305a6ad84230675290c7d0ad35042d48177`, changes exclusively
+  `.github/workflows/deploy.yaml`. Both branch definitions are identical; main's
+  application tree and Production workflow are byte-identical to their baseline.
+  The successful manual run confirms default-branch dispatch registration.
+- **Staging run:** [47313412254](https://github.com/nox-vobiscum/easytimer/actions/runs/47313412254),
+  `workflow_dispatch`, `develop`, **SUCCESS**, exact deployed SHA above.
+  `expected_sha`, event/workflow SHA and checkout SHA matched before packaging/FTP.
+  No unintended automatic run or Production dispatch was performed.
+- **Fresh release verification at that exact commit:** **589/589 Node tests**,
+  full application browser regression (**68 PASS checkpoints, no SKIP lines**),
+  packaged offline cold start with missing-cache negative control, and mocked-sync
+  regression pass. Packaging tests include deterministic inventory, corruption,
+  dependency and version negatives. GitHub runner and local artifact inventories
+  are identical: **41 files**, PWA **v92**, inventory SHA-256
+  `211bd03535d0647cf30df097a656b715c26a188f9f3470b90be28dc97a32cd78`.
+- **Live verification:** all 41 files and versioned cache URLs match the artifact
+  (**84 HTTP checks**); all **43 actual CacheStorage entries** match in a fresh
+  Chromium 158 profile. Live-origin offline Home reload and Library/Info/context
+  menu/completed-JSON smoke checks pass at EN/Light/1440px and DE/Dark/320px,
+  without authoritative Store writes or JavaScript exceptions. Earlier accepted
+  Firefox 159/pointer/zoom evidence is reused for unchanged product bytes; it was
+  not rerun here. No physical-device or browser-UI-zoom acceptance is inferred.
+- **Isolation and risk:** live Staging is v92; all **24 Production v67 files**
+  match before and after deployment. No Production workflow change, product merge
+  into main, secret/account remapping, intentional data deletion or recovery
+  operation. The cumulative v91-to-v92 candidate changes accepted presentation,
+  existing capability exposure and coordinated version references, with no new
+  Schema/Store/Runtime/ownership/Recovery/timer contracts. Routine risk-based
+  precautions apply; no blanket confirmations or hotfix override were used.
+- **Evidence:** verified persistent archives are under
+  `/home/noxvo/review-evidence/easytimer/2026-12-04/`: the original release-process
+  review and refinement archives retain their accepted hashes; the completed
+  rollout evidence is `easytimer-v92-staging-rollout.tar.gz`. This is a local
+  evidence location, not a second normative release record.
+
+**Documentation closure:** the subsequent documentation-only checkpoint reconciles
+README, BRIEFING, backlog, SESSION_EDITOR_EVOLUTION, Package 05, CHANGELOG and
+RC-001/RC-002. It advances `develop` beyond the deployed source above with no
+application/version changes and no additional deployment; its identity is in Git
+history. Historical evidence and deferred decisions are preserved. **Owner Staging
+acceptance remains PENDING.** STOP after verified publication of this closure;
+Production and further product work require their separate authorization.
 
 ## Permanent technical safeguards
 
@@ -168,15 +218,15 @@ before manual dispatch is registered. Registration on `develop` alone is
 insufficient. The Owner-approved exception permits **only
 `.github/workflows/deploy.yaml` on `main`**, using an isolated workflow-only change;
 no product merge, application/version change, Production workflow change or
-change of default branch. Prepare/review both branch variants before separately
-authorized commits/publication. Publishing this patch on `main` matches neither
+change of default branch. Prepare/review both branch variants before commits and
+publication covered by the release GO. Publishing this patch on `main` matches neither
 the Staging push filter nor any Production push event. A manual Staging dispatch
 on `main` is rejected by the new job guard and the Staging Environment policy.
 
 Local review verifies YAML, unchanged controls, event/ref cases and execution of
-the actual Bash identity check with matching, malformed and mismatched SHAs. This
-is not proof of GitHub registration or an end-to-end Actions/FTP execution. After
-authorized publication, verify registration and an authorized `develop` run with its exact
+the actual Bash identity check with matching, malformed and mismatched SHAs. Those
+checks alone do not prove GitHub registration or end-to-end Actions/FTP behavior.
+The rollout checkpoint above records the actual registered `develop` run, exact
 SHA and live checks. Do not dispatch Production or deploy merely to test setup.
 Revalidate affected environment/account boundaries when changing infrastructure.
 
@@ -192,28 +242,23 @@ References: [manual dispatch registration](https://docs.github.com/en/actions/ho
 [skip instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs),
 [deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 
-## Versioning, current v92 candidate and historical continuity
+## Versioning, v92 release and historical continuity
 
 Remote source publication does not consume a PWA version or authorize deployment.
 A new deployed product generation requires consistent asset/cache versions;
 identical promoted bytes keep their version. Documentation/workflow-only changes
 need no PWA bump. Never reuse an already deployed version for different product
-bytes. The prepared v92 can be reused only after checking deployment history and
-live state for conflicts. Rebuild from the final cumulative accepted candidate;
-the earlier UX-021 preparation artifact predates Slices 05.1/05.2 and is not their
-release artifact. Complete the outstanding cumulative release verification; prior
-visual-only acceptance did not rerun every established suite. This preparation
-performs no rollout and records no hotfix override.
+bytes. The unused prepared v92 was reused after checking deployment history and
+live state for conflicts, then rebuilt from the final cumulative accepted source.
+The earlier UX-021 preparation artifact predates Slices 05.1/05.2 and is not their
+release artifact. The rollout checkpoint records newly completed cumulative
+verification separately from prior visual-only evidence. No hotfix override.
 
-**Required v92 rollout documentation closure:** the rollout scope includes a final
-consistency pass over BRIEFING, README, backlog, SESSION_EDITOR_EVOLUTION,
-Package 05, CHANGELOG and RC-001/RC-002. Reconcile actual publication/registration
-and deployed source, artifact/version, workflow result, newly executed versus
-reused checks, remaining limitations and pending Owner Staging acceptance. Update
-the existing release checkpoint and its references; retain historical evidence
-and deferred decisions. Do not mark deployment-dependent facts complete during
-preparation or infer physical-device acceptance. This closure is part of the
-rollout, not an optional later cleanup or a new product scope.
+**Required v92 rollout documentation closure completed:** the eight named records
+are reconciled against actual publication/registration, deployed source,
+artifact/version, workflow result, newly executed versus reused checks, remaining
+limits and pending Owner Staging acceptance. The checkpoint above owns release
+evidence; linked records retain their subject-specific authority and history.
 
 Original pipeline-migration warnings, old inventory/version counts and repeated
 blanket confirmation/backup instructions are superseded operating guidance.

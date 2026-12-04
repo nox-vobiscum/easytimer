@@ -6,15 +6,19 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **Release-process preparation (2026-12-04):** Owner-approved risk-based release
+- **Release process accepted / Staging v92 delivered (2026-12-04):** Owner-approved risk-based release
   policy is consolidated in [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md), explicitly
   superseding blanket v92 operational confirmations. Manual Staging dispatch and
-  a develop-only job guard are prepared alongside unchanged push deployment.
+  a develop-only job guard are accepted and registered alongside unchanged push deployment.
   Required `expected_sha` from the existing GO is checked against workflow and
-  checkout SHA before FTP; no extra Owner input round. Registration on main
-  remains pending. Workflow, documentation and focused regression changes only;
-  no application/version change, commit, publication or deployment.
-  Production safeguards and NO-GO remain in force.
+  checkout SHA before FTP; no extra Owner input round. Release-process F-001 is
+  closed. The accepted cumulative state is deployed to Staging using unused
+  prepared v92. Fresh Node/browser/offline/mock-sync gates, runner/local inventory,
+  live assets/cache and representative Library smokes pass; the
+  [rollout record](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+  owns exact SHAs, workflow and limits. Final documentation-only closure performs
+  no additional deployment or version change. Owner Staging acceptance is pending;
+  Production v67, safeguards and NO-GO remain unchanged.
 
 - **EDITOR-001 Slice 05.2 (technically and visually accepted):** final focused
   visual corrections F-007–F-010 use vertical overflow dots, shared wide-header
@@ -27,7 +31,8 @@ commit, staging and production deployment are distinct events.
   return. No new lifecycle/data contracts, Import/Export redesign or layouts.
   F-007–F-010 closed; local acceptance commit `3479aa32`. Newly executed browser
   checks and prior regression evidence are distinguished in the acceptance record.
-  No push, version change or deployment. [Acceptance and scope](docs/PACKAGE_05_LIBRARY_UX.md).
+  That local acceptance checkpoint included no push, version change or deployment;
+  subsequent Staging delivery is recorded above. [Acceptance and scope](docs/PACKAGE_05_LIBRARY_UX.md).
 
 - **EDITOR-001 Slice 05.1 (technically and visually accepted):** shared
   Library Cards show accessible Rundown category icons, dominant names, planned
@@ -42,8 +47,8 @@ commit, staging and production deployment are distinct events.
   icon/label category popover for Rundown selection.
   Context actions and completed-Event export are accepted separately in 05.2;
   layout selection remains gated in 05.3. No data-contract or version change;
-  local acceptance commit `60aed03c`, not pushed or deployed. All focused findings are
-  closed. [Acceptance and verification limits](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority).
+  acceptance commit `60aed03c`; subsequent Staging delivery is recorded above.
+  All focused findings are closed. [Acceptance and verification limits](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority).
 
 - **UX-021 physical iPhone follow-up (2026-12-03):** Owner accepts the residual
   findings as non-blocking UX debt with manageable native workarounds; neither

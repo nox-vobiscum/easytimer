@@ -24,10 +24,11 @@ This overview describes the development version. See the
   Rundowns.
 - Event Editor and unified Event Template and Event library with direct
   launch, explicit lifecycle actions, single Event Template JSON portability and a
-  clearly labelled complete local-data export. Accepted local
+  clearly labelled complete local-data export. Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON
-  export; these changes are not yet deployed. Ordinary first Event Save is
+  export; these changes are deployed to Staging v92, awaiting Owner Staging
+  acceptance. Ordinary first Event Save is
   atomic, and local recovery retains new/existing planned drafts and pending Save
   confirmations across reload. Slice 03.2 is accepted and committed on develop.
   Accepted Slice 03.3 adds a sticky Save / Save & Back / explicit
@@ -66,13 +67,13 @@ This overview describes the development version. See the
   accepts the residual findings as non-blocking UX debt; neither issue is fully
   resolved. Package 04 remains accepted and IOS-001 closed. These findings are
   not production release blockers; overall production remains NO-GO.
-  [Staging v92 is prepared locally](docs/backlog.md#staging-v92-preparation--2026-12-03)
-  from accepted commit `fd193da`. Subsequent documentation publication includes
-  accepted local ancestry with `[skip ci]`, without deployment. Current rollout
-  requirements follow the Owner-approved [risk-based release policy](docs/RC-002_PRODUCTION_DEPLOYMENT.md);
-  it explicitly supersedes the earlier blanket v92 confirmations. The manual
-  Staging trigger with required expected-SHA validation is prepared locally,
-  pending re-review and GitHub registration.
+  The unused [prepared v92](docs/backlog.md#staging-v92-preparation--2026-12-03)
+  has been reused for the accepted cumulative Library release. The
+  [verified Staging rollout](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+  records the deployed source separately from the later documentation-only HEAD,
+  fresh release verification and pending Owner acceptance. Manual Staging dispatch
+  is registered with required expected-SHA validation. Current release precautions
+  follow the risk-based policy; Production remains v67 and NO-GO.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

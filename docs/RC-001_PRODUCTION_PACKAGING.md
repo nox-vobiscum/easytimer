@@ -9,6 +9,13 @@
 > is authoritative for artifact contents. Exact reserved recovery and unresolved
 > Production product gates remain binding. No release is authorized by this update.
 
+> **Current delivery (2026-12-04):** the
+> [RC-002 v92 rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+> records verified cumulative Staging delivery, exact source/artifact identity,
+> registered manual workflow and fresh release checks. Owner Staging acceptance
+> remains pending. Historical inventory/preparation statements below retain their
+> original scope; Production remains v67 and NO-GO.
+
 > **Package 03 / IOS-001 CLOSED FOR STAGING (2026-12-01):** Owner actual iPhone
 > keyboard/sticky restoration and desktop functional acceptance PASS on v90
 > `8a45cb3`; workflow 46535906517, all 41 live files and 43 cache entries verified.

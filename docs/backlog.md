@@ -1,19 +1,20 @@
 # easyTimer — Future Backlog
 
-> **Release process preparation (2026-12-04):** Owner decisions D-001–D-003 and
+> **Release process accepted and Staging v92 deployed (2026-12-04):** Owner decisions D-001–D-003 and
 > subsequent refinements are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md),
 > the single authority for release GOs, risk-based precautions, disposable Staging
 > data, low-risk hotfix overrides and the explicit v92-gate supersession. The
-> minimal manual Staging trigger/develop guard, required expected-SHA validation
-> and isolated main-only workflow patch are prepared for focused re-review. No commit, push, registration,
-> deployment, version change or product implementation; Production NO-GO.
+> manual Staging trigger/develop guard and required expected-SHA validation are
+> accepted and registered through the isolated main workflow exception. The
+> [rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+> owns deployed source, verification and documentation closure. Owner Staging
+> acceptance remains pending; Production v67 remains NO-GO.
 
 > **Package 05 accepted development checkpoint (2026-12-04):**
-> [Package 05](PACKAGE_05_LIBRARY_UX.md#status-and-authority) owns accepted local
+> [Package 05](PACKAGE_05_LIBRARY_UX.md#status-and-authority) owns accepted
 > Slices 05.1/05.2, closed findings, commit identity and verification limits.
-> Staging rollout remains pending; Slice 05.3 and all deferred intentions retain
-> their separate gates. No product implementation or deployment is authorized
-> by the current release-process refinement.
+> Slices 05.1/05.2 are deployed to Staging v92; Slice 05.3 and all deferred
+> intentions retain their separate gates. No further product work is authorized.
 
 > **Package 04 manual staging acceptance (2026-12-03):** Owner reports **40/40
 > PASS**, including physical iPhone and IOS-001 keyboard/sticky-action verification.
@@ -22,9 +23,8 @@
 > acceptance and limitations; [UX-021](#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
 > records the two non-blocking mobile follow-ups and independently accepted local
 > resource-focus/font corrections once. The consolidated local commit is `fd193da`;
-> [v92 is prepared locally](#staging-v92-preparation--2026-12-03). The subsequent
-> documentation checkpoint is authorized for publication without deployment;
-> current rollout precautions follow [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).
+> [historical v92 preparation](#staging-v92-preparation--2026-12-03) is preserved;
+> current delivery and release precautions follow [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).
 > Physical iPhone
 > findings and Owner acceptance of residual non-blocking UX debt are recorded
 > under UX-021; neither issue is fully resolved. This supersedes older
@@ -833,11 +833,11 @@ record's blanket fresh operational-confirmation gate with the permanent
 waivers, artifact hashes and verification limits below remain historical evidence;
 they do not impose repeated routine backup/shutdown/mapping attestations. Actual
 candidate-specific risks and unresolved Production gates still apply. The earlier
-v92 artifact predates accepted Package 05 changes; current release preparation
-must assess and package the cumulative candidate. The
-[required rollout documentation closure](RC-002_PRODUCTION_DEPLOYMENT.md#versioning-current-v92-candidate-and-historical-continuity)
-is part of the upcoming v92 rollout scope, including final deployment-dependent
-status reconciliation. No rollout is authorized here.
+v92 artifact predates accepted Package 05 changes and was replaced by the freshly
+verified cumulative release artifact. The
+[v92 rollout and required documentation closure](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+are completed under the later single Owner GO; Staging acceptance remains pending.
+The original preparation and authorization limits below remain historical.
 
 The Owner authorizes committing the accepted documentation and bounded product
 corrections and preparing staging v92, **without push/deployment before fresh

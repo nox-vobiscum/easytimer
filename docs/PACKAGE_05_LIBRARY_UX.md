@@ -2,6 +2,17 @@
 
 ## Status and authority
 
+**Staging delivery checkpoint (2026-12-04):** accepted Slices 05.1/05.2 and the
+reviewed release-process changes are published; Staging **v92 is technically
+verified**, with **Owner Staging acceptance PENDING**. The
+[RC-002 rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+owns exact deployed source, main workflow registration, fresh release suites,
+artifact/live/cache integrity and the subsequent documentation-only HEAD
+distinction. This later Owner GO supersedes historical no-push/STOP wording only
+within the completed release scope. All product findings remain closed;
+Production NO-GO, Slice 05.3, Package 06 and deferred concept/copy/visual work
+remain separately gated. No additional device acceptance is claimed.
+
 **Slice 05.2 acceptance checkpoint (2026-12-04):** independent technical re-review
 **ACCEPTED**; Product Owner visual acceptance **CONFIRMED**. Findings **F-007
 through F-010 are closed**. The approved context-action matrix, completed-Event
@@ -9,12 +20,12 @@ JSON export and final visual corrections are accepted. Before documentation
 closure, all twelve files matched the accepted final visual correction evidence
 byte-for-byte: `package-05-slice-05.2-final-visual-corrections-review.tar.gz`,
 SHA-256 `76aacb67e77a107c9104132450576e14a658e6ae22c4338b4c8d01dcfb2ddcab`.
-The accepted checkpoint is committed locally as
+The acceptance checkpoint commit is
 `3479aa32b6245caedc5101fba7792a814d2a59d2`, with parent
 `60aed03cd0224033a6bc69308d5da3971838d74d`. This supersedes pending-review and
 no-commit wording in the historical implementation/correction checkpoints below.
-Current release authority follows [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md);
-publication, registration and v92 deployment evidence remain pending.
+Publication, registration and deployment were pending at that local checkpoint;
+the later rollout above owns their completed evidence and current release authority.
 
 Newly executed after F-007–F-010: focused Library and full application browser
 regressions; supplementary Firefox 159 (normal and 150% CSS pixel scaling) and
@@ -422,7 +433,7 @@ Targeted supersessions, limited to Package 05:
 | UX-002 §2a: active pencil, suspended Edit, completed Create new Event, wider overflow intentions | Only verified capabilities are exposed in this package. The omitted long-term operations remain deferred; archive immutability and ownership rules are unchanged. |
 | UX-002 §10.1 refers to its earlier full action matrix; §13 allows a filled Card primary surface | All layouts use this Package 05 matrix and resting outline styling. Global Editor primary actions and unrelated theme/timer signals are unaffected. |
 | Earlier Package 05 Info hover/focus-opening design | F-003: explicit click/tap/Enter/Space toggle only; hover feedback and focus alone never open. Repeated activation, Escape, outside click and Close dismiss. |
-| Older Package 05 STOP wording | Separate Owner authorizations cover Slice 05.1 implementation, corrections, documentation closure/local acceptance commit, and subsequent Slice 05.2 Context Actions only. Push/deployment and Slice 05.3 remain gated. |
+| Older Package 05 STOP wording | Separate Owner authorizations cover accepted Slices 05.1/05.2. The later single release GO covers reviewed release-process publication, v92 Staging delivery and documentation closure; [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04) owns delivery evidence. Slice 05.3 and Package 06 remain separately gated. |
 
 Preserve all accepted Package 01–04 contracts, especially visit-local tabs,
 localized ordering, independent lifecycle disclosures, five entries per

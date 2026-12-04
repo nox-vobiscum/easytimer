@@ -6,12 +6,13 @@
 > supersedes conflicting presentation instructions below for this package only;
 > active/suspended editing, Event-to-Template copy, archive reuse/deletion and
 > source-template update remain long-term intentions, not delivered capabilities.
-> Slices 05.1/05.2 are now accepted and committed locally; the linked Package 05
+> Slices 05.1/05.2 are accepted, published and deployed to Staging v92; the linked Package 05
 > record owns closed findings, exact commits and verification limits. Individual
 > JSON export of completed Events is exposed; layouts and other deferred intentions
 > remain separately gated. No lifecycle, archive or ownership contract is relaxed.
-> Current release authority follows [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md);
-> local acceptance is not deployment or physical-device acceptance.
+> [RC-002's rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+> owns current delivery and verification. Owner Staging acceptance is pending;
+> local visual acceptance and automation do not establish physical-device acceptance.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 
