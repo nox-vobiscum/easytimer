@@ -22,6 +22,7 @@ const copy = {
         localHint: 'Your Event Templates and events are stored locally in this browser.', import: 'Import',
         suspended: 'Suspended', completed: 'Completed', empty: 'No entries.',
         identity: 'ID', revision: 'Revision', edit: 'Edit', create: 'New Event Template',
+        moreActions: 'More actions', noAdditionalActions: 'No additional actions currently available.',
         entryInfo: 'Entry information', entryInfoTooltip: 'Show details & metadata', closeInfo: 'Close information', runtimeRevision: 'Runtime revision',
         attemptStarted: 'Attempt started', builtinSource: 'Built-in source',
         phaseCount: count => `${count} phase${count === 1 ? '' : 's'}`,
@@ -106,6 +107,7 @@ const copy = {
         localHint: 'Deine Event-Templates und Events werden lokal in diesem Browser gespeichert.', import: 'Importieren',
         suspended: 'Unterbrochen', completed: 'Abgeschlossen', empty: 'Keine Einträge.',
         identity: 'ID', revision: 'Revision', edit: 'Bearbeiten', create: 'Neues Event-Template',
+        moreActions: 'Weitere Aktionen', noAdditionalActions: 'Aktuell sind keine weiteren Aktionen verfügbar.',
         entryInfo: 'Informationen zum Eintrag', entryInfoTooltip: 'Details & Metadaten anzeigen', closeInfo: 'Informationen schließen', runtimeRevision: 'Laufzeitrevision',
         attemptStarted: 'Durchführung gestartet', builtinSource: 'Mitgelieferte Quelle',
         phaseCount: count => `${count} ${count === 1 ? 'Phase' : 'Phasen'}`,
@@ -201,6 +203,11 @@ const libraryIconPaths = {
     meeting: 'M18 21a8 8 0 0 0-16 0M10 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10M22 20a8 8 0 0 0-4-6.93M17 3.9a5 5 0 0 1 0 8.2',
     training: 'M2 9l10-6 10 6-10 6zM6 11.4V17c4 3 8 3 12 0v-5.6M22 9v8',
     conference: 'M3 4h18v13H3zM8 21l4-4 4 4',
+    edit: 'M16 3l5 5M14 5l5 5-11 11H3v-5z',
+    more: 'M12 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2M12 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
+    export: 'M12 3v12M7 10l5 5 5-5M4 16v5h16v-5',
+    delete: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
+    retain: 'M3 10a9 9 0 1 1 2 8M3 3v7h7',
     clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2',
     list: 'M4 6h1M9 6h11M4 12h1M9 12h11M4 18h1M9 18h11',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 11v6M12 7h.01',
@@ -304,7 +311,7 @@ export function createNativeEditorWorkspace({
     let libraryGroups = { planned: true, active: true, suspended: true, completed: false };
     let libraryPages = { templates: 0, planned: 0, active: 0, suspended: 0, completed: 0 };
     let importExpanded = false;
-    let libraryInfoClose = null; let libraryInfoId = 0;
+    let libraryPopoverClose = null; let libraryInfoId = 0;
     const t = () => copy[language];
     const library = () => ({ revision: workspace.revision, templates: workspace.templates });
     const currentPlan = (source = draft) => { const { id, ...plan } = source.template; return plan; };
@@ -434,7 +441,7 @@ export function createNativeEditorWorkspace({
     }
 
     function deactivate() {
-        libraryInfoClose?.();
+        libraryPopoverClose?.();
         destroyPhaseDragging();
         active = false; openGeneration += 1; fileReadId += 1; window.removeEventListener('beforeunload', beforeUnload);
         window.removeEventListener('resize', scheduleActionLayout);
@@ -968,7 +975,7 @@ export function createNativeEditorWorkspace({
         const safe = template.plan.name.replace(/[^a-z0-9._-]+/gi, '-').replace(/^-|-$/g, '') || 'template';
         downloadTemplate({ name: `${safe}.json`, text: serializeEditorTemplate(template), templateId: template.id });
     }
-    function exportPlanned(entry) {
+    function exportEvent(entry) {
         downloadTemplate({
             name: `easytimer-event-${entry.execution.id.replace(/[^a-z0-9._-]+/gi, '-')}.json`,
             text: serializeEditorExecution(entry), executionId: entry.execution.id,
@@ -1027,6 +1034,69 @@ export function createNativeEditorWorkspace({
     function entityMeta(entity) {
         return `${t().identity}: ${entity.id} · ${t().revision}: ${entity.revision}`;
     }
+    function bindLibraryPopover(control, panel, onOpen) {
+        const tooltip = control.getAttribute('title');
+        control.setAttribute('aria-expanded', 'false'); control.setAttribute('aria-controls', panel.id);
+        control.setAttribute('popovertarget', panel.id); panel.setAttribute('popover', 'auto');
+        let open = false; let positionFrame;
+        function position() {
+            if (!open || !panel.matches(':popover-open')) return;
+            const viewport = window.visualViewport;
+            const left = viewport?.offsetLeft ?? 0; const top = viewport?.offsetTop ?? 0;
+            const width = viewport?.width ?? window.innerWidth; const height = viewport?.height ?? window.innerHeight;
+            panel.style.maxWidth = `${Math.max(0, width - 16)}px`;
+            panel.style.maxHeight = `${Math.max(0, height - 16)}px`;
+            const anchor = control.getBoundingClientRect();
+            const natural = panel.getBoundingClientRect();
+            const belowSpace = Math.max(0, top + height - 8 - anchor.bottom - 6);
+            const aboveSpace = Math.max(0, anchor.top - 6 - top - 8);
+            const below = natural.height <= belowSpace || belowSpace >= aboveSpace;
+            const space = below ? belowSpace : aboveSpace;
+            // Scroll tall metadata on the roomier side instead of covering its invoker.
+            if (space >= 44) panel.style.maxHeight = `${Math.min(height - 16, space)}px`;
+            const box = panel.getBoundingClientRect();
+            panel.style.left = `${Math.max(left + 8, Math.min(anchor.right - box.width, left + width - box.width - 8))}px`;
+            panel.style.top = `${Math.max(top + 8, Math.min(below ? anchor.bottom + 6 : anchor.top - box.height - 6,
+                top + height - box.height - 8))}px`;
+        }
+        function close(restore = false, nativeClosing = false) {
+            if (!open) return;
+            open = false; libraryPopoverClose = null;
+            cancelAnimationFrame(positionFrame);
+            if (tooltip === null) control.removeAttribute('title'); else control.title = tooltip;
+            control.setAttribute('aria-expanded', 'false');
+            window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true);
+            window.visualViewport?.removeEventListener('resize', position);
+            window.visualViewport?.removeEventListener('scroll', position);
+            document.removeEventListener('keydown', escape, true);
+            const returnFocus = restore || panel.contains(document.activeElement);
+            if (!nativeClosing && panel.matches(':popover-open')) panel.hidePopover();
+            if (returnFocus && control.isConnected) control.focus({ preventScroll: true });
+        }
+        function escape(event) {
+            if (event.key !== 'Escape') return;
+            event.preventDefault(); event.stopPropagation(); close(true);
+        }
+        function opening() {
+            libraryPopoverClose?.(); open = true; libraryPopoverClose = close;
+            control.setAttribute('aria-expanded', 'true');
+            // A real native activation checkpoints microtasks before showPopover finishes.
+            // Measure after opening, before paint; toggle also covers programmatic activation.
+            control.removeAttribute('title');
+            positionFrame = requestAnimationFrame(() => { position(); if (open) onOpen?.(); });
+            window.addEventListener('resize', position); window.addEventListener('scroll', position, true);
+            window.visualViewport?.addEventListener('resize', position);
+            window.visualViewport?.addEventListener('scroll', position);
+            document.addEventListener('keydown', escape, true);
+        }
+        // Native popovertarget owns click/tap/Enter/Space toggling and light dismissal.
+        panel.addEventListener('beforetoggle', event => {
+            if (event.newState === 'closed') close(false, true);
+            else opening();
+        });
+        panel.addEventListener('toggle', event => { if (event.newState === 'open') position(); });
+        return close;
+    }
     function entryInfo(entity, plan) {
         const control = el('button', undefined, 'native-entry-info'); control.type = 'button';
         control.append(libraryIcon('info'));
@@ -1056,63 +1126,48 @@ export function createNativeEditorWorkspace({
             if (entity.completion) date(t().completedAt, entity.completion.completedAt);
         }
         panel.append(title, metadata, dismiss);
-        let open = false; let positionFrame;
-        function position() {
-            if (!open || !panel.matches(':popover-open')) return;
-            const viewport = window.visualViewport;
-            const left = viewport?.offsetLeft ?? 0; const top = viewport?.offsetTop ?? 0;
-            const width = viewport?.width ?? window.innerWidth; const height = viewport?.height ?? window.innerHeight;
-            panel.style.maxWidth = `${Math.max(0, width - 16)}px`;
-            panel.style.maxHeight = `${Math.max(0, height - 16)}px`;
-            const anchor = control.getBoundingClientRect();
-            const natural = panel.getBoundingClientRect();
-            const belowSpace = Math.max(0, top + height - 8 - anchor.bottom - 6);
-            const aboveSpace = Math.max(0, anchor.top - 6 - top - 8);
-            const below = natural.height <= belowSpace || belowSpace >= aboveSpace;
-            const space = below ? belowSpace : aboveSpace;
-            // Scroll tall metadata on the roomier side instead of covering its invoker.
-            if (space >= 44) panel.style.maxHeight = `${Math.min(height - 16, space)}px`;
-            const box = panel.getBoundingClientRect();
-            panel.style.left = `${Math.max(left + 8, Math.min(anchor.right - box.width, left + width - box.width - 8))}px`;
-            panel.style.top = `${Math.max(top + 8, Math.min(below ? anchor.bottom + 6 : anchor.top - box.height - 6,
-                top + height - box.height - 8))}px`;
-        }
-        function close(restore = false, nativeClosing = false) {
-            if (!open) return;
-            open = false; libraryInfoClose = null;
-            cancelAnimationFrame(positionFrame);
-            control.title = t().entryInfoTooltip;
-            control.setAttribute('aria-expanded', 'false');
-            window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true);
-            window.visualViewport?.removeEventListener('resize', position);
-            window.visualViewport?.removeEventListener('scroll', position);
-            document.removeEventListener('keydown', escape, true);
-            const returnFocus = restore || panel.contains(document.activeElement);
-            if (!nativeClosing && panel.matches(':popover-open')) panel.hidePopover();
-            if (returnFocus && control.isConnected) control.focus({ preventScroll: true });
-        }
-        function escape(event) {
-            if (event.key !== 'Escape') return;
-            event.preventDefault(); event.stopPropagation(); close(true);
-        }
-        function opening() {
-            libraryInfoClose?.(); open = true; libraryInfoClose = close;
-            control.setAttribute('aria-expanded', 'true');
-            // A real native activation checkpoints microtasks before showPopover finishes.
-            // Measure after opening, before paint; toggle also covers programmatic activation.
-            control.removeAttribute('title');
-            positionFrame = requestAnimationFrame(position);
-            window.addEventListener('resize', position); window.addEventListener('scroll', position, true);
-            window.visualViewport?.addEventListener('resize', position);
-            window.visualViewport?.addEventListener('scroll', position);
-            document.addEventListener('keydown', escape, true);
-        }
-        // Native popovertarget owns click/tap/Enter/Space toggling and light dismissal.
-        panel.addEventListener('beforetoggle', event => {
-            if (event.newState === 'closed') close(false, true);
-            else opening();
+        const close = bindLibraryPopover(control, panel);
+        return { control, panel };
+    }
+    function entryOverflow(plan, items) {
+        const control = el('button', undefined, 'native-entry-overflow'); control.type = 'button';
+        control.append(libraryIcon('more')); control.setAttribute('aria-label', `${t().moreActions}: ${plan.name}`);
+        control.title = t().moreActions;
+        const panel = el('div', undefined, 'native-entry-popover phase-category-popover native-entry-menu');
+        panel.id = `${root.id}-entry-menu-${++libraryInfoId}`;
+        panel.setAttribute('role', items.length ? 'menu' : 'dialog');
+        panel.setAttribute('aria-label', `${t().moreActions}: ${plan.name}`);
+        control.setAttribute('aria-haspopup', items.length ? 'menu' : 'dialog');
+        let initial = 0;
+        const options = items.map(item => {
+            const option = button('', () => { close(true); item.action(control); });
+            option.append(libraryIcon(item.icon), el('span', item.label));
+            option.setAttribute('role', 'menuitem'); option.tabIndex = -1;
+            option.dataset.libraryAction = item.key;
+            if (item.destructive) option.classList.add('native-menu-destructive');
+            panel.append(option); return option;
         });
-        panel.addEventListener('toggle', event => { if (event.newState === 'open') position(); });
+        if (!items.length) {
+            panel.tabIndex = -1; panel.append(el('p', t().noAdditionalActions, 'native-menu-empty'));
+        }
+        const close = bindLibraryPopover(control, panel, () => (options[initial] ?? panel).focus({ preventScroll: true }));
+        control.addEventListener('keydown', event => {
+            if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+            event.preventDefault(); initial = event.key === 'ArrowUp' ? Math.max(0, options.length - 1) : 0;
+            if (!panel.matches(':popover-open')) control.click();
+            else (options[initial] ?? panel).focus({ preventScroll: true });
+        });
+        // Native Tab leaves from the invoker; menu arrows/Home/End operate its available items.
+        panel.addEventListener('keydown', event => {
+            if (event.key === 'Tab') { close(true); return; }
+            if (!options.length || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const index = options.indexOf(document.activeElement);
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
+                : (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+            options[next].focus({ preventScroll: true });
+        });
+        panel.addEventListener('beforetoggle', event => { if (event.newState === 'closed') initial = 0; });
         return { control, panel };
     }
     function libraryCard(entity, plan, kind) {
@@ -1135,48 +1190,60 @@ export function createNativeEditorWorkspace({
         if (missing && !['template', 'planned'].includes(entity.lifecycle ?? kind)) metadata.append(el('span', t().missingTimeboxes(missing)));
         header.append(metadata); info.append(header);
         const actions = el('div', undefined, 'planner-actions rundown-actions native-entry-actions');
-        row.append(info, actions); return { row, info, actions };
+        row.append(info, actions); return { row, info, actions, header };
     }
     function templateRow(template) {
-        const { row, info, actions } = libraryCard(template, template.plan, 'template');
+        const { row, info, actions, header } = libraryCard(template, template.plan, 'template');
         const reason = startEligibilityReason(template.plan);
         const edit = () => beginTemplate(template.id);
         if (reason !== null) {
             info.append(startUnavailableHint(language, reason, template.plan));
             actions.append(button(t().edit, edit, 'rundown-launch'));
-        } else actions.append(button(t().launchTemplate, () => requestHost('launchTemplate', template), 'rundown-launch'));
+        } else {
+            actions.append(button(t().launchTemplate, () => requestHost('launchTemplate', template), 'rundown-launch'));
+            const pencil = button('', edit, 'native-entry-edit'); pencil.append(libraryIcon('edit'));
+            pencil.dataset.libraryAction = 'edit'; pencil.setAttribute('aria-label', `${t().edit}: ${template.plan.name}`); pencil.title = t().edit;
+            header.append(pencil);
+        }
         actions.append(button(t().createExecution, () => beginNewExecution(template), 'rundown-launch'));
-        if (reason === null) actions.append(button(t().edit, edit));
-        actions.append(button(t().exportTemplate, () => exportOne(template)));
-        const remove = button(t().delete, event => openDeleteDialog(template, event.currentTarget)); actions.append(remove);
-        return row;
+        const menu = entryOverflow(template.plan, [
+            { key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportOne(template) },
+            { key: 'delete', label: t().delete, icon: 'delete', destructive: true, action: trigger => openDeleteDialog(template, trigger) },
+        ]);
+        header.append(menu.control, menu.panel); return row;
     }
     function executionRow(entry) {
         const execution = entry.execution;
-        const { row, info, actions } = libraryCard(execution, execution.currentPlan, 'execution');
+        const { row, info, actions, header } = libraryCard(execution, execution.currentPlan, 'execution');
+        const items = [];
         if (execution.lifecycle === 'planned') {
             const reason = startEligibilityReason(execution.currentPlan);
             if (reason !== null) info.append(startUnavailableHint(language, reason, execution.currentPlan));
             else actions.append(button(t().startExecution, () => requestHost('activateExecution', entry), 'rundown-launch'));
-            actions.append(button(t().edit, () => beginExecution(execution.id), reason !== null ? 'rundown-launch' : undefined),
-                button(t().exportTemplate, () => exportPlanned(entry)));
+            actions.append(button(t().edit, () => beginExecution(execution.id), reason !== null ? 'rundown-launch' : undefined));
+            items.push({ key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportEvent(entry) });
         } else if (execution.lifecycle === 'active') {
             actions.append(button(t().openTimer, () => requestHost('showActive', entry), 'rundown-launch'));
         } else if (execution.lifecycle === 'suspended') {
-            actions.append(button(t().resumeExecution, () => requestHost('resumeExecution', entry), 'rundown-launch'),
-                button(t().retainPlan, event => openLifecycleDialog('retainPlan', entry, event.currentTarget)),
-                button(t().discardExecution, event => openLifecycleDialog('discardExecution', entry, event.currentTarget)));
+            actions.append(button(t().resumeExecution, () => requestHost('resumeExecution', entry), 'rundown-launch'));
             if (execution.attempt !== null) actions.append(button(t().completeExecution,
                 event => openLifecycleDialog('completeExecution', entry, event.currentTarget)));
+            items.push(
+                { key: 'retain', label: t().retainPlan, icon: 'retain', action: trigger => openLifecycleDialog('retainPlan', entry, trigger) },
+                { key: 'discard', label: t().discardExecution, icon: 'delete', destructive: true,
+                    action: trigger => openLifecycleDialog('discardExecution', entry, trigger) },
+            );
         } else {
             actions.append(button(t().openArchive, () => { archiveId = execution.id; render(); }, 'rundown-launch'));
+            items.push({ key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportEvent(entry) });
         }
+        const menu = entryOverflow(execution.currentPlan, items); header.append(menu.control, menu.panel);
         return row;
     }
     function renderLibraryCollection(container, key, entries, row) {
         const body = el('div'); body.dataset.libraryCollection = key; body.id = `${root.id}-library-${key}`;
         function renderPage() {
-            libraryInfoClose?.();
+            libraryPopoverClose?.();
             const page = libraryPage(entries, libraryPages[key]); libraryPages[key] = page.page;
             const list = el('ul', undefined, 'template-library'); list.id = `${body.id}-list`;
             page.entries.forEach(entry => list.append(row(entry))); body.replaceChildren(list);
@@ -1212,7 +1279,7 @@ export function createNativeEditorWorkspace({
         const body = renderLibraryCollection(section, lifecycle, entries, executionRow);
         body.hidden = !libraryGroups[lifecycle];
         const control = button('', () => {
-            libraryInfoClose?.();
+            libraryPopoverClose?.();
             libraryGroups[lifecycle] = !libraryGroups[lifecycle];
             body.hidden = !libraryGroups[lifecycle];
             control.setAttribute('aria-expanded', String(libraryGroups[lifecycle]));
@@ -1224,7 +1291,7 @@ export function createNativeEditorWorkspace({
         title.append(control); section.prepend(title); container.append(section);
     }
     function selectLibraryTab(tab, focus = false) {
-        libraryInfoClose?.();
+        libraryPopoverClose?.();
         libraryTab = tab;
         for (const control of root.querySelectorAll('[data-library-tab]')) {
             const selected = control.dataset.libraryTab === tab;
@@ -1711,7 +1778,7 @@ export function createNativeEditorWorkspace({
     }
     function render() {
         if (!active) return;
-        libraryInfoClose?.();
+        libraryPopoverClose?.();
         root.className = 'planner native-editor-workspace'; root.dataset.nativeEditorWorkspace = '';
         if (!workspace || draftLoading) {
             if (workspaceLoadFailed && !draftLoading) renderWorkspaceLoadError();

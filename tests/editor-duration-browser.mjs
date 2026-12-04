@@ -14,8 +14,9 @@ export async function checkUnspecifiedTimeboxes({ evaluate, click, waitForBrowse
         if (panel?.hidden) document.querySelector('#planner [data-library-tab="' + panel.dataset.libraryPanel + '"]').click();
         const disclosure = within.closest('[data-library-group]')?.querySelector('[data-library-disclosure]');
         if (disclosure?.getAttribute('aria-expanded') === 'false') disclosure.click();
-        const button = [...within.querySelectorAll('button')].find(item => item.textContent === ${JSON.stringify(label)});
+        const button = [...within.querySelectorAll('button')].find(item => item.textContent === ${JSON.stringify(label)} || (${JSON.stringify(label)} === 'Edit' && item.dataset.libraryAction === 'edit'));
         if (!button || button.disabled) throw Error('Missing usable action: ' + ${JSON.stringify(label)});
+        if (button.closest('.native-entry-menu')) within.querySelector('.native-entry-overflow').click();
         button.click();
     })()`);
     const field = (selector, value) => evaluate(`(() => {

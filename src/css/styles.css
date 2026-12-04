@@ -718,22 +718,23 @@ body.clock-only.presentation main { padding-top:env(safe-area-inset-top); paddin
 .native-editor-workspace .rundown-actions .rundown-launch { grid-column:1 / -1; }
 .native-editor-workspace .rundown-actions > button { min-width:0; overflow-wrap:anywhere; }
 /* Shared Library Card; layout selection and context actions follow in later slices. */
-.native-editor-workspace .template-library { display:grid; gap:.5rem; margin:.5rem 0; }
+.native-editor-workspace .template-library { display:grid; gap:.375rem; margin:.375rem 0; }
 .native-editor-workspace .native-library-card,
-.native-editor-workspace .native-library-card:last-child { display:block; padding:.75rem; border:1px solid var(--border); border-radius:.75rem; background:var(--surface); }
+.native-editor-workspace .native-library-card:last-child { display:block; padding:.625rem; border:1px solid var(--border); border-radius:.75rem; background:var(--surface); }
 .native-editor-workspace .native-library-card.native-library-card-active { border:2px solid var(--muted); }
 .native-entry-header { display:grid; grid-template-columns:24px minmax(0,1fr) 44px; align-items:start; gap:.375rem; }
-.native-library-card .native-entry-header h3 { grid-column:2; grid-row:1; margin:.5rem 0 .375rem; scroll-margin-block:.5rem; font-size:1.1rem; line-height:1.4; font-weight:650; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.native-library-card .native-entry-header h3 { grid-column:2; grid-row:1; margin:.375rem 0 .25rem; scroll-margin-block:.5rem; font-size:1rem; line-height:1.35; font-weight:650; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
 .native-entry-category { grid-column:1; grid-row:1; display:flex; align-items:center; min-height:44px; color:var(--muted); }
 .native-library-card svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .native-library-card .native-entry-category svg { width:24px; height:24px; }
-.native-entry-summary { grid-column:2; grid-row:2; align-self:center; display:flex; flex-wrap:wrap; gap:.25rem .75rem; color:var(--muted); font-size:.8125rem; line-height:1.5; }
+.native-entry-summary { grid-column:2; grid-row:2; align-self:center; display:flex; flex-wrap:wrap; gap:.2rem .5rem; color:var(--muted); font-size:.75rem; line-height:1.5; }
+.native-entry-summary > span:nth-child(2)::before { content:'·'; margin-right:.125rem; }
 .native-entry-summary > span { display:inline-flex; align-items:center; gap:.375rem; }
-.native-library-card .start-unavailable { margin:.5rem 0 0; align-items:flex-start; font-size:.8125rem; line-height:1.5; }
+.native-library-card .start-unavailable { margin:.5rem 0 0; align-items:flex-start; font-size:.75rem; line-height:1.5; }
 .native-library-card .start-unavailable svg { width:18px; height:18px; margin-top:.125rem; }
-.native-editor-workspace .native-entry-actions { display:flex; flex-wrap:wrap; gap:.375rem; margin-top:.75rem; width:100%; }
+.native-editor-workspace .native-entry-actions { display:flex; flex-wrap:wrap; gap:.25rem; margin-top:.5rem; width:100%; }
 .native-editor-workspace .native-entry-actions > button,
-.native-editor-workspace .native-entry-actions > button:not(.rundown-launch) { min-width:44px; min-height:44px; max-width:100%; padding:.45rem .7rem; background:transparent; color:var(--text); border:1px solid var(--muted); font-size:.9375rem; font-weight:500; line-height:1.4; white-space:normal; text-align:center; }
+.native-editor-workspace .native-entry-actions > button:not(.rundown-launch) { min-width:44px; min-height:44px; max-width:100%; padding:.3rem .6rem; background:transparent; color:var(--text); border:1px solid var(--muted); font-size:.875rem; font-weight:500; line-height:1.4; white-space:normal; text-align:center; }
 .native-editor-workspace .native-entry-actions > .rundown-launch:first-child { color:var(--accent); border-color:var(--accent); font-weight:600; }
 .native-editor-workspace .native-entry-actions > button:hover:not(:disabled) { background:var(--selected); color:var(--text); border-color:var(--text); }
 .native-editor-workspace .native-entry-actions > button:active:not(:disabled) { background:color-mix(in srgb,var(--accent) 15%,var(--surface)); color:var(--text); }
@@ -775,3 +776,30 @@ body.clock-only.presentation main { padding-top:env(safe-area-inset-top); paddin
 .native-rundown-category { display:flex; flex-direction:column; gap:.5rem; min-width:0; }
 .native-rundown-category-button { display:flex; justify-content:flex-start; gap:.5rem; width:100%; height:auto; min-height:44px; padding:.5rem .75rem; border-color:var(--border); color:var(--text); }
 .native-rundown-category .phase-category-popover { top:100%; width:min(100%,14rem); box-sizing:border-box; }
+
+/* Slice 05.2 management controls reuse the accepted Card and category-popover vocabulary. */
+.native-library-card .native-entry-header { grid-template-columns:24px minmax(0,1fr) repeat(3,44px); }
+.native-library-card .native-entry-header h3 { grid-column:2; }
+.native-library-card .native-entry-info { grid-column:3; }
+.native-library-card .native-entry-edit { grid-column:4; grid-row:1; }
+.native-library-card .native-entry-overflow { grid-column:5; grid-row:1; }
+.native-library-card .native-entry-edit, .native-library-card .native-entry-overflow { display:grid; place-items:center; width:44px; height:44px; padding:0; color:var(--muted); border-color:transparent; background:transparent; }
+.native-library-card .native-entry-edit:hover, .native-library-card .native-entry-overflow:hover,
+.native-library-card .native-entry-overflow[aria-expanded="true"] { background:var(--selected); color:var(--text); }
+.native-entry-edit svg, .native-entry-overflow svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.native-entry-menu { width:18rem; padding:.375rem; }
+.native-entry-menu:not(:popover-open) { display:none; }
+.native-entry-menu .native-menu-destructive { border-top:1px solid var(--border); margin-top:.25rem; padding-top:.65rem; border-radius:0 0 .4rem .4rem; }
+.native-menu-empty { margin:.25rem; font-size:.8125rem; line-height:1.5; overflow-wrap:anywhere; }
+@container (max-width:30rem) {
+  .native-library-card .native-entry-header h3 { grid-column:2 / -1; }
+  .native-library-card .native-entry-info { grid-row:2; grid-column:4; }
+  .native-library-card .native-entry-overflow { grid-row:2; }
+  .native-library-card .native-entry-summary { grid-column:1 / 3; }
+  .native-library-card .native-entry-edit { grid-row:2; grid-column:3; }
+}
+
+/* F-010: Library-only density; editable fields retain their existing iOS font floor. */
+.native-library-group .rundown-list-heading { margin:.75rem 0 .2rem; }
+.native-library-disclosure { font-size:1rem; }
+.native-entry-menu button { font-size:.875rem; }

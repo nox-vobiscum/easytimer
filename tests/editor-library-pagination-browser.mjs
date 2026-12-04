@@ -112,7 +112,8 @@ export async function checkLibraryPagination({ evaluate, cdp, acceptExpectedConf
     await tab('events'); await move('planned'); await click('[data-library-disclosure=suspended]'); await tab('templates');
     await move('templates'); await move('templates');
     let writes = await state('f.writes');
-    await click('[data-native-record-id=t11] .rundown-actions > button:last-child');
+    await click('[data-native-record-id=t11] .native-entry-overflow');
+        await click('[data-native-record-id=t11] [data-library-action=delete]');
     await click('[data-native-dialog] .confirm-stop'); await wait(`JSON.parse(f.raw).templates.length === 10 && Boolean(root.querySelector('[role=tablist]'))`);
     await shown();
     assert.equal(await page('templates'), 'Page 2 of 2'); assert.equal(await state('f.writes'), ++writes);
@@ -212,7 +213,8 @@ export async function checkLibraryPagination({ evaluate, cdp, acceptExpectedConf
         }));
         return { status: 'success' };
     }`);
-    await click('[data-native-record-id=suspended01] .rundown-actions > button:nth-child(2)');
+    await click('[data-native-record-id=suspended01] .native-entry-overflow');
+    await click('[data-native-record-id=suspended01] [data-library-action=retain]');
     await click('[data-native-lifecycle-dialog] .confirm-stop');
     await wait(`JSON.parse(f.raw).executions.find(e => e.execution.id === 'suspended01').execution.lifecycle === 'planned' && !root.querySelector('[data-native-lifecycle-dialog]')`);
     assert.equal(await page('suspended'), 'Page 2 of 2'); assert.equal(await page('planned'), 'Page 1 of 3');

@@ -289,7 +289,9 @@ export async function checkPublicEditorCutover({ evaluate, click, text, cdp }) {
         const selectLifecycle = label => `(() => {
             const row = [...document.querySelectorAll('#planner li')].find(item =>
                 item.dataset.nativeRecordId === ${JSON.stringify(executionId)} && item.dataset.nativeRecordKind === 'execution');
-            [...row.querySelectorAll('button')].find(button => button.textContent === ${JSON.stringify(label)}).click();
+            const action = [...row.querySelectorAll('button')].find(button => button.textContent === ${JSON.stringify(label)});
+            if (action.closest('.native-entry-menu')) row.querySelector('.native-entry-overflow').click();
+            action.click();
         })()`;
         for (const [label, lifecycle] of [
             ['Keep Rundown and reset progress', 'planned'], ['Discard Event', null], ['Complete Event', 'completed'],

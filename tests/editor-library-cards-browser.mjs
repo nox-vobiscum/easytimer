@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkLibraryContextMenus } from './editor-library-context-browser.mjs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -61,18 +62,18 @@ export async function checkLibraryCards({ evaluate, cdp, waitForBrowserState }) 
     const metrics = [];
     try {
         const actions = id => state(`[...root.querySelector('[data-native-record-id="${id}"] .native-entry-actions').children].map(node => node.textContent)`);
-        assert.deepEqual(await actions('card-0'), ['Start Event', 'Plan Event', 'Edit', 'Export JSON', 'Delete']);
-        assert.deepEqual(await actions('card-1'), ['Edit', 'Plan Event', 'Export JSON', 'Delete']);
-        assert.deepEqual(await actions('card-2'), ['Edit', 'Plan Event', 'Export JSON', 'Delete']);
+        assert.deepEqual(await actions('card-0'), ['Start Event', 'Plan Event']);
+        assert.deepEqual(await actions('card-1'), ['Edit', 'Plan Event']);
+        assert.deepEqual(await actions('card-2'), ['Edit', 'Plan Event']);
         assert.equal(await state(`root.querySelector('[data-native-record-id=card-1] .native-entry-summary').textContent`), '0 min0 phases');
         assert.equal(await state(`root.querySelector('[data-native-record-id=card-2] .native-entry-summary').textContent`), '1 min2 phases');
         assert.equal(await state(`root.querySelector('[data-native-record-id=card-2] .start-unavailable').textContent`), '1 timebox missing. Set it before starting.');
         await click('[data-library-tab=events]'); await click('[data-library-disclosure=completed]');
         for (const [id, expected] of [
-            ['planned-old', ['Start Event', 'Edit', 'Export JSON']], ['planned-new', ['Edit', 'Export JSON']],
-            ['planned-zero', ['Edit', 'Export JSON']], ['active', ['Back to Timer']],
-            ['suspended-old', ['Resume in Timer', 'Keep Rundown and reset progress', 'Discard Event']],
-            ['suspended-new', ['Resume in Timer', 'Keep Rundown and reset progress', 'Discard Event', 'Complete Event']],
+            ['planned-old', ['Start Event', 'Edit']], ['planned-new', ['Edit']],
+            ['planned-zero', ['Edit']], ['active', ['Back to Timer']],
+            ['suspended-old', ['Resume in Timer']],
+            ['suspended-new', ['Resume in Timer', 'Complete Event']],
             ['completed-new', ['View archive']],
         ]) assert.deepEqual(await actions(id), expected, id);
         assert.equal(await state(`(() => { const card = root.querySelector('[data-native-record-id=active]');
@@ -275,6 +276,7 @@ export async function checkLibraryCards({ evaluate, cdp, waitForBrowserState }) 
         assert.equal(await state('f.raw'), before);
         assert.equal(await state('f.writes'), await state('f.cardWrites'));
         if (process.env.EASYTIMER_SCREENSHOT_DIR) await writeFile(join(process.env.EASYTIMER_SCREENSHOT_DIR, 'cards-metrics.json'), JSON.stringify(metrics, null, 2) + '\n');
+        await checkLibraryContextMenus({ evaluate, cdp, waitForBrowserState });
         console.log('PASS: shared Cards preserve every lifecycle action; actual zero/singular/plural phase counts, summed/missing duration, five accessible Rundown categories, full Info/provenance/actual dates, explicit click/Enter/Space/touch toggle, hover/focus staying closed, dismissal and focus return; 320/390/1024/1440, DE/EN and Light/Dark geometry/outline checks; no Store writes.');
     } finally {
         await cdp('Emulation.setTouchEmulationEnabled', { enabled: false });

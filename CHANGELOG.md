@@ -6,6 +6,19 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **EDITOR-001 Slice 05.2 (technically and visually accepted):** final focused
+  visual corrections F-007–F-010 use vertical overflow dots, shared wide-header
+  management placement, a duration/phase divider and tighter Library density. Library
+  actions follow the approved lifecycle matrix, with a direct edit pencil for
+  startable Event Templates, labeled primary/secondary actions and always-operable
+  context menus. Active Events expose the localized informational Empty State;
+  completed Events export their existing full individual JSON. Shared native
+  popover positioning/dismissal preserves Info and visible confirmation focus
+  return. No new lifecycle/data contracts, Import/Export redesign or layouts.
+  F-007–F-010 closed; local acceptance commit authorized. Newly executed browser
+  checks and prior regression evidence are distinguished in the acceptance record.
+  No push, version change or deployment. [Acceptance and scope](docs/PACKAGE_05_LIBRARY_UX.md).
+
 - **EDITOR-001 Slice 05.1 (technically and visually accepted):** shared
   Library Cards show accessible Rundown category icons, dominant names, planned
   duration and actual phase counts (including zero). A keyboard, pointer and

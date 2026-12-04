@@ -17,7 +17,7 @@ export async function checkNativeDraftReload({ evaluate, cdp, origin }) {
     const action = (label, container = '#planner') => evaluate(`(() => {
         if (${JSON.stringify(label)} === 'Plan Event') document.querySelector('#planner [data-library-tab=templates]')?.click();
         const button = [...document.querySelectorAll(${JSON.stringify(container + ' button')})]
-            .find(node => node.getClientRects().length && node.textContent.trim() === ${JSON.stringify(label)});
+            .find(node => node.getClientRects().length && (node.textContent.trim() === ${JSON.stringify(label)} || (${JSON.stringify(label)} === 'Edit' && node.dataset.libraryAction === 'edit')));
         if (!button) throw Error('Missing draft action: ' + ${JSON.stringify(label)});
         button.click();
     })()`);
@@ -255,7 +255,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await evaluate(`(() => {
         const root = document.querySelector(${JSON.stringify(within)});
         const button = [...root.querySelectorAll('button')].find(node =>
-            node.getClientRects().length && node.textContent.trim() === ${JSON.stringify(label)});
+            node.getClientRects().length && (node.textContent.trim() === ${JSON.stringify(label)} || (${JSON.stringify(label)} === 'Edit' && node.dataset.libraryAction === 'edit')));
         if (!button) throw new Error('Missing action: ' + ${JSON.stringify(label)});
         button.click();
         })()`);
@@ -291,8 +291,10 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         const disclosure = group?.querySelector('[data-library-disclosure]');
         if (disclosure?.getAttribute('aria-expanded') === 'false') disclosure.click();
         if (!row.getClientRects().length) throw new Error('Row action must be visible');
-        const button = [...row.querySelectorAll('button')].find(node => node.textContent.trim() === ${JSON.stringify(label)});
-        if (!button) throw new Error('Missing row action'); button.click();
+        const button = [...row.querySelectorAll('button')].find(node => node.textContent.trim() === ${JSON.stringify(label)} || (${JSON.stringify(label)} === 'Edit' && node.dataset.libraryAction === 'edit'));
+        if (!button) throw new Error('Missing row action');
+        if (button.closest('.native-entry-menu')) row.querySelector('.native-entry-overflow').click();
+        button.click();
     })()`);
         if (label === 'Edit' && waitForEditor) {
             for (let i = 0; i < 100; i++) {
@@ -2042,8 +2044,8 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         await press('Escape', 'Escape', 27);
         assert.deepEqual(await evaluate(`(() => {
             const dialog = nativeWorkspaceFixture.root.querySelector('dialog');
-            return [dialog.open, document.activeElement.textContent.trim()];
-        })()`), [false, 'Delete'], 'Escape closes dialog and restores trigger focus');
+            return [dialog.open, document.activeElement.matches('.native-entry-overflow')];
+        })()`), [false, true], 'Escape closes dialog and restores trigger focus');
         const writesBeforeDelete = await evaluate('nativeWorkspaceFixture.writes');
         await rowAction('Independent workshop', 'Delete', sourceTemplateId);
         await evaluate(`nativeWorkspaceFixture.uncertainOnSet = true`);

@@ -2,14 +2,95 @@
 
 ## Status and authority
 
+**Slice 05.2 acceptance checkpoint (2026-12-04):** independent technical re-review
+**ACCEPTED**; Product Owner visual acceptance **CONFIRMED**. Findings **F-007
+through F-010 are closed**. The approved context-action matrix, completed-Event
+JSON export and final visual corrections are accepted. Before documentation
+closure, all twelve files matched the accepted final visual correction evidence
+byte-for-byte: `package-05-slice-05.2-final-visual-corrections-review.tar.gz`,
+SHA-256 `76aacb67e77a107c9104132450576e14a658e6ae22c4338b4c8d01dcfb2ddcab`.
+The Owner authorizes a local acceptance commit from
+`60aed03cd0224033a6bc69308d5da3971838d74d` only. This supersedes pending-review
+and no-commit wording in the historical local checkpoints below.
+
+Newly executed after F-007–F-010: focused Library and full application browser
+regressions; supplementary Firefox 159 (normal and 150% CSS pixel scaling) and
+Chromium 158 pointer/keyboard, scroll/resize and viewport checks; syntax and
+whitespace checks. Prior Slice 05.2 evidence supplies 585 passing Node tests,
+packaged offline cold start with negative control and development-only mocked
+sync regressions; these were **not rerun** for the visual-only corrections.
+Chromium focused coverage includes actual 175% pinch/visual-viewport zoom.
+Firefox pixel scaling is not browser-UI zoom; no physical-device acceptance is
+claimed. Owner visual acceptance is recorded separately from automated evidence.
+Live deployment state was not rechecked. No push, version change, deployment,
+Import/Export redesign or Slice 05.3 implementation is authorized. STOP after the
+local acceptance commit and integrity checks.
+
+**Slice 05.2 local implementation checkpoint (2026-12-04):** the Owner separately
+authorizes Context Actions exclusively from `60aed03cd0224033a6bc69308d5da3971838d74d`
+on `develop` (remote develop `2072be54a184f192847d7dad236481db82c6a3bf`). The approved
+matrix below, startable-Template edit pencil, always-operable overflow/Empty State
+and READY completed-Event JSON export are implemented locally, pending independent
+technical review and Owner visual acceptance. Reuse the accepted 05.1 Card,
+category icons, Info toggle, density and shared viewport-safe native popover
+controller. Existing operation callbacks, eligibility, confirmations, visible
+invoker focus return, ownership/runtime locks, persistence/reconciliation,
+Recovery and navigation are retained. No commit, push, version change, deployment,
+Slice 05.3, Package 06 or Import/Export UX redesign is authorized. STOP for review.
+
+**Final focused visual corrections F-007–F-010 (2026-12-04):** Owner approves the
+05.2 direction; final technical re-review and visual acceptance remain pending.
+Use a recognizable vertical three-dot overflow symbol. At wide Card widths, Info,
+applicable Edit and Overflow share the title header row; responsively reflow them
+at narrow widths to preserve title space. Restore the small duration/phase-count
+middle-dot divider with existing icons and localized zero/singular/plural values.
+Further moderately reduce Library title/summary/action typography, Card padding,
+action spacing and vertical gaps through component CSS, retaining readable
+hierarchy and 44 × 44 CSS px targets. No browser zoom dependency, editable-field
+font-floor change, matrix/interaction or functional change is authorized.
+Focused and full application browser regressions pass after these refinements,
+including explicit assertions for the divider (also at zero phases), wide-header
+control alignment, unchanged menu matrix and 44px targets. Prior 585 Node,
+offline and mock-sync results above remain applicable to the unchanged functional
+code; they are not represented as newly rerun for these visual-only corrections.
+
+
+Focused preflight reconfirms existing Template/planned editing and suspended
+lifecycle dialogs in [Workspace](../src/js/editor-workspace.mjs), with their
+[service](../src/js/editor-planner-service.mjs), [Store](../src/js/editor-storage.mjs)
+and [regression](../tests/editor-workspace-browser.mjs) boundaries unchanged.
+The existing [portability serializer](../src/js/editor-portability.mjs) validates
+completed history, null runtime and size through the existing download adapter;
+[portability tests](../tests/editor-portability.test.mjs) and the
+[context regression](../tests/editor-library-context-browser.mjs) cover exact
+archive round trips without Store writes. No additional functional blocker is
+established; non-READY classifications and exclusions below remain binding.
+
+Local Slice 05.2 verification: **585 Node tests**, focused Library and full
+application browser suites, packaged offline cold start including missing-cache
+negative control, and development-only mocked sync browser suites **PASS**.
+The new context regression verifies the exact matrix, no duplicate direct actions,
+closed-menu invisibility, informative empty focus, actual pointer/repeated/outside
+activation, arrow/Home/End/Tab/Escape navigation, safe confirmation focus return,
+and a single exact completed-history JSON download without Store writes.
+DE/EN and Light/Dark cover 1440/1024/390/320 CSS px. Supplementary Firefox 159
+and Chromium 158 checks exercise every lifecycle menu with real pointer activation,
+scroll and resize, keyboard opening and focus restoration. Chromium also checks
+an open menu at actual 175% pinch/visual-viewport zoom; Firefox covers normal and
+150% CSS pixel scaling. These automated checks and screenshots do not establish
+physical-device, browser-UI zoom or Owner visual acceptance. Technical review and
+Owner acceptance remain pending. Live deployment state was not rechecked; no
+commit, push, version change or deployment occurred.
+
 **Slice 05.1 acceptance checkpoint (2026-12-03):** independent technical
 re-review **ACCEPTED**; Product Owner visual acceptance **CONFIRMED**. All findings
 **F-001, F-002, F-003, F-003a, F-004, F-005 and F-006 are closed**. Shared Cards,
 explicit Info, the bounded Rundown-category refinement and every existing action
 and safeguard are accepted. The Owner authorizes documentation closure and a
 local acceptance commit from `6a8eabc9840b5e4dd5820f6ecd343dd117f737b8`.
-No push, version change, deployment or Slice 05.2/05.3 implementation is authorized.
-Stop after the local acceptance checkpoint.
+That acceptance checkpoint authorized no push, version change, deployment or
+later-slice implementation; the separate Slice 05.2 GO above supersedes its STOP
+only within the newly authorized scope.
 
 The accepted final correction evidence is
 `package-05-slice-05.1-final-corrections-review.tar.gz`
@@ -283,6 +364,19 @@ long names, zero/incomplete records, both languages, themes, pointer/keyboard/to
 and existing safety regressions within the authorized slice. Automated or
 schematic evidence does not establish physical-device or Owner visual acceptance.
 
+### Deferred Owner intentions after Slice 05.2 acceptance
+
+- **Context-sensitive Library introduction:** revisit the short description below
+  the Event Editor heading so it reflects the selected Event Templates or Events
+  tab, with DE/EN parity. No wording decision or implementation is authorized.
+- **Final visual fine-tuning:** after the structural UX evolution is complete,
+  conduct a coherent cross-surface refinement of typography, spacing, alignment
+  and visual consistency. No implementation is authorized.
+
+The existing deferred Import/Export concept discussion above remains unchanged:
+after 05.2 and before the decision to implement 05.3. These intentions do not
+expand the accepted implementation or start a later slice.
+
 ## Feasibility limits, continuity and exclusions
 
 The accepted preflight establishes presentation feasibility without changing
@@ -300,8 +394,9 @@ authoritative data contracts. Relevant implementation facts remain explicit:
   Attempt/completion metadata, not creation/update dates.
 - The native category popover supplies visual/focus patterns, not a complete
   general viewport-collision solution. Old unreachable V1 Planner positioning
-  is a pattern reference only; do not reactivate it. Accessible Info and context
-  positioning/dismissal belong to the approved presentation work.
+  is a pattern reference only; do not reactivate it. Slice 05.1 Info and Slice 05.2
+  context actions now share the proven native invoker, viewport positioning and
+  dismissal controller.
 - Existing safe [App preferences](../src/js/app.js) can support the shared layout
   choice through the established integration boundary. Keep direct browser
   storage out of Workspace. Separate current row renderers, fixed action grids
@@ -319,7 +414,7 @@ Targeted supersessions, limited to Package 05:
 | UX-002 §2a: active pencil, suspended Edit, completed Create new Event, wider overflow intentions | Only verified capabilities are exposed in this package. The omitted long-term operations remain deferred; archive immutability and ownership rules are unchanged. |
 | UX-002 §10.1 refers to its earlier full action matrix; §13 allows a filled Card primary surface | All layouts use this Package 05 matrix and resting outline styling. Global Editor primary actions and unrelated theme/timer signals are unaffected. |
 | Earlier Package 05 Info hover/focus-opening design | F-003: explicit click/tap/Enter/Space toggle only; hover feedback and focus alone never open. Repeated activation, Escape, outside click and Close dismiss. |
-| Older Package 05 STOP wording | Separate Owner authorizations cover Slice 05.1 implementation, corrections, documentation closure and local acceptance commit only. Push/deployment and later slices remain gated. |
+| Older Package 05 STOP wording | Separate Owner authorizations cover Slice 05.1 implementation, corrections, documentation closure/local acceptance commit, and subsequent Slice 05.2 Context Actions only. Push/deployment and Slice 05.3 remain gated. |
 
 Preserve all accepted Package 01–04 contracts, especially visit-local tabs,
 localized ordering, independent lifecycle disclosures, five entries per

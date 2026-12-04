@@ -5,8 +5,9 @@
 > [single Package 05 record](PACKAGE_05_LIBRARY_UX.md). Documentation only;
 > implementation slices require separate authorization/review. Baseline `develop`
 > `2072be54`: v92 prepared and pushed, not deployed; staging v91, production NO-GO.
-> Earlier Package 05 stop wording is superseded only for this documentation and
-> local verification. No commit, push, version change or deployment is authorized.
+> Later scoped authorizations and current Slice 05.2 review status are recorded
+> in the [Package 05 checkpoint](PACKAGE_05_LIBRARY_UX.md#status-and-authority).
+> No push, version change or deployment is authorized.
 
 > **Package 04 manual staging acceptance (2026-12-03):** Owner reports **40/40
 > PASS**, including physical iPhone and IOS-001 keyboard/sticky-action verification.
@@ -186,12 +187,24 @@ and [execution evidence](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
 
 #### Package 05 — approved design and scoped implementation sequence
 
+**Slice 05.2 acceptance checkpoint (2026-12-04):** independent technical re-review
+ACCEPTED; Owner visual acceptance CONFIRMED; F-007–F-010 closed. Local acceptance
+commit authorized after verifying all twelve files against the accepted final
+evidence. The [Package 05 record](PACKAGE_05_LIBRARY_UX.md#status-and-authority)
+owns acceptance and the distinction between newly executed browser checks and
+prior Node/offline/mock-sync evidence. Its
+[deferred Owner intentions](PACKAGE_05_LIBRARY_UX.md#deferred-owner-intentions-after-slice-052-acceptance)
+record the context-sensitive Library introduction (DE/EN; no wording decision)
+and final cross-surface visual pass after structural UX evolution (no implementation
+GO). The deferred Import/Export discussion sequence remains unchanged. No push,
+version change, deployment, Import/Export redesign or 05.3/Package 06 implementation.
+
 **Slice 05.1 acceptance checkpoint (2026-12-03):** independent technical re-review
 ACCEPTED and Owner visual acceptance CONFIRMED; F-001–F-006, including F-003a,
 are closed. The [Package 05 record](PACKAGE_05_LIBRARY_UX.md#status-and-authority)
 owns acceptance, evidence and actual verification limits; no physical-device
 acceptance is claimed. Documentation closure and a local acceptance commit are
-authorized. Slice 05.2/05.3 remain unimplemented; no push, version change or
+authorized. That checkpoint did not authorize later slices; no push, version change or
 deployment is authorized. The deferred Import/Export UX concept discussion is
 sequenced [after 05.2 and before the 05.3 implementation decision](PACKAGE_05_LIBRARY_UX.md#approved-sequence-and-review-gates),
 without design or implementation GO.

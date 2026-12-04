@@ -159,7 +159,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         assert.deepEqual(await state(`[...root.querySelectorAll('[data-library-disclosure]')].map(node => node.getAttribute('aria-expanded'))`),
             ['false', 'true', 'true', 'true']);
         assert.equal(await selected(), 'events');
-        await tab('templates'); await click('[data-native-record-id=source] .rundown-actions > button:nth-child(3)');
+        await tab('templates'); await click('[data-native-record-id=source] .native-entry-edit');
         await wait(`Boolean(root.querySelector('[data-native-save-back]'))`);
         await click('[data-native-save-back]');
         await wait(`Boolean(root.querySelector('[role=tablist]'))`);
@@ -209,7 +209,8 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         await click('[data-library-disclosure=planned]');
         const disclosures = () => state(`[...root.querySelectorAll('[data-library-disclosure]')].map(node => node.getAttribute('aria-expanded'))`);
         const deliberate = await disclosures();
-        await tab('templates'); await click('[data-native-record-id=new-template-1] .rundown-actions > button:last-child');
+        await tab('templates'); await click('[data-native-record-id=new-template-1] .native-entry-overflow');
+        await click('[data-native-record-id=new-template-1] [data-library-action=delete]');
         await click('[data-native-dialog] .confirm-stop');
         await wait(`!root.querySelector('[data-native-record-id=new-template-1]')`);
         await tab('events'); assert.deepEqual(await disclosures(), deliberate);
