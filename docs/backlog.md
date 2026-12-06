@@ -204,10 +204,9 @@ prior Node/offline/mock-sync evidence. Its
 [deferred Owner intentions](PACKAGE_05_LIBRARY_UX.md#deferred-owner-intentions-after-slice-052-acceptance)
 record the context-sensitive Library introduction (DE/EN; no wording decision)
 and final cross-surface visual pass after structural UX evolution (no implementation
-GO). The deferred Import/Export discussion sequence remains unchanged; the
-[existing concept record](PACKAGE_05_LIBRARY_UX.md#approved-sequence-and-review-gates)
-also captures the Owner's reusable Staging sample-collection intention, without
-feature authorization. No push,
+GO). The originally deferred Import/Export discussion is now complete; the
+separate [confirmed concept](IMPORT_EXPORT_EVOLUTION.md) owns the portability
+decisions and sample direction, without implementation authorization. No push,
 version change, deployment, Import/Export redesign or 05.3/Package 06 implementation.
 
 **Slice 05.1 acceptance checkpoint (2026-12-03):** independent technical re-review
@@ -217,9 +216,9 @@ owns acceptance, evidence and actual verification limits; no physical-device
 acceptance is claimed. Implementation and documentation closure are committed
 locally at `60aed03cd0224033a6bc69308d5da3971838d74d`. That checkpoint did not
 authorize later slices; no push, version change or
-deployment is authorized. The deferred Import/Export UX concept discussion is
-sequenced [after 05.2 and before the 05.3 implementation decision](PACKAGE_05_LIBRARY_UX.md#approved-sequence-and-review-gates),
-without design or implementation GO.
+deployment was authorized at that checkpoint. The later
+[Import/Export concept](IMPORT_EXPORT_EVOLUTION.md) records the completed
+discussion, separately from any feasibility or implementation GO.
 
 [Package 05](PACKAGE_05_LIBRARY_UX.md) owns the Card/Info design, final action
 matrix, three layouts, precise supersessions and slices 05.1–05.3. The accepted
@@ -233,6 +232,19 @@ No duplicate backlog tickets are introduced. The deferred category-color concept
 also includes the Library alongside Event Editor, Facilitator Panel and Audience
 View; no palette or implementation is approved. Package 06 retains protected
 example and persistent Hide/Show; unrelated scheduling stays unchanged.
+
+#### Import/Export Evolution — confirmed concept, separate candidate
+
+Owner decisions D-001–D-016 are confirmed in the authoritative
+[Import/Export concept](IMPORT_EXPORT_EVOLUTION.md). It owns target behavior,
+supersessions, deferred extensions, Staging sample intentions and unresolved
+feasibility questions. Independent Concept Closure and documentation integration
+are accepted on 2026-12-06; the
+[concept acceptance record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
+owns verification limits. Technical preflight, slicing and implementation need
+separate authorization. No binding package number or implementation order is assigned;
+this is not an extension of 05.3. Accepted Packages 01–04 and Slices 05.1/05.2
+remain closed.
 
 #### Package 08 — preserve existing phase disclosure states (acceptance criterion)
 

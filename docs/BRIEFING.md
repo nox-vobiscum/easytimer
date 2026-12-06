@@ -17,10 +17,21 @@
 > [Package 05](PACKAGE_05_LIBRARY_UX.md#status-and-authority) owns accepted Slices
 > 05.1/05.2, closed findings, exact acceptance commits and verification limits. Cards,
 > lifecycle context actions and completed-Event individual JSON export are accepted
-> and deployed to Staging v92. Slice 05.3, Package 06, Import/Export redesign and
+> and deployed to Staging v92. Slice 05.3, Package 06, Import/Export implementation and
 > deferred visual/copy work remain separately gated. Dated earlier checkpoints
 > below preserve their original scopes; their old STOP/pending wording does not
 > reopen accepted work. No physical-device acceptance is inferred.
+
+> **Import/Export Concept Closure accepted (2026-12-06):**
+> [Import/Export Evolution](IMPORT_EXPORT_EVOLUTION.md) owns confirmed Owner
+> decisions D-001–D-016, current capabilities, explicit supersessions and open
+> feasibility questions. This separate future implementation-package candidate
+> has no binding number or implementation order and is not an extension of 05.3.
+> Independent concept and documentation integration reviews passed; the
+> [acceptance record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority) owns review
+> scope and verification limits. Only documentation closure and publication are
+> authorized; technical feasibility investigation, slicing and implementation
+> remain separately gated.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile

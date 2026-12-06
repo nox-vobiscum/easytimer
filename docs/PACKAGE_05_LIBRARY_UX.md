@@ -11,7 +11,7 @@ owns exact deployed source, main workflow registration, fresh release suites,
 artifact/live/cache integrity and the subsequent documentation-only HEAD
 distinction. This later Owner GO supersedes historical no-push/STOP wording only
 within the completed release scope. All product findings remain closed;
-Production NO-GO, Slice 05.3, Package 06 and deferred concept/copy/visual work
+Production NO-GO, Slice 05.3, Package 06 and deferred copy/visual work
 remain separately gated. No additional device acceptance is claimed.
 
 **Slice 05.2 acceptance checkpoint (2026-12-04):** independent technical re-review
@@ -367,15 +367,17 @@ and spacing require actual visual verification; they are not device constants.
 | 05.2 — Context Actions | Final context menus and approved matrix, informational Empty State, READY completed-Event JSON export and verification of existing action/safety contracts. | Must be independently usable and visually coherent without 05.3. |
 | 05.3 — Adaptive Library Layouts | Three selectable layouts, shared persistent local preference, preserved Library context and integrated responsive visual verification. | Design direction approved; independently prioritizable. Only a subsequent explicit Owner decision may defer or omit it. |
 
-**Deferred Import/Export UX concept discussion:** schedule the discussion after
-Slice 05.2 and before the Owner's decision to implement Slice 05.3. This is a
-concept-discussion sequencing record only: no Import/Export UX design or
-implementation authorization exists. It does not alter the already approved
-capability and action boundaries, including Slice 05.2 completed-Event JSON export.
-Owner input for that discussion (2026-12-04): maintain an importable sample
-collection of Event Templates and Rundowns for repeatable Staging tests. This is
-an intention for concept discussion, not an approved format, new import/restore
-capability, design or implementation scope.
+**Import/Export concept follow-up (2026-12-04):** the agreed discussion after
+05.2 and before the 05.3 implementation decision is complete. Confirmed
+D-001–D-016 are consolidated in [Import/Export Evolution](IMPORT_EXPORT_EVOLUTION.md),
+including the explicit future-concept supersession of Package 05's portability
+restrictions and the sample-file intention. Independent Concept Closure and
+documentation integration are accepted on 2026-12-06; the
+[concept acceptance record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
+owns verification limits. This is a separate implementation-
+package candidate, not an extension of 05.3; no binding number, implementation
+order, feasibility investigation or implementation is authorized. The accepted
+v92 matrix, capability classifications and historical evidence remain unchanged.
 
 No premature layout selector or placeholder controls in 05.1/05.2. Each slice
 requires separate implementation authorization and review; this documentation
@@ -396,9 +398,9 @@ schematic evidence does not establish physical-device or Owner visual acceptance
   control. Revisit management-icon consistency while preserving the accepted
   action matrix. No design decision or implementation is authorized.
 
-The existing deferred Import/Export concept discussion above remains unchanged:
-after 05.2 and before the decision to implement 05.3. These intentions do not
-expand the accepted implementation or start a later slice.
+The completed Import/Export concept discussion above does not decide the order
+of its separate candidate and 05.3. These intentions do not expand the accepted
+implementation or start a later slice.
 
 ## Feasibility limits, continuity and exclusions
 
