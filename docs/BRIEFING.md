@@ -33,9 +33,14 @@
 > separate descriptive package precedes Slice 05.3, then
 > Package 06; accepted designs and unrelated priorities remain unchanged. Each
 > implementation slice needs its own GO; one integrated Staging rollout after all
-> four acceptances requires separate RC-002 authorization. The current GO permits
-> documentation acceptance closure, commit/publication with `[skip ci]` and remote
-> verification only; no implementation, version change or deployment.
+> four acceptances requires separate RC-002 authorization. Documentation closure
+> is remotely secured at `a081dc49`. The subsequent Slice 1 GO permits only the
+> [internal Functional Portability checkpoint](IMPORT_EXPORT_EVOLUTION.md#slice-1--functional-portability-implementation-checkpoint),
+> independently technically accepted on 2026-12-07. The linked record owns review
+> limits and unresolved browser observations. Acceptance closure permits the
+> reviewed nine-file commit/push with `[skip ci]` and remote verification only.
+> Public v92 behavior is unchanged; no further implementation, version change,
+> deployment or later slice.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile

@@ -14,10 +14,13 @@ const validationErrors = new Set([
     'invalidImportReconciliation', 'invalidCategory', 'invalidNotes', 'invalidResource',
     'name', 'phaseTitle', 'duration', 'phasesRequired', 'totalLimit',
     'portabilityEmpty', 'portabilityJSON', 'portabilitySize', 'portabilityInvalid',
-    'portabilityVersion', 'portabilityKind', 'unsupportedImportKind',
+    'portabilityVersion', 'portabilityKind', 'unsupportedImportKind', 'unsupportedImportLifecycle',
+    'invalidLifecycle', 'invalidRuntimeRevision', 'invalidCheckpointBinding', 'invalidCheckpointClock',
+    'unexpectedCheckpoint', 'missingCheckpoint', 'invalidPhaseOutcomes', 'invalidAttempt',
+    'invalidAttemptBinding', 'invalidCompletion', 'invalidReflection',
 ]);
 
-function exactFields(value, fields, code) {
+export function exactImportFields(value, fields, code) {
     if (!isObject(value) || Object.keys(value).length !== fields.length
         || fields.some(field => !Object.hasOwn(value, field))) fail(code);
 }
@@ -32,7 +35,7 @@ function errorDetails(error) {
 }
 
 function validateCandidate(candidate) {
-    exactFields(candidate, ['expectedAggregateRevision', 'template'], 'invalidImportCandidate');
+    exactImportFields(candidate, ['expectedAggregateRevision', 'template'], 'invalidImportCandidate');
     if (!Number.isSafeInteger(candidate.expectedAggregateRevision)
         || candidate.expectedAggregateRevision < 0) fail('invalidStoreRevision');
     const template = validateTemplate(candidate.template);
@@ -40,23 +43,20 @@ function validateCandidate(candidate) {
     return { expectedAggregateRevision: candidate.expectedAggregateRevision, template };
 }
 
+// Shared internal transaction protocol; public Template import retains its adapter.
 // No cached library or pending registry: the caller retains the isolated review
 // candidate and, after an uncertain acknowledgement, the full reconciliation ticket.
-export function createNativeTemplateImportService({ writer, createId = () => crypto.randomUUID() } = {}) {
+export function createNativeImportOperations({ writer, createId = () => crypto.randomUUID(),
+    prepareCandidate, validateCandidate, insertCandidate, identity } = {}) {
     if (!writer || typeof writer.read !== 'function' || typeof writer.write !== 'function'
-        || typeof createId !== 'function') fail('invalidImportService');
+        || [createId, prepareCandidate, validateCandidate, insertCandidate, identity]
+            .some(callback => typeof callback !== 'function')) fail('invalidImportService');
 
     return Object.freeze({
         prepareImport(text, expectedAggregateRevision) {
             try {
                 const document = parseEditorPortability(text);
-                if (document.kind !== EDITOR_PORTABILITY_KINDS.TEMPLATE) fail('unsupportedImportKind');
-                const id = createId();
-                if (id === document.template.id) fail('duplicateId');
-                const candidate = validateCandidate({
-                    expectedAggregateRevision,
-                    template: { ...document.template, id, revision: 1 },
-                });
+                const candidate = validateCandidate(prepareCandidate(document, expectedAggregateRevision, createId));
                 return { status: 'prepared', candidate };
             } catch (error) {
                 return { status: 'error', error: errorDetails(error) };
@@ -71,13 +71,10 @@ export function createNativeTemplateImportService({ writer, createId = () => cry
                 valid = validateCandidate(candidate);
                 const record = await writer.write(current => {
                     source = structuredClone(current);
-                    target = insertTemplateInRecord(current, {
-                        template: valid.template,
-                        expectedAggregateRevision: valid.expectedAggregateRevision,
-                    });
+                    target = insertCandidate(current, valid);
                     return target;
                 });
-                return { status: 'confirmed', templateId: valid.template.id, record };
+                return { status: 'confirmed', ...identity(valid), record };
             } catch (error) {
                 const details = errorDetails(error);
                 // A LockManager rejection after its callback ran may also hide a
@@ -99,14 +96,11 @@ export function createNativeTemplateImportService({ writer, createId = () => cry
         async reconcileImport(ticket) {
             let valid;
             try {
-                exactFields(ticket, ['candidate', 'source', 'target'], 'invalidImportReconciliation');
+                exactImportFields(ticket, ['candidate', 'source', 'target'], 'invalidImportReconciliation');
                 const candidate = validateCandidate(ticket.candidate);
                 const source = validateEditorStoreRecord(ticket.source);
                 const target = validateEditorStoreRecord(ticket.target);
-                const expected = insertTemplateInRecord(source, {
-                    template: candidate.template,
-                    expectedAggregateRevision: candidate.expectedAggregateRevision,
-                });
+                const expected = insertCandidate(source, candidate);
                 if (JSON.stringify(target) !== JSON.stringify(expected)) fail('invalidImportReconciliation');
                 valid = { candidate, source, target };
                 const record = await writer.read();
@@ -114,7 +108,7 @@ export function createNativeTemplateImportService({ writer, createId = () => cry
                 const status = raw === JSON.stringify(target) ? 'confirmed'
                     : raw === JSON.stringify(source) ? 'absent' : 'unresolved';
                 return {
-                    status, templateId: candidate.template.id, record,
+                    status, ...identity(candidate), record,
                     ...(status === 'unresolved' ? { reconciliation: structuredClone(valid) } : {}),
                 };
             } catch (error) {
@@ -124,5 +118,19 @@ export function createNativeTemplateImportService({ writer, createId = () => cry
                 };
             }
         },
+    });
+}
+
+export function createNativeTemplateImportService({ writer, createId } = {}) {
+    return createNativeImportOperations({
+        writer, createId, validateCandidate,
+        prepareCandidate(document, expectedAggregateRevision, generateId) {
+            if (document.kind !== EDITOR_PORTABILITY_KINDS.TEMPLATE) fail('unsupportedImportKind');
+            const id = generateId();
+            if (id === document.template.id) fail('duplicateId');
+            return { expectedAggregateRevision, template: { ...document.template, id, revision: 1 } };
+        },
+        insertCandidate(record, candidate) { return insertTemplateInRecord(record, candidate); },
+        identity(candidate) { return { templateId: candidate.template.id }; },
     });
 }

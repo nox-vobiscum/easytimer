@@ -251,10 +251,16 @@ undecided sequencing; accepted designs and unrelated priorities remain unchanged
 Each slice needs its own implementation GO; one integrated Staging rollout after
 all four acceptances needs separate RC-002 authorization. Independent documentation
 acceptance is confirmed on 2026-12-07; the linked authority owns actual review
-limits. The current GO permits documentation acceptance closure, commit/push with
-`[skip ci]` and remote verification only; no implementation, version change or
-deployment. Accepted Packages 01–04
-and Slices 05.1/05.2 remain closed.
+limits. Documentation closure is remotely secured at `a081dc49`. The separate
+Slice 1 GO now covers the [Functional Portability checkpoint](IMPORT_EXPORT_EVOLUTION.md#slice-1--functional-portability-implementation-checkpoint):
+internal inactive-Event insertion/reconciliation is independently technically
+accepted on 2026-12-07. The linked record owns review limits and unresolved
+browser observations. Acceptance closure permits the reviewed nine-file
+commit/push with `[skip ci]` and remote verification only. Naming and public UX
+remain open in Slices 2–4; public v92 behavior is unchanged. No further
+implementation, version change, deployment or later slice is authorized.
+Accepted Packages 01–04 and Slices
+05.1/05.2 remain closed.
 
 #### Package 08 — preserve existing phase disclosure states (acceptance criterion)
 

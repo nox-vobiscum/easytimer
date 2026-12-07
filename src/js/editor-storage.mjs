@@ -161,6 +161,31 @@ export function insertTemplateInRecord(record, options) {
     });
 }
 
+// Import copies start a new local revision history. Provenance is historical
+// information only: never look up or bind an originating Template here.
+export function validateIndependentExecutionEntry(entry) {
+    if (entry?.execution?.lifecycle === EXECUTION_LIFECYCLES.ACTIVE) fail('unsupportedImportLifecycle');
+    const valid = validateExecutionEntry(entry);
+    if (valid.execution.revision !== 1) fail('invalidRevision');
+    if (valid.execution.runtimeRevision !== 0) fail('invalidRuntimeRevision');
+    return valid;
+}
+
+export function insertExecutionInRecord(record, options) {
+    const valid = validateEditorStoreRecord(record);
+    exactFields(options, ['entry', 'expectedAggregateRevision'], 'invalidData');
+    safeRevision(options.expectedAggregateRevision);
+    if (valid.revision !== options.expectedAggregateRevision) fail('conflict');
+    if (valid.revision === Number.MAX_SAFE_INTEGER) fail('invalidStoreRevision');
+    const inserted = validateIndependentExecutionEntry(options.entry);
+    if (valid.executions.some(({ execution }) => execution.id === inserted.execution.id)) fail('duplicateId');
+    return validateEditorStoreRecord({
+        ...valid,
+        revision: valid.revision + 1,
+        executions: [...valid.executions, inserted],
+    });
+}
+
 export function updateTemplateInRecord(record, options) {
     const valid = validateEditorStoreRecord(record);
     if (!isObject(options)) fail('invalidData');

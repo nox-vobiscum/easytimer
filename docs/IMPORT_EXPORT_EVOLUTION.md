@@ -50,8 +50,8 @@ prior product test execution were **not independently repeated**. Acceptance
 closure checks the current diff byte-for-byte against that archive, the final
 closure diff, cross-references, whitespace, exact five-document scope and
 local/remote identity. No new product tests or technical investigation; no
-implementation, cross-device or physical-device acceptance is claimed. Slice
-implementation, version change and deployment remain unauthorized.
+implementation, cross-device or physical-device acceptance is claimed. At that
+checkpoint, slice implementation, version change and deployment remained unauthorized.
 
 D-001–D-016 below remain the accepted concept. Their original statements that
 technical feasibility and sequencing await authorization describe the earlier
@@ -481,7 +481,7 @@ increase, ordinary-create/edit restrictions, inline rename or extra confirmation
 
 ## Approved implementation plan and priority
 
-**Owner-approved, 2026-12-07; no implementation GO.** The independent descriptive
+**Owner-approved, 2026-12-07; plan approval alone grants no implementation GO.** The independent descriptive
 package has four sequential slices:
 
 | Slice | Bounded outcome |
@@ -527,9 +527,108 @@ not additional implementation authorization. The reviewed preflight and T
 decisions resolve feasibility at the stated level; the implementation obligations
 above remain open until demonstrated within their authorized slices.
 
-**Preflight & Plan documentation closure is accepted; STOP after the confirmed
-remote documentation checkpoint.** Slice 1 requires subsequent explicit
-implementation authorization. This GO permits only documentation acceptance
-closure, commit, push to `develop` and remote verification. No source changes,
-new tests/fixtures, product implementation, version bump or deployment. Staging
-remains v92; Production remains NO-GO.
+**Historical Preflight & Plan documentation closure:** accepted and remotely
+secured at `a081dc493ac61fcaa2f89b8bb178efad0dfb964c`. Its documentation-only
+GO is complete. The subsequent separate Slice 1 GO is recorded below; all later
+slices and release actions retain their separate authorization gates.
+
+## Slice 1 — Functional Portability implementation checkpoint
+
+**Independent Slice 1 technical acceptance, 2026-12-07: ACCEPTED.**
+0 Blocking, 0 Major, 0 Minor findings; no corrective implementation required.
+Acceptance covers the internal Functional Portability implementation and its
+documented verification limits. Independent review inspected
+`easytimer-import-export-slice1-functional-portability-review.tar.gz`, internal
+checksums, the complete nine-file diff, new regression tests and relevant
+execution logs. Independent test re-execution and full checkout reproduction
+were **not performed**. This closure verifies the complete diff and all reviewed
+file hashes against that evidence, preserves source/tests byte-for-byte and
+changes acceptance/status wording only in the five reviewed documentation files.
+No additional product tests, Owner visual or integrated portability acceptance
+are claimed.
+
+Baseline: `develop`, `a081dc493ac61fcaa2f89b8bb178efad0dfb964c`. The explicit
+Slice 1 GO supersedes the earlier implementation STOP only for this internal
+functional foundation. D-001–D-016, T-001–T-003, the four slice boundaries and
+priority remain unchanged. The reviewed preflight matrices above describe their
+historical baseline; the delivered public v92 capability matrix is unchanged.
+
+- [Internal Event adapter](../src/js/editor-execution-import.mjs) prepares strict
+  native individual documents and explicitly inserts planned, suspended
+  never-started, suspended already-started and completed Events. ACTIVE and other
+  document kinds are rejected before identity generation or persistence. Import
+  performs no activation, Timer navigation, clock operation or runtime claim.
+- [Validated Store insertion](../src/js/editor-storage.mjs) appends one independent
+  Event under the existing aggregate contract. A fresh Event ID, revision **1**
+  and runtime revision **0** initialize local history; suspended checkpoint Event
+  and runtime-revision bindings are remapped consistently. Valid Phase, Attempt
+  and Run IDs, original timestamps, configured Rundown, immutable Start baseline,
+  resources/categories, notes, measurements/outcomes, completion and reflection
+  are preserved. Source provenance remains opaque historical information: absent,
+  built-in or coincidentally matching local Templates are neither created nor
+  looked up or linked. No schema/provenance-model change was necessary.
+- [Shared native import transaction](../src/js/editor-template-import.mjs) retains
+  the existing Template adapter and exact-source/target protocol. Both adapters
+  use the exclusive Store Writer, aggregate revision checks and confirmed
+  readback. Conflicts/rejections do not rebase or regenerate IDs; uncertain
+  acknowledgement retains isolated candidate/source/target snapshots for
+  read-only reconciliation. Changed aggregates remain unresolved. No silent
+  retry, merge, overwrite, duplicate insertion or durable unfinished-import
+  Recovery is introduced. Existing archive immutability remains binding.
+- Regular Store/Runtime Bridge Resume reuses frozen checkpoints and existing
+  ownership/active-Event/clock safeguards. Transfer and waiting time are excluded
+  from measured active time. Incompatible clocks reject without rewriting history
+  or imported progress; corrected clocks permit regular continuation. Existing
+  public DE/EN action failures are generic, so understandable clock-specific
+  feedback under T-001 remains a later authorized UX obligation.
+
+### Slice 1 verification and limits
+
+[Focused Event regressions](../tests/editor-execution-import.test.mjs) cover all
+four variants, zero phases, complete native round trips, repeated imports, source
+and embedded identity collisions, checkpoint integrity, phase/workshop overtime,
+between-phase READY, regular Resume, waiting-time exclusion, clock rejection,
+active destination isolation, immutable archives, revision conflicts, rejected
+writes, uncertain acknowledgement and read-only reconciliation. Invalid native
+documents, unsupported kinds, ACTIVE, candidates and reconciliation tickets are
+rejected without unauthorized mutation. Existing Template-import assertions remain
+unchanged. Exact commands, outputs and baseline comparisons accompany the review
+package. The following verification was executed for the reviewed Slice 1
+implementation; acceptance closure does not rerun these gates:
+
+| Verification | Result |
+| --- | --- |
+| Focused Event and existing Template import | **39/39 PASS**: 23 new Event tests and 16 unchanged Template tests |
+| Established Node suites plus sync-core/integration/KISS regressions | **661/661 PASS** with Node v22.22.1 |
+| Existing full Chromium application/PWA suite | **PASS on unmodified repeat**, including Template import, Workspace, runtime, navigation and Recovery |
+| Focused Runtime App and navigation browser suites | **PASS** |
+| Generated 41-file artifact, real offline cold start and missing-cache negative control | **PASS**, prepared PWA version remains 92 |
+| Existing mocked-sync browser suite | **PASS**, including real IndexedDB; no real Google service |
+| Changed-module syntax, complete-diff whitespace, scope and local references | **PASS** |
+
+The initial sandbox Node run was blocked by process/loopback permissions; the
+authorized host run passed. An initial full Chromium run hit a Library focus
+`TypeError`; the same unchanged full suite subsequently passed. An auxiliary
+isolated Workspace runner with different setup failed Recovery-button text
+geometry on both baseline and candidate; the established full harness passed
+those same geometry assertions. Logs retain these observations without weakening
+assertions or claiming a deterministic diagnosis. These earlier non-deterministic
+browser observations remain unresolved; technical acceptance does not close them.
+No Firefox, physical-device or actual cross-device import acceptance is established
+by these runs.
+
+The Event adapter is deliberately unmounted and outside the unchanged 41-file
+public artifact; the shared Template transaction remains packaged. No new public
+Import/Export interaction, naming/collision numbering, filenames, suspended export,
+complete-data-export removal, synchronization, backup/restore, timer semantics,
+version or deployment changes. Automated/simulated evidence does not establish
+physical-device, actual file transfer between devices or Owner visual/integrated
+portability acceptance; the Owner’s 15 local sample files were not supplied or
+verified.
+
+**Slice 1 acceptance closure GO:** commit and publish exactly the nine reviewed
+files to `develop` with `[skip ci]`, then verify parent, inventory, unchanged
+source/test hashes, local/remote identity, clean tree, empty index, unchanged
+remote `main` and absence of deployment. **STOP after the confirmed remote
+checkpoint.** No further implementation, Slice 2 authorization, version bump or
+deployment. Staging remains accepted v92; Production remains NO-GO.

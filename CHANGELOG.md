@@ -6,6 +6,20 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Import/Export Evolution Slice 1 (technically accepted, 2026-12-07):** internal
+  independent native insertion for planned, both suspended and completed Events,
+  with preserved content/history, fresh Event identity/local revisions and
+  consistently rebound checkpoints. Shared Template/Event import transactions
+  retain exclusive writing, revision conflicts, readback and read-only uncertainty
+  reconciliation. Regular Resume, clock and immutable-archive safeguards remain
+  unchanged. Independent review accepted the implementation/evidence with no
+  findings; tests and full checkout reproduction were not independently repeated.
+  Acceptance closure reruns no product tests and preserves unresolved browser
+  observations and all documented verification limits. No Owner visual or
+  integrated portability acceptance, public v92 capability, schema, timer, version
+  or deployment change.
+  [Implementation, verification and limits](docs/IMPORT_EXPORT_EVOLUTION.md#slice-1--functional-portability-implementation-checkpoint).
+
 - **Release process accepted / Staging v92 delivered (2026-12-04):** Owner-approved risk-based release
   policy is consolidated in [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md), explicitly
   superseding blanket v92 operational confirmations. Manual Staging dispatch and
