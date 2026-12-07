@@ -14,15 +14,19 @@
 > owns current delivery, verification and confirmed Owner Staging acceptance.
 > Slices 05.1/05.2 are closed; no physical-device acceptance is inferred.
 
-> **Import/Export concept follow-up (2026-12-04):**
+> **Import/Export preflight and plan closure (2026-12-07):**
 > [Import/Export Evolution](IMPORT_EXPORT_EVOLUTION.md) owns confirmed D-001–D-016,
-> including the future symmetric inactive-object scope, public complete-data
-> export restriction and remaining feasibility questions. Existing capabilities
-> and accepted history below remain evidence of their actual scopes. Independent
-> Concept Closure and documentation integration are accepted on 2026-12-06; the
-> [concept acceptance record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
-> owns verification limits. This separate candidate has no binding package
-> number/order and authorizes no feasibility investigation or implementation.
+> the reviewed capability preflight, T-001–T-003 and approved four-slice plan.
+> Existing capabilities/history below retain their actual scopes; independent
+> Concept Closure/integration acceptance (2026-12-06) remains intact. The
+> [authority and verification record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
+> records independent documentation acceptance on 2026-12-07 and its actual
+> verification limits, distinguishing prior evidence from this closure. The
+> separate descriptive package precedes Slice 05.3 and
+> Package 06. Each slice needs a separate implementation GO; integrated Staging
+> rollout follows all four acceptances and its own RC-002 authorization. The
+> current GO permits documentation acceptance closure, commit/push with `[skip ci]`
+> and remote verification only; no implementation, version change or deployment.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 

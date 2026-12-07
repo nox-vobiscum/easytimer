@@ -22,16 +22,20 @@
 > below preserve their original scopes; their old STOP/pending wording does not
 > reopen accepted work. No physical-device acceptance is inferred.
 
-> **Import/Export Concept Closure accepted (2026-12-06):**
+> **Import/Export preflight and plan closure (2026-12-07):**
 > [Import/Export Evolution](IMPORT_EXPORT_EVOLUTION.md) owns confirmed Owner
-> decisions D-001–D-016, current capabilities, explicit supersessions and open
-> feasibility questions. This separate future implementation-package candidate
-> has no binding number or implementation order and is not an extension of 05.3.
-> Independent concept and documentation integration reviews passed; the
-> [acceptance record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority) owns review
-> scope and verification limits. Only documentation closure and publication are
-> authorized; technical feasibility investigation, slicing and implementation
-> remain separately gated.
+> decisions D-001–D-016, the reviewed capability preflight, subsequent T-001–T-003
+> and the approved four-slice plan. Independent Concept Closure/integration
+> acceptance (2026-12-06) remains intact; the
+> [authority and verification record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
+> records independent documentation acceptance on 2026-12-07 and its actual
+> verification limits, distinguishing prior testing from this closure. The
+> separate descriptive package precedes Slice 05.3, then
+> Package 06; accepted designs and unrelated priorities remain unchanged. Each
+> implementation slice needs its own GO; one integrated Staging rollout after all
+> four acceptances requires separate RC-002 authorization. The current GO permits
+> documentation acceptance closure, commit/publication with `[skip ci]` and remote
+> verification only; no implementation, version change or deployment.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile

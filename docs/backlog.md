@@ -218,7 +218,8 @@ locally at `60aed03cd0224033a6bc69308d5da3971838d74d`. That checkpoint did not
 authorize later slices; no push, version change or
 deployment was authorized at that checkpoint. The later
 [Import/Export concept](IMPORT_EXPORT_EVOLUTION.md) records the completed
-discussion, separately from any feasibility or implementation GO.
+discussion and subsequent reviewed preflight/approved plan, separately from any
+implementation GO.
 
 [Package 05](PACKAGE_05_LIBRARY_UX.md) owns the Card/Info design, final action
 matrix, three layouts, precise supersessions and slices 05.1–05.3. The accepted
@@ -233,18 +234,27 @@ also includes the Library alongside Event Editor, Facilitator Panel and Audience
 View; no palette or implementation is approved. Package 06 retains protected
 example and persistent Hide/Show; unrelated scheduling stays unchanged.
 
-#### Import/Export Evolution — confirmed concept, separate candidate
+#### Import/Export Evolution — approved plan, separate implementation package
 
 Owner decisions D-001–D-016 are confirmed in the authoritative
-[Import/Export concept](IMPORT_EXPORT_EVOLUTION.md). It owns target behavior,
-supersessions, deferred extensions, Staging sample intentions and unresolved
-feasibility questions. Independent Concept Closure and documentation integration
+[Import/Export record](IMPORT_EXPORT_EVOLUTION.md). It owns target behavior,
+supersessions, deferred extensions and Staging sample intentions. Independent
+Concept Closure and documentation integration
 are accepted on 2026-12-06; the
-[concept acceptance record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
-owns verification limits. Technical preflight, slicing and implementation need
-separate authorization. No binding package number or implementation order is assigned;
-this is not an extension of 05.3. Accepted Packages 01–04 and Slices 05.1/05.2
-remain closed.
+[authority record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
+owns verification limits. On 2026-12-07 the Owner confirms the reviewed capability
+preflight, T-001–T-003 and
+[four-slice implementation plan](IMPORT_EXPORT_EVOLUTION.md#approved-implementation-plan-and-priority).
+The descriptive independent package precedes Slice 05.3, then Package 06, to
+complete the functional Library foundation first. This explicitly supersedes
+undecided sequencing; accepted designs and unrelated priorities remain unchanged.
+Each slice needs its own implementation GO; one integrated Staging rollout after
+all four acceptances needs separate RC-002 authorization. Independent documentation
+acceptance is confirmed on 2026-12-07; the linked authority owns actual review
+limits. The current GO permits documentation acceptance closure, commit/push with
+`[skip ci]` and remote verification only; no implementation, version change or
+deployment. Accepted Packages 01–04
+and Slices 05.1/05.2 remain closed.
 
 #### Package 08 — preserve existing phase disclosure states (acceptance criterion)
 

@@ -367,17 +367,24 @@ and spacing require actual visual verification; they are not device constants.
 | 05.2 — Context Actions | Final context menus and approved matrix, informational Empty State, READY completed-Event JSON export and verification of existing action/safety contracts. | Must be independently usable and visually coherent without 05.3. |
 | 05.3 — Adaptive Library Layouts | Three selectable layouts, shared persistent local preference, preserved Library context and integrated responsive visual verification. | Design direction approved; independently prioritizable. Only a subsequent explicit Owner decision may defer or omit it. |
 
-**Import/Export concept follow-up (2026-12-04):** the agreed discussion after
+**Import/Export continuity (updated 2026-12-07):** the agreed discussion after
 05.2 and before the 05.3 implementation decision is complete. Confirmed
 D-001–D-016 are consolidated in [Import/Export Evolution](IMPORT_EXPORT_EVOLUTION.md),
 including the explicit future-concept supersession of Package 05's portability
 restrictions and the sample-file intention. Independent Concept Closure and
 documentation integration are accepted on 2026-12-06; the
-[concept acceptance record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
-owns verification limits. This is a separate implementation-
-package candidate, not an extension of 05.3; no binding number, implementation
-order, feasibility investigation or implementation is authorized. The accepted
-v92 matrix, capability classifications and historical evidence remain unchanged.
+[authority record](IMPORT_EXPORT_EVOLUTION.md#status-and-authority)
+owns verification limits. The subsequent reviewed preflight, T-001–T-003 and
+[approved four-slice plan](IMPORT_EXPORT_EVOLUTION.md#approved-implementation-plan-and-priority)
+define a separate descriptive implementation package. Owner-confirmed priority is
+Import/Export Evolution and integrated acceptance → 05.3 → Package 06; this
+supersedes undecided sequencing without changing their accepted designs. Each
+slice requires a separate implementation GO; the integrated rollout has its own
+RC-002 gate. Independent documentation acceptance is confirmed on 2026-12-07;
+the linked authority owns review scope/limits and the documentation-only
+commit/publication GO. No implementation or deployment is authorized. The
+delivered v92 matrix, Package 05 capability
+classifications and historical evidence remain unchanged.
 
 No premature layout selector or placeholder controls in 05.1/05.2. Each slice
 requires separate implementation authorization and review; this documentation
@@ -398,9 +405,9 @@ schematic evidence does not establish physical-device or Owner visual acceptance
   control. Revisit management-icon consistency while preserving the accepted
   action matrix. No design decision or implementation is authorized.
 
-The completed Import/Export concept discussion above does not decide the order
-of its separate candidate and 05.3. These intentions do not expand the accepted
-implementation or start a later slice.
+The confirmed priority above supersedes the earlier undecided order of
+Import/Export Evolution and 05.3. These deferred intentions do not expand the
+accepted implementation or start a later slice.
 
 ## Feasibility limits, continuity and exclusions
 

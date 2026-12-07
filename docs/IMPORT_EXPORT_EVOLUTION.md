@@ -1,4 +1,4 @@
-# Import/Export Evolution — Confirmed Concept
+# Import/Export Evolution — Confirmed Concept, Preflight and Implementation Plan
 
 ## Status and authority
 
@@ -7,18 +7,19 @@ authoritative concept for the next individual-object portability increment.
 **Independent Concept Closure acceptance, 2026-12-06: ACCEPTED.** Both the complete
 concept review and the complete four-document integration diff review passed:
 0 Blocking, 0 Major, 0 Minor findings. Acceptance covers D-001–D-016,
-supersessions, scope boundaries and documentation integration. The Owner
-authorizes documentation acceptance closure, commit and publication to `develop`
-with `[skip ci]` only.
+supersessions, scope boundaries and documentation integration. At that checkpoint,
+the Owner authorized documentation acceptance closure, commit and publication to
+`develop` with `[skip ci]` only.
 
-Verification is limited to documentation: accepted evidence integrity, final
-closure diff, cross-references, whitespace, exact file scope and local/remote Git
-identity. No product tests or technical feasibility investigation are performed;
-no implementation, physical-device or additional visual acceptance is claimed.
-Implementation slicing, prioritization, product work, version change and
-deployment remain unauthorized.
+That Concept Closure verification was limited to documentation: accepted evidence
+integrity, final closure diff, cross-references, whitespace, exact file scope and
+local/remote Git identity. No product tests or technical feasibility investigation
+were performed; no implementation, physical-device or additional visual acceptance
+is claimed.
+At that checkpoint, implementation slicing, prioritization, product work,
+version change and deployment remained unauthorized.
 
-Baseline: `nox-vobiscum/easytimer`, `develop`,
+Historical Concept Closure baseline: `nox-vobiscum/easytimer`, `develop`,
 `33b85ec5fd8444213ff1fd7a00feef61d2e006cc`. Staging v92 is technically verified
 and Owner-accepted. Packages 01–04, Slices 05.1/05.2 and release-process
 simplification remain closed; the
@@ -26,10 +27,37 @@ simplification remain closed; the
 owns delivery evidence and its actual verification limits. Production remains
 **NO-GO**.
 
-This is a **separate future implementation-package candidate**, with no binding
-package number or implementation order. It is not an implicit extension of
-Slice 05.3. Completing the previously scheduled concept discussion does not
-authorize 05.3, Package 06 or any portability implementation.
+**Preflight and implementation-plan closure, 2026-12-07:** the Capability &
+Feasibility Preflight is reviewed; the Owner confirms T-001–T-003 and the
+[four sequential slices and priority](#approved-implementation-plan-and-priority).
+The published Concept Closure checkpoint and accepted documentation baseline are
+`2ab96863dd9f7c8ca5e6c330f8c0aa48d85234f1` on `develop`.
+This is the independent **Import/Export Evolution** implementation package,
+separate from Package 05 and Package 06, without a new numeric designation.
+
+**Independent Preflight & Plan documentation acceptance, 2026-12-07: ACCEPTED.**
+0 Blocking, 0 Major, 0 Minor findings. Acceptance covers the preflight
+consolidation, unchanged D-001–D-016, T-001–T-003, four-slice plan, priority,
+separate implementation/release gates and documentation integration/continuity.
+The Owner authorizes documentation acceptance closure, commit and publication to
+`develop` with `[skip ci]`, followed by remote verification only.
+
+Accepted evidence: `easytimer-import-export-preflight-plan-closure-review.tar.gz`.
+Independent review verified archive contents, internal SHA-256 checksums,
+complete documentation diff, exact file inventory, added-line whitespace and
+decision consistency. The reported 67 resolved references, local Git state and
+prior product test execution were **not independently repeated**. Acceptance
+closure checks the current diff byte-for-byte against that archive, the final
+closure diff, cross-references, whitespace, exact five-document scope and
+local/remote identity. No new product tests or technical investigation; no
+implementation, cross-device or physical-device acceptance is claimed. Slice
+implementation, version change and deployment remain unauthorized.
+
+D-001–D-016 below remain the accepted concept. Their original statements that
+technical feasibility and sequencing await authorization describe the earlier
+concept checkpoint; the reviewed preflight, T-001–T-003 and approved plan below
+explicitly supersede that status. They do not change the delivered v92 capability
+boundary or grant implementation authority.
 
 ## Existing verified capabilities
 
@@ -265,10 +293,12 @@ Sample Library is in scope. This Concept Closure adds or modifies no fixtures.
 
 | Earlier decision or boundary | Confirmed disposition |
 | --- | --- |
-| Package 05 deferred Import/Export discussion after 05.2 and before the 05.3 implementation decision | The discussion is complete and D-001–D-016 are confirmed here. Feasibility, slicing and implementation still require separate authorization; no implementation order is chosen. |
+| Package 05 deferred Import/Export discussion after 05.2 and before the 05.3 implementation decision | The discussion and Concept Closure are complete. Subsequent authorization covers the reviewed preflight and approved plan below; each implementation slice still requires its own GO. |
 | Package 05 permits only READY completed-Event export as newly exposed functionality and excludes Event import | D-010/D-011 intentionally widen the future concept scope to symmetric inactive-object portability. They do not change existing capability classifications, the delivered matrix or authorize implementation in 05.3. |
 | D-008 direct main-menu complete-data export | Superseded for this increment by D-010: internal serialization retained, public exposure withheld until corresponding import exists. |
 | Earlier reusable Staging sample intention | D-016 defines individually importable representative files using regular Import; count, location, versioning and compatibility remain open. |
+| Concept-only statements leaving feasibility, technical decisions and sequencing open | The reviewed preflight, T-001–T-003 and approved four-slice plan below supersede that status on 2026-12-07. D-001–D-016 and historical acceptance remain intact. |
+| Previously undecided order of Import/Export Evolution, Slice 05.3 and Package 06 | Owner confirms Import/Export Evolution and integrated acceptance → Slice 05.3 → Package 06. Their accepted designs and unrelated priorities remain unchanged. |
 
 Accepted Packages 01–04 and Slices 05.1/05.2, their historical evidence and actual
 verification limits remain intact. Existing Library Cards, navigation,
@@ -284,38 +314,222 @@ No Event deletion, Event-to-Template conversion or originating-Template overwrit
 is introduced by this concept. Unrelated deferred Library copy/visual intentions,
 Slice 05.3 and Package 06 retain their own gates. Production remains NO-GO.
 
-## Deferred intentions and feasibility questions
+## Reviewed Capability & Feasibility Preflight
+
+**Technical conclusion:** the existing native Schema-2 architecture is a viable
+foundation for the confirmed individual-object portability. Persistent Event
+import needs additional functional operations and safeguards. Passive
+serialization is not proof of persistent import readiness. No necessary schema
+change or timer-engine replacement has been established; this is a feasibility
+conclusion, not proof that the future operations already work.
+
+Classifications describe complete concrete paths at the reviewed baseline:
+**READY** = complete reusable operation; **PARTIAL** = foundation exists but
+functionality or safeguards are missing; **ABSENT** = no sufficient implementation;
+**RESTRICTED** = prohibited by an existing contract. Presentation readiness does
+not imply persistence readiness.
+
+### Object portability and persistence
+
+| Concrete operation | Classification | Verified evidence and missing target work |
+| --- | --- | --- |
+| Strict passive individual serialization/parsing: Event Templates, planned Events, both suspended variants and completed Events | READY | [Native portability](../src/js/editor-portability.mjs#L17) validates exact envelope, version, discriminator and native Domain/Store content, with a 10 MiB UTF-8 limit and no write/activation. [Round trips](../tests/editor-portability.test.mjs#L147) include zero phases/unspecified duration and completed history/reflection with negative validation cases. |
+| Public ACTIVE Event import/export | RESTRICTED | D-010/D-011 exclude it. Passive ACTIVE support is not ownership transfer; [Store validation](../src/js/editor-storage.mjs#L120) and [Runtime Bridge](../src/js/editor-runtime-bridge.mjs#L22) retain single-active/ownership safeguards. |
+| Existing individual Event Template, planned-Event and completed-Event exports | READY | [Library actions/downloads](../src/js/editor-workspace.mjs#L974) and [context-browser coverage](../tests/editor-library-context-browser.mjs#L6). Target filename changes are classified separately below. |
+| Individual export of either suspended variant | PARTIAL | Serializer and download adapter exist; [lifecycle menus](../src/js/editor-workspace.mjs#L1215) lack the public action and required visible explanation. |
+| Existing independent persistent Event Template import | READY | [Template import](../src/js/editor-template-import.mjs#L53) creates a fresh ID/revision 1, explicitly persists and reconciles. [Import tests](../tests/editor-template-import.test.mjs#L111) cover isolation, one write, preserved runtime/content, stale revision rejection and ID collisions without regeneration. Target naming/UX are separate below. |
+| Independent persistent planned-Event import | PARTIAL | Strict parsing/validation exist; no Event import service or safe independent insertion path. [Ordinary Template-derived creation](../src/js/editor-domain.mjs#L346) clears Attempt/occurrence notes and cannot substitute for type-preserving import. |
+| Independent persistent suspended-Event import, never started | PARTIAL | Need independent insertion, local revisions and consistent checkpoint bindings before [regular Resume](../src/js/editor-storage.mjs#L542); import must preserve an existing destination active Event without activating the imported one. |
+| Independent persistent suspended-Event import, already started | PARTIAL | Need the same insertion/reconciliation plus safe Attempt/Run/revision/checkpoint handling and T-001 clock feedback. [Checkpoint validation/freeze/resume](../src/js/execution-runtime.mjs#L102) and [foreign-binding rejection](../tests/execution-runtime.test.mjs#L247) are foundations, not import coverage. |
+| Independent persistent completed-Event archive import | PARTIAL | Need a validated insertion operation preserving all history/notes/reflection. [Archive guard](../src/js/editor-storage.mjs#L800) protects existing completed identities while allowing an additional independent archive; [immutability tests](../tests/editor-storage.test.mjs#L969) must remain binding. |
+| Overwrite or modify an existing completed archive through import | RESTRICTED | Existing immutable-archive protection and D-010/D-011 independent-copy semantics; no merge or overwrite path is authorized. |
+| Exclusive writer, revision checks, persistence readback acknowledgement | READY | [Writer lock](../src/js/editor-storage-lock.mjs#L7) and [Store writer](../src/js/editor-storage.mjs#L854) are reusable foundations. Event import still needs its own valid transformation and service path. |
+| Import reconciliation | READY for Templates; PARTIAL for Events | [Template reconciliation](../src/js/editor-template-import.mjs#L120) compares exact source/target/candidate through read-only observation; [tests](../tests/editor-template-import.test.mjs#L171) preserve conflict boundaries. Equivalent Event operation/ticket validation is missing. |
+| Durable crash recovery of an unfinished import | ABSENT | Existing candidates/reconciliation tickets are memory-only in [Template import](../src/js/editor-template-import.mjs#L120) and [Workspace](../src/js/editor-workspace.mjs#L954); they are not Editor Draft Recovery. Preserve this limit; do not silently expand Recovery scope. |
+
+### Naming and public interaction
+
+| Concrete target path | Classification | Reusable evidence and missing work |
+| --- | --- | --- |
+| Native import collision naming, complete separate namespaces, suffix families and preview/persistence binding | ABSENT | [Canonical name validation](../src/js/editor-domain.mjs#L57) trims and limits names to 120 UTF-16 code units but permits duplicate names. [V1 sync numbering](../tools/sync-core/reconcile.mjs#L5) uses incompatible normalization/case folding/gap filling; it is not reusable unchanged. D-006/D-014/D-015 and T-003 require new native preparation logic and concurrent-mutation safeguards. |
+| Context-sensitive Import entry in both tabs | PARTIAL | [Both-tab entry](../src/js/editor-workspace.mjs#L1321) exists, but opens the shared permanent Template-import area; own-content-aware target presentation is incomplete. |
+| Immediate native file selection | PARTIAL | Native input exists in [current Import area](../src/js/editor-workspace.mjs#L1340); entry currently focuses a details summary instead of directly opening selection. |
+| Shared type-independent validated import | PARTIAL | [Parser](../src/js/editor-portability.mjs#L17) is common; [service](../src/js/editor-template-import.mjs#L53) and [interaction](../src/js/editor-workspace.mjs#L954) accept only Templates. [Tests](../tests/editor-template-import.test.mjs#L95) explicitly reject valid completed/backup documents. |
+| Compact Card/Info preview, filename, type and lifecycle | PARTIAL | [Shared Card](../src/js/editor-workspace.mjs#L1173) and [explicit Info controller](../src/js/editor-workspace.mjs#L1037) are reusable; current preview shows name/phase count and does not retain the filename. |
+| Collision feedback | ABSENT | No native collision preparation or feedback exists in [current Import interaction](../src/js/editor-workspace.mjs#L954). |
+| Differentiated invalid/recognized-unsupported feedback | PARTIAL | Parser/service codes exist; [Workspace](../src/js/editor-workspace.mjs#L954) gives generic import failure feedback. |
+| Existing Template explicit confirmation/cancellation | READY | [Workspace](../src/js/editor-workspace.mjs#L954) separates preparation and confirmed writes; cancellation is deliberately blocked during uncertain persistence. Preserve that safeguard in the shared target UX. |
+| Confirmed identity-based Import navigation | PARTIAL | [Tab/group/page/focus helper](../src/js/editor-workspace.mjs#L488) is READY infrastructure; current Import completion focuses the Library heading instead of the imported identity. |
+| Temporary follow-up Import action | ABSENT | Missing from [current completion interaction](../src/js/editor-workspace.mjs#L954). |
+| Download adapter / target readable filenames | READY / PARTIAL | [Download adapter](../src/js/editor-workspace.mjs#L974) exists; current Template sanitized names lack the prefix and Event filenames use IDs. D-009/D-012 presentation remains work. |
+| Suspended-Event visible two-sentence pre-export explanation | ABSENT | Missing from [lifecycle menus](../src/js/editor-workspace.mjs#L1215); no additional confirmation or tooltip-only substitution is authorized. |
+| Remove public complete-data export while retaining internal serializer | READY | Bounded presentation change in [Import/export area](../src/js/editor-workspace.mjs#L1340); [internal serialization](../src/js/editor-portability.mjs) stays available. This does not make full restore READY. |
+
+The shared native popover controller, [central CSS](../src/css/styles.css#L746)
+and [existing context-browser evidence](../tests/editor-library-context-browser.mjs#L6)
+provide responsive, DE/EN, Light/Dark, pointer/keyboard, dismissal and focus
+foundations. New import interactions still need their own verification; existing
+Card evidence does not establish the new UX or physical-device behavior.
+
+### Identity, continuation and archive findings
+
+Verified invariants: [Store validation](../src/js/editor-storage.mjs#L120) enforces
+top-level uniqueness within the separate Template/Event collections and at most
+one active Event, not global Phase/Attempt/Run uniqueness. Phase IDs are
+plan-scoped. [Source provenance](../src/js/editor-domain.mjs#L204) accepts an
+absent originating Template without referential lookup. Equal foreign/local IDs
+must therefore not be treated as proof of a local relationship (T-002).
+
+Reference consistency covers current and immutable Start plans, workshop notes,
+historical outcomes (including phases removed from the current plan), runtime
+phases/overtime and checkpoint Execution/Attempt/Run/revision bindings; see
+[Domain history validation](../src/js/editor-domain.mjs#L187) and
+[checkpoint validation](../src/js/execution-runtime.mjs#L102). Fresh top-level
+identity/local revisions are necessary. Whether a particular embedded identity
+can remain unchanged must be demonstrated before persistence, including repeated
+imports and unrelated destination records with matching foreign IDs.
+
+Regular [suspended Resume](../src/js/editor-storage.mjs#L542) creates READY state
+for never-started Events and preserves frozen progress for started Events. It
+rejects an existing destination active Event and an invalid destination clock;
+it does not add transfer/waiting time to measured active time. The
+[Runtime Bridge regression](../tests/editor-runtime-bridge.test.mjs#L1646) covers
+frozen Resume followed by explicit clock continuation. Reuse appears feasible
+without changing timer semantics once imported bindings/revisions are valid;
+cross-device import itself is not verified.
+
+[Completion consistency](../src/js/editor-domain.mjs#L248) requires chronological
+Start/completion timestamps and measured active time plus workshop overtime
+within the wall-clock interval. [Completion/checkpoint checks](../src/js/editor-storage.mjs#L747)
+remain binding. A destination clock behind the source can prevent Resume or
+completion; T-001 accepts this limitation rather than rewriting history.
+Adding an independent completed archive must preserve the configured Rundown,
+immutable Start baseline, measurements, outcomes, notes and reflection while
+leaving every existing archive untouched.
+
+### Actual verification and remaining obligations
+
+The preceding preflight executed **274/274 existing Node tests across seven
+files**; this closure does not rerun them or add tests/fixtures:
+
+| Existing test file | Passing tests |
+| --- | ---: |
+| [editor-portability.test.mjs](../tests/editor-portability.test.mjs) | 14 |
+| [editor-template-import.test.mjs](../tests/editor-template-import.test.mjs) | 16 |
+| [editor-domain.test.mjs](../tests/editor-domain.test.mjs) | 36 |
+| [editor-storage.test.mjs](../tests/editor-storage.test.mjs) | 87 |
+| [execution-runtime.test.mjs](../tests/execution-runtime.test.mjs) | 23 |
+| [editor-runtime-bridge.test.mjs](../tests/editor-runtime-bridge.test.mjs) | 82 |
+| [editor-storage-lock.test.mjs](../tests/editor-storage-lock.test.mjs) | 16 |
+
+Browser evidence was inspected, **not freshly executed**. Cross-device Event
+import and physical-device behavior remain unverified. The Owner's 15 local
+sample files were unavailable and uninspected; their absence is not an
+architectural preflight blocker and no compatibility acceptance is claimed.
+
+Implementation must verify exact embedded identity/revision handling, absent or
+unrelated source provenance, repeated imports, Event insertion/readback/reconciliation,
+unchanged destination runtime/data, archive integrity, clock-rejection preservation,
+and naming across all lifecycle groups/pages (including applicable built-in or
+protected entries). Truncation collisions and mutations between preview and
+confirmation require verification; no confirmed name may change silently.
+These obligations do not select a new identity, locking or retry architecture.
+No further consequential Owner decision is established by this closure beyond
+the confirmed T decisions; genuinely new conflicts must be raised within the
+separately authorized implementation scope.
+
+## Confirmed technical decisions — T-001–T-003
+
+**Owner-confirmed, 2026-12-07.** These subsequent decisions resolve the identified
+clock, identity/provenance and maximum-length naming questions within D-001–D-016.
+
+### T-001 — Device clock consistency: KISS
+
+Retain existing clock-consistency and completion safeguards, including
+`CLOCK_ANOMALY`. No historical timestamp rewriting, additional clock-domain
+abstraction, automatic clock correction or weakening of protection. If the
+destination clock prevents valid Resume/completion, provide understandable DE/EN
+feedback and preserve the imported Event and progress. Allow regular continuation
+after the device clock is corrected and existing checks pass. This is an
+explicitly accepted manual portability limitation, not a timer redesign.
+Transfer/waiting time remains excluded from measured active workshop time.
+
+### T-002 — Identity and provenance
+
+Generate fresh top-level Template/Event identities and initialize independent
+local revision state under existing contracts. Preserve valid Phase IDs, and
+Attempt/Runtime Run identities where demonstrated safe; consistently remap all
+affected checkpoints/internal references. Preserve prepared content, workshop
+notes, historical measurements/outcomes and original Template provenance as
+historical information. A missing source Template is allowed and must not be
+automatically created. Equal names or coincidentally matching foreign identities
+must not imply a local relationship.
+
+Exact embedded identity/revision handling follows verified domain invariants and
+regression evidence. No speculative global identity architecture or weakening of
+archive integrity, runtime ownership or Store validation.
+
+### T-003 — Maximum-length names and collision numbering
+
+Keep the **120 UTF-16-code-unit limit**. Only when the required numeric suffix
+needs room, minimally truncate the imported base without damaging Unicode
+characters. Preserve exact case-sensitive comparisons, separate namespaces,
+highest existing suffix plus one and no gap filling. Resolve collisions caused
+by truncation too. Show the actual final name before explicit confirmation and
+never silently change that confirmed name during persistence. No general limit
+increase, ordinary-create/edit restrictions, inline rename or extra confirmation.
+
+## Approved implementation plan and priority
+
+**Owner-approved, 2026-12-07; no implementation GO.** The independent descriptive
+package has four sequential slices:
+
+| Slice | Bounded outcome |
+| --- | --- |
+| 1 — Functional Portability | Safe native persistence for planned, suspended never-started, suspended already-started and completed Events. Cover independent identities, full history/provenance, checkpoint bindings, local revisions, acknowledgement and reconciliation; preserve unrelated records and active runtime. Verify regular Resume/archive behavior under T-001/T-002. ACTIVE import excluded; no new public Import/Export UX. |
+| 2 — Import Preparation & Naming | One common type-independent contract using Slice 1 and existing Template safeguards. D-006/D-014/D-015/T-003 across complete namespaces, exact comparisons, suffix families, repeated imports, truncation and concurrency. Bind the confirmed preview to persistence; no duplicate or temporary competing import architecture. |
+| 3 — Import UX | Context-sensitive entry in both tabs; immediate native selection; shared validation; compact Card/Info preview with filename/type/lifecycle; collision and differentiated error feedback; explicit confirm/cancel; confirmed identity navigation and temporary follow-up Import. Preserve responsive, DE/EN, accessibility, focus, Recovery and persistence contracts. |
+| 4 — Export UX & Portability Integration | Both suspended exports with visible neutral two-sentence explanation; JSON labels/readable `easytimer` filenames; remove public complete-data export, retain internal serialization. Verify all supported lifecycle round trips and manual cross-device continuation within T-001; preserve source/unrelated destination data. Representative manual acceptance uses ordinary individual sample files; no bulk/special Staging importer or automated population infrastructure. |
+
+Each slice requires a **separate explicit implementation GO**, bounded scope,
+appropriate technical verification, independent review and Owner acceptance where
+applicable. Do not expose an inconsistent intermediate public portability release.
+Plan **one integrated Staging rollout after all four slices are accepted**; the
+rollout needs its own GO under [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).
+Production remains NO-GO.
+
+Confirmed priority:
+
+1. Import/Export Evolution — all four slices and integrated acceptance.
+2. Slice 05.3 — Adaptive Library Layouts.
+3. Package 06 — Protected Example Templates.
+
+Complete the functional Library foundation before its three adaptive presentation
+variants. This explicitly supersedes previously undecided sequencing; accepted
+05.3/Package 06 designs and unrelated backlog priorities remain unchanged.
+
+## Deferred intentions and implementation verification limits
 
 Deferred product intentions are complete-Library import/export, asynchronous
 conflict-aware diff/delta synchronization, backup/restore, optional connected
 storage and the future data-management area. Google integration is a candidate
 context; an own database/accounts is a possible extension, not an architecture
 decision. Live timer synchronization is separate. No scheduling or implementation
-sequence is determined here.
-
-The subsequent **Capability & Feasibility Preflight has not been performed**.
-Its separately authorized scope must resolve these technical questions without
-mistaking passive serialization for complete safe import:
-
-- How to preserve every supported inactive lifecycle's full content/history while
-  assigning independent identities and handling Execution, Attempt, Run,
-  checkpoint and source-Template references safely.
-- How suspended continuation preserves progress and measured time while excluding
-  transfer/wait time, with regular resume and no automatic ownership transfer.
-- How collision naming across complete namespaces, terminal-suffix families and
-  canonical validation limits can preserve the confirmed preview name despite
-  concurrent mutations. No lock, revision or retry design is selected here.
-- Which existing parser, import, persistence/reconciliation, download, preview
-  and navigation safeguards can be reused completely, and which require new
-  functional work for the target. Preserve unfinished/uncertain-operation limits
-  rather than silently treating them as solved.
-- Whether the Owner's local sample files meet the eventual supported native
-  contract; their contents have not been inspected in this task.
+sequence for those future extensions is determined here. The historical
+[V1 sync contract](../tools/sync-core/canonical.mjs#L56) is not a native Event or
+Google Drive-ready integration. Independent-copy portability must not be treated
+as synchronization, backup/restore or exclusive cross-device handover. No new
+future integration architecture is selected.
 
 Exact suspended-Export copy and responsive placement await visual review. Sample
 count, storage and versioning remain undecided. These are recorded open points,
-not newly investigated blockers or implementation choices.
+not additional implementation authorization. The reviewed preflight and T
+decisions resolve feasibility at the stated level; the implementation obligations
+above remain open until demonstrated within their authorized slices.
 
-**Concept Closure is accepted; STOP after the remote documentation checkpoint.**
-Technical feasibility, implementation slicing, prioritization and product work
-require subsequent separate authorization.
+**Preflight & Plan documentation closure is accepted; STOP after the confirmed
+remote documentation checkpoint.** Slice 1 requires subsequent explicit
+implementation authorization. This GO permits only documentation acceptance
+closure, commit, push to `develop` and remote verification. No source changes,
+new tests/fixtures, product implementation, version bump or deployment. Staging
+remains v92; Production remains NO-GO.
