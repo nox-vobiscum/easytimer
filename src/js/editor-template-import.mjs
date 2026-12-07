@@ -53,10 +53,10 @@ export function createNativeImportOperations({ writer, createId = () => crypto.r
             .some(callback => typeof callback !== 'function')) fail('invalidImportService');
 
     return Object.freeze({
-        prepareImport(text, expectedAggregateRevision) {
+        prepareImport(text, preparationContext) {
             try {
                 const document = parseEditorPortability(text);
-                const candidate = validateCandidate(prepareCandidate(document, expectedAggregateRevision, createId));
+                const candidate = validateCandidate(prepareCandidate(document, preparationContext, createId));
                 return { status: 'prepared', candidate };
             } catch (error) {
                 return { status: 'error', error: errorDetails(error) };
@@ -121,15 +121,18 @@ export function createNativeImportOperations({ writer, createId = () => crypto.r
     });
 }
 
+// Reused by the common internal preparation entry; the public adapter stays unchanged.
+export function prepareIndependentTemplateImport(document, expectedAggregateRevision, generateId) {
+    if (document.kind !== EDITOR_PORTABILITY_KINDS.TEMPLATE) fail('unsupportedImportKind');
+    const id = generateId();
+    if (id === document.template.id) fail('duplicateId');
+    return { expectedAggregateRevision, template: { ...document.template, id, revision: 1 } };
+}
+
 export function createNativeTemplateImportService({ writer, createId } = {}) {
     return createNativeImportOperations({
         writer, createId, validateCandidate,
-        prepareCandidate(document, expectedAggregateRevision, generateId) {
-            if (document.kind !== EDITOR_PORTABILITY_KINDS.TEMPLATE) fail('unsupportedImportKind');
-            const id = generateId();
-            if (id === document.template.id) fail('duplicateId');
-            return { expectedAggregateRevision, template: { ...document.template, id, revision: 1 } };
-        },
+        prepareCandidate: prepareIndependentTemplateImport,
         insertCandidate(record, candidate) { return insertTemplateInRecord(record, candidate); },
         identity(candidate) { return { templateId: candidate.template.id }; },
     });

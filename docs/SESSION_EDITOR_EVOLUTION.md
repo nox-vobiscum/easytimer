@@ -25,13 +25,17 @@
 > separate descriptive package precedes Slice 05.3 and
 > Package 06. Each slice needs a separate implementation GO; integrated Staging
 > rollout follows all four acceptances and its own RC-002 authorization. The
-> documentation closure is remotely secured at `a081dc49`. A separate Slice 1 GO
-> now covers the [internal Functional Portability checkpoint](IMPORT_EXPORT_EVOLUTION.md#slice-1--functional-portability-implementation-checkpoint),
-> independently technically accepted on 2026-12-07. The linked record owns review
-> limits and unresolved browser observations. Acceptance closure permits the
-> reviewed nine-file commit/push with `[skip ci]` and remote verification only.
-> Public v92 behavior is unchanged; no further implementation, version change,
-> deployment or later slice.
+> documentation closure is remotely secured at `a081dc49`.
+> [Slice 1 Functional Portability](IMPORT_EXPORT_EVOLUTION.md#slice-1--functional-portability-implementation-checkpoint)
+> is independently technically accepted and remotely secured at `c694e390`.
+> The separately authorized
+> [Slice 2 Import Preparation & Naming checkpoint](IMPORT_EXPORT_EVOLUTION.md#slice-2--import-preparation--naming-implementation-checkpoint)
+> is independently technically accepted on 2026-12-07; S2-F001 is closed with no
+> remaining findings. The linked
+> record owns actual verification and limits, including unresolved earlier browser
+> observations. Public v92 behavior is unchanged. Acceptance closure authorizes
+> only the reviewed nine-file commit/publication with `[skip ci]`; no further
+> implementation, Slice 3, version change or deployment is authorized.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 

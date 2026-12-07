@@ -626,9 +626,136 @@ physical-device, actual file transfer between devices or Owner visual/integrated
 portability acceptance; the Owner’s 15 local sample files were not supplied or
 verified.
 
-**Slice 1 acceptance closure GO:** commit and publish exactly the nine reviewed
+**Historical Slice 1 acceptance closure GO (completed at `c694e390`):** commit and publish exactly the nine reviewed
 files to `develop` with `[skip ci]`, then verify parent, inventory, unchanged
 source/test hashes, local/remote identity, clean tree, empty index, unchanged
 remote `main` and absence of deployment. **STOP after the confirmed remote
 checkpoint.** No further implementation, Slice 2 authorization, version bump or
 deployment. Staging remains accepted v92; Production remains NO-GO.
+
+## Slice 2 — Import Preparation & Naming implementation checkpoint
+
+**Independent Slice 2 technical review and focused S2-F001 re-review: ACCEPTED,
+2026-12-07. S2-F001 CLOSED.** Remaining findings: 0 Blocking, 0 Major, 0 Minor.
+Initial independent review required one Major correction (0 Blocking, 1 Major,
+0 Minor); its history and the remaining reviewed Slice 2 scope are preserved.
+Baseline: `develop`, `c694e390f5b5e08e5ed1afcfeadec12609667b01`, matching
+remote `develop`. Slice 1 technical acceptance and remote checkpoint remain
+intact. The historical Slice 2 implementation GO authorized only this internal
+preparation/naming foundation and its verification/documentation. D-001–D-016,
+T-001–T-003, historical preflight classifications, remaining slice boundaries and priorities
+are unchanged; the earlier Slice 1 closure STOP is superseded only for Slice 2.
+
+- [Shared internal entry](../src/js/editor-native-import.mjs),
+  `createNativeImportService({ writer, createId })`, exposes
+  `prepareImport(text, completeStoreSnapshot)`, `persistImport(candidate)` and
+  `reconcileImport(ticket)` through the existing native transaction protocol.
+  Strict native content determines Template/Event type and Event lifecycle.
+  Invalid native content retains parser validation codes; valid complete-data
+  snapshots and ACTIVE Events are explicitly unsupported before ID generation.
+  Filename, Library tab and caller-supplied type play no role.
+- Preparation validates an isolated complete aggregate snapshot without I/O,
+  persistence, activation or ownership claims. It reuses the extracted Slice 1
+  Template/Event preparation operations, preserving identity/provenance,
+  checkpoint and immutable-history contracts. The candidate contains the native
+  kind, independent Template or Event entry, captured aggregate revision and
+  `naming.originalName` / `naming.proposedName`; their difference identifies a
+  collision for later UX. Event lifecycle/started state remain authoritative in
+  the validated entry. Only the current plan's name changes; immutable Start
+  names, checkpoints, historical measurements, notes and source records remain
+  untouched. Pure Store insertion validation also rejects ineligible IDs before
+  a candidate is returned.
+- Naming reads every record in the relevant complete Template or Event namespace,
+  including ACTIVE Events, without page/group/visibility filters or a protected-ID
+  exception. Exact canonical names preserve case, internal whitespace and Unicode
+  normalization differences. Only an identical-name collision activates numeric
+  suffix interpretation; highest matching suffix plus one avoids gaps and nested
+  numbering. Decimal suffix arithmetic preserves precision beyond JavaScript's
+  safe integer range without introducing a stored counter.
+- Length handling uses code-point-safe prefix truncation under the existing
+  **120 UTF-16-unit** validator. It truncates only as required for the final
+  suffix, includes colliding truncated families in the maximum scan and handles
+  digit-width transitions. Final candidates pass strict native/domain validation;
+  ordinary creation/editing and duplicate-name permissions remain unchanged.
+- Confirmation reuses the exclusive Writer, aggregate revision check, confirmed
+  readback and exact-source/target read-only reconciliation. Candidate name and
+  ID are copied before awaiting the Writer, never recalculated/replaced on
+  conflict or uncertain acknowledgement. Concurrent changes reject rather than
+  rebase, rename, merge or overwrite. Uncertainty retains the existing isolated
+  ticket; no automatic retry or durable unfinished-import Recovery is added.
+  Slice 3 must use this shared entry rather than add another import architecture.
+
+### Slice 2 verification and limits
+
+[New focused regressions](../tests/editor-native-import.test.mjs) cover all five
+supported variants, canonical/exact comparisons and separate complete namespaces,
+all Event lifecycle groups, repeated imports, numbered names/gaps, suffix precision,
+120-unit/Unicode boundaries, truncation collisions and digit-width transitions.
+They also cover strict invalid/unsupported/ACTIVE/backup rejection, zero-phase
+planning, identity/content isolation, regular suspended Resume with preserved
+Start history/frozen clock, concurrent name insertion, confirmation-time candidate
+isolation, rejected writes/locks and read-only uncertain-write reconciliation.
+The existing Template/Event tests and assertions are unchanged.
+
+| Initial Slice 2 verification (before S2-F001 correction) | Result |
+| --- | --- |
+| Shared preparation plus existing Template/Event import tests | **84/84 PASS**: 45 new and 39 unchanged tests |
+| Full established Node/domain/Store/runtime/portability and synchronization regressions | **706/706 PASS**, Node v22.22.1; includes packaging safeguards |
+| Established full Chromium application/PWA suite | **PASS**, including public Template import, Workspace, runtime, navigation and Recovery |
+| Generated artifact, real offline cold start and missing-cache negative control | **PASS**, v92; same 41-file inventory |
+| Baseline/candidate packaged comparison | Only `editor-template-import.mjs` bytes change; extracted preparation preserves its public adapter behavior. Event/common internal adapters remain unmounted and outside the public artifact. |
+| Changed-module/test syntax, complete-diff whitespace, scope and local references | **PASS** |
+
+Exact commands, outputs, inventories, file hashes and complete diff (including
+new files) accompany the review archive. During test development, the new Resume
+test incorrectly assumed a checkpoint for a never-started suspended Event and
+then a null READY clock; its fixture/options/assertions were corrected to the
+existing regular Resume contract. No product Resume change or weakening of
+existing assertions was needed. Final focused/full runs pass.
+
+**S2-F001 correction verification, 2026-12-07:** the suffix regex now uses
+dotAll (`s`) so canonical names containing internal line breaks participate in
+the existing highest-suffix scan and suffix removal. Four added regressions
+reproduced both reported failures before the fix, separately in the Template
+and Event namespaces: `A\nB` with `A\nB` / `A\nB (1)`, and `A\nB (1)` with
+`A\nB (1)`, both now propose `A\nB (2)` (`\n` denotes an actual newline).
+No canonical validation, whitespace normalization, naming policy or existing
+assertion changed. Fresh correction runs: **88/88 focused PASS** (49 shared
+preparation tests and 39 unchanged Template/Event tests), **710/710 full Node
+regressions PASS**, Node v22.22.1; syntax, whitespace, scope and reference checks
+also pass. The correction archive includes the before-fix failures, correction
+diff, final changed-file hashes and fresh logs.
+
+Browser and artifact rows above remain initial Slice 2 evidence, not newly
+executed correction checks. Only the unmounted shared module, its tests and this
+checkpoint change in S2-F001; packaged product bytes and public integration paths
+are unchanged, so additional browser/packaging runs were not required.
+
+Independent acceptance verified both review archives, internal checksums,
+correction diff, final file-hash inventories and relevant test logs. Both reported
+naming failures were independently executed against the original and corrected
+functions and are resolved. Full checkout reproduction and complete independent
+test re-execution were not performed. Acceptance closure verified the current
+complete cumulative diff and all nine final hashes against the correction archive;
+source and tests remain byte-for-byte reviewed. No product tests were rerun for
+this documentation closure. This is technical acceptance, not public UX or
+integrated portability acceptance.
+
+The unresolved non-deterministic browser observations in the
+[Slice 1 limits](#slice-1-verification-and-limits) remain recorded and open; this
+successful run does not diagnose or close them. No Firefox, physical-device,
+actual cross-device transfer or Owner sample compatibility verification was
+performed. Mocked synchronization is covered by the fresh Node suites; its
+unchanged browser harness was not rerun in Slice 2. Clock-specific localized
+public feedback remains the deferred T-001 UX obligation. Memory-only unfinished
+import candidates/tickets retain the accepted Recovery limitation.
+
+No new public import/export interaction or v92 capability change, ordinary naming
+restriction, Schema/Store contract, timer semantics, archive permission, sync,
+backup/restore, sample infrastructure, version or deployment change.
+**Slice 2 acceptance closure GO:** commit and publish exactly the nine reviewed
+files to `develop` with `[skip ci]`, then verify expected parent, exact inventory,
+unchanged source/test hashes, local/remote identity, clean tree, empty index,
+unchanged remote `main` and absence of deployment. **STOP after the confirmed
+remote checkpoint.** No further implementation, Slice 3 authorization, version
+bump or deployment. Staging remains accepted v92; Production remains **NO-GO**.

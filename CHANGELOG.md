@@ -6,6 +6,22 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Import/Export Evolution Slice 2 (technically accepted, 2026-12-07):**
+  shared internal, content-validated preparation for Event Templates and all four
+  inactive Event variants, reusing accepted independent-copy and persistence
+  operations. Import-only naming uses complete separate namespaces, exact canonical
+  comparisons, highest-suffix numbering and Unicode-safe length accommodation.
+  The proposed name/identity and aggregate revision remain fixed through explicit
+  persistence and read-only reconciliation. Independent technical review and
+  focused S2-F001 re-review are accepted; the newline suffix finding is closed
+  with no remaining findings. The reviewer independently reproduced both naming
+  failures and their correction; full checkout reproduction and complete test
+  re-execution were not performed. Acceptance closure reruns no product tests
+  and preserves the complete verification history and unresolved browser limits.
+  No public UX or integrated portability acceptance, public import/export, ordinary
+  naming, timer, archive, schema, version or deployment change.
+  [Implementation, verification and limits](docs/IMPORT_EXPORT_EVOLUTION.md#slice-2--import-preparation--naming-implementation-checkpoint).
+
 - **Import/Export Evolution Slice 1 (technically accepted, 2026-12-07):** internal
   independent native insertion for planned, both suspended and completed Events,
   with preserved content/history, fresh Event identity/local revisions and

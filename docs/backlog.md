@@ -251,14 +251,18 @@ undecided sequencing; accepted designs and unrelated priorities remain unchanged
 Each slice needs its own implementation GO; one integrated Staging rollout after
 all four acceptances needs separate RC-002 authorization. Independent documentation
 acceptance is confirmed on 2026-12-07; the linked authority owns actual review
-limits. Documentation closure is remotely secured at `a081dc49`. The separate
-Slice 1 GO now covers the [Functional Portability checkpoint](IMPORT_EXPORT_EVOLUTION.md#slice-1--functional-portability-implementation-checkpoint):
-internal inactive-Event insertion/reconciliation is independently technically
-accepted on 2026-12-07. The linked record owns review limits and unresolved
-browser observations. Acceptance closure permits the reviewed nine-file
-commit/push with `[skip ci]` and remote verification only. Naming and public UX
-remain open in Slices 2–4; public v92 behavior is unchanged. No further
-implementation, version change, deployment or later slice is authorized.
+limits. Documentation closure is remotely secured at `a081dc49`.
+[Slice 1 Functional Portability](IMPORT_EXPORT_EVOLUTION.md#slice-1--functional-portability-implementation-checkpoint)
+is independently technically accepted and remotely secured at `c694e390`.
+The separately authorized
+[Slice 2 Import Preparation & Naming checkpoint](IMPORT_EXPORT_EVOLUTION.md#slice-2--import-preparation--naming-implementation-checkpoint)
+is independently technically accepted on 2026-12-07; S2-F001 is closed with no
+remaining findings. The linked record
+owns actual verification, remaining limitations and unresolved earlier browser
+observations. Public UX and integrated acceptance remain open in Slices 3–4;
+public v92 behavior is unchanged. Acceptance closure authorizes only the reviewed
+nine-file commit/publication with `[skip ci]`; no further implementation, Slice 3,
+version change or deployment is authorized.
 Accepted Packages 01–04 and Slices
 05.1/05.2 remain closed.
 
