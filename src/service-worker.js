@@ -14,6 +14,8 @@ const APP_SHELL = [
     './js/editor-domain.mjs',
     './js/editor-draft-recovery.mjs',
     './js/editor-launch-service.mjs',
+    './js/editor-native-import.mjs',
+    './js/editor-execution-import.mjs',
     './js/editor-phase-fields.mjs',
     './js/editor-phase-drag.mjs',
     './js/editor-phase-dndkit-vendor.mjs',

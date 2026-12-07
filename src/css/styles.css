@@ -633,6 +633,15 @@ body.clock-only.presentation main { padding-top:env(safe-area-inset-top); paddin
 .native-library-pagination > span { text-align:center; overflow-wrap:anywhere; }
 .native-library-pagination > span:focus { outline:2px solid var(--accent); outline-offset:3px; border-radius:.25rem; }
 .native-library-actions { margin:.75rem 0 1rem; }
+.native-import-review { min-width:0; }
+.native-import-review > h1 { font-size:1.35rem; }
+.native-import-review > p { overflow-wrap:anywhere; }
+.native-import-review .native-library-card .native-entry-header { grid-template-columns:24px minmax(0,1fr) 44px; }
+.native-import-review .native-library-card .native-entry-info { grid-column:3; grid-row:1; }
+.native-import-review .native-library-card .native-entry-header h3 { grid-column:2; -webkit-line-clamp:unset; }
+.native-import-review .native-library-card .native-entry-summary { grid-column:2 / -1; grid-row:2; }
+.native-import-actions { flex-wrap:wrap; }
+.native-import-actions > button { min-width:44px; min-height:44px; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
 .native-library-actions > button { min-height:44px; min-width:44px; max-width:100%; }
 .native-library-empty { padding:clamp(1rem,4cqw,2rem); margin:.5rem 0; border:1px solid var(--border); border-radius:.75rem; background:var(--surface); }
 .native-library-empty h2 { margin:0; font-size:1.3rem; line-height:1.3; }

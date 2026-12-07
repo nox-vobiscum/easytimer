@@ -8,7 +8,7 @@ import {
     removeNativeDraftPhase,
     repositionNativeDraftPhase,
 } from './editor-template-draft.mjs';
-import { serializeEditorBackup, serializeEditorExecution, serializeEditorTemplate } from './editor-portability.mjs';
+import { MAX_EDITOR_PORTABILITY_BYTES, serializeEditorBackup, serializeEditorExecution, serializeEditorTemplate } from './editor-portability.mjs';
 
 const fail = code => { throw new Error(code); };
 const copy = {
@@ -35,8 +35,21 @@ const copy = {
         emptyAgenda: 'No phases yet.',
         resumeExecution: 'Resume in Timer', openTimer: 'Back to Timer', openArchive: 'View archive', exportTemplate: 'Export JSON',
         retainPlan: 'Keep Rundown and reset progress', discardExecution: 'Discard Event', completeExecution: 'Complete Event',
-        importTemplate: 'Import one Event Template', importHint: 'Imports an independent copy of one Event Template, not an application backup.',
-        importReview: 'Review import', importConfirm: 'Import Event Template copy', importCancel: 'Cancel import', exportAll: 'Export all local data',
+        importReview: 'Review import', importConfirm: 'Import item', importCopy: 'Import as a copy', importCancel: 'Cancel import',
+        importAnotherFile: 'Choose another file', importNext: 'Import another item', importFilename: 'Selected file',
+        importTemplateType: 'Event Template', importEventType: 'Event', importNeverStarted: 'Not started', importStarted: 'Already started',
+        importCollision: 'This name already exists. The copy will use the name shown above.',
+        importReading: 'Reading file…', importReadError: 'The file could not be read. Choose it again or select another file.',
+        importSize: 'This file is too large. Select an individual JSON file up to 10 MiB.',
+        importUnsupported: 'This document type or version is not supported. Select one Event Template or an inactive Event, not a complete-data snapshot.',
+        importActive: 'Active Events cannot be imported. Suspend the source Event before exporting it.',
+        importConflict: 'The Library changed after preparation. Nothing was imported. Cancel or select the file again to review a new proposal.',
+        importStorage: 'The import could not be saved. The reviewed item is retained; no automatic retry was made.',
+        importUncertain: 'Import confirmation is uncertain. Keep this view open. Recheck only reads storage; importing again and cancellation are blocked.',
+        importUnresolved: 'The saved data does not match either known state. The import remains pending. Recheck only reads; no retry or merge was made.',
+        importAbsent: 'The import was not saved. You can explicitly confirm this reviewed item again or cancel.',
+        clockError: 'The device clock is earlier than the saved Event history. Check the date and time, then try again. The Event and its progress are unchanged.',
+        exportAll: 'Export all local data',
         exportAllHint: 'Complete local-data export. Full backup restore is not yet supported.',
         templateEditor: 'Edit Event Template', newTemplate: 'New Event Template', executionEditor: 'Edit planned event',
         newExecution: 'New planned event', templateEntity: 'Event Template draft', executionEntity: 'Independent event draft',
@@ -53,8 +66,8 @@ const copy = {
         discardDraft: 'Discard this unsaved draft?',
         delete: 'Delete', deleteHeading: 'Delete Event Template?', deleteBody: 'This removes only the selected Event Template. Existing events remain independent.',
         keep: 'Keep Event Template', confirmDelete: 'Delete Event Template', recheck: 'Recheck without writing',
-        loading: 'Loading the Event Editor…', saved: 'Saved.', deleted: 'Event Template deleted.', imported: 'Event Template copy imported.',
-        cancelled: 'Unsaved changes discarded.', invalidFile: 'Choose a JSON file containing one Event Template.',
+        loading: 'Loading the Event Editor…', saved: 'Saved.', deleted: 'Event Template deleted.', imported: 'Item imported.',
+        cancelled: 'Unsaved changes discarded.', invalidFile: 'Choose a valid native JSON file containing one Event Template or inactive Event.',
         creationObserved: 'The event was created. Select Save again to persist the retained plan edits.',
         uncertain: 'The write acknowledgement is uncertain. Your complete draft is retained. Recheck reads storage without retrying the write. Cancel and competing changes remain unavailable.',
         unresolved: 'Storage differs from both known states. Your draft and operation remain retained; no merge or retry was performed. Recheck is the only available operation.',
@@ -120,8 +133,21 @@ const copy = {
         emptyAgenda: 'Noch keine Phasen.',
         resumeExecution: 'Im Timer fortsetzen', openTimer: 'Zurück zum Timer', openArchive: 'Archiv ansehen', exportTemplate: 'JSON exportieren',
         retainPlan: 'Rundown behalten und Fortschritt zurücksetzen', discardExecution: 'Event verwerfen', completeExecution: 'Event abschließen',
-        importTemplate: 'Ein Event-Template importieren', importHint: 'Importiert eine unabhängige Kopie eines Event-Templates, kein Anwendungs-Backup.',
-        importReview: 'Import prüfen', importConfirm: 'Event-Template-Kopie importieren', importCancel: 'Import abbrechen', exportAll: 'Alle lokalen Daten exportieren',
+        importReview: 'Import prüfen', importConfirm: 'Element importieren', importCopy: 'Als Kopie importieren', importCancel: 'Import abbrechen',
+        importAnotherFile: 'Andere Datei auswählen', importNext: 'Weiteres Element importieren', importFilename: 'Ausgewählte Datei',
+        importTemplateType: 'Event-Template', importEventType: 'Event', importNeverStarted: 'Noch nicht gestartet', importStarted: 'Bereits gestartet',
+        importCollision: 'Dieser Name ist bereits vorhanden. Die Kopie erhält den oben angezeigten Namen.',
+        importReading: 'Datei wird gelesen…', importReadError: 'Die Datei konnte nicht gelesen werden. Erneut oder eine andere Datei auswählen.',
+        importSize: 'Diese Datei ist zu groß. Eine einzelne JSON-Datei mit höchstens 10 MiB auswählen.',
+        importUnsupported: 'Dieser Dokumenttyp oder diese Version wird nicht unterstützt. Ein Event-Template oder inaktives Event auswählen, keinen Gesamtdatenexport.',
+        importActive: 'Aktive Events können nicht importiert werden. Das ursprüngliche Event vor dem Export unterbrechen.',
+        importConflict: 'Die Bibliothek hat sich seit der Vorbereitung geändert. Nichts wurde importiert. Abbrechen oder die Datei erneut auswählen und den neuen Vorschlag prüfen.',
+        importStorage: 'Der Import konnte nicht gespeichert werden. Das geprüfte Element bleibt erhalten; kein automatischer Wiederholungsversuch.',
+        importUncertain: 'Die Importbestätigung ist unklar. Diese Ansicht geöffnet lassen. Erneutes Prüfen liest nur den Speicher; erneuter Import und Abbruch bleiben gesperrt.',
+        importUnresolved: 'Die gespeicherten Daten entsprechen keinem bekannten Zustand. Der Import bleibt ausstehend. Erneutes Prüfen liest nur; kein Wiederholungsversuch und keine Zusammenführung.',
+        importAbsent: 'Der Import wurde nicht gespeichert. Das geprüfte Element kann erneut ausdrücklich bestätigt oder der Import abgebrochen werden.',
+        clockError: 'Die Gerätezeit liegt vor dem gespeicherten Eventverlauf. Datum und Uhrzeit prüfen und erneut versuchen. Event und Fortschritt bleiben unverändert.',
+        exportAll: 'Alle lokalen Daten exportieren',
         exportAllHint: 'Vollständiger lokaler Datenexport. Eine vollständige Wiederherstellung wird noch nicht unterstützt.',
         templateEditor: 'Event-Template bearbeiten', newTemplate: 'Neues Event-Template', executionEditor: 'Geplantes Event bearbeiten',
         newExecution: 'Neues geplantes Event', templateEntity: 'Event-Template-Entwurf', executionEntity: 'Unabhängiger Event-Entwurf',
@@ -138,8 +164,8 @@ const copy = {
         discardDraft: 'Diesen ungespeicherten Entwurf verwerfen?',
         delete: 'Löschen', deleteHeading: 'Event-Template löschen?', deleteBody: 'Nur das gewählte Event-Template wird gelöscht. Bestehende Events bleiben unabhängig.',
         keep: 'Event-Template behalten', confirmDelete: 'Event-Template löschen', recheck: 'Ohne Schreiben erneut prüfen',
-        loading: 'Event-Editor wird geladen…', saved: 'Gespeichert.', deleted: 'Event-Template gelöscht.', imported: 'Kopie des Event-Templates importiert.',
-        cancelled: 'Ungespeicherte Änderungen verworfen.', invalidFile: 'Eine JSON-Datei mit genau einem Event-Template auswählen.',
+        loading: 'Event-Editor wird geladen…', saved: 'Gespeichert.', deleted: 'Event-Template gelöscht.', imported: 'Element importiert.',
+        cancelled: 'Ungespeicherte Änderungen verworfen.', invalidFile: 'Eine gültige native JSON-Datei mit einem Event-Template oder inaktiven Event auswählen.',
         creationObserved: 'Das Event wurde erstellt. Speichern erneut wählen, um die erhaltenen Planänderungen zu sichern.',
         uncertain: 'Die Schreibbestätigung ist unklar. Der vollständige Entwurf bleibt erhalten. Die erneute Prüfung liest nur und wiederholt den Schreibvorgang nicht. Abbruch und konkurrierende Änderungen bleiben gesperrt.',
         unresolved: 'Der Speicher entspricht keinem bekannten Zustand. Entwurf und Vorgang bleiben erhalten; es wurde weder zusammengeführt noch erneut geschrieben. Nur die erneute Prüfung bleibt verfügbar.',
@@ -310,7 +336,8 @@ export function createNativeEditorWorkspace({
     let libraryTab = 'templates';
     let libraryGroups = { planned: true, active: true, suspended: true, completed: false };
     let libraryPages = { templates: 0, planned: 0, active: 0, suspended: 0, completed: 0 };
-    let importExpanded = false;
+    let importView = false; let importFilename = ''; let importReading = false;
+    let importConfirmable = true; let importFollowUp = false; let importReturn = 'entry';
     let libraryPopoverClose = null; let libraryInfoId = 0;
     const t = () => copy[language];
     const library = () => ({ revision: workspace.revision, templates: workspace.templates });
@@ -334,7 +361,8 @@ export function createNativeEditorWorkspace({
     }
     const setFeedback = (code, error = true) => { feedbackCode = code; feedbackError = error; };
     const feedbackText = () => feedbackCode ? (t()[feedbackCode] || t().unexpected) : '';
-    const resultCode = result => result.error?.type === 'conflict' ? 'conflict'
+    const resultCode = result => result.error?.code === 'CLOCK_ANOMALY' ? 'clockError'
+        : result.error?.type === 'conflict' ? 'conflict'
         : result.error?.type === 'validation' ? 'validation'
             : result.error?.type === 'storage' || uncertainCodes.has(result.error?.code) ? 'storage' : 'unexpected';
 
@@ -378,9 +406,9 @@ export function createNativeEditorWorkspace({
         return true;
     }
 
-    async function loadWorkspace({ completion = false, navigation = false } = {}) {
+    async function loadWorkspace({ completion = false, navigation = false, current = () => true } = {}) {
         const generation = openGeneration;
-        const isCurrent = () => active && generation === openGeneration;
+        const isCurrent = () => active && generation === openGeneration && current();
         const result = await (navigation ? readNavigationWorkspace(isCurrent) : plannerService.loadWorkspace());
         if (!isCurrent()) return false;
         const completionFailure = templateCompletion === 'creationObserved' ? 'recoveryRetainedReloadFailed' : 'recoverySavedReloadFailed';
@@ -435,6 +463,7 @@ export function createNativeEditorWorkspace({
                 render();
                 if (presentation && draft) restoreSavePresentation(presentation);
                 else if (libraryFocusTarget !== undefined) { focusLibraryRecord(libraryFocusTarget); libraryFocusTarget = undefined; }
+                else if (importView) focusImport();
             }
         }
         return true;
@@ -450,7 +479,7 @@ export function createNativeEditorWorkspace({
         root.removeEventListener('focusout', scheduleActionLayout);
         if (actionLayoutFrame !== null) cancelAnimationFrame(actionLayoutFrame);
         actionLayoutFrame = null;
-        clearEditor(); workspace = null; importCandidate = null; deleteTarget = null; lifecycleRequest = null;
+        clearEditor(); workspace = null; importView = false; importReading = false; importFollowUp = false; importCandidate = null; deleteTarget = null; lifecycleRequest = null;
         archiveId = null; editTarget = null; draftLoading = false; presentationBarrier = null;
         root.replaceChildren(); root.classList.remove('planner', 'native-editor-workspace', 'native-editing-viewport'); delete root.dataset.nativeEditorWorkspace;
     }
@@ -856,7 +885,8 @@ export function createNativeEditorWorkspace({
                 if (pendingKind === 'executionSave' || pendingKind === 'executionCreate') {
                     await acceptSavedDraft(persistedExecutionDraft(result.record, pendingKind === 'executionCreate' ? result.executionId : draft.executionId)); return;
                 }
-                await finishWrite(pendingKind === 'delete' ? 'deleted' : pendingKind === 'import' ? 'imported' : 'saved'); return;
+                if (pendingKind === 'import') { finishImport(result); return; }
+                await finishWrite(pendingKind === 'delete' ? 'deleted' : 'saved'); return;
             }
             if (result.status === 'absent') {
                 saveDestination = null;
@@ -870,9 +900,9 @@ export function createNativeEditorWorkspace({
                 if (['executionCreate', 'executionSave'].includes(pendingKind) && !resolveEventAbsent()) {
                     setFeedback('unresolved'); render(); return;
                 }
-                pending = null; setFeedback('absent'); render(); return;
+                pending = null; setFeedback(pendingKind === 'import' ? 'importAbsent' : 'absent'); render(); return;
             }
-            setFeedback('unresolved'); render();
+            setFeedback(pendingKind === 'import' ? 'importUnresolved' : 'unresolved'); render();
         }, { allowPending: true, preserveEditor: true });
     }
     function confirmDelete() {
@@ -951,23 +981,60 @@ export function createNativeEditorWorkspace({
         section.append(phases, el('h3', t().reflection), el('p', execution.reflection || '—'));
         root.replaceChildren(section); renderLifecycleDialog();
     }
+    function focusImport() {
+        const control = root.querySelector('[data-native-recheck]:enabled')
+            ?? root.querySelector('[data-import-feedback]')
+            ?? root.querySelector('[data-action="confirm-import"]:enabled')
+            ?? root.querySelector('[data-import-heading]');
+        if (control) focusLibraryElement(control);
+    }
+    function importError(result) {
+        const code = result.error?.code;
+        if (code === 'portabilitySize') return 'importSize';
+        if (code === 'unsupportedImportLifecycle') return 'importActive';
+        if (['unsupportedImportKind', 'portabilityKind', 'portabilityVersion'].includes(code)) return 'importUnsupported';
+        return 'invalidFile';
+    }
     async function prepareImport(file) {
         if (mutationBlocked()) return;
-        const id = ++fileReadId; importCandidate = null;
+        const id = ++fileReadId; importCandidate = null; importView = true;
+        importFilename = file.name; importReading = true; importConfirmable = true;
+        setFeedback('importReading', false); render(); focusImport();
         try {
-            const text = await file.text(); if (id !== fileReadId) return;
-            const result = importService.prepareImport(text, workspace.revision);
-            if (result.status !== 'prepared') { setFeedback('invalidFile'); render(); return; }
-            importCandidate = result.candidate; setFeedback(null, false); render();
-            root.querySelector('[data-action="confirm-import"]')?.focus();
-        } catch { if (id === fileReadId) { setFeedback('invalidFile'); render(); } }
+            if (file.size > MAX_EDITOR_PORTABILITY_BYTES) {
+                setFeedback('importSize'); return;
+            }
+            const text = await file.text();
+            if (id !== fileReadId) return;
+            // Refresh the complete snapshot for this explicit new preparation only.
+            // Confirmation never refreshes/rebases an already reviewed candidate.
+            if (!await loadWorkspace({ current: () => id === fileReadId }) || id !== fileReadId) return;
+            const result = importService.prepareImport(text, workspace);
+            if (result.status !== 'prepared') { setFeedback(importError(result)); return; }
+            importCandidate = result.candidate; setFeedback(null, false);
+        } catch { if (id === fileReadId) setFeedback('importReadError'); }
+        finally {
+            if (id === fileReadId) { importReading = false; render(); focusImport(); }
+        }
+    }
+    function finishImport(result) {
+        // Confirmed Writer readback/reconciliation is the authoritative snapshot.
+        workspace = result.record; pending = null; importCandidate = null;
+        importView = false; importFilename = ''; importFollowUp = true;
+        onRecord(structuredClone(workspace)); refreshRecoveryCandidates();
+        showLibrary(result.templateId ? { kind: 'template', id: result.templateId }
+            : { kind: 'execution', id: result.executionId }, 'imported');
     }
     function persistImport() {
+        if (!importCandidate || !importConfirmable || importReading) return Promise.resolve(false);
         return runMutation(async () => {
             const result = await importService.persistImport(importCandidate);
-            if (result.status === 'confirmed') { await finishWrite('imported'); return; }
-            if (result.status === 'uncertain') { pending = { kind: 'import', ticket: result.reconciliation }; setFeedback('uncertain'); }
-            else setFeedback(resultCode(result));
+            if (result.status === 'confirmed') { finishImport(result); return; }
+            if (result.status === 'uncertain') {
+                pending = { kind: 'import', ticket: result.reconciliation }; setFeedback('importUncertain');
+            } else if (result.error?.type === 'conflict') {
+                importConfirmable = false; setFeedback('importConflict');
+            } else setFeedback('importStorage');
             render();
         });
     }
@@ -1318,15 +1385,37 @@ export function createNativeEditorWorkspace({
         }
         container.append(tabs);
     }
-    function openImport() {
-        const details = root.querySelector('#data-backup');
-        if (!details) return;
-        details.open = true; importExpanded = true;
-        details.querySelector('summary').focus({ preventScroll: true }); details.scrollIntoView({ block: 'nearest' });
+    function openImport(event) {
+        if (mutationBlocked()) return;
+        if (!importView) importReturn = event?.currentTarget?.hasAttribute('data-import-next') ? 'next' : 'entry';
+        const input = root.querySelector('[data-native-import-file]');
+        // Reset before activation permits reliable same-file reselection. Cancellation
+        // changes neither candidate, Library state, feedback nor persistent content.
+        input.value = ''; input.click();
+    }
+    function importPicker(container) {
+        const input = el('input'); input.type = 'file'; input.accept = 'application/json,.json';
+        input.hidden = true; input.dataset.nativeImportFile = ''; input.setAttribute('aria-label', t().import);
+        input.addEventListener('change', () => { if (input.files[0]) void prepareImport(input.files[0]); });
+        input.addEventListener('cancel', () => {
+            const selector = importView ? '[data-import-file-change]' : importReturn === 'next' ? '[data-import-next]' : `[data-library-panel="${libraryTab}"] [data-import-entry]`;
+            root.querySelector(selector)?.focus({ preventScroll: true });
+        });
+        container.append(input);
+    }
+    function cancelImport() {
+        if (mutationBlocked()) return;
+        fileReadId++; importView = false; importCandidate = null; importReading = false; importFilename = '';
+        setFeedback(null, false); render();
+        root.querySelector(`[data-library-panel="${libraryTab}"] [data-import-entry]`)?.focus({ preventScroll: true });
     }
     function libraryActions(container) {
         const actions = el('div', undefined, 'planner-actions native-library-actions');
-        actions.append(button(t().create, () => beginTemplate(), 'primary'), button(t().import, openImport)); container.append(actions);
+        const entry = button(t().import, openImport); entry.dataset.importEntry = '';
+        actions.append(button(t().create, () => beginTemplate(), 'primary'));
+        // A successful import temporarily replaces the regular entry with its follow-up.
+        if (!(importFollowUp && feedbackCode === 'imported')) actions.append(entry);
+        container.append(actions);
     }
     function libraryEmpty(container, templates) {
         const empty = el('div', undefined, 'native-library-empty');
@@ -1337,27 +1426,39 @@ export function createNativeEditorWorkspace({
         if (!templates && workspace.templates.length) empty.append(button(t().templates, () => selectLibraryTab('templates', true)));
         empty.append(el('p', t().localHint, 'planner-hint')); container.append(empty);
     }
-    function renderImport(container) {
-        const details = el('details', undefined, 'data-backup');
-        details.open = importExpanded || Boolean(importCandidate);
-        details.addEventListener('toggle', () => { if (details.isConnected) importExpanded = details.open; });
-        details.append(el('summary', t().importTemplate)); const body = el('div', undefined, 'backup-body');
-        body.append(el('p', t().importHint));
-        const input = el('input'); input.type = 'file'; input.accept = 'application/json,.json';
-        input.setAttribute('aria-label', t().importTemplate); input.addEventListener('change', () => input.files[0] && prepareImport(input.files[0]));
-        body.append(input);
-        if (importCandidate) {
-            const review = el('section', undefined, 'import-review'); review.append(el('h3', t().importReview));
-            review.append(el('p', `${importCandidate.template.plan.name} · ${importCandidate.template.plan.phases.length} ${t().phases}`));
-            const actions = el('div', undefined, 'planner-actions');
-            const confirm = button(t().importConfirm, persistImport, 'primary'); confirm.dataset.action = 'confirm-import';
-            actions.append(confirm, button(t().importCancel, () => {
-                if (mutationBlocked()) return;
-                importCandidate = null; render();
-            })); review.append(actions); body.append(review);
+    function renderImportReview() {
+        const section = el('section', undefined, 'native-import-review'); section.dataset.importReview = '';
+        const title = el('h1', t().importReview); title.tabIndex = -1; title.dataset.importHeading = '';
+        section.append(title);
+        const filename = el('p', `${t().importFilename}: ${importFilename}`, 'planner-hint'); section.append(filename);
+        renderFeedback(section);
+        if (feedbackCode) {
+            const message = section.querySelector('.planner-feedback'); message.tabIndex = -1; message.dataset.importFeedback = '';
         }
-        body.append(el('p', t().exportAllHint, 'planner-hint'), button(t().exportAll, exportAll));
-        details.id = 'data-backup'; details.append(body); container.append(details);
+        if (importCandidate) {
+            const template = importCandidate.template;
+            const entity = template ?? importCandidate.entry.execution;
+            const plan = template ? template.plan : entity.currentPlan;
+            const list = el('ul', undefined, 'template-library');
+            const { row, actions } = libraryCard(entity, plan, template ? 'template' : 'execution');
+            actions.remove(); row.dataset.importPreview = '';
+            const type = template ? t().importTemplateType : `${t().importEventType} · ${t()[entity.lifecycle]}`
+                + (entity.lifecycle === 'suspended' ? ` · ${t()[entity.attempt ? 'importStarted' : 'importNeverStarted']}` : '');
+            row.append(el('p', type, 'planner-hint')); list.append(row); section.append(list);
+            if (importCandidate.naming.originalName !== importCandidate.naming.proposedName) {
+                const collision = el('p', t().importCollision, 'planner-hint'); collision.dataset.importCollision = ''; section.append(collision);
+            }
+        }
+        const actions = el('div', undefined, 'planner-actions native-import-actions');
+        if (importCandidate) {
+            const collision = importCandidate.naming.originalName !== importCandidate.naming.proposedName;
+            const confirm = button(t()[collision ? 'importCopy' : 'importConfirm'], persistImport, 'primary');
+            confirm.dataset.action = 'confirm-import'; confirm.disabled = !importConfirmable || importReading;
+            actions.append(confirm);
+        }
+        const another = button(t().importAnotherFile, openImport); another.dataset.importFileChange = '';
+        const cancel = button(t().importCancel, cancelImport); cancel.dataset.importCancel = '';
+        actions.append(another, cancel); section.append(actions); importPicker(section); root.replaceChildren(section);
     }
     function renderRecoveries(container) {
         if (!recoveryNotice && !recoveryLoadError && !recoveryCandidates.length && !recoveryErrors.length) return;
@@ -1453,6 +1554,9 @@ export function createNativeEditorWorkspace({
         }
         const section = el('section'); heading(section);
         renderFeedback(section);
+        if (importFollowUp && feedbackCode === 'imported') {
+            const next = button(t().importNext, openImport); next.dataset.importNext = ''; section.append(next);
+        }
         renderRecoveries(section);
         renderLibraryTabs(section);
         for (const key of ['templates', 'events']) {
@@ -1470,7 +1574,11 @@ export function createNativeEditorWorkspace({
             }
             section.append(panel);
         }
-        renderImport(section); root.replaceChildren(section); renderDeleteDialog();
+        importPicker(section);
+        // Public complete-data export remains unchanged until the separate Slice 4 GO.
+        const exports = el('section', undefined, 'data-backup'); exports.id = 'data-backup';
+        exports.append(el('p', t().exportAllHint, 'planner-hint'), button(t().exportAll, exportAll)); section.append(exports);
+        root.replaceChildren(section); renderDeleteDialog();
     }
     function controlLabel(text, control) { const label = el('label'); label.append(el('span', text), control); return label; }
     function editTemplate(changes) { checkpointTemplateDraft(editNativeTemplateDraft(draft, changes)); }
@@ -1789,7 +1897,7 @@ export function createNativeEditorWorkspace({
             }
             return;
         }
-        if (draft) renderEditor(); else if (archiveId) renderArchive(); else renderLibrary();
+        if (importView) renderImportReview(); else if (draft) renderEditor(); else if (archiveId) renderArchive(); else renderLibrary();
         renderLifecycleDialog();
         lockRenderedControls();
     }
@@ -1823,7 +1931,7 @@ export function createNativeEditorWorkspace({
             active = true; archiveId = requestedArchive; editTarget = options?.edit ?? null; workspaceLoadFailed = false;
             libraryTab = 'templates'; libraryGroups = { planned: true, active: true, suspended: true, completed: false };
             libraryPages = { templates: 0, planned: 0, active: 0, suspended: 0, completed: 0 };
-            importExpanded = false;
+            importView = false; importFollowUp = false;
             recoveryOptionsExpanded.clear(); recoveryDetailId = null;
             presentationBarrier = afterPresentation;
             window.addEventListener('beforeunload', beforeUnload); render();
@@ -1835,7 +1943,7 @@ export function createNativeEditorWorkspace({
             return loadVisibleWorkspace();
         },
         close,
-        canChangeAccount: () => !draft && !draftLoading && (!active || workspace !== null) && !importCandidate && !mutationBlocked(),
+        canChangeAccount: () => !draft && !draftLoading && (!active || workspace !== null) && !importView && !mutationBlocked(),
         setLanguage(next) {
             if (!copy[next]) fail('invalidLanguage');
             if (language === next) return;

@@ -206,7 +206,11 @@ export async function checkZeroPhasePlanning({ evaluate, click, cdp, waitForBrow
     await wait("JSON.parse(localStorage.getItem('easyTimerEditor.v1')).templates.length === 2 && !document.querySelector('#planner [data-action=confirm-import]')",
         'Confirmed empty Template import did not return to the library');
     const imported = (await store()).templates.find(item => item.id !== template.id);
-    assert.deepEqual(imported.plan, template.plan);
+    assert.deepEqual(imported.plan, { ...template.plan, name: template.plan.name + ' (1)' });
+    assert.notEqual(imported.id, template.id);
+    assert.equal(imported.revision, 1);
+    assert.deepEqual((await store()).templates.find(item => item.id === template.id), template,
+        'Collision numbering changes only the independent imported copy');
     assert.deepEqual(await quickRuntime(), quick);
     await click('#planner .planner-back');
     await assertPrimaryView('quick', 'Closing Editor restores the exact running Quick origin');

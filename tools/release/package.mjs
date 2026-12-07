@@ -9,6 +9,7 @@ export const productionFiles = Object.freeze([
     'about.html', 'faq.html', 'imprint.html', 'privacy.html', 'js/info.js', 'js/header.mjs',
     'index.html', 'css/styles.css', 'js/app.js', 'THIRD_PARTY_NOTICES.txt',
     'js/editor-active-lock.mjs', 'js/editor-domain.mjs', 'js/editor-draft-recovery.mjs', 'js/editor-launch-service.mjs',
+    'js/editor-native-import.mjs', 'js/editor-execution-import.mjs',
     'js/editor-phase-fields.mjs', 'js/editor-phase-drag.mjs', 'js/editor-phase-dndkit-vendor.mjs',
     'js/editor-planner-service.mjs', 'js/editor-portability.mjs',
     'js/editor-runtime-bridge.mjs', 'js/editor-storage-lock.mjs', 'js/editor-storage.mjs',

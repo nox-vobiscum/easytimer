@@ -121,13 +121,14 @@ export async function checkLibraryPagination({ evaluate, cdp, acceptExpectedConf
     assert.equal(await page('planned'), 'Page 2 of 3');
     assert.equal(await state(`root.querySelector('[data-library-disclosure=suspended]').getAttribute('aria-expanded')`), 'false');
     await click('[data-library-panel=templates] .native-library-actions button:nth-child(2)');
-    await evaluate(`(() => { const input = libraryFixture.root.querySelector('#data-backup input'); const files = new DataTransfer();
+    await evaluate(`(() => { const input = libraryFixture.root.querySelector('[data-native-import-file]'); const files = new DataTransfer();
         files.items.add(new File([JSON.stringify({ formatVersion: 1, kind: 'editor-template', template: libraryFixture.seed.templates[0] })], 'template.json', { type: 'application/json' }));
         input.files = files.files; input.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await wait(`Boolean(root.querySelector('[data-action=confirm-import]'))`); await click('[data-action=confirm-import]');
     await wait(`JSON.parse(f.raw).templates.length === 11 && !root.querySelector('[data-action=confirm-import]')`);
-    assert.equal(await page('templates'), 'Page 2 of 3'); assert.equal(await state('f.writes'), ++writes);
-    await move('templates'); assert.equal((await ids('templates')).length, 1);
+    assert.equal(await page('templates'), 'Page 3 of 3'); assert.equal(await state('f.writes'), ++writes);
+    assert.match(await focusId(), /^import-/);
+    assert.equal((await ids('templates')).length, 1);
     assert.match((await ids('templates'))[0], /^import-/);
     await tab('events'); await click('[data-library-panel=events] .native-library-actions button');
     await name('000 New first'); await back(); assert.equal(await page('templates'), 'Page 1 of 3');
@@ -148,7 +149,7 @@ export async function checkLibraryPagination({ evaluate, cdp, acceptExpectedConf
     assert.equal(unpersisted.handled, true); await shown();
     assert.equal(await page('templates'), 'Page 3 of 3'); assert.equal(await state(`document.activeElement.tagName`), 'H1');
     assert.equal(await state('f.writes'), writes);
-    console.log('PASS: delete last item clamps page, import retains context, create/rename Save & Back finds new sorted page, Save then clean Back/discard use identities and exact write counts.');
+    console.log('PASS: delete last item clamps page, import selects its identity/page and retains other context, create/rename Save & Back finds new sorted page, Save then clean Back/discard use identities and exact write counts.');
 
     await edit('t02'); await name('Retained during failed Library read');
     const beforeFailedRead = await snapshot();

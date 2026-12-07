@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkLibraryPagination } from './editor-library-pagination-browser.mjs';
+import { checkNativeImportUx } from './editor-import-browser.mjs';
 import { checkLibraryCards } from './editor-library-cards-browser.mjs';
 
 export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedConfirm, waitForBrowserState }) {
@@ -63,7 +64,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         const [ui, domain, storage, lock, integration, planner, importer, launch, runtime, recoveryStore, recoveryService] = await Promise.all([
             import('/js/editor-workspace.mjs'), import('/js/editor-domain.mjs'), import('/js/editor-storage.mjs'),
             import('/js/editor-storage-lock.mjs'), import('/js/editor-template-integration.mjs'), import('/js/editor-planner-service.mjs'),
-            import('/js/editor-template-import.mjs'), import('/js/editor-launch-service.mjs'), import('/js/execution-runtime.mjs'),
+            import('/js/editor-native-import.mjs'), import('/js/editor-launch-service.mjs'), import('/js/execution-runtime.mjs'),
             import('/js/editor-draft-recovery.mjs'), import('/js/editor-template-draft-recovery-service.mjs'),
         ]);
         const f = window.libraryFixture = { downloads: [], writes: 0, id: 0, recoveryId: 0, failList: false, recoveryValues: new Map() };
@@ -95,9 +96,14 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
             executions, activeRuntime: runtime.prepareReadyExecutionRuntime(executions[3].execution, 'active-run', 1000) });
         f.raw = JSON.stringify(f.seed);
         const data = { getItem: () => {
+            if (f.ackReadFailures > 0) { f.ackReadFailures--; throw Error('Readback unavailable'); }
             if (f.failStoreRead) throw Error('Read unavailable');
             return f.raw;
-        }, setItem(key, value) { f.raw = value; f.writes++; } };
+        }, setItem(key, value) {
+            if (f.failImportWrite) throw Error('Write rejected');
+            f.raw = value; f.writes++;
+            if (f.uncertainImport) { f.uncertainImport = false; f.ackReadFailures = 1; }
+        } };
         f.writer = lock.createEditorStoreWriter({ getStorage: () => data, locks: navigator.locks });
         const nativeIntegration = integration.createNativeEditorTemplateIntegration({ writer: f.writer });
         f.planner = planner.createNativePlannerService({ integration: nativeIntegration, createId: () => 'new-template-' + (++f.id) });
@@ -121,7 +127,21 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
             plannedExecutionService: f.planned,
             launchService: launch.createNativeSessionLaunchService({ writer: f.writer,
                 runtimeBridge: { activatePlanned() {}, reconcilePendingActivation() {} } }),
-            importService: importer.createNativeTemplateImportService({ writer: f.writer, createId: () => 'import-' + (++f.id) }),
+            importService: (() => {
+                const service = importer.createNativeImportService({ writer: f.writer, createId: () => 'import-' + (++f.id) });
+                return {
+                    prepareImport(...args) { const result = service.prepareImport(...args); f.importPreparation = structuredClone(result); return result; },
+                    async persistImport(candidate) {
+                        f.importConfirmations = (f.importConfirmations ?? 0) + 1;
+                        f.importConfirmedCandidate = structuredClone(candidate);
+                        if (f.importGate) await f.importGate;
+                        const result = await service.persistImport(candidate);
+                        if (result.reconciliation) f.importTicket = result.reconciliation;
+                        return result;
+                    },
+                    reconcileImport: ticket => service.reconcileImport(ticket),
+                };
+            })(),
             templateRecovery: { ...f.templateRecovery, list: record => f.failList
                 ? { status: 'error', error: 'storageRead' } : f.templateRecovery.list(record) },
             eventRecovery: { ...f.eventRecovery, list: record => f.failEventList
@@ -138,6 +158,7 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
     })()`);
     try {
         await checkLibraryCards({ evaluate, cdp, waitForBrowserState });
+        await checkNativeImportUx({ evaluate, cdp, waitForBrowserState });
         assert.equal(await selected(), 'templates');
         assert.equal(await state(`[...root.querySelectorAll('[role=tab]')].every(control => {
             const panel = document.getElementById(control.getAttribute('aria-controls'));
@@ -216,14 +237,15 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         await tab('events'); assert.deepEqual(await disclosures(), deliberate);
         await click('[data-library-panel=events] .native-library-actions button:nth-child(2)');
         await evaluate(`(() => {
-            const input = libraryFixture.root.querySelector('#data-backup input'); const files = new DataTransfer();
+            const input = libraryFixture.root.querySelector('[data-native-import-file]'); const files = new DataTransfer();
             files.items.add(new File([JSON.stringify({ formatVersion: 1, kind: 'editor-template', template: libraryFixture.seed.templates[0] })], 'template.json', { type: 'application/json' }));
             input.files = files.files; input.dispatchEvent(new Event('change', { bubbles: true }));
         })()`);
         await wait(`Boolean(root.querySelector('[data-action=confirm-import]'))`);
         await click('[data-action=confirm-import]');
         await wait(`!root.querySelector('[data-action=confirm-import]') && JSON.parse(f.raw).templates.length === 5`);
-        assert.equal(await selected(), 'events'); assert.deepEqual(await disclosures(), deliberate);
+        assert.equal(await selected(), 'templates', 'confirmed content type determines destination tab');
+        await tab('events'); assert.deepEqual(await disclosures(), deliberate);
         console.log('PASS: Library tabs, localized A–Z, newest-created order, all group counts/defaults, independent disclosures, rerender retention and identity-based clean/Save/discard/archive returns.');
 
         await evaluate(`(async () => { libraryFixture.workspace.close(); await libraryFixture.workspace.open(); })()`);
@@ -277,15 +299,17 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         }
         assert.equal(await state(`root.querySelectorAll('[data-library-group]').length`), 0);
         await tab('templates'); await click('[data-library-panel=templates] .native-library-actions button:nth-child(2)');
-        assert.equal(await state(`root.querySelector('#data-backup').open && document.activeElement === root.querySelector('#data-backup summary')`), true);
+        assert.equal(await state(`root.querySelector('[data-native-import-file]').hidden && !root.querySelector('[data-import-review]')`), true);
+        await state(`root.querySelector('[data-native-import-file]').dispatchEvent(new Event('cancel'))`);
+        assert.equal(await state(`document.activeElement.matches('[data-import-entry]')`), true);
         await evaluate(`libraryFixture.workspace.setLanguage('de')`);
-        assert.equal(await state(`root.querySelector('#data-backup').open`), true);
+        assert.equal(await state(`root.querySelector('[data-native-import-file]').hidden`), true);
         await evaluate(`libraryFixture.workspace.setLanguage('en')`);
         const beforeExport = await state('f.writes');
-        await click('#data-backup .backup-body > button');
+        await click('#data-backup > button');
         assert.deepEqual(await state('JSON.parse(f.downloads.at(-1).text).record.executions'), []);
         assert.equal(await state('f.writes'), beforeExport);
-        console.log('PASS: both empty tabs, returning empty experience, Import entry/focus and retained disclosure, complete local-data export without a Store write.');
+        console.log('PASS: both empty tabs, returning empty experience, direct Import entry/cancel focus, complete local-data export without a Store write.');
 
         await checkLibraryPagination({ evaluate, cdp, acceptExpectedConfirm, waitForBrowserState,
             click, state, tab, press, geometry, screenshot });

@@ -345,7 +345,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                 launchModule, domain, runtimeModule, recoveryStoreModule, recoveryServiceModule] = await Promise.all([
                 import('/js/editor-workspace.mjs'), import('/js/editor-planner-service.mjs'),
                 import('/js/editor-template-integration.mjs'), import('/js/editor-storage-lock.mjs'),
-                import('/js/editor-storage.mjs'), import('/js/editor-template-import.mjs'), import('/js/editor-launch-service.mjs'),
+                import('/js/editor-storage.mjs'), import('/js/editor-native-import.mjs'), import('/js/editor-launch-service.mjs'),
                 import('/js/editor-domain.mjs'), import('/js/execution-runtime.mjs'),
                 import('/js/editor-draft-recovery.mjs'), import('/js/editor-template-draft-recovery-service.mjs'),
             ]);
@@ -477,7 +477,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                 runtimeBridge: { activatePlanned() { throw new Error('runtime side effect'); }, reconcilePendingActivation() { throw new Error('runtime side effect'); } },
                 createExecutionId: () => 'execution-' + (++f.execution),
             });
-            const baseImporter = importModule.createNativeTemplateImportService({ writer: f.writer, createId: () => 'import-' + (++f.imported) });
+            const baseImporter = importModule.createNativeImportService({ writer: f.writer, createId: () => 'import-' + (++f.imported) });
             f.calls = { templateSave: 0, templateRecheck: 0, executionSave: 0, executionCreate: 0, plan: 0,
                 delete: 0, deleteRecheck: 0, import: 0, importRecheck: 0 };
             f.tickets = {}; f.recheckTickets = {}; f.gates = {};
@@ -1989,10 +1989,10 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             input.dispatchEvent(new Event('change', { bubbles: true }));
         })()`);
         for (let i = 0; i < 50; i++) {
-            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Choose a JSON file')`)) break;
+            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Choose a valid native JSON file')`)) break;
             await delay(20);
         }
-        assert.equal(await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Choose a JSON file')`), true, 'invalid JSON is rejected');
+        assert.equal(await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Choose a valid native JSON file')`), true, 'invalid JSON is rejected');
         await evaluate(`(() => {
             const input = nativeWorkspaceFixture.root.querySelector('input[type="file"]');
             const transfer = new DataTransfer(); transfer.items.add(new File([${JSON.stringify(templateDownload.text)}], 'valid.json', { type: 'application/json' }));
@@ -2000,14 +2000,14 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
             input.dispatchEvent(new Event('change', { bubbles: true }));
         })()`);
         for (let i = 0; i < 50; i++) {
-            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Review import')`)) break;
+            if (await evaluate(`Boolean(nativeWorkspaceFixture.root.querySelector('[data-action=confirm-import]:enabled'))`)) break;
             await delay(20);
         }
         const writesBeforeImport = await evaluate('nativeWorkspaceFixture.writes');
         await evaluate(`nativeWorkspaceFixture.uncertainOnSet = true`);
-        await action('Import Event Template copy');
+        await action('Import as a copy');
         for (let i = 0; i < 50; i++) {
-            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('write acknowledgement is uncertain') &&
+            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Import confirmation is uncertain') &&
                 Boolean(nativeWorkspaceFixture.tickets.import)`)) break;
             if (i === 49) assert.fail('Import did not report an uncertain write with a reconciliation ticket');
             await delay(20);
@@ -2018,7 +2018,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         })()`);
         await action('Recheck without writing');
         for (let i = 0; i < 50; i++) {
-            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Recheck is the only available operation')`)) break;
+            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('The import remains pending')`)) break;
             await delay(20);
         }
         await action('Cancel import');
@@ -2027,16 +2027,16 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                 .find(button => button.textContent === 'Cancel import');
             return [f.writes, f.calls.import, f.calls.importRecheck,
                 f.recheckTickets.import === f.tickets.import, cancel.disabled,
-                f.root.textContent.includes('Review import'), !f.root.textContent.includes('Event Template copy imported.')];
+                f.root.textContent.includes('Review import'), !f.root.textContent.includes('Item imported.')];
         })()`), [writesBeforeImport + 1, 1, 1, true, true, true, true],
         'unresolved Import retains its candidate/ticket and blocks cancellation without another write');
         await evaluate(`nativeWorkspaceFixture.raw = JSON.stringify(nativeWorkspaceFixture.tickets.import.target)`);
         await action('Recheck without writing');
         for (let i = 0; i < 50; i++) {
-            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Event Template copy imported.')`)) break;
+            if (await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Item imported.')`)) break;
             await delay(20);
         }
-        assert.equal(await evaluate(`JSON.parse(nativeWorkspaceFixture.raw).templates.filter(item => item.plan.name === 'Independent workshop').length`), 2,
+        assert.equal(await evaluate(`JSON.parse(nativeWorkspaceFixture.raw).templates.filter(item => item.plan.name === 'Independent workshop (1)').length`), 1,
             'single-template import creates an independent copy');
 
         await rowAction('Independent workshop', 'Delete', sourceTemplateId);

@@ -42,9 +42,14 @@
 > is independently technically accepted on 2026-12-07; S2-F001 is closed with no
 > remaining findings. That record owns current verification,
 > limitations and continuity with unresolved Slice 1 browser observations.
-> Public v92 behavior is unchanged. The acceptance closure authorizes only the
-> reviewed nine-file commit and publication with `[skip ci]`; no further
-> implementation, Slice 3, version change or deployment is authorized.
+> Slice 2 is remotely secured at `8fe23ba4`.
+> [Slice 3 Import UX](IMPORT_EXPORT_EVOLUTION.md#slice-3--import-ux-implementation-checkpoint)
+> is independently technically accepted, including screenshot-based UX review,
+> on 2026-12-07 with no findings. The linked checkpoint owns verification history
+> and review limits. Owner visual/interactive and integrated portability
+> acceptance remain pending. The Owner GO covers only technical acceptance
+> closure and the reviewed 23-file commit/publication with `[skip ci]`.
+> Staging remains accepted v92; no version change, deployment or Slice 4 authorization.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile
@@ -487,9 +492,13 @@ release and acceptance records above own current status.
 - `src/js/recovery.mjs` validates durable runtime records and coordinates
   tab/context ownership. `sessionStorage` associates a tab with its context;
   durable records remain in `localStorage`.
-- `src/js/editor-portability.mjs` validates native single-Template documents and
-  passive complete local-data exports. Only single-Template import is public;
-  full backup restore and Execution import are unsupported.
+- `src/js/editor-portability.mjs` validates native individual
+  Template/Event documents and complete local-data exports. The
+  development Library uses `editor-native-import.mjs` for shared individual
+  Template/inactive-Event preparation, explicit persistence and reconciliation;
+  `editor-execution-import.mjs` supplies accepted Event-copy preparation. Full
+  backup restore is unsupported. Public export refinements remain Slice 4 work;
+  deployed Staging v92 retains its earlier capability matrix.
 - `src/js/header.mjs` and shared CSS provide the application and information-page
   header, language, theme and navigation behavior.
 - `src/service-worker.js` precaches the explicit application shell for offline
@@ -535,7 +544,7 @@ node tests/artifact-offline-browser.mjs
 # Development-only synchronization regression
 node tools/app-sync/browser-check.mjs
 
-# Packaging safeguards and current deterministic 41-file artifact
+# Packaging safeguards and current deterministic 43-file development artifact
 node --test tests/packaging.test.mjs
 node tools/release/package.mjs
 

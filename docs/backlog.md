@@ -259,10 +259,15 @@ The separately authorized
 is independently technically accepted on 2026-12-07; S2-F001 is closed with no
 remaining findings. The linked record
 owns actual verification, remaining limitations and unresolved earlier browser
-observations. Public UX and integrated acceptance remain open in Slices 3–4;
-public v92 behavior is unchanged. Acceptance closure authorizes only the reviewed
-nine-file commit/publication with `[skip ci]`; no further implementation, Slice 3,
-version change or deployment is authorized.
+observations. Slice 2 is remotely secured at `8fe23ba4`.
+[Slice 3 Import UX](IMPORT_EXPORT_EVOLUTION.md#slice-3--import-ux-implementation-checkpoint)
+is independently technically accepted, including screenshot-based UX review,
+on 2026-12-07 with no findings. That checkpoint owns verification history and
+review limits. Owner visual/interactive and integrated portability acceptance
+remain pending. The Owner GO covers only technical acceptance closure and the
+reviewed 23-file commit/publication with `[skip ci]`. Slice 4 and subsequent
+release remain separately gated. No version change or deployment; Staging
+remains accepted v92.
 Accepted Packages 01–04 and Slices
 05.1/05.2 remain closed.
 

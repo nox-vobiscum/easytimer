@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile, mkdtemp } from 'node:fs/promises';
+import { readFile, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, extname } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -91,9 +91,8 @@ async function checkOffline(negativeControl) {
             await click('#menu-toggle');
             assert.equal(await evaluate('document.querySelectorAll(".menu-information a").length'), 4);
             await click('#open-planner');
-            await wait('Boolean(document.querySelector("#planner #data-backup > summary")?.getClientRects().length)');
-            await click('#planner #data-backup > summary');
-            assert.equal(await evaluate(`[...document.querySelectorAll('#planner #data-backup[open] button')]
+            await wait('Boolean(document.querySelector("#planner #data-backup button")?.getClientRects().length)');
+            assert.equal(await evaluate(`[...document.querySelectorAll('#planner #data-backup button')]
                 .some(button => button.textContent === 'Export all local data' && !button.disabled && button.getClientRects().length > 0)`),
             true, 'The native Editor offers a usable full-data export');
             assert.match(await evaluate('document.querySelector("#data-backup").textContent'), /Full backup restore is not yet supported/);
@@ -148,6 +147,77 @@ async function checkOffline(negativeControl) {
             assert.equal(await evaluate('document.querySelector("#planner [data-native-save]").disabled'), true);
             await click('#planner [data-native-save-back]');
             await wait('Boolean(document.querySelector("#planner [role=tablist]")) && document.querySelector("#planner [data-library-tab=templates]")?.disabled === false');
+            // Real packaged app, native files on disk and no reachable HTTP server.
+            // Exercise the new transitive import modules from precache, not a fixture service.
+            const documents = await evaluate(`(async () => {
+                const domain = await import('/js/editor-domain.mjs');
+                const store = await import('/js/editor-storage.mjs');
+                const portability = await import('/js/editor-portability.mjs');
+                const template = JSON.parse(localStorage.getItem('easyTimerEditor.v1')).templates[0];
+                const documents = [portability.serializeEditorTemplate(template)];
+                for (const variant of ['planned','ready','started','completed']) {
+                    const executionId = 'offline-source-' + variant;
+                    let record = {schemaVersion:1, revision:0, templates:[], executions:[{
+                        execution:domain.createPlannedExecution(template,executionId), suspendedCheckpoint:null}],activeRuntime:null};
+                    const binding = () => { const e=record.executions[0].execution; return {executionId,
+                        expectedAggregateRevision:record.revision, expectedExecutionRevision:e.revision,
+                        expectedRuntimeRevision:e.runtimeRevision, expectedAttemptId:e.attempt?.id ?? null,
+                        expectedRunId:e.attempt?.runtimeRunId ?? record.activeRuntime?.run.runId ?? null}; };
+                    if (variant !== 'planned') {
+                        record = store.activatePlannedExecutionInRecord(record,{...binding(),runtimeRunId:'offline-run',savedAt:1000});
+                        if (variant !== 'ready') record = store.startReadyExecutionInRecord(record,{...binding(),attemptId:'offline-attempt',startedAt:1000});
+                        record = variant === 'completed'
+                            ? store.completeExecutionInRecord(record,{...binding(),expectedLifecycle:'active',completedAt:11000,workshopNotes:{rundown:'Offline history',phases:[]}})
+                            : store.suspendActiveExecutionInRecord(record,{...binding(),suspendedAt:11000,workshopNotes:{rundown:'Offline notes',phases:[]}});
+                    }
+                    documents.push(portability.serializeEditorExecution(record.executions[0]));
+                }
+                return documents;
+            })()`);
+            await cdp('Page.setInterceptFileChooserDialog', {enabled:true});
+            for (const [index, document] of documents.entries()) {
+                const filename = join(profile, 'native-import.json');
+                await writeFile(filename, document);
+                await click(await evaluate('Boolean(document.querySelector("#planner [data-import-next]"))') ? '#planner [data-import-next]' : '#planner [data-library-panel=templates] [data-import-entry]');
+                const {root} = await cdp('DOM.getDocument');
+                const {nodeId} = await cdp('DOM.querySelector',{nodeId:root.nodeId,selector:'#planner [data-native-import-file]'});
+                await cdp('DOM.setFileInputFiles',{nodeId,files:[filename]});
+                await wait('Boolean(document.querySelector("#planner [data-import-preview]"))');
+                const beforeImport = JSON.parse(await evaluate('localStorage.getItem("easyTimerEditor.v1")'));
+                await click('#planner [data-action=confirm-import]');
+                await wait('Boolean(document.querySelector("#planner [data-import-next]"))');
+                const afterImport = JSON.parse(await evaluate('localStorage.getItem("easyTimerEditor.v1")'));
+                assert.equal(afterImport.revision,beforeImport.revision+1);
+                assert.deepEqual(afterImport.templates.slice(0,beforeImport.templates.length),beforeImport.templates);
+                assert.deepEqual(afterImport.executions.slice(0,beforeImport.executions.length),beforeImport.executions);
+                assert.equal(afterImport.activeRuntime,null,'Import never activates a Timer');
+                assert.equal(await evaluate('document.body.classList.contains("planner-open")'),true);
+                if (index === 3) {
+                    // Real regular Resume/Completion reject a destination clock behind
+                    // the imported checkpoint; presentation is localized, data untouched.
+                    const id = afterImport.executions.at(-1).execution.id;
+                    await evaluate('window.offlineClockOriginal=Date.now; Date.now=()=>10000');
+                    try {
+                        for (const language of ['de','en']) {
+                            await click('[data-language="'+language+'"]');
+                            const row = '#planner [data-native-record-id="'+id+'"]';
+                            await click(row+' .native-entry-actions button');
+                            await wait('document.querySelector("#planner").textContent.includes('+JSON.stringify(language==='de'?'Gerätezeit':'device clock')+')');
+                            assert.deepEqual(JSON.parse(await evaluate('localStorage.getItem("easyTimerEditor.v1")')),afterImport);
+                            await click(row+' .native-entry-actions button:nth-child(2)');
+                            await click('#planner [data-native-lifecycle-dialog] .confirm-stop');
+                            await wait('!document.querySelector("#planner [data-native-lifecycle-dialog]") && document.querySelector("#planner").textContent.includes('+JSON.stringify(language==='de'?'Gerätezeit':'device clock')+')');
+                            assert.deepEqual(JSON.parse(await evaluate('localStorage.getItem("easyTimerEditor.v1")')),afterImport);
+                        }
+                    } finally { await evaluate('Date.now=window.offlineClockOriginal; delete window.offlineClockOriginal'); }
+                    await click('[data-language="en"]');
+                    // Clock feedback replaces success feedback; use the regular entry.
+                    await click('#planner [data-library-tab=templates]');
+                }
+            }
+            await cdp('Page.setInterceptFileChooserDialog', {enabled:false});
+            console.log('PASS: actual offline public Import of all five variants through native on-disk files, exact additive persistence, identity navigation and no activation; real clock-guard Resume/Completion feedback DE/EN preserves imported progress.');
+            await click('#planner [data-library-tab=templates]');
             await evaluate('document.querySelector(".rundown-launch").click()');
             await wait('document.body.dataset.mode === "session"');
             assert.equal(await evaluate('document.body.dataset.mode'), 'session');
@@ -173,6 +243,23 @@ async function checkOffline(negativeControl) {
             assert.equal(run.activeRuntime.clock.deadlineMs, null, 'Pause clears the running deadline');
             assert.ok(run.activeRuntime.clock.remainingMs > 0 &&
                 run.activeRuntime.clock.remainingMs <= running.activeRuntime.clock.remainingMs);
+            await click('#menu-toggle'); await click('#open-planner');
+            await wait('Boolean(document.querySelector("#planner [data-library-tab=templates]:enabled"))');
+            await cdp('Page.setInterceptFileChooserDialog',{enabled:true});
+            await click('#planner [data-library-panel=templates] [data-import-entry]');
+            const importDom = await cdp('DOM.getDocument');
+            const importInput = await cdp('DOM.querySelector',{nodeId:importDom.root.nodeId,selector:'#planner [data-native-import-file]'});
+            await writeFile(join(profile,'native-import.json'),documents[1]);
+            await cdp('DOM.setFileInputFiles',{nodeId:importInput.nodeId,files:[join(profile,'native-import.json')]});
+            await wait('Boolean(document.querySelector("#planner [data-import-preview]"))');
+            await click('#planner [data-action=confirm-import]');
+            await wait('Boolean(document.querySelector("#planner [data-import-next]"))');
+            assert.deepEqual((await evaluate(storedSession)).activeRuntime,run.activeRuntime,'Public offline import preserves the installed active Session and paused clock exactly');
+            await click('#planner [data-library-tab=events]');
+            await click('#planner [data-native-record-id="'+run.activeRuntime.executionId+'"] .native-entry-actions button');
+            await wait('!document.body.classList.contains("planner-open") && document.body.dataset.mode === "session"');
+            await cdp('Page.setInterceptFileChooserDialog',{enabled:false});
+            console.log('PASS: offline public import while a destination Session owns the runtime preserves its exact identity, phase progress and paused clock; regular Return to Timer remains usable.');
             const pausedOrigin = await evaluate('performance.timeOrigin');
             await cdp('Page.reload'); await wait(`performance.timeOrigin!==${pausedOrigin} && document.body?.dataset.mode==="session" && document.getElementById("status")?.textContent==="Paused"`);
             assert.equal(await evaluate('document.body.dataset.mode'), 'session');

@@ -143,7 +143,11 @@ export async function checkUnspecifiedTimeboxes({ evaluate, click, waitForBrowse
     await wait(`JSON.parse(localStorage.getItem('easyTimerEditor.v1')).templates.length === 2
         && !document.querySelector('#planner [data-action=confirm-import]')`, 'Import did not return to the library');
     const copied = (await record()).templates.find(item => item.id !== template.id);
-    assert.deepEqual(copied.plan, template.plan);
+    assert.deepEqual(copied.plan, { ...template.plan, name: template.plan.name + ' (1)' });
+    assert.notEqual(copied.id, template.id);
+    assert.equal(copied.revision, 1);
+    assert.deepEqual((await record()).templates.find(item => item.id === template.id), template,
+        'Collision numbering changes only the independent imported copy');
     const originalRow = `[...document.querySelectorAll('#planner .template-library > li')]
         .find(item => item.dataset.nativeRecordId === ${JSON.stringify(template.id)})`;
     await action('Plan Event', originalRow);

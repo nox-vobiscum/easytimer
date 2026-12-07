@@ -59,6 +59,16 @@ concept checkpoint; the reviewed preflight, T-001–T-003 and approved plan belo
 explicitly supersede that status. They do not change the delivered v92 capability
 boundary or grant implementation authority.
 
+**Current implementation acceptance (2026-12-07):** accepted Slices 1/2 are remotely
+secured at `c694e390` / `8fe23ba4`; S2-F001 remains closed. **Slice 3 Import UX is
+independently technically accepted**, including screenshot-based UX review. Its
+[implementation checkpoint](#slice-3--import-ux-implementation-checkpoint) owns
+verification history, independent review limits and the acceptance closure GO.
+Earlier capability tables describe the reviewed/deployed v92 baseline, not the
+undeployed development integration. Owner visual/interactive and integrated
+portability acceptance remain pending. No release, Slice 4 or subsequent package
+is authorized.
+
 ## Existing verified capabilities
 
 These facts reuse accepted repository evidence; they are not a new technical
@@ -753,9 +763,124 @@ import candidates/tickets retain the accepted Recovery limitation.
 No new public import/export interaction or v92 capability change, ordinary naming
 restriction, Schema/Store contract, timer semantics, archive permission, sync,
 backup/restore, sample infrastructure, version or deployment change.
-**Slice 2 acceptance closure GO:** commit and publish exactly the nine reviewed
+**Historical Slice 2 acceptance closure GO (completed at `8fe23ba4`):** commit and publish exactly the nine reviewed
 files to `develop` with `[skip ci]`, then verify expected parent, exact inventory,
 unchanged source/test hashes, local/remote identity, clean tree, empty index,
 unchanged remote `main` and absence of deployment. **STOP after the confirmed
 remote checkpoint.** No further implementation, Slice 3 authorization, version
 bump or deployment. Staging remains accepted v92; Production remains **NO-GO**.
+
+
+## Slice 3 — Import UX implementation checkpoint
+
+**Independent technical and screenshot-based UX review: ACCEPTED, 2026-12-07.**
+0 Blocking, 0 Major, 0 Minor findings; no corrective implementation required.
+Baseline: `develop`, `8fe23ba4596942e9481dd0ec1f1228202095bba2`, matching remote
+`develop`; remote `main` remains `f430c78a2e1e762d01178b8b31894643ab97f0b7`.
+The Owner authorizes technical acceptance closure, the exact reviewed 23-file
+commit and publication to `develop` with `[skip ci]`, followed by remote
+verification only. D-001–D-016, T-001–T-003, accepted Slices 1/2, preflight history
+and remaining gates stand.
+
+Accepted evidence: `easytimer-import-export-slice3-import-ux-review.tar.gz` in the
+established persistent review location. Independent review verified archive
+checksums, all 23 delivered file hashes, relevant implementation and diff
+sections, test logs and eight representative screenshots. Complete independent
+test re-execution and full checkout reproduction were **not performed**.
+Acceptance closure verified the current complete diff and all 23 hashes
+byte-for-byte against the archive before documentation-only status updates;
+reviewed non-documentation files remain unchanged. No product tests are rerun
+for this closure. Owner visual/interactive and integrated portability acceptance
+remain pending. The temporary follow-up action placement remains subject to
+Owner visual acceptance; no correction is requested.
+
+- [App](../src/js/app.js) mounts the accepted
+  [shared native import service](../src/js/editor-native-import.mjs) in place of
+  the public Template-only adapter. No parser, naming or persistence algorithm
+  is duplicated or changed. [Workspace](../src/js/editor-workspace.mjs) uses a
+  complete freshly read Store snapshot only for explicit file preparation;
+  confirmation retains that candidate/name/identity/revision. Existing Writer
+  acknowledgement and read-only reconciliation remain authoritative.
+- Both data-derived Library entry states open one hidden native picker directly.
+  The native Store contains own Templates, not legacy built-in examples. Built-in
+  provenance on an independent Event still represents an owned Event. Cancel
+  retains the Library or existing review; same-file selection is reset on direct
+  activation. Generation checks discard stale file-read/snapshot completions.
+- The compact review reuses the Card/category/summary and explicit Info controller,
+  adds filename/type/lifecycle/started state and uses the prepared collision name.
+  It excludes ordinary Card actions and Editor content. Explicit confirm, another
+  file and cancel use existing tokens/44px targets, DE/EN and Light/Dark. Pending
+  writes block duplicate confirmation; uncertain results retain memory-only tickets
+  and block cancellation/new import. Invalid/unsupported/ACTIVE/backup/oversize,
+  read/write rejection, revision conflict and reconciliation feedback is localized.
+- Confirmed persistence/readback or target reconciliation installs its returned
+  Store snapshot, then reuses identity-based tab/group/page/focus navigation and
+  existing sorting. It does not activate or open an Editor/Timer. Success offers
+  the temporary follow-up beside feedback, replacing the regular Import entry.
+- T-001 clock-specific feedback is wired at regular Library/Picker Resume and
+  Completion, and active Completion. The clock guards, runtime/ownership, Store,
+  schema and historical content contracts are unchanged.
+- The [package allowlist](../tools/release/package.mjs) and
+  [offline precache](../src/service-worker.js) now include the native and Event
+  import modules: **43 packaged files**, with PWA/assets still **v92**. This is
+  an undeployed intermediate development artifact; integrated release remains
+  gated on Slice 4 acceptance and a separate GO. Public complete-data export is
+  retained separately from the removed permanent import area until Slice 4.
+  Export filenames, suspended export and its explanation remain untouched.
+  The existing FAQ's DE/EN import paragraph reflects the new individual-import
+  boundary; no information-page design or export capability changes.
+
+### Slice 3 verification and limits
+
+The implementation's execution logs and exact commands accompany the accepted
+complete review diff, file inventory/hashes, artifact inventory and screenshots.
+These are retained implementation results, not new acceptance-closure test runs.
+
+| Fresh verification | Result |
+| --- | --- |
+| Focused shared/Template/Event import and packaging tests | **90/90 PASS** (88 import + 2 packaging) |
+| Full established Node/domain/Store/runtime/portability/synchronization regressions | **710/710 PASS**, Node v22.22.1 |
+| Full Chromium application/PWA regression | **PASS on final repeat**, Chrome 158.0.8127.88; before the final FAQ-only copy alignment (subsequent packaging/offline checks include it); earlier failures retained below |
+| Focused Library/Import browser regression | **PASS**, final real Enter/pointer confirmation and screenshot run |
+| Focused real App runtime browser regression | **PASS**; real active Completion clock rejection preserves history/ownership with DE/EN feedback |
+| Generated 43-file artifact, stopped-server offline cold start, disabled HTTP cache and missing-cache negative control | **PASS**; all five variants imported from on-disk files through the public native input. Real regular Resume/suspended Completion clock rejection preserves imported content in DE/EN; import while a destination Session owns runtime preserves exact paused clock/identity/progress and regular return. |
+| Development-only mocked-sync browser suite | **PASS**; actual IndexedDB, mocked HTTP, no real Google integration |
+| Syntax, complete-diff whitespace and local references | **PASS**, including all 355 local references in the seven changed documents; review archive includes verified patch reconstruction and checksums |
+
+[Import browser regressions](../tests/editor-import-browser.mjs) use the real
+Writer/shared service with controlled storage faults and disposable Workspace
+records. They cover all five variants from the opposite tab; empty/populated
+collections; pointer/keyboard picker activation and simulated cancellation;
+preview isolation, Info, exact candidate confirmation; duplicate prevention;
+known rejection, conflict and read-only source/target/divergent reconciliation;
+identity tab/group/page/focus navigation and unchanged existing runtime/archives.
+The ordinary packaged-App offline test additionally exercises actual on-disk
+native File selection, both new transitive modules and the actual clock guards.
+These are browser automation and simulated timestamps, not physical-device or
+actual cross-device acceptance. Screenshots cover DE/EN, long/collision names,
+zero phases, all supported variants, open Info, success/error/uncertain states,
+desktop Light/Dark and narrow/mobile widths. Owner visual/interactive acceptance
+is pending; screenshot-based independent review does not replace it.
+
+During test development, stale selectors/assertions for the superseded import
+area/navigation, an accumulated fixture listener, fixture ID leakage and an
+incorrect page-size assumption were corrected. Existing zero-phase/incomplete
+Template round-trip assertions now expect only the accepted import name suffix
+and additionally verify source preservation and independent ID/revision. The new
+focus assertion exposed
+and corrected the review's heading-before-confirm focus priority. Earlier test
+attempts are retained. The complete-suite repeat also reproduced the already
+recorded non-deterministic Library focus TypeError; its assertions remain intact.
+No diagnosis or resolution of that observation, or the earlier baseline Recovery
+geometry observation, is claimed. See [Slice 1 limits](#slice-1-verification-and-limits).
+
+No Firefox, physical-device, actual cross-device transfer or Owner sample-file
+compatibility verification. Unfinished candidates and reconciliation tickets
+remain memory-only; no durable unfinished-import Recovery expansion. Slice 4
+integrated portability/manual sample acceptance remains open. No source Template
+creation, ordinary naming restriction, timer change, full-library restore,
+connected storage, special samples, Slice 05.3 or Package 06 work.
+
+**STOP after the authorized remote technical acceptance checkpoint.** No further
+implementation, Slice 4, version bump or deployment. Staging remains accepted
+v92; Production **NO-GO**.

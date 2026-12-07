@@ -18,7 +18,7 @@ import {
     createNativePlannedExecutionService,
 } from './editor-planner-service.mjs';
 import { createNativeSessionLaunchService } from './editor-launch-service.mjs';
-import { createNativeTemplateImportService } from './editor-template-import.mjs';
+import { createNativeImportService } from './editor-native-import.mjs';
 import { createNativeEditorWorkspace, startUnavailableMessage } from './editor-workspace.mjs';
 import { createEditorDraftRecoveryStore } from './editor-draft-recovery.mjs';
 import { createNativeTemplateDraftRecoveryService, createNativeEventDraftRecoveryService } from './editor-template-draft-recovery-service.mjs';
@@ -35,6 +35,7 @@ const copy = {
         templateEntity: 'Event Templates', plannedEntity: 'Planned events', activeEntity: 'Active in Timer', suspendedEntity: 'Suspended events', completedEntity: 'Completed events',
         launchTemplate: 'Start Event', activateExecution: 'Start Event', resumeExecution: 'Resume in Timer', openActive: 'Back to Timer', openArchive: 'View archive',
         editTemplate: 'Edit Event Template', editPlanned: 'Edit planned event',
+        clockError: 'The device clock is earlier than the saved Event history. Check the date and time, then try again. The Event and its progress are unchanged.',
         nativeActionFailed: 'The selected action could not be completed safely. Refresh the list and try again.',
         manual: 'Manual', automatic: 'Automatic', endsAutomatically: 'Rundown ends automatically',
         runNote: 'Start Event opens the Rundown in the timer. Press Start there to begin the countdown.',
@@ -77,6 +78,7 @@ const copy = {
         templateEntity: 'Event-Templates', plannedEntity: 'Geplante Events', activeEntity: 'Im Timer aktiv', suspendedEntity: 'Unterbrochene Events', completedEntity: 'Abgeschlossene Events',
         launchTemplate: 'Event starten', activateExecution: 'Event starten', resumeExecution: 'Im Timer fortsetzen', openActive: 'Zurück zum Timer', openArchive: 'Archiv ansehen',
         editTemplate: 'Event-Template bearbeiten', editPlanned: 'Geplantes Event bearbeiten',
+        clockError: 'Die Gerätezeit liegt vor dem gespeicherten Eventverlauf. Datum und Uhrzeit prüfen und erneut versuchen. Event und Fortschritt bleiben unverändert.',
         nativeActionFailed: 'Die gewählte Aktion konnte nicht sicher abgeschlossen werden. Bitte die Liste aktualisieren und erneut versuchen.',
         manual: 'Manuell', automatic: 'Automatisch', endsAutomatically: 'Rundown endet automatisch',
         runNote: 'Event starten öffnet den Rundown im Timer. Erst Starten im Timer beginnt den Countdown.',
@@ -161,7 +163,7 @@ const editorLaunchService = createNativeSessionLaunchService({
     writer: editorWriter,
     runtimeBridge: editorBridge,
 });
-const editorImportService = createNativeTemplateImportService({ writer: editorWriter });
+const editorImportService = createNativeImportService({ writer: editorWriter });
 const editorEventDraftRecovery = createNativeEventDraftRecoveryService({
     store: createEditorDraftRecoveryStore(localStorage),
 });
@@ -294,6 +296,7 @@ function renderRecovery() {
     $('legacy-recovery-open').hidden = !legacyCurrentRecovery;
     $('legacy-recovery-open').textContent = copy[language].legacyRecoveryDiscard;
     const feedback = legacyCurrentRecovery ? copy[language].legacyRecoveryBody
+        : recoveryFeedback === 'CLOCK_ANOMALY' ? copy[language].clockError
         : recoveryFeedback === 'CONTEXT_ACTIVE' ? t.active
         : recoveryFeedback === 'NATIVE_HANDOFF_ERROR' ? t.handoffError
             : recoveryFeedback === 'NATIVE_EXIT_UNCERTAIN' ? t.exitUncertain
@@ -734,6 +737,7 @@ export async function exitNativeExecution(options) {
             return { status: 'uncertain', persisted: null, code: error.message };
         }
         nativeExit = null;
+        if (error.message === 'CLOCK_ANOMALY') recoveryFeedback = 'CLOCK_ANOMALY';
         render();
         return { status: 'error', persisted: false, code: error.message };
     } finally { exit.busy = false; }
@@ -1438,7 +1442,7 @@ $('prepare-session').addEventListener('click', async () => {
         const result = await requestNativeWorkspaceAction({ kind: action, record: pickerWorkspace, entity });
         if (result.status === 'uncertain') { pickerPending = result.ticket; pickerMessage = 'nativeActionFailed'; render(); return; }
         if (result.status === 'cancelled') { pickerMessage = ''; render(); }
-        else if (result.status !== 'entered') { await loadNativeWorkspace(); pickerMessage = result.status === 'partial' ? '' : 'nativeActionFailed'; render(); }
+        else if (result.status !== 'entered') { await loadNativeWorkspace(); pickerMessage = result.status === 'partial' ? '' : result.error?.code === 'CLOCK_ANOMALY' ? 'clockError' : 'nativeActionFailed'; render(); }
         else $('primary').focus({ preventScroll: true });
     } catch { pickerMessage = 'loadTemplatesError'; render(); }
     finally { pickerBusy = false; if (pickerOpen) render(); }

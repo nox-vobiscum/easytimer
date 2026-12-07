@@ -6,6 +6,19 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Import/Export Evolution Slice 3 (technically accepted, 2026-12-07):** shared
+  content-validated import from both Library tabs opens the native picker directly,
+  previews the final named Card/type/lifecycle/file with Info, explicitly confirms
+  the accepted candidate and navigates to its persisted identity. Localized
+  collision/failure/reconciliation feedback and temporary follow-up import preserve
+  existing Writer/runtime/archive/Recovery safeguards. Regular Resume/Completion
+  explains clock incompatibility in DE/EN without changing guards. The two import
+  modules join packaging/offline precache without a version change. Complete-data
+  export remains until Slice 4; no export redesign or deployment. Independent
+  technical and screenshot-based UX review accepted with no findings; Owner
+  visual/interactive and integrated portability acceptance remain pending.
+  [Implementation, acceptance, verification history and limits](docs/IMPORT_EXPORT_EVOLUTION.md#slice-3--import-ux-implementation-checkpoint).
+
 - **Import/Export Evolution Slice 2 (technically accepted, 2026-12-07):**
   shared internal, content-validated preparation for Event Templates and all four
   inactive Event variants, reusing accepted independent-copy and persistence

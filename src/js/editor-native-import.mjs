@@ -80,7 +80,7 @@ function insertCandidate(record, candidate) {
         : insertExecutionInRecord(record, { expectedAggregateRevision, entry: candidate.entry });
 }
 
-// Unmounted internal entry for Slice 3. The second prepareImport argument is a
+// Shared entry used by the Library import flow. The second prepareImport argument is a
 // complete Store snapshot (not a page/tab/name list). Preparation performs no I/O.
 // Confirm exactly this isolated candidate through the existing transaction;
 // never recalculate its name or identity on conflict or uncertain acknowledgement.

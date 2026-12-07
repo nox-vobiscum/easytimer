@@ -23,8 +23,13 @@ This overview describes the development version. See the
 - Event Timer for independent events with manual or automatic multi-phase
   Rundowns.
 - Event Editor and unified Event Template and Event library with direct
-  launch, explicit lifecycle actions, single Event Template JSON portability and a
-  clearly labelled complete local-data export. Accepted
+  launch, explicit lifecycle actions and individual JSON portability. The
+  [Slice 3 Import UX](docs/IMPORT_EXPORT_EVOLUTION.md#slice-3--import-ux-implementation-checkpoint)
+  adds shared import/preview/confirmation for Event Templates and all inactive
+  Events. Independent technical and screenshot-based UX review is accepted;
+  Owner visual/interactive and integrated portability acceptance remain pending.
+  It is not deployed. Export refinements remain separately gated, and complete local-data
+  export remains available until Slice 4. Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON
   export; these changes are deployed and Owner-accepted on Staging v92.
@@ -88,9 +93,11 @@ derived from real deadlines rather than animation ticks.
 Event Templates, independent events, preferences and recoverable runtime state
 stay in the browser. The
 production release does not include Google Drive synchronization, analytics or
-mandatory sign-in. Users can move one Event Template at a time through the validated
-JSON export/import workflow and can download the complete native local-data
-aggregate. Full backup restore is not yet supported. See the public
+mandatory sign-in. The development Library imports one native Event Template or
+inactive Event at a time as an independent copy after explicit review. Current
+exports cover Templates, planned/completed Events and the complete native local-data
+aggregate; suspended export remains Slice 4 work. Full backup restore is not yet
+supported. Staging remains accepted v92 with its earlier capabilities. See the public
 [privacy information](https://easytimer.at/privacy.html) for the released
 application disclosure.
 

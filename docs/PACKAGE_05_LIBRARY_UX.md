@@ -382,7 +382,10 @@ supersedes undecided sequencing without changing their accepted designs. Each
 slice requires a separate implementation GO; the integrated rollout has its own
 RC-002 gate. Independent documentation acceptance is confirmed on 2026-12-07;
 the linked authority owns review scope/limits and the documentation-only
-commit/publication GO. No implementation or deployment is authorized. The
+commit/publication GO at that checkpoint. Subsequent accepted Slices 1/2 and
+technically accepted [Slice 3 Import UX](IMPORT_EXPORT_EVOLUTION.md#slice-3--import-ux-implementation-checkpoint)
+are owned by that record, including screenshot-based UX review and its limits;
+Owner visual/interactive acceptance and integrated rollout remain gated. The
 delivered v92 matrix, Package 05 capability
 classifications and historical evidence remain unchanged.
 

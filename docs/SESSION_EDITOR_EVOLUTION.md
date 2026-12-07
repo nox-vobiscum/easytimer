@@ -33,9 +33,14 @@
 > is independently technically accepted on 2026-12-07; S2-F001 is closed with no
 > remaining findings. The linked
 > record owns actual verification and limits, including unresolved earlier browser
-> observations. Public v92 behavior is unchanged. Acceptance closure authorizes
-> only the reviewed nine-file commit/publication with `[skip ci]`; no further
-> implementation, Slice 3, version change or deployment is authorized.
+> observations. Slice 2 is remotely secured at `8fe23ba4`.
+> [Slice 3 Import UX](IMPORT_EXPORT_EVOLUTION.md#slice-3--import-ux-implementation-checkpoint)
+> is independently technically accepted, including screenshot-based UX review,
+> on 2026-12-07 with no findings. The linked checkpoint owns verification history
+> and review limits. Owner visual/interactive and integrated portability
+> acceptance remain pending. The Owner GO covers only technical acceptance
+> closure and the reviewed 23-file commit/publication with `[skip ci]`.
+> Staging remains accepted v92; no version change, deployment or Slice 4 authorization.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 
@@ -117,12 +122,14 @@ must preserve existing phase disclosure states when adding a phase; see the
 [deferred criterion](backlog.md#package-08--preserve-existing-phase-disclosure-states-acceptance-criterion). See the
 [03.3 review report](archive/implementation/EDITOR-001_PACKAGE_03_SLICE_03_3.md).
 
-The Workspace also exports one validated native Template document, reviews one
+At the pre-evolution public checkpoint, the Workspace exported one validated native Template document, reviewed one
 imported Template copy before explicit persistence and provides a clearly
 labelled complete local-data export through `serializeEditorBackup()`. Accepted
 Slice 05.2 additionally exposes the existing completed-Event individual JSON
 export. Full backup restore, Execution import and bulk Template import remain
-unsupported; export does not imply a matching import/restore path.
+unsupported at that checkpoint; the linked Slice 3 record above owns current
+shared individual-import integration. Full restore and bulk import remain
+unsupported; export does not imply a matching restore path.
 DE/EN copy, semantic
 forms, expandable phases, safe external links, 44 px controls, accessible
 Delete confirmation with Escape/focus restoration and responsive portrait/

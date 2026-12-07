@@ -500,6 +500,23 @@ export async function checkEditorRuntimeApp({ evaluate, click, text, cdp, accept
             runtimeRunId: 'browser-run', workshopNotes: { rundown: 'All open rundown notes',
                 phases: [{ phaseId: 'native-first', text: 'First draft' }, { phaseId: 'native-second', text: 'Future draft' }] } });
         const held = () => evaluate(`navigator.locks.query().then(value=>value.held.some(lock=>lock.name==='easyTimerEditor.v1.active-runtime'))`);
+        for (const language of ['de','en']) {
+            await install(startedRecord()); await reload('session',5000);
+            await evaluate(`document.querySelector('[data-language=${language}]').click()`);
+            const beforeClockFailure = await raw();
+            const clockFailure = await evaluate(`(async () => {
+                const app=await import(new URL(document.querySelector('script[type="module"]').src).href);
+                const now=Date.now; Date.now=()=>1999;
+                try { return await app.exitNativeExecution(${JSON.stringify(exitOptions('complete'))}); }
+                finally { Date.now=now; }
+            })()`);
+            assert.equal(clockFailure.code,'CLOCK_ANOMALY');
+            assert.equal(clockFailure.persisted,false);
+            assert.equal(await raw(),beforeClockFailure,'Clock rejection preserves active Event/history');
+            assert.equal(await held(),true,'Clock rejection retains existing runtime ownership');
+            assert.match(await text('#recovery-feedback'),language==='de'?/Gerätezeit/:/device clock/);
+        }
+        console.log('PASS: actual active Completion clock rejection preserves history/ownership and exposes localized DE/EN clock feedback.');
         const faultScript = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `
             window.exitProbe={events:[],writes:0,mode:null,afterWrite:0};
             const probe=window.exitProbe, get=Storage.prototype.getItem, set=Storage.prototype.setItem;
