@@ -306,10 +306,9 @@ export async function checkLibraryPresentation({ evaluate, cdp, acceptExpectedCo
         assert.equal(await state(`root.querySelector('[data-native-import-file]').hidden`), true);
         await evaluate(`libraryFixture.workspace.setLanguage('en')`);
         const beforeExport = await state('f.writes');
-        await click('#data-backup > button');
-        assert.deepEqual(await state('JSON.parse(f.downloads.at(-1).text).record.executions'), []);
+        assert.equal(await state(`Boolean(root.querySelector('#data-backup')) || root.textContent.includes('Export all local data')`), false);
         assert.equal(await state('f.writes'), beforeExport);
-        console.log('PASS: both empty tabs, returning empty experience, direct Import entry/cancel focus, complete local-data export without a Store write.');
+        console.log('PASS: both empty tabs, returning empty experience, direct Import entry/cancel focus, no public complete-data export or Store write.');
 
         await checkLibraryPagination({ evaluate, cdp, acceptExpectedConfirm, waitForBrowserState,
             click, state, tab, press, geometry, screenshot });

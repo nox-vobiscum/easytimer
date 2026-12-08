@@ -59,15 +59,17 @@ concept checkpoint; the reviewed preflight, T-001–T-003 and approved plan belo
 explicitly supersede that status. They do not change the delivered v92 capability
 boundary or grant implementation authority.
 
-**Current implementation acceptance (2026-12-07):** accepted Slices 1/2 are remotely
-secured at `c694e390` / `8fe23ba4`; S2-F001 remains closed. **Slice 3 Import UX is
-independently technically accepted**, including screenshot-based UX review. Its
-[implementation checkpoint](#slice-3--import-ux-implementation-checkpoint) owns
-verification history, independent review limits and the acceptance closure GO.
-Earlier capability tables describe the reviewed/deployed v92 baseline, not the
-undeployed development integration. Owner visual/interactive and integrated
-portability acceptance remain pending. No release, Slice 4 or subsequent package
-is authorized.
+**Current implementation acceptance (2026-12-08):** all four implementation
+slices are independently technically accepted, subject to the final Slice 4
+remote checkpoint. Slices 1/2/3 are remotely secured at `c694e390` / `8fe23ba4` /
+`e53f523d`; S2-F001 remains closed. The
+[Slice 4 checkpoint](#slice-4--export-ux--portability-integration-checkpoint)
+owns technical, screenshot-based UX and integrated portability evidence review,
+verification limits and the acceptance closure/publication GO. Earlier capability
+tables describe the reviewed/deployed v92 baseline, not the undeployed development
+integration. Owner visual/interactive and actual physical-device portability
+acceptance, package closure and separate RC-002 Staging authorization remain
+pending. No version change, deployment or subsequent package is authorized.
 
 ## Existing verified capabilities
 
@@ -881,6 +883,150 @@ integrated portability/manual sample acceptance remains open. No source Template
 creation, ordinary naming restriction, timer change, full-library restore,
 connected storage, special samples, Slice 05.3 or Package 06 work.
 
-**STOP after the authorized remote technical acceptance checkpoint.** No further
+**Historical Slice 3 acceptance closure GO (completed at `e53f523d`):** STOP after
+the authorized remote technical acceptance checkpoint. No further
 implementation, Slice 4, version bump or deployment. Staging remains accepted
 v92; Production **NO-GO**.
+
+## Slice 4 — Export UX & Portability Integration checkpoint
+
+**Independent technical, screenshot-based UX and integrated portability evidence
+review: ACCEPTED, 2026-12-08.** 0 Blocking, 0 Major, 0 Minor findings; no corrective
+implementation required. Implementation prepared on 2026-12-07 against baseline
+`develop`, `e53f523d83c69149348d62b3b9ba31e20e1cdc1e`, matching remote `develop`
+at preflight; remote `main` remains
+`f430c78a2e1e762d01178b8b31894643ab97f0b7`. Initial tree/index were clean.
+The separate Slice 4 GO supersedes only the preceding implementation STOP.
+D-001–D-016, T-001–T-003, accepted Slices 1–3, priorities and release gates stand.
+
+- [Workspace](../src/js/editor-workspace.mjs) adds Export to both suspended
+  menus, preceded by the visible neutral two-sentence DE/EN explanation. The
+  existing popover/menu semantics, keyboard/dismissal/focus controller, central
+  tokens and 44px targets are reused. Internal scrolling in a tall menu no longer
+  remeasures its natural height and resets its scroll position; Window and
+  VisualViewport scroll events retain ordinary positioning.
+- All individual exports read the current validated Store snapshot through the
+  existing Planner read path, resolve the selected identity and serialize strictly.
+  Missing, unreadable or now-ACTIVE sources fail closed. There is no Store write,
+  activation, ownership operation, source deletion or new confirmation. The
+  existing download adapter requests a browser download and restores overflow
+  focus; it does not claim that the user's filesystem saved a file.
+- [Filename helper](../src/js/editor-portability.mjs) uses the current object
+  name, lowercase readable `easytimer-template-` / `easytimer-event-` slugs, existing
+  Unicode/decomposition sanitization conventions and a 64-UTF-16-unit slug bound
+  without splitting astral characters. No identity/date suffix or object-name
+  normalization is introduced. Public labels are Export (JSON) / Exportieren (JSON).
+- The dedicated public complete-data section, copy and wiring are removed,
+  including its obsolete development setup focus hook. Internal
+  `serializeEditorBackup()` and its strict validation/tests remain unchanged.
+  The existing FAQ now describes the actual development capability boundary.
+
+| Current local public operation | Event Template | Planned | Suspended never started | Suspended started | Completed | ACTIVE |
+| --- | --- | --- | --- | --- | --- | --- |
+| Individual native Export / Import | Yes / Yes | Yes / Yes | Yes / Yes | Yes / Yes | Yes / Yes | Excluded / Excluded |
+
+Complete-data serialization remains internal; full restore, bulk import and
+connected storage are unsupported. The preceding capability/preflight tables
+retain their historical/deployed-v92 meaning.
+
+### Slice 4 verification and limits
+
+The review archive includes complete tracked/new diff, exact inventory/current
+and baseline hashes, successful/failed logs, reproducible commands, actual exported
+JSON documents and representative screenshots. Fresh implementation execution on
+2026-12-07, reused unchanged for this technical acceptance closure:
+
+| Verification | Result |
+| --- | --- |
+| Focused portability, shared/Template/Event import and packaging | **105/105 PASS** |
+| Full Node/domain/Store/runtime/portability and established synchronization suites | **711/711 PASS**, Node v22.22.1 |
+| Focused Chromium Library/import/context suite | **PASS**; DE/EN Light/Dark, 320/390/1024/1440, pointer/keyboard, focus, menu scrolling and visible explanation |
+| Complete Chromium application/PWA suite | **PASS** on the complete repeat; initial failed attempt retained below |
+| Established development-only mocked synchronization browser suites | **PASS**; native IndexedDB and mocked HTTP, no real Google access |
+| Generated 43-file artifact, stopped-server offline cold start and missing-cache negative control | **PASS**, prepared PWA/assets remain v92 |
+| Integrated public offline portability, two independent Chromium profiles | **PASS**, seven actual downloaded documents covering all five variants plus phase overtime and between-phase READY |
+
+[Integrated browser verification](../tests/editor-portability-browser.mjs) uses
+the ordinary packaged App, actual browser downloads to disk and the public native
+picker/preview/confirmation flow. Both profiles cache the same artifact before
+the HTTP server stops; HTTP cache is disabled. Four seeded active scenarios use
+the public Suspend action before Export. Every document is imported twice into
+an independent destination with colliding foreign identity/name, unrelated content,
+an immutable archive and an active paused Session. Assertions compare all existing
+records and runtime exactly, preserve complete imported content/history/checkpoint
+bindings, require acknowledged persistence, and verify identity-based tab/group/
+page/focus navigation and unchanged source data. Completed copies stay completed.
+
+Separate regular Resume scenarios cover both suspended variants, including phase
+overtime and between-phase READY. Frozen clocks, configured Rundown, immutable
+Start/Attempt, outcomes, resources and workshop notes survive. Transfer/waiting
+time adds no active duration; an explicit subsequent five seconds of activity adds
+exactly five seconds. Started variants reject an incompatible destination clock
+with the accepted DE/EN feedback and unchanged stored progress; correcting the
+controlled clock permits regular Resume. Destination continuation leaves the
+source unchanged. These are isolated-profile browser automation with simulated
+history/timestamps, **not physical cross-device transfer or Owner acceptance**.
+
+Existing assertions for obsolete JSON labels/filenames and the deliberately
+removed public complete-data export were replaced with the approved labels,
+read-only individual behavior, public absence and explicit internal serializer
+round-trip checks. Domain/Store/timer/import contracts and all existing Node
+assertions are preserved. Filename regressions cover numbering, punctuation,
+line breaks, Unicode/astral boundaries and maximum names. Context regressions
+also cover fresh changed sources and rejection of missing, now-ACTIVE and
+unreadable sources without writes/downloads.
+
+Initial focused browser execution found that the longer menu's internal scroll
+reset its position, preventing pointer activation of lower actions; the next run
+exposed non-Node Window scroll targets in the new guard. Both corrections are
+within the shared popover controller, with original assertions retained; the
+successful focused repeat and failed logs are included. The initial complete
+Chromium run subsequently reached zero-phase planning and failed on an obsolete
+synchronous-export/detached-Card test assumption. The test now waits for validated
+export completion and resolves the current Card after tab/disclosure rerenders;
+its content assertions remain intact. The complete repeat passed. All attempts
+are retained. The unresolved earlier non-deterministic Library focus and Workspace
+Recovery geometry observations remain open; see
+[Slice 1 limits](#slice-1-verification-and-limits).
+
+No Firefox, physical-device, actual cross-device transfer or Owner 15-sample
+compatibility verification. No Owner visual/interactive or integrated portability
+acceptance is claimed. Native picker cancellation retains Slice 3's simulated
+coverage; candidates/tickets remain memory-only with no durable unfinished-import
+Recovery. Temporary follow-up Import placement and final contextual Export
+presentation remain for Owner visual acceptance, without a cosmetic change here.
+No synchronization, source handover,
+full-library restore, special sample infrastructure, Slice 05.3 or Package 06 work.
+
+### Slice 4 independent acceptance and closure — 2026-12-08
+
+Accepted evidence: `easytimer-import-export-slice4-export-portability-review.tar.gz`
+under `/home/noxvo/review-evidence/easytimer/2026-12-07/`. Independent review
+inspected internal archive checksums, all 20 delivered file hashes, relevant
+product/test diffs, verification logs, seven actual exported native JSON documents
+and four representative suspended-context screenshots. Complete independent
+checkout reproduction, strict parser execution against the sample files and
+complete test re-execution were **not performed**. This acceptance concerns the
+technical implementation and evidence; it does not establish Owner visual,
+interactive or actual physical-device portability acceptance.
+
+Acceptance closure verified the current complete cumulative diff and all 20 file
+hashes byte-for-byte against the accepted archive before status updates restricted
+to the seven reviewed Markdown documents. All 13 reviewed product/test files,
+including FAQ, CSS and the new integrated browser module, remain byte-identical.
+No product tests are rerun for this closure; the complete successful/failed
+verification history and all limits above remain unchanged.
+
+The Owner authorizes the exact reviewed 20-file acceptance commit and publication
+to `develop` with `[skip ci]`, followed by expected-parent, file inventory,
+product/test integrity, local/remote identity, clean tree/empty index, unchanged
+remote `main` and no-deployment verification only. All four slices are technically
+accepted, subject to this final remote checkpoint; **Import/Export Evolution is
+not closed**. Owner visual/interactive and actual physical-device portability
+acceptance, package closure and integrated Staging rollout remain pending. The
+rollout requires separate RC-002 authorization after the confirmed remote checkpoint.
+
+**STOP after the authorized remote technical acceptance checkpoint.** No further
+implementation, version bump, deployment, subsequent package implementation or
+Import/Export Evolution package closure. Staging remains accepted v92;
+Production **NO-GO**.

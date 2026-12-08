@@ -47,9 +47,15 @@
 > is independently technically accepted, including screenshot-based UX review,
 > on 2026-12-07 with no findings. The linked checkpoint owns verification history
 > and review limits. Owner visual/interactive and integrated portability
-> acceptance remain pending. The Owner GO covers only technical acceptance
-> closure and the reviewed 23-file commit/publication with `[skip ci]`.
-> Staging remains accepted v92; no version change, deployment or Slice 4 authorization.
+> acceptance remain pending. Slice 3 is remotely secured at `e53f523d`.
+> [Slice 4 Export UX & Portability Integration](IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint)
+> is independently technically accepted on 2026-12-08, including screenshot-based
+> UX and integrated portability evidence review, with no findings. That checkpoint
+> owns verification history and limits. The GO covers only the reviewed 20-file
+> acceptance commit/publication with `[skip ci]` and remote verification. Owner
+> visual/interactive and actual physical-device portability acceptance, package
+> closure and separate RC-002 rollout authorization remain pending.
+> Staging remains accepted v92; no version change or deployment.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile
@@ -497,8 +503,9 @@ release and acceptance records above own current status.
   development Library uses `editor-native-import.mjs` for shared individual
   Template/inactive-Event preparation, explicit persistence and reconciliation;
   `editor-execution-import.mjs` supplies accepted Event-copy preparation. Full
-  backup restore is unsupported. Public export refinements remain Slice 4 work;
-  deployed Staging v92 retains its earlier capability matrix.
+  backup restore is unsupported. Local Slice 4 exposes matching individual exports
+  for all inactive variants and removes public complete-data export while retaining
+  internal serialization. Deployed Staging v92 retains its earlier capability matrix.
 - `src/js/header.mjs` and shared CSS provide the application and information-page
   header, language, theme and navigation behavior.
 - `src/service-worker.js` precaches the explicit application shell for offline

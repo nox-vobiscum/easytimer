@@ -91,11 +91,8 @@ async function checkOffline(negativeControl) {
             await click('#menu-toggle');
             assert.equal(await evaluate('document.querySelectorAll(".menu-information a").length'), 4);
             await click('#open-planner');
-            await wait('Boolean(document.querySelector("#planner #data-backup button")?.getClientRects().length)');
-            assert.equal(await evaluate(`[...document.querySelectorAll('#planner #data-backup button')]
-                .some(button => button.textContent === 'Export all local data' && !button.disabled && button.getClientRects().length > 0)`),
-            true, 'The native Editor offers a usable full-data export');
-            assert.match(await evaluate('document.querySelector("#data-backup").textContent'), /Full backup restore is not yet supported/);
+            await wait('Boolean(document.querySelector("#planner [data-native-import-file]"))');
+            assert.equal(await evaluate(`Boolean(document.querySelector('#planner #data-backup')) || document.querySelector('#planner').textContent.includes('Export all local data')`),false,'No public complete-data export');
             await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="New Event Template").click()');
             await evaluate('const name=document.querySelector("#planner [data-field=name]");name.value="Unsaved information test";name.dispatchEvent(new Event("input",{bubbles:true}))');
             // A real pointer gesture activates native beforeunload protection.

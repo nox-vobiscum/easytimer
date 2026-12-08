@@ -28,8 +28,13 @@ This overview describes the development version. See the
   adds shared import/preview/confirmation for Event Templates and all inactive
   Events. Independent technical and screenshot-based UX review is accepted;
   Owner visual/interactive and integrated portability acceptance remain pending.
-  It is not deployed. Export refinements remain separately gated, and complete local-data
-  export remains available until Slice 4. Accepted
+  The [Slice 4 integration](docs/IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint)
+  completes matching individual exports, including both suspended variants with
+  continuation information, JSON labels and readable filenames. Complete-data
+  export is internal only. Independent technical, screenshot-based UX and integrated
+  portability evidence review is accepted on 2026-12-08. Owner visual/interactive
+  and actual physical-device portability acceptance, package closure and a separate
+  rollout GO remain pending; the development integration is not deployed. Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON
   export; these changes are deployed and Owner-accepted on Staging v92.
@@ -95,8 +100,9 @@ stay in the browser. The
 production release does not include Google Drive synchronization, analytics or
 mandatory sign-in. The development Library imports one native Event Template or
 inactive Event at a time as an independent copy after explicit review. Current
-exports cover Templates, planned/completed Events and the complete native local-data
-aggregate; suspended export remains Slice 4 work. Full backup restore is not yet
+exports cover the same individual variants, including both suspended states and
+completed archives. ACTIVE Events and complete-data snapshots have no public
+import/export path. Full backup restore is not yet
 supported. Staging remains accepted v92 with its earlier capabilities. See the public
 [privacy information](https://easytimer.at/privacy.html) for the released
 application disclosure.

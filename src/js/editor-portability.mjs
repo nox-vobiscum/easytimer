@@ -12,6 +12,16 @@ export const EDITOR_PORTABILITY_KINDS = Object.freeze({
 });
 export const MAX_EDITOR_PORTABILITY_BYTES = 10 * 1024 * 1024;
 
+export function individualExportFilename(kind, name) {
+    if (!['template', 'event'].includes(kind) || typeof name !== 'string') throw new Error('portabilityKind');
+    // Keep the existing readable slug convention, bounded to 64 UTF-16 units
+    // without splitting an astral character. This changes filenames, not names.
+    const slug = name.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase()
+        .replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '')
+        .slice(0, 64).replace(/[\uD800-\uDBFF]$/u, '').replace(/-+$/u, '');
+    return `easytimer-${kind}-${slug || kind}.json`;
+}
+
 const fail = code => { throw new Error(code); };
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 

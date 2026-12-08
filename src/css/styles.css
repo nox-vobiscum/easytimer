@@ -800,6 +800,7 @@ body.clock-only.presentation main { padding-top:env(safe-area-inset-top); paddin
 .native-entry-menu:not(:popover-open) { display:none; }
 .native-entry-menu .native-menu-destructive { border-top:1px solid var(--border); margin-top:.25rem; padding-top:.65rem; border-radius:0 0 .4rem .4rem; }
 .native-menu-empty { margin:.25rem; font-size:.8125rem; line-height:1.5; overflow-wrap:anywhere; }
+.native-menu-explanation { margin:.35rem .55rem .5rem; color:var(--muted); font-size:.8125rem; line-height:1.5; overflow-wrap:anywhere; }
 @container (max-width:30rem) {
   .native-library-card .native-entry-header h3 { grid-column:2 / -1; }
   .native-library-card .native-entry-info { grid-row:2; grid-column:4; }

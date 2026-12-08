@@ -21,16 +21,16 @@ export async function checkLibraryContextMenus({ evaluate, cdp, waitForBrowserSt
     };
     await state('(async()=>{await f.reset(f.cardSeed);f.contextRaw=f.raw;f.contextWrites=f.writes;})()');
     const matrix = [
-        ['card-0','templates',['Start Event','Plan Event'],true,['Export JSON','Delete']],
-        ['card-1','templates',['Edit','Plan Event'],false,['Export JSON','Delete']],
-        ['card-2','templates',['Edit','Plan Event'],false,['Export JSON','Delete']],
-        ['planned-old','events',['Start Event','Edit'],false,['Export JSON']],
-        ['planned-new','events',['Edit'],false,['Export JSON']],
-        ['planned-zero','events',['Edit'],false,['Export JSON']],
+        ['card-0','templates',['Start Event','Plan Event'],true,['Export (JSON)','Delete']],
+        ['card-1','templates',['Edit','Plan Event'],false,['Export (JSON)','Delete']],
+        ['card-2','templates',['Edit','Plan Event'],false,['Export (JSON)','Delete']],
+        ['planned-old','events',['Start Event','Edit'],false,['Export (JSON)']],
+        ['planned-new','events',['Edit'],false,['Export (JSON)']],
+        ['planned-zero','events',['Edit'],false,['Export (JSON)']],
         ['active','events',['Back to Timer'],false,[]],
-        ['suspended-old','events',['Resume in Timer'],false,['Keep Rundown and reset progress','Discard Event']],
-        ['suspended-new','events',['Resume in Timer','Complete Event'],false,['Keep Rundown and reset progress','Discard Event']],
-        ['completed-new','events',['View archive'],false,['Export JSON']],
+        ['suspended-old','events',['Resume in Timer'],false,['Export (JSON)','Keep Rundown and reset progress','Discard Event']],
+        ['suspended-new','events',['Resume in Timer','Complete Event'],false,['Export (JSON)','Keep Rundown and reset progress','Discard Event']],
+        ['completed-new','events',['View archive'],false,['Export (JSON)']],
     ];
     await click('[data-library-tab=events]'); await click('[data-library-disclosure=completed]');
     for (const [id,tab,direct,pencil,extra] of matrix) {
@@ -80,10 +80,47 @@ export async function checkLibraryContextMenus({ evaluate, cdp, waitForBrowserSt
     const downloadCount=await state('f.downloads.length');
     await pointer('[data-native-record-id=completed-new] .native-entry-overflow');await frames();
     await pointer('[data-native-record-id=completed-new] [data-library-action=export]');
+    await wait('libraryFixture.downloads.length > '+downloadCount);
     const file=await state('f.downloads.at(-1)');
     assert.equal(await state('f.downloads.length'),downloadCount+1);
-    assert.equal(file.name,'easytimer-event-completed-new.json');
+    assert.equal(file.name,await state(`import('/js/editor-portability.mjs').then(m=>m.individualExportFilename('event',f.cardSeed.executions.find(e=>e.execution.id==='completed-new').execution.currentPlan.name))`));
     assert.deepEqual(parseEditorPortability(file.text).entry,await state(`f.cardSeed.executions.find(e=>e.execution.id==='completed-new')`));
+    // A Card may be stale: download only the current validated record, or fail closed.
+    await click('[data-library-tab=templates]');
+    const downloadsBeforeFresh=await state('f.downloads.length');
+    await state(`(() => {const r=JSON.parse(f.raw);r.revision++;r.templates[0].revision++;r.templates[0].plan.name='Current source name';f.raw=JSON.stringify(r);})()`);
+    const currentRaw=await state('f.raw');
+    await pointer('[data-native-record-id=card-0] .native-entry-overflow');await frames();
+    await pointer('[data-native-record-id=card-0] [data-library-action=export]');
+    await wait('libraryFixture.downloads.length === '+(downloadsBeforeFresh+1));
+    assert.equal(parseEditorPortability((await state('f.downloads.at(-1)')).text).template.plan.name,'Current source name');
+    assert.equal(await state('f.downloads.at(-1).name'),'easytimer-template-current-source-name.json');
+    assert.equal(await state('f.raw'),currentRaw);
+    for (const fault of ['removed','active','read']) {
+        await state('f.reset(f.cardSeed)');await click('[data-library-tab=events]');
+        await pointer('[data-native-record-id=suspended-new] .native-entry-overflow');await frames();
+        const count=await state('f.downloads.length');
+        await state(`(async () => {
+            if ('${fault}'==='read') {f.failStoreRead=true;return;}
+            let r=JSON.parse(f.raw);
+            if ('${fault}'==='removed') r.executions=r.executions.filter(e=>e.execution.id!=='suspended-new');
+            else {
+                r.executions=r.executions.filter(e=>e.execution.lifecycle!=='active');r.activeRuntime=null;
+                const s=await import('/js/editor-storage.mjs'),e=r.executions.find(e=>e.execution.id==='suspended-new').execution;
+                r=s.resumeSuspendedExecutionInRecord(r,{executionId:e.id,expectedAggregateRevision:r.revision,expectedExecutionRevision:e.revision,
+                    expectedRuntimeRevision:e.runtimeRevision,expectedAttemptId:e.attempt.id,expectedRunId:e.attempt.runtimeRunId,resumedAt:1796285800000});
+            }
+            f.raw=JSON.stringify(r);
+        })()`);
+        const raw=await state('f.raw');
+        await pointer('[data-native-record-id=suspended-new] [data-library-action=export]');
+        await wait(`Boolean(root.querySelector('.planner-feedback')) && !root.querySelector('[data-native-record-id=suspended-new] .native-entry-overflow').disabled`);
+        assert.equal(await state('f.downloads.length'),count,'ineligible/missing/unreadable source does not download');
+        assert.equal(await state('f.raw'),raw);
+        await state('f.failStoreRead=false');
+    }
+    await state('f.reset(f.cardSeed)');
+    await click('[data-library-tab=events]');await click('[data-library-disclosure=completed]');
     // The shared controller also keeps an actual open menu within a pinched visual viewport.
     await click('[data-library-tab=templates]');
     await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:740,mobile:true,deviceScaleFactor:1});
@@ -114,6 +151,12 @@ export async function checkLibraryContextMenus({ evaluate, cdp, waitForBrowserSt
                             targets:[...p.querySelectorAll('button')].every(n=>{const b=n.getBoundingClientRect();return b.width>=44&&b.height>=44&&n.scrollWidth<=n.clientWidth;}),
                             overflow:document.documentElement.scrollWidth>innerWidth};})()`);
                     assert.deepEqual(bounds,{inside:true,targets:true,overflow:false},`${language}/${theme}/${width}/${id}`);
+                    if (id.startsWith('suspended-')) {
+                        const description=await state(`(() => {const p=root.querySelector('.native-entry-menu:popover-open'),d=p.querySelector('.native-menu-explanation'),b=d.getBoundingClientRect(),menu=p.getBoundingClientRect();return {text:d.textContent,visible:d.checkVisibility()&&b.top>=menu.top&&b.bottom<=menu.bottom,wrap:d.scrollWidth<=d.clientWidth,linked:p.querySelector('[data-library-action=export]').getAttribute('aria-describedby')===d.id};})()`);
+                        assert.equal(description.visible,true,'explanation readable before Export'); assert.equal(description.wrap,true); assert.equal(description.linked,true);
+                        assert.equal(description.text,language==='de'?'Du kannst das Event auf einem anderen Gerät fortsetzen, jedoch nicht gleichzeitig auf mehreren Geräten synchronisiert durchführen. Änderungen auf dem anderen Gerät haben keinen Einfluss auf das ursprüngliche Event.':'You can continue the Event on another device, but this does not synchronize simultaneous use across devices. Changes on the other device do not affect the original Event.');
+                        assert.equal(await state(`root.querySelector('.native-entry-menu:popover-open [data-library-action=export]').textContent`),language==='de'?'Exportieren (JSON)':'Export (JSON)');
+                    }
                     if (id==='active') assert.equal(await state(`root.querySelector('.native-entry-menu:popover-open').textContent`),language==='de'?'Aktuell sind keine weiteren Aktionen verfügbar.':'No additional actions currently available.');
                     metrics.push({language,theme,width,id,...bounds});
                     if(process.env.EASYTIMER_SCREENSHOT_DIR && [1440,320].includes(width)) {
@@ -131,5 +174,5 @@ export async function checkLibraryContextMenus({ evaluate, cdp, waitForBrowserSt
         await writeFile(join(process.env.EASYTIMER_SCREENSHOT_DIR,'context-metrics.json'),JSON.stringify(metrics,null,2)+'\n');
         await writeFile(join(process.env.EASYTIMER_SCREENSHOT_DIR,'context-fixture.json'),JSON.stringify(await state('f.cardSeed'))+'\n');
     }
-    console.log('PASS: exact Slice05.2 lifecycle matrix, direct pencil/no duplicates, always-visible overflow and localized informative empty menu; native pointer/repeat/outside, arrow/Home/End/Tab/Escape, mutual exclusion and visible confirmation focus return; completed JSON exact round-trip with one download and no Store writes; DE/EN Light/Dark 320/390/1024/1440 viewport/target checks.');
+    console.log('PASS: exact lifecycle matrix with Slice 4 suspended exports, direct pencil/no duplicates, always-visible overflow and localized informative empty menu; native pointer/repeat/outside, arrow/Home/End/Tab/Escape, mutual exclusion and visible confirmation focus return; completed JSON exact round-trip with one download and no Store writes; DE/EN Light/Dark 320/390/1024/1440 viewport/target checks.');
 }

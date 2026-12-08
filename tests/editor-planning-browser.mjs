@@ -12,11 +12,11 @@ export async function checkZeroPhasePlanning({ evaluate, click, cdp, waitForBrow
     const wait = (expression, message) => waitForBrowserState(expression, message);
     const library = () => wait("!!document.querySelector('#planner:not([hidden]) [role=tablist]')", 'Editor library did not load');
     const action = (label, source = "document.querySelector('#planner')") => evaluate(`(() => {
-        const scope = ${source};
+        let scope = ${source};
         const panel = scope.closest('[data-library-panel]');
-        if (panel?.hidden) document.querySelector('#planner [data-library-tab="' + panel.dataset.libraryPanel + '"]').click();
+        if (panel?.hidden) { document.querySelector('#planner [data-library-tab="' + panel.dataset.libraryPanel + '"]').click(); scope = ${source}; }
         const disclosure = scope.closest('[data-library-group]')?.querySelector('[data-library-disclosure]');
-        if (disclosure?.getAttribute('aria-expanded') === 'false') disclosure.click();
+        if (disclosure?.getAttribute('aria-expanded') === 'false') { disclosure.click(); scope = ${source}; }
         const button = [...scope.querySelectorAll('button')].find(item => item.textContent === ${JSON.stringify(label)});
         if (!button || button.disabled) throw Error('Missing usable action: ' + ${JSON.stringify(label)});
         button.click();
@@ -185,16 +185,18 @@ export async function checkZeroPhasePlanning({ evaluate, click, cdp, waitForBrow
             void blob.text().then(text => zeroPlanDownloads.push(text));
         };
     })()`);
-    await action('Export JSON', row('Empty workshop'));
-    await action('Export JSON', row('Independent empty event'));
-    await action('Export all local data');
-    await wait('zeroPlanDownloads.length === 3', 'Expected the three planning exports');
+    await action('Export (JSON)', row('Empty workshop'));
+    await wait('zeroPlanDownloads.length === 1 && !document.querySelector("#planner [data-library-tab=events]").disabled', 'Validated source export must settle before the next action');
+    await action('Export (JSON)', row('Independent empty event'));
+    await wait('zeroPlanDownloads.length === 2', 'Expected the two individual planning exports');
+    assert.equal(await evaluate('Boolean(document.querySelector("#data-backup"))'), false);
     const exports = await evaluate('zeroPlanDownloads');
     const byKind = Object.fromEntries(exports.map(text => [parseEditorPortability(text).kind, text]));
     assert.deepEqual(parseEditorPortability(byKind['editor-template']).template, template);
     assert.equal(parseEditorPortability(byKind['editor-execution']).entry.execution.id, planned.id);
     assert.deepEqual(parseEditorPortability(byKind['editor-execution']).entry.execution.currentPlan.phases, []);
-    assert.deepEqual(parseEditorPortability(byKind['editor-backup']).record, current);
+    const internalBackup = await evaluate(`import('/js/editor-portability.mjs').then(m => m.serializeEditorBackup(JSON.parse(localStorage.getItem('easyTimerEditor.v1'))))`);
+    assert.deepEqual(parseEditorPortability(internalBackup).record, current, 'internal complete-data serialization remains available');
     await evaluate(`(() => {
         const data = new DataTransfer();
         data.items.add(new File([${JSON.stringify(byKind['editor-template'])}], 'empty.json', { type:'application/json' }));

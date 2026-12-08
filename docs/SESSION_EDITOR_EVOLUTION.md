@@ -38,9 +38,15 @@
 > is independently technically accepted, including screenshot-based UX review,
 > on 2026-12-07 with no findings. The linked checkpoint owns verification history
 > and review limits. Owner visual/interactive and integrated portability
-> acceptance remain pending. The Owner GO covers only technical acceptance
-> closure and the reviewed 23-file commit/publication with `[skip ci]`.
-> Staging remains accepted v92; no version change, deployment or Slice 4 authorization.
+> acceptance remain pending. Slice 3 is remotely secured at `e53f523d`.
+> [Slice 4 Export UX & Portability Integration](IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint)
+> is independently technically accepted on 2026-12-08, including screenshot-based
+> UX and integrated portability evidence review, with no findings. That checkpoint
+> owns verification history and limits. The GO covers only the reviewed 20-file
+> acceptance commit/publication with `[skip ci]` and remote verification. Owner
+> visual/interactive and actual physical-device portability acceptance, package
+> closure and separate RC-002 rollout authorization remain pending.
+> Staging remains accepted v92; no version change or deployment.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 
@@ -127,8 +133,9 @@ imported Template copy before explicit persistence and provides a clearly
 labelled complete local-data export through `serializeEditorBackup()`. Accepted
 Slice 05.2 additionally exposes the existing completed-Event individual JSON
 export. Full backup restore, Execution import and bulk Template import remain
-unsupported at that checkpoint; the linked Slice 3 record above owns current
-shared individual-import integration. Full restore and bulk import remain
+unsupported at that checkpoint; the linked Slice 4 record above owns current
+symmetric individual portability and removal of public complete-data export.
+Internal complete-data serialization remains available. Full restore and bulk import remain
 unsupported; export does not imply a matching restore path.
 DE/EN copy, semantic
 forms, expandable phases, safe external links, 44 px controls, accessible

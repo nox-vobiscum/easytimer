@@ -388,6 +388,13 @@ are owned by that record, including screenshot-based UX review and its limits;
 Owner visual/interactive acceptance and integrated rollout remain gated. The
 delivered v92 matrix, Package 05 capability
 classifications and historical evidence remain unchanged.
+[Slice 4 checkpoint](IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint)
+owns suspended exports, symmetric individual portability and public complete-data
+export removal. Independent technical, screenshot-based UX and integrated
+portability evidence review is accepted on 2026-12-08; that record owns review
+limits and the scoped acceptance commit/publication GO. Owner visual/interactive
+and actual physical-device portability acceptance, package closure and separate
+RC-002 rollout authorization remain pending.
 
 No premature layout selector or placeholder controls in 05.1/05.2. Each slice
 requires separate implementation authorization and review; this documentation

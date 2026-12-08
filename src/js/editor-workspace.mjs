@@ -8,7 +8,7 @@ import {
     removeNativeDraftPhase,
     repositionNativeDraftPhase,
 } from './editor-template-draft.mjs';
-import { MAX_EDITOR_PORTABILITY_BYTES, serializeEditorBackup, serializeEditorExecution, serializeEditorTemplate } from './editor-portability.mjs';
+import { MAX_EDITOR_PORTABILITY_BYTES, individualExportFilename, serializeEditorExecution, serializeEditorTemplate } from './editor-portability.mjs';
 
 const fail = code => { throw new Error(code); };
 const copy = {
@@ -33,7 +33,8 @@ const copy = {
         missingTimeboxes: count => count === 1 ? '1 timebox missing.' : `${count} timeboxes missing.`,
         startUnavailable: 'This Rundown is not ready to start.',
         emptyAgenda: 'No phases yet.',
-        resumeExecution: 'Resume in Timer', openTimer: 'Back to Timer', openArchive: 'View archive', exportTemplate: 'Export JSON',
+        resumeExecution: 'Resume in Timer', openTimer: 'Back to Timer', openArchive: 'View archive', exportTemplate: 'Export (JSON)',
+        suspendedExport: 'You can continue the Event on another device, but this does not synchronize simultaneous use across devices. Changes on the other device do not affect the original Event.',
         retainPlan: 'Keep Rundown and reset progress', discardExecution: 'Discard Event', completeExecution: 'Complete Event',
         importReview: 'Review import', importConfirm: 'Import item', importCopy: 'Import as a copy', importCancel: 'Cancel import',
         importAnotherFile: 'Choose another file', importNext: 'Import another item', importFilename: 'Selected file',
@@ -49,8 +50,6 @@ const copy = {
         importUnresolved: 'The saved data does not match either known state. The import remains pending. Recheck only reads; no retry or merge was made.',
         importAbsent: 'The import was not saved. You can explicitly confirm this reviewed item again or cancel.',
         clockError: 'The device clock is earlier than the saved Event history. Check the date and time, then try again. The Event and its progress are unchanged.',
-        exportAll: 'Export all local data',
-        exportAllHint: 'Complete local-data export. Full backup restore is not yet supported.',
         templateEditor: 'Edit Event Template', newTemplate: 'New Event Template', executionEditor: 'Edit planned event',
         newExecution: 'New planned event', templateEntity: 'Event Template draft', executionEntity: 'Independent event draft',
         name: 'Rundown name', category: 'Rundown category', transition: 'Phase transition',
@@ -131,7 +130,8 @@ const copy = {
         missingTimeboxes: count => count === 1 ? '1 Timebox fehlt.' : `${count} Timeboxes fehlen.`,
         startUnavailable: 'Dieser Rundown ist noch nicht startbereit.',
         emptyAgenda: 'Noch keine Phasen.',
-        resumeExecution: 'Im Timer fortsetzen', openTimer: 'Zurück zum Timer', openArchive: 'Archiv ansehen', exportTemplate: 'JSON exportieren',
+        resumeExecution: 'Im Timer fortsetzen', openTimer: 'Zurück zum Timer', openArchive: 'Archiv ansehen', exportTemplate: 'Exportieren (JSON)',
+        suspendedExport: 'Du kannst das Event auf einem anderen Gerät fortsetzen, jedoch nicht gleichzeitig auf mehreren Geräten synchronisiert durchführen. Änderungen auf dem anderen Gerät haben keinen Einfluss auf das ursprüngliche Event.',
         retainPlan: 'Rundown behalten und Fortschritt zurücksetzen', discardExecution: 'Event verwerfen', completeExecution: 'Event abschließen',
         importReview: 'Import prüfen', importConfirm: 'Element importieren', importCopy: 'Als Kopie importieren', importCancel: 'Import abbrechen',
         importAnotherFile: 'Andere Datei auswählen', importNext: 'Weiteres Element importieren', importFilename: 'Ausgewählte Datei',
@@ -147,8 +147,6 @@ const copy = {
         importUnresolved: 'Die gespeicherten Daten entsprechen keinem bekannten Zustand. Der Import bleibt ausstehend. Erneutes Prüfen liest nur; kein Wiederholungsversuch und keine Zusammenführung.',
         importAbsent: 'Der Import wurde nicht gespeichert. Das geprüfte Element kann erneut ausdrücklich bestätigt oder der Import abgebrochen werden.',
         clockError: 'Die Gerätezeit liegt vor dem gespeicherten Eventverlauf. Datum und Uhrzeit prüfen und erneut versuchen. Event und Fortschritt bleiben unverändert.',
-        exportAll: 'Alle lokalen Daten exportieren',
-        exportAllHint: 'Vollständiger lokaler Datenexport. Eine vollständige Wiederherstellung wird noch nicht unterstützt.',
         templateEditor: 'Event-Template bearbeiten', newTemplate: 'Neues Event-Template', executionEditor: 'Geplantes Event bearbeiten',
         newExecution: 'Neues geplantes Event', templateEntity: 'Event-Template-Entwurf', executionEntity: 'Unabhängiger Event-Entwurf',
         name: 'Rundown-Name', category: 'Rundown-Kategorie', transition: 'Phasenwechsel',
@@ -1038,19 +1036,28 @@ export function createNativeEditorWorkspace({
             render();
         });
     }
-    function exportOne(template) {
-        const safe = template.plan.name.replace(/[^a-z0-9._-]+/gi, '-').replace(/^-|-$/g, '') || 'template';
-        downloadTemplate({ name: `${safe}.json`, text: serializeEditorTemplate(template), templateId: template.id });
-    }
-    function exportEvent(entry) {
-        downloadTemplate({
-            name: `easytimer-event-${entry.execution.id.replace(/[^a-z0-9._-]+/gi, '-')}.json`,
-            text: serializeEditorExecution(entry), executionId: entry.execution.id,
+    async function exportItem(kind, id) {
+        const generation = openGeneration;
+        await runMutation(async () => {
+            // Read the current validated source, never the Card's older snapshot.
+            // No Writer mutation or runtime ownership operation is involved.
+            const result = await plannerService.loadWorkspace();
+            if (!active || generation !== openGeneration) return;
+            if (result.status !== 'success') { setFeedback('readFailed'); return; }
+            const template = kind === 'template' ? result.workspace.templates.find(item => item.id === id) : null;
+            const entry = kind === 'event' ? result.workspace.executions.find(item => item.execution.id === id) : null;
+            if ((!template && !entry) || entry?.execution.lifecycle === 'active') { setFeedback('conflict'); return; }
+            downloadTemplate({
+                name: individualExportFilename(kind, template ? template.plan.name : entry.execution.currentPlan.name),
+                text: template ? serializeEditorTemplate(template) : serializeEditorExecution(entry),
+                ...(template ? { templateId: id } : { executionId: id }),
+            });
         });
-    }
-    function exportAll() {
-        downloadTemplate({ name: 'easytimer-local-data.json', text: serializeEditorBackup(workspace) });
-        setFeedback('saved', false); render();
+        if (active && generation === openGeneration) {
+            [...root.querySelectorAll('[data-native-record-id]')].find(row => row.dataset.nativeRecordId === id
+                && row.dataset.nativeRecordKind === (kind === 'template' ? 'template' : 'execution'))
+                ?.querySelector('.native-entry-overflow')?.focus({ preventScroll: true });
+        }
     }
     function requestHost(kind, entity) {
         return runMutation(async () => {
@@ -1106,8 +1113,11 @@ export function createNativeEditorWorkspace({
         control.setAttribute('aria-expanded', 'false'); control.setAttribute('aria-controls', panel.id);
         control.setAttribute('popovertarget', panel.id); panel.setAttribute('popover', 'auto');
         let open = false; let positionFrame;
-        function position() {
+        function position(event) {
             if (!open || !panel.matches(':popover-open')) return;
+            // Scrolling a tall menu must retain its internal scroll position.
+            // Re-measuring its natural height would clamp scrollTop back to zero.
+            if (event?.type === 'scroll' && event.target instanceof Node && panel.contains(event.target)) return;
             const viewport = window.visualViewport;
             const left = viewport?.offsetLeft ?? 0; const top = viewport?.offsetTop ?? 0;
             const width = viewport?.width ?? window.innerWidth; const height = viewport?.height ?? window.innerHeight;
@@ -1208,6 +1218,11 @@ export function createNativeEditorWorkspace({
         let initial = 0;
         const options = items.map(item => {
             const option = button('', () => { close(true); item.action(control); });
+            if (item.description) {
+                const description = el('p', item.description, 'native-menu-explanation');
+                description.id = `${panel.id}-${item.key}-description`; description.setAttribute('role', 'none');
+                option.setAttribute('aria-describedby', description.id); panel.append(description);
+            }
             option.append(libraryIcon(item.icon), el('span', item.label));
             option.setAttribute('role', 'menuitem'); option.tabIndex = -1;
             option.dataset.libraryAction = item.key;
@@ -1274,7 +1289,7 @@ export function createNativeEditorWorkspace({
         }
         actions.append(button(t().createExecution, () => beginNewExecution(template), 'rundown-launch'));
         const menu = entryOverflow(template.plan, [
-            { key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportOne(template) },
+            { key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportItem('template', template.id) },
             { key: 'delete', label: t().delete, icon: 'delete', destructive: true, action: trigger => openDeleteDialog(template, trigger) },
         ]);
         header.append(menu.control, menu.panel); return row;
@@ -1288,7 +1303,7 @@ export function createNativeEditorWorkspace({
             if (reason !== null) info.append(startUnavailableHint(language, reason, execution.currentPlan));
             else actions.append(button(t().startExecution, () => requestHost('activateExecution', entry), 'rundown-launch'));
             actions.append(button(t().edit, () => beginExecution(execution.id), reason !== null ? 'rundown-launch' : undefined));
-            items.push({ key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportEvent(entry) });
+            items.push({ key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportItem('event', execution.id) });
         } else if (execution.lifecycle === 'active') {
             actions.append(button(t().openTimer, () => requestHost('showActive', entry), 'rundown-launch'));
         } else if (execution.lifecycle === 'suspended') {
@@ -1296,13 +1311,15 @@ export function createNativeEditorWorkspace({
             if (execution.attempt !== null) actions.append(button(t().completeExecution,
                 event => openLifecycleDialog('completeExecution', entry, event.currentTarget)));
             items.push(
+                { key: 'export', label: t().exportTemplate, icon: 'export', description: t().suspendedExport,
+                    action: () => exportItem('event', execution.id) },
                 { key: 'retain', label: t().retainPlan, icon: 'retain', action: trigger => openLifecycleDialog('retainPlan', entry, trigger) },
                 { key: 'discard', label: t().discardExecution, icon: 'delete', destructive: true,
                     action: trigger => openLifecycleDialog('discardExecution', entry, trigger) },
             );
         } else {
             actions.append(button(t().openArchive, () => { archiveId = execution.id; render(); }, 'rundown-launch'));
-            items.push({ key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportEvent(entry) });
+            items.push({ key: 'export', label: t().exportTemplate, icon: 'export', action: () => exportItem('event', execution.id) });
         }
         const menu = entryOverflow(execution.currentPlan, items); header.append(menu.control, menu.panel);
         return row;
@@ -1575,9 +1592,6 @@ export function createNativeEditorWorkspace({
             section.append(panel);
         }
         importPicker(section);
-        // Public complete-data export remains unchanged until the separate Slice 4 GO.
-        const exports = el('section', undefined, 'data-backup'); exports.id = 'data-backup';
-        exports.append(el('p', t().exportAllHint, 'planner-hint'), button(t().exportAll, exportAll)); section.append(exports);
         root.replaceChildren(section); renderDeleteDialog();
     }
     function controlLabel(text, control) { const label = el('label'); label.append(el('span', text), control); return label; }

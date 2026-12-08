@@ -16,12 +16,29 @@ import {
     EDITOR_PORTABILITY_FORMAT_VERSION,
     EDITOR_PORTABILITY_KINDS,
     MAX_EDITOR_PORTABILITY_BYTES,
+    individualExportFilename,
     parseEditorPortability,
     serializeEditorBackup,
     serializeEditorExecution,
     serializeEditorTemplate,
 } from '../src/js/editor-portability.mjs';
 import { prepareSession, transitionSession } from '../src/js/session.mjs';
+
+test('individual filenames use readable type/name slugs, bounded Unicode and no date or identity', () => {
+    for (const [name, slug] of [
+        ['Retrospektive', 'retrospektive'], ['Scrum Workshop', 'scrum-workshop'],
+        ['Retrospektive (12)', 'retrospektive-12'], ['A\nB / : ? * < > | \\ "', 'a-b'],
+        ['Ähre Café 東京', 'ahre-cafe-東京'], ['😀', null], ['.', null],
+        ['A'.repeat(120), 'a'.repeat(64)], ['𐐀'.repeat(60), '𐐨'.repeat(32)],
+    ]) for (const kind of ['template', 'event']) {
+        const filename = individualExportFilename(kind, name);
+        assert.equal(filename, `easytimer-${kind}-${slug || kind}.json`);
+        assert.ok(filename.length < 100);
+        assert.doesNotMatch(filename, /[\\/\u0000-\u001f:<>"|?*]/u);
+        assert.equal(filename.isWellFormed(), true);
+    }
+    assert.throws(() => individualExportFilename('backup', 'Name'), /portabilityKind/);
+});
 import { completeExecutionInRecord, updateCompletedReflectionInRecord } from '../src/js/editor-storage.mjs';
 
 const plan = name => ({

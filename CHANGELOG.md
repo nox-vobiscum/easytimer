@@ -6,6 +6,18 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Import/Export Evolution Slice 4 (technically accepted, 2026-12-08):** both
+  suspended Event variants offer read-only JSON export with visible continuation
+  information. Individual exports use consistent DE/EN JSON labels and readable
+  type/name filenames from current validated source data. Public complete-data
+  export is removed; internal serialization remains intact. Automated offline
+  portability uses actual public downloads/imports across isolated browser profiles,
+  including regular suspended continuation. Independent technical, screenshot-based
+  UX and integrated portability evidence review is accepted with no findings;
+  Owner visual/interactive and actual physical-device portability acceptance,
+  package closure and a separate rollout GO remain pending.
+  [Implementation, verification history and limits](docs/IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint).
+
 - **Import/Export Evolution Slice 3 (technically accepted, 2026-12-07):** shared
   content-validated import from both Library tabs opens the native picker directly,
   previews the final named Card/type/lifecycle/file with Info, explicitly confirms

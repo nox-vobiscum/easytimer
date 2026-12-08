@@ -1152,11 +1152,7 @@ function render() {
     const session = mode === 'session' && run;
     development?.updateAccount?.({ language, fullscreen: Boolean(document.fullscreenElement) || expanded, mobileLandscape: isSmartphone() && landscape.matches, clockOnly,
         canChange: () => planner.canChangeAccount(), closeMenu: () => setMenuOpen(false),
-        openSetup: async () => {
-            if (!await openEditor()) return;
-            const details = document.getElementById('data-backup');
-            if (details) { details.open = true; document.getElementById('backup-summary').focus(); }
-        },
+        openSetup: () => openEditor(),
     });
     document.body.dataset.mode = homeOpen ? 'home' : mode;
     document.body.classList.toggle('home-open', homeOpen);

@@ -129,7 +129,7 @@ export async function checkUnspecifiedTimeboxes({ evaluate, click, waitForBrowse
             void blob.text().then(text => { window.timeboxExport = text; });
         };
     })()`);
-    await action('Export JSON', row('Mixed timeboxes'));
+    await action('Export (JSON)', row('Mixed timeboxes'));
     const exported = await wait('window.timeboxExport', 'Expected Template export');
     assert.deepEqual(parseEditorPortability(exported).template, template);
     await evaluate(`(() => {

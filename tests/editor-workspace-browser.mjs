@@ -1971,17 +1971,16 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
         const sourceTemplate = await evaluate(`JSON.parse(nativeWorkspaceFixture.raw).templates
             .find(item => item.id === ${JSON.stringify(sourceTemplateId)})`);
         assert.equal(sourceTemplate.plan.name, 'Independent workshop');
-        const templateDownload = await downloadFor(() => rowAction('Independent workshop', 'Export JSON', sourceTemplateId));
+        const templateDownload = await downloadFor(() => rowAction('Independent workshop', 'Export (JSON)', sourceTemplateId));
         const exportedTemplate = JSON.parse(templateDownload.text);
         assert.deepEqual([templateDownload.name, exportedTemplate.kind, exportedTemplate.template.id],
-            ['Independent-workshop.json', 'editor-template', sourceTemplateId]);
+            ['easytimer-template-independent-workshop.json', 'editor-template', sourceTemplateId]);
         assert.deepEqual(exportedTemplate.template, sourceTemplate, 'export preserves the complete authoritative Template');
-        const backupDownload = await downloadFor(() => action('Export all local data'));
-        const exportedBackup = JSON.parse(backupDownload.text);
-        assert.deepEqual([backupDownload.name, exportedBackup.kind, exportedBackup.record.schemaVersion,
-            await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Full backup restore is not yet supported.')`)],
-        ['easytimer-local-data.json', 'editor-backup', 1, true],
-        'complete native local-data export is accurately labelled and does not expose restore');
+        assert.equal(await evaluate(`Boolean(nativeWorkspaceFixture.root.querySelector('#data-backup'))`), false);
+        assert.equal(await evaluate(`nativeWorkspaceFixture.root.textContent.includes('Export all local data')`), false);
+        const internalBackup = await evaluate(`import('/js/editor-portability.mjs').then(m => m.serializeEditorBackup(JSON.parse(nativeWorkspaceFixture.raw)))`);
+        assert.deepEqual(JSON.parse(internalBackup).record, JSON.parse(await evaluate('nativeWorkspaceFixture.raw')),
+            'internal complete-data serialization remains intact without a public action');
         await evaluate(`(() => {
             const input = nativeWorkspaceFixture.root.querySelector('input[type="file"]');
             const transfer = new DataTransfer(); transfer.items.add(new File(['not json'], 'invalid.json', { type: 'application/json' }));
@@ -2179,7 +2178,7 @@ export async function checkNativeEditorWorkspace({ evaluate, click, cdp, acceptE
                 document.body.dataset.mode, document.querySelector('#time').textContent,
                 document.body.classList.contains('planner-open'), localStorage.getItem('easyTimerTemplates') === f.publicState.v1];
         })()`), [0, false, 'quick', '00:00', false, true], 'fixture unmount preserves the public Quick state and unrelated legacy data');
-        console.log('PASS: native Workspace; shared lifecycle library, Template CRUD, planned Execution creation/editing, phase content, single-template and full-data export, explicit-only persistence, stale/uncertain reconciliation safety, DE/EN, dialog focus/Escape and mobile portrait/landscape.');
+        console.log('PASS: native Workspace; shared lifecycle library, Template CRUD, planned Execution creation/editing, phase content, individual export/internal complete-data serialization, explicit-only persistence, stale/uncertain reconciliation safety, DE/EN, dialog focus/Escape and mobile portrait/landscape.');
     } catch (error) {
         testFailed = true;
         throw error;
