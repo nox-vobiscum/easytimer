@@ -55,8 +55,12 @@
 > The separate integrated v93 Staging GO covers coordinated version preparation,
 > release verification, publication and deployment; the
 > [RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
-> owns actual release status. Owner interactive UX, own sample compatibility,
-> actual physical-device portability acceptance and package closure remain open.
+> owns actual release status: v93 is deployed but **NOT accepted**, blocked by
+> PWA-F001. Its technical correction is independently accepted on 2026-12-08;
+> the linked record owns review limits and pending live recovery. Acceptance
+> closure permits a `[skip ci]` checkpoint only; coordinated v94 rollout needs a
+> separate GO. Owner interactive UX, own sample compatibility, actual physical-device
+> portability acceptance and package closure remain open.
 > Production remains NO-GO; no subsequent implementation is authorized.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
@@ -548,6 +552,9 @@ node --test tests/*.test.mjs tools/app-sync/*.test.mjs tools/sync-poc/*.test.mjs
 
 # Full application/PWA browser regression
 node tests/browser-check.mjs
+
+# Warm-profile upgrade: HTTP cache + old shell, mixed-cache recovery and offline reload
+node tests/pwa-upgrade-browser.mjs
 
 # Production artifact, offline cold start and negative control
 node tests/artifact-offline-browser.mjs

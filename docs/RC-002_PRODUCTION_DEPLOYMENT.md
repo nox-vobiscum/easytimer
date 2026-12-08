@@ -85,9 +85,102 @@ open non-deterministic Library focus TypeError; the complete final repeat passed
 without changing that behavior or claiming its resolution. No consequential
 product regression or functional release-scope change was found.
 
-**Publication / live delivery:** pending the normal release commit and its unique
-Staging push run. The preceding evidence is local candidate verification; actual
-deployed SHA, runner artifact and live/cache/smoke results will be recorded here.
+**Publication / live delivery:** release `77b7a8dc0b609fff9e34eb62301ce569159f4076`,
+parent `4dd03214b72a8bfbfeb07367a62c1a5e58766add`, is published on `develop`.
+The unique [Staging push run 48022897247](https://github.com/nox-vobiscum/easytimer/actions/runs/48022897247)
+succeeded at that exact SHA; runner and local 43-file inventories match. All 43
+live files / 88 direct HTTP resource checks match the v93 artifact. Remote main
+remains `f430c78a2e1e762d01178b8b31894643ab97f0b7`; all 24 Production v67
+files and the Production workflow history remain unchanged. No Production run.
+
+**Staging v93 is deployed but NOT accepted — PWA-F001 OPEN.** Existing-v92-profile
+startup fails: 10 of 45 new-generation CacheStorage responses are exact v92 bytes,
+although direct HTTP responses match v93. The old cached Template-import module
+lacks `createNativeImportOperations`; module linking fails before initialization.
+Ordinary reload/relaunch did not recover. The synthetic native record remained
+byte-identical. Fresh-profile Home starts, but the remaining planned live smoke
+and portability checks stopped at this blocker; local release gates above do not
+prove successful live upgrade. All four slices retain their independent technical
+acceptance. The failed live profile is preserved for the separately authorized
+corrective rollout recovery check; no storage clearing or unregistering is allowed.
+Original diagnostics and all 186 internal checksums are retained in the verified
+`easytimer-v93-staging-rollout-blocker-evidence.tar.gz` archive.
+
+### PWA-F001 correction preparation — 2026-12-08
+
+**Independent technical correction acceptance: ACCEPTED (2026-12-08).** Zero
+Blocking, Major or Minor findings. The accepted
+`easytimer-pwa-f001-correction-review.tar.gz` preserves all 37 internal checksums,
+six delivered file hashes, complete correction diff, before/after evidence,
+per-resource cache comparisons, both artifact inventories and regression logs.
+Independent review verified these records, including the minimal one-line worker
+change; independent browser re-execution and actual live-profile recovery were
+not performed. Acceptance covers controlled causal reproduction and the technical
+correction only. PWA-F001 remains an open live release blocker; deployed v93 is
+**NOT accepted**. All four Import/Export slice acceptances remain unchanged.
+
+**Confirmed cause:** a controlled Chromium upgrade with ordinary HTTP caching
+left enabled reproduces reuse of old, HTTP-fresh responses by the original
+`cache.addAll(APP_SHELL)`. The new cache contains the old provider bytes without
+an origin request for that URL; new consumers produce the same missing-export
+startup failure. The coherent previous fixture derives from the packaged app,
+with an older API name and versioned entry URLs. Long-lived HTTP headers on the
+provider and no-store headers on its previous consumers make the cache condition
+deterministic. This is controlled causal evidence, not a replay of the preserved
+live profile or a claim that the fixture has exactly the live cache's 10 mismatches.
+
+**Minimal correction, technically accepted:** precache explicit Requests with
+`cache: 'reload'`. Only the install fetch policy changes; shell URLs, activation,
+offline navigation, application storage and Import/Export semantics remain intact.
+No Store, timer, ownership or Recovery contract changes. Repository PWA version
+stays v93; this correction must not be deployed into the existing v93 generation.
+A coordinated v94 corrective release requires separate authorization; technical
+correction acceptance does not authorize deployment.
+
+**Permanent gate:** `node tests/pwa-upgrade-browser.mjs` packages the actual source
+and retains each disposable profile across installation, update and offline reload.
+It checks every cache key and SHA-256 response against the expected artifact,
+application startup, native Template/planned-Event visibility and byte-identical
+native Store preservation. The original handler negative control reproduces the
+mixed cache and failed startup; both normal previous-generation update and recovery
+from that mixed generation pass with the correction. Test-only cache names model
+successive generations; candidate application resource bytes are unmodified.
+No hard reload, HTTP-cache disabling/clearing, SW unregistering or app-data reset
+is used. The existing offline gate's separate disabled-HTTP-cache negative control
+is retained without changing its assertions.
+
+**Correction verification (Node v22.22.1 / Chromium 158.0.8127.88): PASS.**
+The final gate fails against an exact temporary copy of the original committed
+source (expected nonzero exit on stale recovery bytes), and passes against the
+corrected source. Its original-handler negative control has 7/45 stale entries
+and the exact missing-export error; normal update and mixed-cache recovery each
+have 45/45 correct entries, online and after actual server shutdown. Native Store
+bytes and visible Template/planned Event survive both paths. Complete Node
+regressions **711/711**, full artifact Chromium **70 PASS checkpoints / zero SKIP**,
+43-file packaging/checksum safeguards, existing artifact offline positive/negative
+checks and seven public native portability round trips all pass. Existing product,
+Store, Timer, Recovery and test files are byte-identical except the single worker
+install line; the new regression is outside the production package.
+
+Initial test-development evidence is retained: sandbox-local server attempts fail
+with `listen EPERM` and pass on the host. An early harness check mistook the static
+Home button for initialized UI; it now uses the established non-busy main/Home
+readiness condition. No application assertion was weakened or product workaround
+introduced. Earlier browser observations remain open.
+
+**Acceptance / release boundary:** the Owner authorizes acceptance closure and a
+six-file `develop` commit/push with `[skip ci]` only. The reviewed worker and new
+regression test remain byte-identical; only the four reviewed Markdown files
+receive acceptance wording. The permanent warm-profile upgrade gate remains
+applicable to corrective and future releases. No version change, deployment or
+package closure. A separately authorized coordinated v94 rollout must verify
+actual recovery of the preserved failed v93 profile in addition to the applicable
+release gates. The diagnostic profile remains unopened and untouched during this
+closure; the prior unchanged 308-file hash evidence is retained. Actual live
+recovery, Firefox, physical-device, actual cross-device and Owner sample checks
+remain unverified. Earlier unresolved browser observations and the successful v93
+local verification/deployment history above remain evidence; none is silently
+resolved or relabelled as Owner acceptance.
 
 **Acceptance remains pending:** Owner interactive UX (including temporary
 follow-up Import placement and contextual Export presentation), own sample-file
@@ -96,8 +189,10 @@ package closure. Earlier unresolved browser observations and all implementation
 verification limits remain in the
 [authoritative implementation record](IMPORT_EXPORT_EVOLUTION.md#slice-4-verification-and-limits).
 No Firefox, physical-device, actual cross-device or Owner-sample acceptance is
-inferred from automated browser/controlled-clock tests. STOP after verified Staging
-and documentation closure; Production v67 remains **NO-GO**, including the
+inferred from automated browser/controlled-clock tests. The original rollout stopped
+at PWA-F001; technical acceptance closure stops after the remote checkpoint.
+Production v67
+remains **NO-GO**, including the
 unresolved incompatible Planning-write safeguard. No subsequent package work.
 
 ## v92 Staging rollout checkpoint — 2026-12-04

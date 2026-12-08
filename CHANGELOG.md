@@ -6,12 +6,22 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **Integrated Import/Export Evolution v93 Staging preparation (2026-12-08):**
+- **PWA-F001 technical correction accepted (2026-12-08):** explicit reload Requests
+  prevent stale ordinary HTTP-cache responses from entering a new shell cache.
+  A permanent warm-profile regression covers the original failure, normal upgrade,
+  mixed-cache recovery, offline startup and native-data preservation. Independent
+  review accepts the technical correction with zero findings; acceptance closure
+  permits a `[skip ci]` checkpoint only. Actual live recovery and a separately
+  authorized coordinated v94 release remain required. [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#pwa-f001-correction-preparation--2026-12-08)
+  owns cause, verification and limits. Deployed v93 is **NOT accepted**.
+
+- **Integrated Import/Export Evolution v93 Staging rollout (2026-12-08):**
   all four independently accepted slices are remotely secured at `4dd03214`.
   The Owner authorizes their integrated Staging rollout with coordinated v92→v93
   asset/cache references and no additional functional changes. The
   [RC-002 v93 checkpoint](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
-  owns fresh candidate verification and delivery status. Owner interactive UX,
+  owns successful local verification/publication/deployment and the blocking live
+  upgrade failure PWA-F001. Owner interactive UX,
   own sample compatibility, actual physical-device portability acceptance and
   package closure remain open. Production remains v67 and NO-GO.
 

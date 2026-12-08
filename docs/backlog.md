@@ -272,8 +272,13 @@ owns implementation, verification history and limits. Slice 4 is remotely secure
 at `4dd03214`. The separate integrated v93 Staging GO covers coordinated version
 preparation, release verification, publication and deployment; the
 [RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
-owns actual delivery status. Owner interactive UX, own sample-file compatibility,
-actual physical-device portability acceptance and package closure remain open.
+owns actual delivery status: v93 is deployed but **NOT accepted**, blocked by
+PWA-F001. Its technical correction is independently accepted on 2026-12-08 with
+zero findings; RC-002 owns review limits and the preserved diagnostic-profile
+requirement. Live recovery remains pending; only a `[skip ci]` acceptance checkpoint
+is authorized. A coordinated v94 corrective rollout remains separately gated. Owner interactive UX, own sample-file
+compatibility, actual physical-device portability acceptance and package closure
+remain open.
 No subsequent implementation or Production deployment is authorized.
 Accepted Packages 01–04 and Slices
 05.1/05.2 remain closed.
