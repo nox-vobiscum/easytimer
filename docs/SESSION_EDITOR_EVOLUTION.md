@@ -42,11 +42,13 @@
 > [Slice 4 Export UX & Portability Integration](IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint)
 > is independently technically accepted on 2026-12-08, including screenshot-based
 > UX and integrated portability evidence review, with no findings. That checkpoint
-> owns verification history and limits. The GO covers only the reviewed 20-file
-> acceptance commit/publication with `[skip ci]` and remote verification. Owner
-> visual/interactive and actual physical-device portability acceptance, package
-> closure and separate RC-002 rollout authorization remain pending.
-> Staging remains accepted v92; no version change or deployment.
+> owns verification history and limits. Slice 4 is remotely secured at `4dd03214`.
+> The separate integrated v93 Staging GO covers coordinated version preparation,
+> release verification, publication and deployment; the
+> [RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
+> owns actual release status. Owner interactive UX, own sample compatibility,
+> actual physical-device portability acceptance and package closure remain open.
+> Production remains NO-GO; no subsequent implementation is authorized.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.
 

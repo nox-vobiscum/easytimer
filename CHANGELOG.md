@@ -6,6 +6,15 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Integrated Import/Export Evolution v93 Staging preparation (2026-12-08):**
+  all four independently accepted slices are remotely secured at `4dd03214`.
+  The Owner authorizes their integrated Staging rollout with coordinated v92→v93
+  asset/cache references and no additional functional changes. The
+  [RC-002 v93 checkpoint](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
+  owns fresh candidate verification and delivery status. Owner interactive UX,
+  own sample compatibility, actual physical-device portability acceptance and
+  package closure remain open. Production remains v67 and NO-GO.
+
 - **Import/Export Evolution Slice 4 (technically accepted, 2026-12-08):** both
   suspended Event variants offer read-only JSON export with visible continuation
   information. Individual exports use consistent DE/EN JSON labels and readable
@@ -14,8 +23,9 @@ commit, staging and production deployment are distinct events.
   portability uses actual public downloads/imports across isolated browser profiles,
   including regular suspended continuation. Independent technical, screenshot-based
   UX and integrated portability evidence review is accepted with no findings;
-  Owner visual/interactive and actual physical-device portability acceptance,
-  package closure and a separate rollout GO remain pending.
+  Owner visual/interactive and actual physical-device portability acceptance
+  and package closure remain pending; the later integrated v93 rollout GO is
+  recorded above.
   [Implementation, verification history and limits](docs/IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint).
 
 - **Import/Export Evolution Slice 3 (technically accepted, 2026-12-07):** shared

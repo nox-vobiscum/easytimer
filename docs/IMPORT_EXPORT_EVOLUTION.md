@@ -59,17 +59,19 @@ concept checkpoint; the reviewed preflight, T-001–T-003 and approved plan belo
 explicitly supersede that status. They do not change the delivered v92 capability
 boundary or grant implementation authority.
 
-**Current implementation acceptance (2026-12-08):** all four implementation
-slices are independently technically accepted, subject to the final Slice 4
-remote checkpoint. Slices 1/2/3 are remotely secured at `c694e390` / `8fe23ba4` /
-`e53f523d`; S2-F001 remains closed. The
+**Current implementation acceptance and release GO (2026-12-08):** all four
+slices are independently technically accepted and remotely secured through
+`4dd03214b72a8bfbfeb07367a62c1a5e58766add`. Slices 1/2/3 remain at `c694e390` /
+`8fe23ba4` / `e53f523d`; S2-F001 is closed. The
 [Slice 4 checkpoint](#slice-4--export-ux--portability-integration-checkpoint)
-owns technical, screenshot-based UX and integrated portability evidence review,
-verification limits and the acceptance closure/publication GO. Earlier capability
-tables describe the reviewed/deployed v92 baseline, not the undeployed development
-integration. Owner visual/interactive and actual physical-device portability
-acceptance, package closure and separate RC-002 Staging authorization remain
-pending. No version change, deployment or subsequent package is authorized.
+owns implementation/review evidence and its unchanged verification limits. The
+separate Owner GO authorizes the integrated v93 Staging rollout of that exact
+accepted state, coordinated version changes and release documentation only; the
+[RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
+owns candidate verification and actual delivery status. Earlier capability tables
+describe the historical v92 baseline. Owner interactive UX, own sample-file
+compatibility, actual physical-device portability acceptance and package closure
+remain pending. No subsequent package or Production deployment is authorized.
 
 ## Existing verified capabilities
 
@@ -1017,16 +1019,20 @@ including FAQ, CSS and the new integrated browser module, remain byte-identical.
 No product tests are rerun for this closure; the complete successful/failed
 verification history and all limits above remain unchanged.
 
-The Owner authorizes the exact reviewed 20-file acceptance commit and publication
-to `develop` with `[skip ci]`, followed by expected-parent, file inventory,
+The historical Slice 4 closure GO authorized the exact reviewed 20-file acceptance
+commit and publication to `develop` with `[skip ci]`, followed by expected-parent,
+file inventory,
 product/test integrity, local/remote identity, clean tree/empty index, unchanged
 remote `main` and no-deployment verification only. All four slices are technically
-accepted, subject to this final remote checkpoint; **Import/Export Evolution is
-not closed**. Owner visual/interactive and actual physical-device portability
-acceptance, package closure and integrated Staging rollout remain pending. The
-rollout requires separate RC-002 authorization after the confirmed remote checkpoint.
+accepted and remotely secured at `4dd03214b72a8bfbfeb07367a62c1a5e58766add`;
+**Import/Export Evolution is not closed**. Expected parent, exact 20-file scope,
+reviewed product/test hashes, local/remote identity, clean tree/empty index,
+unchanged main and no deployment were verified at that checkpoint.
 
-**STOP after the authorized remote technical acceptance checkpoint.** No further
-implementation, version bump, deployment, subsequent package implementation or
-Import/Export Evolution package closure. Staging remains accepted v92;
-Production **NO-GO**.
+The subsequent separately authorized integrated v93 rollout is owned by
+[RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08).
+It supersedes the completed acceptance-only STOP solely for version preparation,
+release verification, publication, Staging deployment and release documentation.
+Owner interactive UX, own sample compatibility, actual physical-device portability
+acceptance and package closure remain open. No further implementation or
+subsequent package is authorized; Production **NO-GO**.

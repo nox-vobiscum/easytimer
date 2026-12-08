@@ -29,6 +29,77 @@ Production v67. Independent focused re-review is **ACCEPTED**, release-process
 delivery and documentation closure. **Production remains NO-GO**, including the unresolved
 [incompatible Planning-write safeguard](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md#rollback-boundaries-and-remaining-release-gates).
 
+## v93 integrated Import/Export Staging rollout — 2026-12-08
+
+**Owner GO:** integrated Staging rollout of all four independently technically
+accepted slices at `4dd03214b72a8bfbfeb07367a62c1a5e58766add`, plus coordinated
+v92→v93 version/cache references and directly affected release documentation.
+No functional refinement, schema change, Production release or package closure.
+
+**Preflight:** clean `develop` and remote identity at the accepted baseline;
+remote main remains `f430c78a2e1e762d01178b8b31894643ab97f0b7`. No queued/running
+deployment, no previous v93 source/deployment found. The deployed v92 artifact
+matches all 41 files/84 HTTP URLs; all 24 Production v67 files match the preserved
+baseline. Existing isolated Environments, branch policies, strict FTPS, credentials,
+permissions, locking and both workflows remain unchanged. Use exactly one normal
+`develop` push trigger for this release, without `[skip ci]`; no duplicate dispatch.
+
+**Cumulative risk assessment:** v92→candidate adds the accepted independent
+inactive-Event insertion/shared transaction, naming, public Import/Export and two
+packaged import modules. Existing Store schema, timer/clock/ownership contracts,
+archive protections and Recovery boundaries are retained. Imports are explicit,
+revision-bound additions; deployment introduces no automatic migration or data
+rewrite. This persistence/public/offline scope requires the complete release
+checks below, rather than presentation-only evidence reuse. The unchanged native
+record remains readable by v92; v92 source/artifact are preserved for diagnosis,
+not an authorized rollback or actual server/profile backup. No meaningful user
+Event is deleted or designated disposable, and no data clearing, hidden-state
+reset, hosting/credential change or blanket Owner reconfirmation is used.
+No low-risk override. Candidate preparation changes only coordinated version
+references in eight public source files, the development-only Sync Header import
+and four existing test files. Reverse replacement reproduces all accepted bytes
+exactly; behavioral assertions, packaging and workflows remain unchanged.
+
+**Fresh v93 candidate verification (2026-12-08): PASS.** Complete Node/domain/
+Store/runtime/portability and synchronization regressions **711/711**; complete
+Chromium application/PWA suite against the generated artifact **PASS**; seven
+actual public native export/import round trips across two independent Chromium
+profiles **PASS**, including repeated collisions/independent IDs, full historical
+content, archive/source/active-destination protection, both suspended variants,
+overtime/between-phase READY, transfer/wait exclusion and clock rejection.
+Generated-artifact offline cold start with HTTP cache disabled/server stopped,
+all five public imports, DE/EN clock feedback and missing-cache negative control
+**PASS**. Development-only mocked-sync browser/IndexedDB checks **PASS** (14 core
+checks plus UI/account/conflict regressions; no real Google access). Node v22.22.1,
+Chromium 158.0.8127.88. Packaging safeguards pass; deterministic **43-file v93**
+inventory SHA-256 `8b35bda2ed0201e3b9639d0032e64f7757117404430da213a1864346a45a85fa`. Independently generated offline/portability
+inventories match the release inventory byte-for-byte; all precached dependencies
+and version references validate. No assertions were weakened.
+
+Initial attempts are retained: an incomplete version preparation failed packaging
+on a stale Header query; three Node checks then exposed existing version literals
+and the development Sync Header import, and another complete browser attempt
+reached a remaining literal worker-version expectation. Only v92→v93 tokens were
+aligned in those files. The first Chromium attempt also reproduced the already
+open non-deterministic Library focus TypeError; the complete final repeat passed
+without changing that behavior or claiming its resolution. No consequential
+product regression or functional release-scope change was found.
+
+**Publication / live delivery:** pending the normal release commit and its unique
+Staging push run. The preceding evidence is local candidate verification; actual
+deployed SHA, runner artifact and live/cache/smoke results will be recorded here.
+
+**Acceptance remains pending:** Owner interactive UX (including temporary
+follow-up Import placement and contextual Export presentation), own sample-file
+compatibility, actual physical-device portability and Import/Export Evolution
+package closure. Earlier unresolved browser observations and all implementation
+verification limits remain in the
+[authoritative implementation record](IMPORT_EXPORT_EVOLUTION.md#slice-4-verification-and-limits).
+No Firefox, physical-device, actual cross-device or Owner-sample acceptance is
+inferred from automated browser/controlled-clock tests. STOP after verified Staging
+and documentation closure; Production v67 remains **NO-GO**, including the
+unresolved incompatible Planning-write safeguard. No subsequent package work.
+
 ## v92 Staging rollout checkpoint — 2026-12-04
 
 - **Published/deployed source:** `a36afe02bd488ea098ed32b342b12690c03ed30c` on

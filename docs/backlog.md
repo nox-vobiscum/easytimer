@@ -268,11 +268,13 @@ remain pending. Slice 3 is remotely secured at `e53f523d`.
 [Slice 4 Export UX & Portability Integration](IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint)
 is independently technically accepted on 2026-12-08, including screenshot-based UX
 and integrated portability evidence review, with no findings. That checkpoint
-owns implementation, verification history and limits. The GO covers only its
-reviewed 20-file acceptance commit/publication with `[skip ci]` and remote
-verification. Owner visual/interactive and actual physical-device portability
-acceptance, package closure and separate RC-002 rollout authorization remain open.
-No version change or deployment; Staging remains accepted v92.
+owns implementation, verification history and limits. Slice 4 is remotely secured
+at `4dd03214`. The separate integrated v93 Staging GO covers coordinated version
+preparation, release verification, publication and deployment; the
+[RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
+owns actual delivery status. Owner interactive UX, own sample-file compatibility,
+actual physical-device portability acceptance and package closure remain open.
+No subsequent implementation or Production deployment is authorized.
 Accepted Packages 01–04 and Slices
 05.1/05.2 remain closed.
 

@@ -33,8 +33,10 @@ This overview describes the development version. See the
   continuation information, JSON labels and readable filenames. Complete-data
   export is internal only. Independent technical, screenshot-based UX and integrated
   portability evidence review is accepted on 2026-12-08. Owner visual/interactive
-  and actual physical-device portability acceptance, package closure and a separate
-  rollout GO remain pending; the development integration is not deployed. Accepted
+  and actual physical-device portability acceptance, own sample-file compatibility
+  and package closure remain pending. The separate integrated v93 Staging rollout
+  is authorized; [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
+  records candidate verification and actual deployment status. Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON
   export; these changes are deployed and Owner-accepted on Staging v92.

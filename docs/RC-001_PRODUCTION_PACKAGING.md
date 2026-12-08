@@ -9,7 +9,14 @@
 > is authoritative for artifact contents. Exact reserved recovery and unresolved
 > Production product gates remain binding. No release is authorized by this update.
 
-> **Current delivery (2026-12-04):** the
+> **Integrated v93 release (2026-12-08):** the
+> [RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
+> owns the separately authorized rollout, actual candidate/deployment verification
+> and pending Owner acceptance. The expected current artifact is **43 files**;
+> version references alone do not prove deployment. Packaging behavior is unchanged.
+> Production remains v67 and NO-GO.
+
+> **Historical v92 delivery (2026-12-04):** the
 > [RC-002 v92 rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
 > records verified cumulative Staging delivery, exact source/artifact identity,
 > registered manual workflow, fresh release checks and confirmed Owner Staging

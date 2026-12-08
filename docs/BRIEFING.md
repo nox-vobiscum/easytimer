@@ -51,11 +51,13 @@
 > [Slice 4 Export UX & Portability Integration](IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint)
 > is independently technically accepted on 2026-12-08, including screenshot-based
 > UX and integrated portability evidence review, with no findings. That checkpoint
-> owns verification history and limits. The GO covers only the reviewed 20-file
-> acceptance commit/publication with `[skip ci]` and remote verification. Owner
-> visual/interactive and actual physical-device portability acceptance, package
-> closure and separate RC-002 rollout authorization remain pending.
-> Staging remains accepted v92; no version change or deployment.
+> owns verification history and limits. Slice 4 is remotely secured at `4dd03214`.
+> The separate integrated v93 Staging GO covers coordinated version preparation,
+> release verification, publication and deployment; the
+> [RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
+> owns actual release status. Owner interactive UX, own sample compatibility,
+> actual physical-device portability acceptance and package closure remain open.
+> Production remains NO-GO; no subsequent implementation is authorized.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
 > `fd193da` consolidates Package 04 manual acceptance and the two bounded mobile
@@ -505,7 +507,9 @@ release and acceptance records above own current status.
   `editor-execution-import.mjs` supplies accepted Event-copy preparation. Full
   backup restore is unsupported. Local Slice 4 exposes matching individual exports
   for all inactive variants and removes public complete-data export while retaining
-  internal serialization. Deployed Staging v92 retains its earlier capability matrix.
+  internal serialization. The integrated v93 release status is owned by
+  [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08);
+  historical v92 capability statements retain their original scope.
 - `src/js/header.mjs` and shared CSS provide the application and information-page
   header, language, theme and navigation behavior.
 - `src/service-worker.js` precaches the explicit application shell for offline
