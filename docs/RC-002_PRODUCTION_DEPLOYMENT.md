@@ -29,6 +29,68 @@ Production v67. Independent focused re-review is **ACCEPTED**, release-process
 delivery and documentation closure. **Production remains NO-GO**, including the unresolved
 [incompatible Planning-write safeguard](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md#rollback-boundaries-and-remaining-release-gates).
 
+## v94 corrective Staging rollout — 2026-12-08
+
+**Owner GO:** coordinated corrective Staging v94 on accepted correction
+`5f7a57b98958970eae258f6ef2f74e7d70249761`, including actual recovery of the
+reserved failed live v93 profile. All four Import/Export slice acceptances and
+D-001–D-016 / T-001–T-003 remain unchanged. No additional functional change,
+Production release, subsequent package or Import/Export package closure.
+
+**Preflight and risk:** clean `develop` matches the accepted baseline and remote;
+main remains `f430c78a2e1e762d01178b8b31894643ab97f0b7`. No deployment is active.
+All 308 reserved profile files match the accepted manifest
+`ea3b59bfbdc4cbf23df6e6d9cc27552821267210e3c4cdaf24a25241fd11ae27`;
+a separate byte-preserving snapshot is retained before opening the original.
+Both original evidence archives retain their accepted SHA-256 and all 186 / 37
+internal checksums. Direct HTTP verifies all 43 deployed v93 files / 88 URLs and
+all 24 unchanged Production v67 files. Environments and branch restrictions are
+unchanged. This update changes the worker generation and precache request policy
+relative to deployed v93; mandatory warm-profile, full regression, exact-cache,
+data-preservation and actual failed-live-profile recovery gates apply. No manual
+cache repair, data clearing, ownership takeover or rollback is authorized.
+
+**Candidate scope:** exactly thirteen source/test/development-entry files receive
+coordinated v93→v94 references, plus directly affected release documentation.
+Reverse substitution restores every accepted non-documentation byte. The accepted
+reload-Request correction is retained; no Store, schema, timer, Import/Export,
+Recovery, packaging or workflow behavior changes. The generated artifact has
+43 files and inventory SHA-256
+`1cba7de48775cfb619f84ea5378b439be117bf5a12e4b0a4c17baf579d4b585f`.
+
+**Fresh v94 candidate verification (Node v22.22.1 / Chromium 158.0.8127.88):
+PASS.** Complete Node/domain/Store/runtime/portability/synchronization tests
+**711/711**; full artifact application/PWA Chromium **70 PASS checkpoints / zero
+SKIP**; permanent warm-profile gate PASS. Its original-handler negative control
+reproduces seven stale responses and the exact missing-export startup error;
+normal warm upgrade and mixed-generation recovery each have **45/45 correct
+responses**, including actual stopped-server offline reload and byte-identical
+native data. The seven integrated public native export/import round trips across
+two independent Chromium profiles pass, including both suspended variants,
+overtime/between-phase READY, waiting-time exclusion, clock guards and unrelated
+record/archive/active-runtime preservation. Generated-artifact offline positive
+and missing-cache negative controls pass, including all five public imports and
+DE/EN clock feedback. Development-only mocked-sync checks pass (14 core checks
+plus UI/account/conflict coverage, real IndexedDB, no real Google access).
+Packaging/dependency/version safeguards pass; separately generated upgrade,
+offline and portability inventories are byte-identical to the release inventory.
+All thirteen reverse-substitution checks, syntax and whitespace pass. No assertion
+is weakened and no additional functional change is introduced. Earlier failed
+attempts and unresolved non-deterministic browser observations retain their
+[original limits](IMPORT_EXPORT_EVOLUTION.md#slice-1-verification-and-limits);
+this fresh pass does not resolve them. No Firefox, physical-device, actual
+cross-device or Owner-sample verification; unfinished-import Recovery remains
+memory-only. Publication and actual live recovery have not yet occurred.
+
+Use exactly one normal `develop` push trigger without `[skip ci]`, no manual
+dispatch. Stop on consequential regression or failed actual recovery.
+
+**Acceptance boundary:** Staging v93 remains deployed but **NOT accepted** and
+PWA-F001 remains OPEN until v94 actual recovery passes. Owner interactive UX,
+own sample compatibility, actual physical-device portability acceptance and
+package closure remain pending. Production v67 remains **NO-GO**, including the
+incompatible Planning-write safeguard. No subsequent package work.
+
 ## v93 integrated Import/Export Staging rollout — 2026-12-08
 
 **Owner GO:** integrated Staging rollout of all four independently technically

@@ -43,10 +43,12 @@
 > is independently technically accepted on 2026-12-08, including screenshot-based
 > UX and integrated portability evidence review, with no findings. That checkpoint
 > owns verification history and limits. Slice 4 is remotely secured at `4dd03214`.
-> The separate integrated v93 Staging GO covers coordinated version preparation,
-> release verification, publication and deployment; the
-> [RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
-> owns actual release status. Owner interactive UX, own sample compatibility,
+> The separate corrective v94 Staging GO covers coordinated version preparation,
+> complete release verification, publication/deployment and actual recovery of the
+> reserved failed v93 live profile. The
+> [RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
+> owns current delivery/recovery evidence and limits; v93 remains historically
+> deployed but **NOT accepted**. Owner interactive UX, own sample compatibility,
 > actual physical-device portability acceptance and package closure remain open.
 > Production remains NO-GO; no subsequent implementation is authorized.
 

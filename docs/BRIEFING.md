@@ -52,15 +52,13 @@
 > is independently technically accepted on 2026-12-08, including screenshot-based
 > UX and integrated portability evidence review, with no findings. That checkpoint
 > owns verification history and limits. Slice 4 is remotely secured at `4dd03214`.
-> The separate integrated v93 Staging GO covers coordinated version preparation,
-> release verification, publication and deployment; the
-> [RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
-> owns actual release status: v93 is deployed but **NOT accepted**, blocked by
-> PWA-F001. Its technical correction is independently accepted on 2026-12-08;
-> the linked record owns review limits and pending live recovery. Acceptance
-> closure permits a `[skip ci]` checkpoint only; coordinated v94 rollout needs a
-> separate GO. Owner interactive UX, own sample compatibility, actual physical-device
-> portability acceptance and package closure remain open.
+> The separate corrective v94 Staging GO covers coordinated version preparation,
+> complete release verification, publication/deployment and actual recovery of the
+> reserved failed v93 live profile. The
+> [RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
+> owns current delivery/recovery evidence and limits; v93 remains historically
+> deployed but **NOT accepted**. Owner interactive UX, own sample compatibility,
+> actual physical-device portability acceptance and package closure remain open.
 > Production remains NO-GO; no subsequent implementation is authorized.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
@@ -511,8 +509,8 @@ release and acceptance records above own current status.
   `editor-execution-import.mjs` supplies accepted Event-copy preparation. Full
   backup restore is unsupported. Local Slice 4 exposes matching individual exports
   for all inactive variants and removes public complete-data export while retaining
-  internal serialization. The integrated v93 release status is owned by
-  [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08);
+  internal serialization. Corrective v94 release/recovery status is owned by
+  [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08);
   historical v92 capability statements retain their original scope.
 - `src/js/header.mjs` and shared CSS provide the application and information-page
   header, language, theme and navigation behavior.

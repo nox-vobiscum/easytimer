@@ -393,9 +393,10 @@ owns suspended exports, symmetric individual portability and public complete-dat
 export removal. Independent technical, screenshot-based UX and integrated
 portability evidence review is accepted on 2026-12-08; that record owns review
 limits and the completed scoped acceptance commit/publication at `4dd03214`.
-The separate integrated v93 Staging rollout GO is recorded in
-[RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08),
-which owns actual delivery status. Owner interactive UX, own sample compatibility,
+The separate corrective v94 Staging rollout GO is recorded in
+[RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08),
+which owns actual delivery/recovery status and historical unaccepted v93 evidence.
+Owner interactive UX, own sample compatibility,
 actual physical-device portability acceptance and package closure remain pending.
 
 No premature layout selector or placeholder controls in 05.1/05.2. Each slice

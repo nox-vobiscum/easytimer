@@ -65,10 +65,14 @@ slices are independently technically accepted and remotely secured through
 `8fe23ba4` / `e53f523d`; S2-F001 is closed. The
 [Slice 4 checkpoint](#slice-4--export-ux--portability-integration-checkpoint)
 owns implementation/review evidence and its unchanged verification limits. The
-separate Owner GO authorizes the integrated v93 Staging rollout of that exact
-accepted state, coordinated version changes and release documentation only; the
-[RC-002 v93 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
-owns candidate verification and actual delivery status. Earlier capability tables
+historical integrated v93 rollout delivered that accepted state but was NOT
+accepted after PWA-F001. Its correction is technically accepted at `5f7a57b`;
+the separate corrective v94 GO authorizes coordinated versions, complete release
+verification, publication/deployment and actual recovery of the reserved failed
+live profile. The
+[RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
+owns current delivery/recovery status and historical v93 evidence. Earlier capability
+tables
 describe the historical v92 baseline. Owner interactive UX, own sample-file
 compatibility, actual physical-device portability acceptance and package closure
 remain pending. No subsequent package or Production deployment is authorized.
@@ -1033,6 +1037,9 @@ The subsequent separately authorized integrated v93 rollout is owned by
 [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08).
 It supersedes the completed acceptance-only STOP solely for version preparation,
 release verification, publication, Staging deployment and release documentation.
+The later corrective v94 GO and actual failed-v93-profile recovery are owned by
+[RC-002's current checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08);
+all implementation decisions, technical acceptances and limits remain unchanged.
 Owner interactive UX, own sample compatibility, actual physical-device portability
 acceptance and package closure remain open. No further implementation or
 subsequent package is authorized; Production **NO-GO**.

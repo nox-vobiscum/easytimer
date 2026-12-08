@@ -34,9 +34,10 @@ This overview describes the development version. See the
   export is internal only. Independent technical, screenshot-based UX and integrated
   portability evidence review is accepted on 2026-12-08. Owner visual/interactive
   and actual physical-device portability acceptance, own sample-file compatibility
-  and package closure remain pending. The separate integrated v93 Staging rollout
-  is authorized; [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v93-integrated-importexport-staging-rollout--2026-12-08)
-  records candidate verification and actual deployment status. Accepted
+  and package closure remain pending. The separate corrective v94 Staging rollout
+  is authorized; [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
+  records candidate verification, actual delivery and failed-v93-profile recovery.
+  Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON
   export; these changes are deployed and Owner-accepted on Staging v92.
@@ -105,7 +106,8 @@ inactive Event at a time as an independent copy after explicit review. Current
 exports cover the same individual variants, including both suspended states and
 completed archives. ACTIVE Events and complete-data snapshots have no public
 import/export path. Full backup restore is not yet
-supported. Staging remains accepted v92 with its earlier capabilities. See the public
+supported. The last Owner-accepted Staging is v92; v93 was deployed but NOT accepted.
+The linked RC-002 checkpoint owns corrective v94 status. See the public
 [privacy information](https://easytimer.at/privacy.html) for the released
 application disclosure.
 
