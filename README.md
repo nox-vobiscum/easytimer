@@ -34,9 +34,13 @@ This overview describes the development version. See the
   export is internal only. Independent technical, screenshot-based UX and integrated
   portability evidence review is accepted on 2026-12-08. Owner visual/interactive
   and actual physical-device portability acceptance, own sample-file compatibility
-  and package closure remain pending. The separate corrective v94 Staging rollout
-  is authorized; [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
-  records candidate verification, actual delivery and failed-v93-profile recovery.
+  and package closure remain pending. Corrective Staging v94 is technically
+  verified, including original-profile offline usability and remaining live smoke;
+  PWA-F001 is CLOSED. Owner acceptance remains pending; v93 remains historically
+  NOT accepted. [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-live-verification--2026-12-08)
+  owns candidate, delivery, preserved harness failures and final live evidence.
+  [Final technical release review](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)
+  is accepted on 2026-12-09; Owner acceptance and package closure remain pending.
   Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON

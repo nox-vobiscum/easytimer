@@ -273,8 +273,14 @@ at `4dd03214`. The separate corrective v94 Staging GO covers coordinated version
 preparation, complete release verification, publication/deployment and actual
 recovery of the reserved failed v93 live profile. The
 [RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
-owns delivery/recovery evidence and limits; v93 remains historically deployed but
-**NOT accepted**. Owner interactive UX, own sample compatibility, actual
+owns evidence and limits. The
+[final live verification](RC-002_PRODUCTION_DEPLOYMENT.md#final-live-verification--2026-12-08)
+completes original-profile offline usability and remaining live smoke: PWA-F001 is
+**CLOSED**, Staging v94 **technically verified**, Owner acceptance pending.
+[Final technical release review](RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)
+is **ACCEPTED, 2026-12-09**, with zero findings.
+v93 remains historically **NOT accepted**. Owner interactive
+UX, own sample compatibility, actual
 physical-device portability acceptance and package closure remain open.
 No subsequent implementation or Production deployment is authorized.
 Accepted Packages 01–04 and Slices

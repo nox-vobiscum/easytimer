@@ -6,12 +6,34 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **Corrective Staging v94 preparation (2026-12-08):** coordinated v93→v94
-  asset/cache references retain the independently accepted PWA-F001 correction.
-  The separate Owner GO includes complete fresh release gates and actual recovery
-  of the reserved failed v93 profile. No further functional change. The
-  [RC-002 v94 checkpoint](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
-  owns actual delivery/recovery status. Owner interactive UX, own samples,
+- **v94 final technical release review accepted (2026-12-09):** zero findings;
+  PWA-F001 is CLOSED and deployed Staging v94 is technically verified. The
+  [RC-002 acceptance checkpoint](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)
+  owns review evidence and limits. Live verification remains dated December 8;
+  evidence packaging and acceptance December 9. This five-document closure is
+  published with `[skip ci]`; deployed release `fe9a825` / Staging run 48046897823
+  remains unchanged. Owner interactive UX, own samples, physical-device portability
+  and package closure remain pending; Production v67 remains NO-GO.
+
+- **Corrective Staging v94 final live verification (2026-12-08):** original-profile
+  ordinary offline reload, preserved Template/Info usability and remaining DE/EN
+  desktop/mobile live smoke pass. PWA-F001 is **CLOSED**; Staging v94 is
+  **technically verified**, with Owner acceptance pending. The
+  [final RC-002 checkpoint](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-live-verification--2026-12-08)
+  owns evidence, the additional proven Recovery-view harness correction and limits.
+  Only five pending Markdown files change; no product change, publication or
+  deployment. Own samples, physical-device portability and package closure remain
+  pending; Production v67 remains NO-GO.
+
+- **Historical corrective Staging v94 harness diagnosis (2026-12-08):** the installed
+  Playwright's asynchronous wait prematurely completes. Corrected scratch polling
+  confirms actual original-profile v94 activation, 45 exact cache responses,
+  online startup and unchanged native data. Offline UI verification stops at a
+  separate Home-only predicate after Library navigation; remaining live smoke is
+  not run. PWA-F001 remains OPEN; v94 is not fully technically verified or accepted.
+  The [RC-002 v94 checkpoint](docs/RC-002_PRODUCTION_DEPLOYMENT.md#focused-live-verification-harness-diagnosis--2026-12-08)
+  owns the preserved rollout history, diagnosis and verification limits. No product
+  change, publication or deployment in this step. Owner interactive UX, own samples,
   physical-device portability and package closure remain pending; Production v67
   remains NO-GO.
 

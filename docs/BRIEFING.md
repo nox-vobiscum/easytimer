@@ -56,8 +56,14 @@
 > complete release verification, publication/deployment and actual recovery of the
 > reserved failed v93 live profile. The
 > [RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
-> owns current delivery/recovery evidence and limits; v93 remains historically
-> deployed but **NOT accepted**. Owner interactive UX, own sample compatibility,
+> owns current evidence and limits. The
+> [final live verification](RC-002_PRODUCTION_DEPLOYMENT.md#final-live-verification--2026-12-08)
+> completes original-profile offline usability and remaining live smoke. PWA-F001
+> is **CLOSED**; Staging v94 is **technically verified**, with Owner acceptance
+> pending. v93 remains historically **NOT accepted**.
+> [Final technical release review](RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)
+> is **ACCEPTED, 2026-12-09**, with zero findings.
+> Owner interactive UX, own sample compatibility,
 > actual physical-device portability acceptance and package closure remain open.
 > Production remains NO-GO; no subsequent implementation is authorized.
 

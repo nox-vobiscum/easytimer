@@ -37,6 +37,13 @@ reserved failed live v93 profile. All four Import/Export slice acceptances and
 D-001–D-016 / T-001–T-003 remain unchanged. No additional functional change,
 Production release, subsequent package or Import/Export package closure.
 
+**Current technical verdict:** PWA-F001 is **CLOSED** and Staging v94 is
+**technically verified** after the [final live verification](#final-live-verification--2026-12-08).
+Independent [final technical release review](#final-technical-release-acceptance--2026-12-09)
+is **ACCEPTED, 2026-12-09**, with zero findings.
+Owner acceptance remains pending; historical v93 remains NOT accepted. Earlier
+failed observations below retain their original evidence and causes.
+
 **Preflight and risk:** clean `develop` matches the accepted baseline and remote;
 main remains `f430c78a2e1e762d01178b8b31894643ab97f0b7`. No deployment is active.
 All 308 reserved profile files match the accepted manifest
@@ -80,16 +87,254 @@ attempts and unresolved non-deterministic browser observations retain their
 [original limits](IMPORT_EXPORT_EVOLUTION.md#slice-1-verification-and-limits);
 this fresh pass does not resolve them. No Firefox, physical-device, actual
 cross-device or Owner-sample verification; unfinished-import Recovery remains
-memory-only. Publication and actual live recovery have not yet occurred.
+memory-only.
 
-Use exactly one normal `develop` push trigger without `[skip ci]`, no manual
-dispatch. Stop on consequential regression or failed actual recovery.
+**Publication / live HTTP: PASS.** Release `fe9a82505947e683f67df090e6b1ec2a6ce5c698`,
+parent `5f7a57b98958970eae258f6ef2f74e7d70249761`, publishes exactly 22 files:
+thirteen coordinated source/test/development-entry versions and nine existing
+release/status documents. The single normal
+[Staging push run 48046897823](https://github.com/nox-vobiscum/easytimer/actions/runs/48046897823)
+succeeded at that SHA; actual runner/local inventories match byte-for-byte.
+All 43 live v94 files / 88 HTTP URLs match the artifact. All 24 Production v67
+files remain unchanged. No manual dispatch, duplicate deployment, product merge
+to main or Production execution. One read-only GitHub log request timed out;
+its retry succeeded without repeating deployment.
 
-**Acceptance boundary:** Staging v93 remains deployed but **NOT accepted** and
-PWA-F001 remains OPEN until v94 actual recovery passes. Owner interactive UX,
-own sample compatibility, actual physical-device portability acceptance and
-package closure remain pending. Production v67 remains **NO-GO**, including the
-incompatible Planning-write safeguard. No subsequent package work.
+**Historical first live observation: recovery unverified — PWA-F001 remains OPEN.**
+The original reserved profile, not a substitute, was reopened after its 308-file
+integrity check and separate snapshot. A brief offline inspection retained all
+45 original mixed-v93 response hashes (ten known mismatches) and exact native
+Store bytes. Its cached v92 HTML starts the old graph offline; the first scratch
+harness incorrectly expected the historical online missing-export failure here
+and stopped before requesting any update. That attempt and the corrected
+before-state observation are retained; no repository regression was changed.
+
+The subsequent ordinary online registration update appeared to pass asynchronous
+v94-only cache-name and activated-registration predicates. The focused diagnosis
+below later confirmed premature completion of those predicates. The next
+actual snapshot instead contains `easytimer-shell-v93` with all 45 original
+responses, plus an **empty** `easytimer-shell-v94` cache. The mandatory single-
+generation/exact-byte gate fails. A constant worker script URL and `activated`
+state do not establish which source generation is active; successful v94 worker
+activation, app initialization and offline recovery are **not confirmed**.
+No cause is assigned from this snapshot. Native Store bytes remain identical,
+SHA-256 `25f9bdd52e410367c02c2f798fdf52518343c087bedd59ac1e1596c3ce00b83f`.
+No missing-export exception occurred during this offline-old-document snapshot;
+that is not evidence of v94 startup or resolution of the original online defect.
+
+STOP was applied at this failed gate: no further recovery attempt, cache clearing,
+hard reload, worker unregister, HTTP-cache disabling, storage repair, rollback,
+version or product change. The original profile and byte-verified before/after
+snapshots are retained. The planned v94 ordinary app reload, preserved-record
+usability/offline reload and fresh-profile DE/EN/mobile/public-portability live
+smoke were **not reached**. No additional persisted live v92 profile was available
+in the prior release evidence locations; local previous-generation simulation is
+not an actual live v92 upgrade. The completed local gates and direct HTTP/runner
+checks above remain valid but do not replace complete live recovery verification.
+
+### Focused live-verification harness diagnosis — 2026-12-08
+
+**Authority / preserved evidence:** Owner authorizes harness diagnosis and one
+controlled continuation against the already deployed v94, without product change,
+publication or deployment. The preceding 155-checksum blocker archive remains
+unchanged. Before opening the original profile, all **312** files match its
+post-STOP manifest; the separate post-STOP snapshot also matches all 312 files,
+and the pre-recovery snapshot retains all **308** original file hashes. Neither
+snapshot substitutes for the original profile.
+
+**Confirmed harness defect:** installed Playwright **1.65.1**, Node **22.22.1**,
+Chromium **158.0.8127.88**, disposable reproduction before opening the reserved
+profile: synchronous false times out after **1008 ms**; asynchronous false returns
+false after **11 ms** without waiting; explicit awaited evaluation and bounded
+polling correctly expires after **1017 ms / 19 polls**. This independently
+confirms the locally relevant behavior described in
+[Playwright issue 29132](https://github.com/microsoft/playwright/issues/29132).
+Both asynchronous recovery waits and the corresponding unexecuted live-smoke wait
+are replaced only in scratch scripts by awaited evaluation and condition-based
+bounded polling. The fixed one-second delay is removed. No dependency upgrade,
+product correction or acceptance criterion change.
+
+**Actual original-profile continuation — verified portion:** starting state is
+v93 with 45 original mixed responses plus the existing empty v94 cache, with
+unchanged native Store. Ordinary registration update is observed through distinct
+CDP worker identities and page lifecycle events: new v94 worker **installing →
+installed/waiting → activating → activated**, old v93 worker **redundant**, and
+controller change. Runtime `CACHE_NAME` identifies v93 then v94, supplementing
+the constant script URL. Installation begins at **15:08:37.913 UTC**; activation
+completes at **15:08:40.025 UTC**. Awaited cache/settled-worker polling completes
+after eleven observations. Ordinary activation removes v93. Activated, online
+and final timeout snapshots each contain **only v94, all 45 exact expected keys
+and all 45 artifact SHA-256 matches**. No cache deletion, unregister, hard reload,
+HTTP-cache disabling or storage repair is used. Ordinary online v94 reload reaches
+Home with `app.js?v=94`; the preserved `foreign-template` / `Z Retrospektive`
+record is visible in the Library and its Info interaction works. No missing-export
+or other page exception and no HTTP ≥400 response is observed.
+
+**Remaining harness limit — offline UI unverified:** the ordinary offline reload
+returns and requests the application resources successfully, but the unchanged
+Home-only readiness assertion times out after 30 seconds. The harness had just
+opened the Library, which the app intentionally remembers as `editor` in tab
+session storage. A separate disposable **local artifact** reproduction confirms
+that a working offline Library restores this state while the Home predicate is
+false. This explains a concrete defect in the predicate's coverage; the original
+profile timeout snapshot did not capture its DOM/view or offline Library usability,
+so neither complete offline UI recovery nor a product failure is established.
+The final snapshot still has all 45 correct v94 responses and unchanged native
+Store bytes. Expected offline navigation network fallback failures are retained
+in the log. All four actual snapshots preserve Store SHA-256
+`25f9bdd52e410367c02c2f798fdf52518343c087bedd59ac1e1596c3ce00b83f`.
+
+Only the one authorized original-profile continuation ran. It is not reopened
+after the timeout; all **323** resulting profile files are hashed and separately
+snapshotted byte-for-byte. Both earlier snapshots and all earlier failure evidence
+remain intact. The prepared remaining live smoke is **not run**, because the
+mandatory original-profile offline UI criterion is still unverified. Local
+disposable diagnosis does not substitute for it or establish live v92 upgrade,
+physical-device, actual cross-device, Firefox or Owner-sample acceptance.
+
+**Historical diagnosis verdict / boundary, before final verification:** actual v94 installation, activation, exact cache coherence,
+online initialization and native-data preservation pass. Complete live recovery
+and remaining live smoke are **incomplete**; PWA-F001 remains **OPEN**, Staging v94
+is **NOT fully technically verified** and **NOT accepted**. Historical v93 remains
+NOT accepted. The preserved empty-cache observation does not establish a product
+defect. No speculative product correction is proposed. All five pending Markdown
+files and the earlier blocker archive are preserved in the diagnosis evidence;
+status updates remain local, with no commit/push or deployment. The compact new
+archive is `easytimer-v94-live-harness-diagnosis-evidence.tar.gz` in the established
+2026-12-08 persistent evidence directory. Owner interactive UX, own sample
+compatibility, actual physical-device portability acceptance and package closure
+remain pending. Production v67 remains **NO-GO**, including the incompatible
+Planning-write safeguard. No subsequent package work.
+
+### Final live verification — 2026-12-08
+
+**Authority / preflight:** independent review accepts the preceding diagnosis and
+completed online recovery evidence, including 104 outer and 943 nested profile
+checksums. This Owner GO completes only original-profile offline UI and remaining
+live smoke against deployed v94; installation/update/recovery is **not repeated**.
+Local/remote develop remains `fe9a82505947e683f67df090e6b1ec2a6ce5c698`, main
+`f430c78a2e1e762d01178b8b31894643ab97f0b7`. Exactly five existing pending Markdown
+files and empty index are preserved. The complete remaining scratch sequence is
+audited against App navigation, session-view/active-runtime restoration and the
+successful import/portability browser tests. Local disposable-artifact rehearsals
+pass before the original profile is opened. Awaited cache polling, actual rendered
+Home/session readiness, completed import revision/feedback, settled rejection and
+popover/focus completion replace premature scratch assumptions; no product change
+or weakened acceptance criterion.
+
+**Additional preserved harness failure and minimal correction:** all **323**
+original profile files and the preserved post-continuation snapshot match the
+accepted manifest before reopening. The first offline-only attempt again times
+out at a Home/Library-only predicate. This time its DOM and screenshot establish
+an initialized **Quick Timer Recovery chooser** with a saved, not-started synthetic
+timer; main is no longer busy, but both Home and Library are hidden. The App's
+existing unresolved-recovery guard intentionally suppresses automatic view
+restoration. Native Store bytes and all 45 exact v94 cache responses remain intact;
+there are no page exceptions. A separate disposable local reproduction creates
+the same chooser with remembered `editor`, proves the old predicate false, and
+opens the Library without dismissing, selecting or deleting recovery data. The
+minimal scratch correction recognizes that initialized chooser, then still
+requires actual Library and Info usability. This is a demonstrated harness-only
+coverage defect, not a product repair or relaxed offline criterion. The failed
+attempt, script, DOM, screenshot, cache and resulting 323-file manifest are retained.
+
+**Actual original-profile offline result: PASS.** After verifying that attempt's
+complete profile manifest, the original is reopened offline under the explicitly
+authorized affected-check repeat. Ordinary offline navigation and reload succeed;
+the Library is opened through its regular menu without making a Recovery decision.
+The preserved `foreign-template` / `Z Retrospektive` is visible; Info opens,
+Escape closes it and restores focus. Captured DOM/view, screenshot, worker state,
+network/page diagnostics and three integrity snapshots establish exclusive
+`easytimer-shell-v94`, all **45 exact expected keys and artifact response hashes**,
+activated v94 runtime `CACHE_NAME`, `app.js?v=94` initialization and unchanged
+native Store SHA-256
+`25f9bdd52e410367c02c2f798fdf52518343c087bedd59ac1e1596c3ce00b83f`.
+No page/missing-export errors or HTTP error responses occur. Ordinary HTTP caching
+stays enabled; no update request, cache clearing, unregister, hard reload, storage
+reset or manual repair. Existing synthetic Quick Recovery choices remain untouched.
+All earlier profile snapshots/evidence are retained; the final profile manifest is
+recorded without repackaging the previously verified snapshots.
+
+**Remaining deployed live smoke: PASS.** Two isolated disposable profiles use
+actual initialized live v94, each with a coherent 45-response cache, followed by
+ordinary offline reload. EN/light/1440px covers all five supported variants;
+DE/dark/320px additionally covers Planned Event. A synthetic paused active Event
+is demonstrably restored before Library navigation. Actual native chooser
+selection, isolated compact preview, explicit confirmation, completed persistence,
+correct tab/identity-focused Library and actual JSON downloads pass. All six
+exports exactly match the imported objects, with fresh identities, unchanged
+prior records/active runtime and the expected aggregate revision increment.
+Suspended export explanations are visible; export menus close and return focus.
+ACTIVE import/export is excluded; complete-data import is rejected without a
+write, public complete-data export is absent, and internal strict complete-data
+serialization/parse remains available. No application/module/page or HTTP error is
+observed. Eight screenshots retain representative previews and Library states.
+These are live-origin browser-automation/offline checks, not Owner interaction,
+physical-device or actual cross-device acceptance.
+
+**Final verdict / evidence:** mandatory outstanding checks pass; **PWA-F001 CLOSED**,
+**Staging v94 technically verified** at the unchanged release SHA/run above.
+Historical v93 remains deployed-but-NOT-accepted. The original async-wait and
+Home-only failures, the additional Recovery-view predicate failure, earlier release
+attempts and unresolved Slice 1 observations retain their actual causes/limits.
+No earlier successful release suite is repeated. Read-only final branch and
+workflow-history checks show no publication/deployment: Staging remains run
+48046897823 (105 runs total), Production run 41323065346 (nine total). Initial
+read-only workflow queries used the wrong extension (404); one corrected request
+timed out and its retry succeeded. No deployment action was requested.
+
+Compact final evidence is
+`easytimer-v94-final-live-verification-evidence.tar.gz` in the
+2026-12-09 persistent review directory (live checks on 2026-12-08, evidence closure
+after midnight Europe/Vienna). It contains scratch before/after changes,
+local rehearsals, the retained failure, actual original-profile offline/live smoke
+results, resource/data hashes, screenshots and complete/incremental five-document
+diffs. It references the unchanged accepted rollout/diagnosis archives by SHA-256
+instead of duplicating their release suites or profile archives. The subsequent
+[final technical release acceptance](#final-technical-release-acceptance--2026-12-09)
+is recorded below. Owner interactive UX (including temporary Import
+follow-up placement and final contextual Export), own sample compatibility,
+actual physical-device portability acceptance and Import/Export Evolution package
+closure remain pending. Production v67 remains **NO-GO**. No product/version
+change, commit, push, deployment, rollback, subsequent implementation or Playbook
+change in this step.
+
+### Final technical release acceptance — 2026-12-09
+
+**Independent final technical release review: ACCEPTED.** 0 Blocking, 0 Major,
+0 Minor findings; no corrective implementation required. PWA-F001 is **CLOSED**
+and deployed Staging v94 is **technically verified**. Live verification remains
+dated **2026-12-08**; evidence packaging and this independent acceptance are dated
+**2026-12-09**. This acceptance does not replace pending Owner acceptance.
+
+Accepted evidence:
+`/home/noxvo/review-evidence/easytimer/2026-12-09/easytimer-v94-final-live-verification-evidence.tar.gz`,
+SHA-256 `d50cfe7d2debb35a2ce55ed41930bffe7e7a178a7f1eeef2670ba3d679b8d4c7`.
+Independent review verified all **87 internal checksums**, five final documentation
+hashes, four actual cache/Store snapshots, resource hashes against the v94
+inventory, six actual JSON downloads and their source documents, relevant scratch
+harness corrections and final verification logs. Independent browser re-execution
+was **not performed**. The preceding verification history, actual failed attempts,
+confirmed harness defects, technical decisions and limitations remain unchanged.
+
+Before acceptance-only wording updates, the complete pending five-document diff
+and all five file hashes match the accepted evidence byte-for-byte. All **232 other
+tracked files** remain unchanged against the expected parent
+`fe9a82505947e683f67df090e6b1ec2a6ce5c698`. The Owner authorizes only the exact
+five-Markdown-file acceptance closure, commit and normal publication to `develop`
+with `[skip ci]`, followed by remote identity, clean tree/empty index, unchanged
+main and zero-Actions/deployment verification. No browser profile is reopened,
+successful release suite rerun or redundant review archive created.
+
+The deployed release remains `fe9a82505947e683f67df090e6b1ec2a6ce5c698`,
+[Staging run 48046897823](https://github.com/nox-vobiscum/easytimer/actions/runs/48046897823);
+the subsequent documentation-only HEAD is not a new deployment. Historical v93
+remains NOT accepted. Owner interactive UX, own sample compatibility, actual
+physical-device portability acceptance and Import/Export Evolution package closure
+remain pending. Production v67 remains **NO-GO**, including the incompatible
+Planning-write safeguard. No product, test, workflow, packaging or version change,
+deployment, rollback, subsequent package, Playbook change or cross-repository audit.
+STOP after the confirmed remote documentation checkpoint.
 
 ## v93 integrated Import/Export Staging rollout — 2026-12-08
 
@@ -155,7 +400,7 @@ live files / 88 direct HTTP resource checks match the v93 artifact. Remote main
 remains `f430c78a2e1e762d01178b8b31894643ab97f0b7`; all 24 Production v67
 files and the Production workflow history remain unchanged. No Production run.
 
-**Staging v93 is deployed but NOT accepted — PWA-F001 OPEN.** Existing-v92-profile
+**Historical v93 checkpoint: deployed but NOT accepted — PWA-F001 OPEN then.** Existing-v92-profile
 startup fails: 10 of 45 new-generation CacheStorage responses are exact v92 bytes,
 although direct HTTP responses match v93. The old cached Template-import module
 lacks `createNativeImportOperations`; module linking fails before initialization.
@@ -195,7 +440,9 @@ live profile or a claim that the fixture has exactly the live cache's 10 mismatc
 `cache: 'reload'`. Only the install fetch policy changes; shell URLs, activation,
 offline navigation, application storage and Import/Export semantics remain intact.
 No Store, timer, ownership or Recovery contract changes. Repository PWA version
-stays v93; this correction must not be deployed into the existing v93 generation.
+stayed v93 at this correction checkpoint; different bytes must not be deployed
+into the existing v93 generation. The later v94 rollout, intervening harness
+limits and final verification are recorded above.
 A coordinated v94 corrective release requires separate authorization; technical
 correction acceptance does not authorize deployment.
 
