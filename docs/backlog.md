@@ -1453,6 +1453,29 @@ the active Session, deadline and fullscreen; confirmation retains the existing
 
 ## Documentation maintenance
 
+### About and FAQ — user-facing copy refresh
+
+**Status:** Accepted Owner backlog requirement (2026-12-22), important;
+implementation separately scheduled. No change to v95 is authorized here.
+
+Review and rewrite the public About and FAQ pages in both German and English
+against the actually released product and its documented limitations. Use an
+available human-centered writing/plain-language/UX-copy skill, with particular
+attention to natural human expression, reading comprehension and the questions
+real facilitators have. Avoid technical or internal jargon, AI boilerplate,
+marketing filler and literal translations; use concise, idiomatic, approachable
+language, clear headings, useful examples where needed and consistent terminology.
+
+Audit content for outdated claims and missing explanations (including the
+released Facilitator Panel, Nano-View and Import/Export). Distinguish available
+features, browser-dependent behavior and deferred functionality; never imply
+cross-device synchronization or unsupported capabilities. Keep DE/EN meaning
+aligned while writing naturally in each language. Coordinate voice with
+[UI-DNA-001](#ui-dna-001--shared-visual--verbal-identity), without requiring a
+visual redesign or changes to timer behavior. Review the rendered pages for
+readability, accessibility, mobile layout and offline availability. Owner
+reviews the resulting copy before its release.
+
 ### DEVENV-001 — Linux development verification and migration findings
 
 **Status / priority (2026-12-02):** Independently accepted bounded correction;
