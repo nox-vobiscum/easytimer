@@ -321,6 +321,28 @@ scope of individual Owner post-promotion confirmation. The subsequent order is
 Facilitator Panel (EDITOR-001) → [NANO-001](#nano-001--nano-view--always-on-top-timer-view)
 → [SW-001](#sw-001--stopwatch-with-time-marks). Each needs its own scoped GO.
 
+#### Facilitator Panel — deferred visual and content polish (Owner, 2026-12-22)
+
+**Status:** Accepted backlog requirements; non-blocking for v95. No implementation
+or change to the accepted v95 product bytes is authorized by these entries.
+
+- **Markdown read view:** Render Markdown in prepared Event/phase information
+  and saved Event/Phase Notes, including headings, emphasis, lists and paragraphs.
+  Keep editing and persisted/imported/exported text unchanged; prefer a small,
+  safe rendering solution, with no executable HTML or rich-text editing framework.
+- **Flap-style desktop Panel:** Make the Panel feel like a distinct flap extending
+  in from the right edge rather than a full-height sidebar. Prefer rounded upper
+  and lower left corners, a small top/bottom inset, a flush right edge and
+  restrained shadow. Treat the collapsed tab and expanded Panel as a visual
+  unit. Preserve the existing responsive timer reflow, close/width controls,
+  accessibility and mobile full-viewport behavior; do not introduce a new
+  presentation mode. Exact geometry remains for visual review.
+
+Owner feedback on v95 Staging: Nano-View and Facilitator Panel received positive
+personal feedback; the Owner explicitly authorized v95 for Production on
+2026-12-22. No additional device-specific acceptance or completed deployment
+is inferred. Schedule the polish separately; the Editor Freeze stays in force.
+
 #### Package 08 — preserve existing phase disclosure states (acceptance criterion)
 
 Owner observation on accepted staging v90: adding a phase collapses previously
