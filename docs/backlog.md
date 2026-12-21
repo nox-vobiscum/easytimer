@@ -1079,6 +1079,30 @@ Add an optional third timer mode that counts elapsed time upward until explicitl
 
 Whether marks display absolute elapsed timestamps, intervals between marks, or both remains an open product decision. Interaction design, persistence and recovery behavior also require a separately approved design review. Preserve all existing Quick Timer and Session Timer functionality, and do not introduce this mode by changing their timing semantics.
 
+### Early manual phase advance in automatic transition mode
+
+**Status:** Accepted Owner requirement (2026-12-22); deferred, non-blocking for
+the already authorized v95 Production release. No implementation authorized.
+
+Automatic transitions are a convenience, not a restriction on facilitator
+authority. When an Event is configured for automatic transitions, the
+facilitator must still be able to deliberately end the current phase early and
+advance to the next phase using the existing bottom-right Next Phase control.
+Normal deadline-triggered automatic transitions remain enabled. An explicit
+early advance must retain the selected automatic transition mode and use its
+normal next-phase behavior, not switch the Event to manual mode.
+
+Preserve a single authoritative timer, existing ownership and write guards,
+actual phase outcomes, note drafts, recovery and archival semantics. Prevent
+double advancement when an explicit advance coincides with expiration. Keep
+the existing Nano-View Next control consistent with the main Timer's command
+eligibility; no duplicate command path. Final-phase completion and other
+existing lifecycle rules are not redefined by this requirement.
+
+Owner noticed this in v95 Staging. The manual-only guard was already present
+in released v94 (`src/js/app.js`, Next handler), so this is a confirmed product
+behavior change rather than a demonstrated v95 regression.
+
 ### ST-004 — Hybrid countdown and unlimited Session phases
 
 **Priority:** Later. **Status:** Future idea only; explicitly outside
