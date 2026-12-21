@@ -116,8 +116,8 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | PLAN-001 | Insert a new phase directly at a chosen position | Released in PWA v63 | Compact Session Planner finalized |
 | PLAN-002 | Friendlier planned-total formatting | Released in PWA v65 | Presentation-only refinement |
 | PLAN-003 | Optional target total duration for Rundowns | Later / Future idea | Planning aid only; no automatic duration allocation |
-| EDITOR-001 | Session Editor Evolution & Facilitator Panel | High / Near-term — public Schema-2 cutover released in v94; Package 01 accepted by the Product Owner; Editor/Library enhancements frozen 2026-12-21 | Facilitator Panel is the next EDITOR-001 priority; explicit GO required |
-| NANO-001 | Nano-View – Always-on-Top Timer View | Next feature after EDITOR-001 is complete, accepted and production-released; before SW-001 | Secondary Document Picture-in-Picture view of the authoritative active timer; separate approval required |
+| EDITOR-001 | Session Editor Evolution & Facilitator Panel | High / Near-term — public Schema-2 cutover released in v94; Package 01 accepted by the Product Owner; Editor/Library enhancements frozen 2026-12-21 | Facilitator Panel **implemented in PWA v95 (Staging release authorized 2026-12-22)** under the combined Panel + Nano GO; headed-browser verification passed, physical-device Owner acceptance pending ([status](SESSION_EDITOR_EVOLUTION.md#2-facilitator-panel--on-demand-reference-not-a-workspace)) |
+| NANO-001 | Nano-View – Always-on-Top Timer View | Implemented together with the Facilitator Panel in candidate v95 by explicit combined Owner GO (2026-12-21); before SW-001 | Document Picture-in-Picture view of the authoritative timer; native DPiP verified in headed Chrome; Owner acceptance pending ([status](#nano-001--nano-view--always-on-top-timer-view)) |
 | EDITOR-002 | Restore unsaved Workshop-Notizen after reload/crash | Someday / Spike — „für lange Winternächte“ | Explicitly deferred; at most a tiny feasibility spike if a safe, simple approach appears |
 | SYNC-001 | Optional Google Drive template sync | Immutable snapshot PoC validated; production NO-GO | DATA-001; isolated SYNC-002C real Drive acceptance; iOS/PWA and production gates open |
 | SYNC-002C | Isolated storage/snapshot/Drive integration | Isolated integration PoC validated with real Google Drive | [Owner acceptance and open gates](archive/investigations/SYNC-002C_ISOLATED_INTEGRATION.md); no production integration |
@@ -1150,6 +1150,25 @@ Independent visual/audio preferences, with audio off by default, event-specific 
 ### NANO-001 — Nano-View – Always-on-Top Timer View
 
 **Priority:** Next feature immediately after EDITOR-001, including the Facilitator Panel, is fully completed, accepted and released to production; before SW-001. **Status:** Accepted product direction only; implementation requires separate explicit Product Owner approval and must not interrupt EDITOR-001.
+
+> **Implementation status (2026-12-22, PWA v95 Staging candidate; native DPiP verified in headed Chrome, Owner acceptance pending):**
+> implemented together with the Facilitator Panel under the combined Owner authorization, in
+> `src/js/nano-view.mjs` plus the App binding.
+>
+> - **Affordance:** shown only where `documentPictureInPicture.requestWindow` exists in a secure
+>   context, and not on smartphones. There is no simulated fallback.
+> - **Display:** the Nano window renders the main view's already-derived time, status/overtime,
+>   context and control labels. It holds no clock, deadline, persistence or lifecycle. Its own interval
+>   only re-derives the display from the authoritative deadline, so it stays current while the main
+>   tab is in the background.
+> - **Controls:** primary (Start/Pause/Resume, or New run for Quick) and Next for manual Event phases.
+>   Each command carries a token of the rendered state. It runs the main handler only if mode, Run,
+>   Event, navigation revision, primary action and phase are unchanged and the main control is
+>   enabled. Controls are hidden while the Editor or a main dialog is open.
+> - **Lifecycle:** opening or closing the window never changes the timer.
+>
+> Native DPiP behavior was not verified in the development sandbox because no browser can start
+> there. An Owner-run headed procedure is in `tests/facilitator-nano-browser.mjs`.
 
 Provide a compact, primarily desktop-oriented secondary view of the currently active Quick Timer or Session Timer. Where supported, open it in a small floating, always-on-top browser window using the native Document Picture-in-Picture API so facilitators can keep essential timing information visible while working in presentations, Miro, browsers or other desktop applications. Show the time, minimal relevant context and only essential timer controls. Keep the UI lightweight, accessible and consistent with the existing DE/EN and theme conventions.
 

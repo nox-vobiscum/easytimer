@@ -10,6 +10,12 @@
 > owns the deferred scope. Earlier dated release and priority checkpoints below
 > retain their historical scope.
 
+> **Facilitator Panel + Nano-View candidate (2026-12-21):** both features are implemented as an
+> **PWA v95** (46-file artifact, Staging release authorized 2026-12-22) under a combined Owner GO.
+> Headed-browser runs and native Document Picture-in-Picture passed; physical-device Owner acceptance is pending. Status and
+> decisions: [Panel](SESSION_EDITOR_EVOLUTION.md#2-facilitator-panel--on-demand-reference-not-a-workspace),
+> [NANO-001](backlog.md#nano-001--nano-view--always-on-top-timer-view).
+
 > **Release policy supersession (2026-12-04):** Owner-approved D-001–D-003 and
 > subsequent decisions are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).
 > It owns the risk-based process, two release GOs, disposable-by-default Staging
@@ -567,7 +573,7 @@ Current commands include:
 
 ```powershell
 # Node unit/integration tests
-node --test tests/*.test.mjs tools/app-sync/*.test.mjs tools/sync-poc/*.test.mjs
+node --test tests/*.test.mjs tools/*/*.test.mjs
 
 # Full application/PWA browser regression
 node tests/browser-check.mjs
@@ -581,7 +587,16 @@ node tests/artifact-offline-browser.mjs
 # Development-only synchronization regression
 node tools/app-sync/browser-check.mjs
 
-# Packaging safeguards and current deterministic 43-file development artifact
+# Facilitator Panel + Nano-View (headed for native Document Picture-in-Picture);
+# optional EASYTIMER_SCREENSHOT_DIR must be a new or empty directory per run
+EASYTIMER_HEADED=1 node tests/facilitator-nano-browser.mjs
+
+# Pre-staging (headed): accepted v94 artifact from the release commit -> candidate on one profile
+# (running Event, saved notes, offline cold start) and Nano View with the Quick Timer;
+# optional EASYTIMER_EVIDENCE_DIR must be a new or empty directory per run
+node tests/release-transition-browser.mjs
+
+# Packaging safeguards and current deterministic 46-file development artifact (v95 candidate)
 node --test tests/packaging.test.mjs
 node tools/release/package.mjs
 

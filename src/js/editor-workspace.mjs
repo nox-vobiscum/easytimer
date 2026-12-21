@@ -101,7 +101,7 @@ const copy = {
         readFailed: 'The Event Editor could not load saved data.',
         lifecycleInfo: 'Lifecycle actions are intentionally unavailable until the coordinated public cutover.',
         source: 'Source Event Template', noSource: 'No source Event Template', total: 'Total', minutes: 'min',
-        archive: 'Completed archive', completedAt: 'Completed', reflection: 'Reflection', workshopNotes: 'Event Notes',
+        archive: 'Completed archive', completedAt: 'Completed', reflection: 'Reflection', workshopNotes: 'Event Notes', phaseNotes: 'Phase Notes',
         lifecycleHeading: 'Confirm event action', keepExecution: 'Keep event',
         retainConfirm: 'Keep this event and its latest Rundown as Planned? Timer progress, results and Event and Phase Notes will be discarded.',
         discardConfirm: 'Delete this event, including its Rundown, progress, results and notes? Its source Event Template is unchanged.',
@@ -198,7 +198,7 @@ const copy = {
         readFailed: 'Der Event-Editor konnte die gespeicherten Daten nicht laden.',
         lifecycleInfo: 'Lebenszyklusaktionen bleiben bis zur koordinierten öffentlichen Umstellung absichtlich nicht verfügbar.',
         source: 'Ursprüngliches Event-Template', noSource: 'Kein ursprüngliches Event-Template', total: 'Gesamt', minutes: 'Min.',
-        archive: 'Abgeschlossenes Archiv', completedAt: 'Abgeschlossen', reflection: 'Reflexion', workshopNotes: 'Event-Notizen',
+        archive: 'Abgeschlossenes Archiv', completedAt: 'Abgeschlossen', reflection: 'Reflexion', workshopNotes: 'Event-Notizen', phaseNotes: 'Phasen-Notizen',
         lifecycleHeading: 'Aktion für Event bestätigen', keepExecution: 'Event behalten',
         retainConfirm: 'Dieses Event mit seinem aktuellen Rundown als Geplant behalten? Timerfortschritt, Ergebnisse sowie Event- und Phasen-Notizen werden verworfen.',
         discardConfirm: 'Dieses Event samt Rundown, Fortschritt, Ergebnissen und Notizen löschen? Sein Event-Template bleibt unverändert.',
@@ -974,6 +974,9 @@ export function createNativeEditorWorkspace({
             const item = el('li'); item.append(el('h3', phase.title),
                 el('p', `${Math.round(phase.durationSeconds / 60)} ${t().minutes}`),
                 el('p', outcome?.conducted ? `${Math.round(outcome.activeMs / 1000)} s` : '—'));
+            // Phase Notes written in the Facilitator Panel are archived with the Event.
+            const note = execution.workshopNotes.phases.find(entry => entry.phaseId === phase.id)?.text;
+            if (note) item.append(el('h4', t().phaseNotes), el('p', note, 'archive-phase-note'));
             phases.append(item);
         });
         section.append(phases, el('h3', t().reflection), el('p', execution.reflection || '—'));
