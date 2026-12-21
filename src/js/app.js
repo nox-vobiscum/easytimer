@@ -1,35 +1,60 @@
-import { mountApplicationHeader } from './header.mjs?v=59';
+import { mountApplicationHeader } from './header.mjs?v=94';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
-import { createPlanner } from './planner.js?v=65';
-import { prepareSession, transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
-import { createTemplateStore } from './templates.mjs?v=37';
+import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
-import { downloadRundowns, rundownFromRun, exportFilename } from './portability.mjs?v=37';
-import { createRecovery } from './recovery.mjs?v=54';
+import { createRecovery } from './recovery.mjs?v=55';
+import { startEligibilityReason } from './editor-domain.mjs';
+import { createEditorActiveTimerLock } from './editor-active-lock.mjs';
+import { createEditorRuntimeBridge } from './editor-runtime-bridge.mjs';
+import { createEditorStoreWriter } from './editor-storage-lock.mjs';
+import {
+    applyStartedSessionActionInRecord,
+    isFirstStartTransitionInRecord,
+    validateEditorStoreRecord,
+} from './editor-storage.mjs';
+import { createNativeEditorTemplateIntegration } from './editor-template-integration.mjs';
+import {
+    createNativePlannerService,
+    createNativePlannedExecutionService,
+} from './editor-planner-service.mjs';
+import { createNativeSessionLaunchService } from './editor-launch-service.mjs';
+import { createNativeImportService } from './editor-native-import.mjs';
+import { createNativeEditorWorkspace, startUnavailableMessage } from './editor-workspace.mjs';
+import { createEditorDraftRecoveryStore } from './editor-draft-recovery.mjs';
+import { createNativeTemplateDraftRecoveryService, createNativeEventDraftRecoveryService } from './editor-template-draft-recovery-service.mjs';
 
 const applicationHeader = mountApplicationHeader();
 const copy = {
     en: {
         about: 'About', faq: 'FAQ', imprint: 'Imprint', privacy: 'Privacy', information: 'Information',
-        planner: 'Session Editor', mode: 'Mode', editorSubtitle: 'Create & manage rundowns', exportRundown: 'Export Rundown', exportFailed: 'The download could not be prepared. Please try again.',
+        planner: 'Event Editor', mode: 'Mode', editorSubtitle: 'Create & manage rundowns', exportRundown: 'Export Rundown', exportFailed: 'The download could not be prepared. Please try again.',
         clockOnly: 'Show clock-only view', clockControls: 'Show timer controls',
-        quick: 'Quick Timer', session: 'Session Timer', chooseWorkshop: 'Load Rundown', backQuick: 'Back to Quick Timer',
-        workshopTemplate: 'Rundown', createRundown: 'Open Session Editor', pickerContext: 'Choose a saved rundown for the Session Timer.', pickerEditorSubtitle: 'Create & edit rundowns',
-        manual: 'Manual', automatic: 'Automatic', endsAutomatically: 'Workshop ends automatically',
-        runNote: 'Saved sequences stay unchanged.',
-        pageReloadNote: 'This run is saved locally for recovery after reload. Unsaved editor changes are not restored.',
-        prepare: 'Start Session', reloadTemplates: 'Refresh list', chooseTemplate: 'Select …',
-        emptyTemplates: 'No Rundowns saved yet. Create a new Rundown below.', loadTemplatesError: 'Rundowns could not be loaded. Saved data has not been changed. Try reloading Rundowns.',
-        next: 'Next phase', complete: 'Complete workshop',
-        stopWorkshop: 'Stop workshop', stopOvertime: 'Stop overtime', workshopComplete: 'Workshop complete', overtimeStopped: 'Overtime stopped',
-        OVERTIME_PAUSED: 'Overtime paused', phaseExpired: 'Phase time elapsed', phaseOvertime: 'Phase overtime', finalOvertime: 'Workshop overtime',
-        workshopRemaining: 'Workshop remaining', phaseCount: (n, total) => `Phase ${n} of ${total}`, upNext: 'Next Phase',
+        home: 'Home', homeHeading: 'Timing is everything.', homeIntroduction: 'Apparently.', homeActions: 'Timer and planning options', homeQuickDescription: 'Set a duration and start a countdown.', homeSessionDescription: 'Run events with multiple timed activities.', homeEditorDescription: 'Prepare events and create reusable Event Templates.', homeStopwatchDescription: 'Measure elapsed time.', homeAbout: 'What is easyTimer?', stopwatch: 'Stopwatch', notAvailable: 'Not yet available',
+        quick: 'Quick Timer', session: 'Event Timer', chooseWorkshop: 'Select an Event or Event Template', backQuick: 'Back to Quick Timer',
+        workshopTemplate: 'Event or Event Template', createRundown: 'Open Event Editor', pickerContext: 'Choose what to open in the Event Timer.', pickerEditorSubtitle: 'Prepare events and Event Templates',
+        templateEntity: 'Event Templates', plannedEntity: 'Planned events', activeEntity: 'Active in Timer', suspendedEntity: 'Suspended events', completedEntity: 'Completed events',
+        launchTemplate: 'Start Event', activateExecution: 'Start Event', resumeExecution: 'Resume in Timer', openActive: 'Back to Timer', openArchive: 'View archive',
+        editTemplate: 'Edit Event Template', editPlanned: 'Edit planned event',
+        clockError: 'The device clock is earlier than the saved Event history. Check the date and time, then try again. The Event and its progress are unchanged.',
+        nativeActionFailed: 'The selected action could not be completed safely. Refresh the list and try again.',
+        manual: 'Manual', automatic: 'Automatic', endsAutomatically: 'Rundown ends automatically',
+        runNote: 'Start Event opens the Rundown in the timer. Press Start there to begin the countdown.',
+        pageReloadNote: 'The Event Timer can recover an active event after reload.',
+        prepare: 'Start Event', reloadTemplates: 'Refresh list', chooseTemplate: 'Select …',
+        emptyTemplates: 'No events or Event Templates yet. Prepare an Event Template in the Event Editor.', loadTemplatesError: 'Events and Event Templates could not be loaded. Saved data is unchanged. Refresh the list to try again.',
+        next: 'Next phase', complete: 'Finish Rundown',
+        stopWorkshop: 'Stop and reset timer', stopOvertime: 'Stop overtime', workshopComplete: 'Rundown finished', overtimeStopped: 'Overtime stopped',
+        OVERTIME_PAUSED: 'Overtime paused', phaseExpired: 'Phase time elapsed', phaseOvertime: 'Phase overtime', finalOvertime: 'Event overtime',
+        workshopRemaining: 'Event time remaining', phaseCount: (n, total) => `Phase ${n} of ${total}`, upNext: 'Next Phase',
         switchConfirm: 'Leave this timer and discard its run progress? The destination will not start automatically.',
-        switchToQuickConfirm: 'End the current Rundown and switch to Quick Timer? The current Session progress will be discarded.',
-        switchToSessionConfirm: 'Leave the current Quick Timer and open Session Timer? The current Quick Timer progress will be discarded.',
+        switchToQuickConfirm: 'End the current Rundown and switch to Quick Timer? The current event progress will be discarded.',
+        switchToSessionConfirm: 'Leave the current Quick Timer and open Event Timer? The current Quick Timer progress will be discarded.',
         replaceQuickConfirm: 'Replace the current Quick Timer with the selected Rundown? The current Quick Timer progress will be discarded. The Rundown will remain Ready until you start it.',
-        replaceSessionConfirm: 'Replace the current Rundown with the selected Rundown? The current Session progress will be discarded. The replacement will remain Ready until you start it.',
-        stopWorkshopConfirm: 'Stop this workshop and reset all phases and overtime to phase 1?', cancel: 'Cancel',
+        replaceSessionConfirm: 'Replace the current Rundown with the selected Rundown? The current event progress will be discarded. The replacement will remain Ready until you start it.',
+        stopWorkshopConfirm: 'Stop and reset the timer to phase 1, clearing phase progress and overtime?', cancel: 'Cancel',
+        nativeExitHeading: 'Leave this event', suspendExecution: 'Suspend & save', retainExecution: 'Keep Rundown and reset progress', discardExecution: 'Discard Event', archiveExecution: 'Complete Event and archive',
+        suspendHelp: 'Saves the event and its progress so you can resume it later.', retainHelp: 'Keeps the event and its latest Rundown as Planned. Timer progress, results and Event and Phase Notes are discarded.', discardHelp: 'Deletes the event, including its Rundown, progress, results and notes. Its source Event Template is unchanged.', archiveHelp: 'Keeps the completed event in a read-only archive with its results and Event and Phase Notes.',
+        legacyRecoveryHeading: 'Old Event Timer recovery', legacyRecoveryBody: 'This event was saved in an older format and cannot be resumed. It will remain stored until you explicitly discard it.', legacyRecoveryDiscard: 'Discard old Event Timer recovery', legacyRecoveryKeep: 'Keep it for now',
         countdown: 'Countdown', light: 'Light', dark: 'Dark', system: 'System', theme: 'Appearance', language: 'Language',
         de: 'German', en: 'English', duration: 'Timebox', resetTimebox: 'Reset timebox to 00:00',
         start: 'Start', pause: 'Pause', resume: 'Resume', stop: 'Stop',
@@ -45,25 +70,34 @@ const copy = {
     },
     de: {
         about: 'Über easyTimer', faq: 'FAQ', imprint: 'Impressum', privacy: 'Datenschutz', information: 'Informationen',
-        planner: 'Session-Editor', mode: 'Modus', editorSubtitle: 'Rundowns erstellen & verwalten', exportRundown: 'Rundown exportieren', exportFailed: 'Der Download konnte nicht vorbereitet werden. Bitte erneut versuchen.',
+        planner: 'Event-Editor', mode: 'Modus', editorSubtitle: 'Rundowns erstellen & verwalten', exportRundown: 'Rundown exportieren', exportFailed: 'Der Download konnte nicht vorbereitet werden. Bitte erneut versuchen.',
         clockOnly: 'Nur die Uhr anzeigen', clockControls: 'Timer-Bedienung anzeigen',
-        quick: 'Quick-Timer', session: 'Session-Timer', chooseWorkshop: 'Rundown laden', backQuick: 'Zurück zum Quick-Timer',
-        workshopTemplate: 'Rundown', createRundown: 'Session-Editor öffnen', pickerContext: 'Wähle einen gespeicherten Rundown für den Session-Timer.', pickerEditorSubtitle: 'Rundowns erstellen & bearbeiten',
-        manual: 'Manuell', automatic: 'Automatisch', endsAutomatically: 'Workshop endet automatisch',
-        runNote: 'Gespeicherte Abläufe bleiben unverändert.',
-        pageReloadNote: 'Dieser Durchlauf wird lokal zur Wiederherstellung nach dem Neuladen gespeichert. Ungespeicherte Editor-Änderungen werden nicht wiederhergestellt.',
-        prepare: 'Session starten', reloadTemplates: 'Liste aktualisieren', chooseTemplate: 'Auswählen …',
-        emptyTemplates: 'Noch keine Rundowns gespeichert. Unten kannst du einen neuen Rundown erstellen.', loadTemplatesError: 'Rundowns konnten nicht geladen werden. Gespeicherte Daten bleiben unverändert. Bitte Rundowns neu laden.',
-        next: 'Nächste Phase', complete: 'Workshop abschließen',
-        stopWorkshop: 'Workshop stoppen', stopOvertime: 'Überzeit stoppen', workshopComplete: 'Workshop abgeschlossen', overtimeStopped: 'Überzeit gestoppt',
-        OVERTIME_PAUSED: 'Überzeit pausiert', phaseExpired: 'Phasenzeit abgelaufen', phaseOvertime: 'Phasenüberzeit', finalOvertime: 'Workshop-Überzeit',
-        workshopRemaining: 'Workshop-Restzeit', phaseCount: (n, total) => `Phase ${n} von ${total}`, upNext: 'Nächste Phase',
+        home: 'Startseite', homeHeading: 'Timing is everything.', homeIntroduction: 'Apparently.', homeActions: 'Timer- und Planungsoptionen', homeQuickDescription: 'Zeit einstellen und direkt loslegen.', homeSessionDescription: 'Events mit mehreren Zeitabschnitten durchführen.', homeEditorDescription: 'Events vorbereiten und wiederverwendbare Event-Templates erstellen.', homeStopwatchDescription: 'Verstrichene Zeit messen.', homeAbout: 'Was ist easyTimer?', stopwatch: 'Stoppuhr', notAvailable: 'Noch nicht verfügbar',
+        quick: 'Quick-Timer', session: 'Event-Timer', chooseWorkshop: 'Event oder Event-Template auswählen', backQuick: 'Zurück zum Quick-Timer',
+        workshopTemplate: 'Event oder Event-Template', createRundown: 'Event-Editor öffnen', pickerContext: 'Wähle, was du im Event-Timer öffnen möchtest.', pickerEditorSubtitle: 'Events und Event-Templates vorbereiten',
+        templateEntity: 'Event-Templates', plannedEntity: 'Geplante Events', activeEntity: 'Im Timer aktiv', suspendedEntity: 'Unterbrochene Events', completedEntity: 'Abgeschlossene Events',
+        launchTemplate: 'Event starten', activateExecution: 'Event starten', resumeExecution: 'Im Timer fortsetzen', openActive: 'Zurück zum Timer', openArchive: 'Archiv ansehen',
+        editTemplate: 'Event-Template bearbeiten', editPlanned: 'Geplantes Event bearbeiten',
+        clockError: 'Die Gerätezeit liegt vor dem gespeicherten Eventverlauf. Datum und Uhrzeit prüfen und erneut versuchen. Event und Fortschritt bleiben unverändert.',
+        nativeActionFailed: 'Die gewählte Aktion konnte nicht sicher abgeschlossen werden. Bitte die Liste aktualisieren und erneut versuchen.',
+        manual: 'Manuell', automatic: 'Automatisch', endsAutomatically: 'Rundown endet automatisch',
+        runNote: 'Event starten öffnet den Rundown im Timer. Erst Starten im Timer beginnt den Countdown.',
+        pageReloadNote: 'Der Event-Timer kann ein aktives Event nach dem Neuladen wiederherstellen.',
+        prepare: 'Event starten', reloadTemplates: 'Liste aktualisieren', chooseTemplate: 'Auswählen …',
+        emptyTemplates: 'Noch keine Events oder Event-Templates vorhanden. Im Event-Editor kannst du ein Event-Template vorbereiten.', loadTemplatesError: 'Events und Event-Templates konnten nicht geladen werden. Gespeicherte Daten bleiben unverändert. Aktualisiere die Liste, um es erneut zu versuchen.',
+        next: 'Nächste Phase', complete: 'Rundown beenden',
+        stopWorkshop: 'Timer stoppen und zurücksetzen', stopOvertime: 'Überzeit stoppen', workshopComplete: 'Rundown beendet', overtimeStopped: 'Überzeit gestoppt',
+        OVERTIME_PAUSED: 'Überzeit pausiert', phaseExpired: 'Phasenzeit abgelaufen', phaseOvertime: 'Phasenüberzeit', finalOvertime: 'Event-Überzeit',
+        workshopRemaining: 'Event-Restzeit', phaseCount: (n, total) => `Phase ${n} von ${total}`, upNext: 'Nächste Phase',
         switchConfirm: 'Diesen Timer verlassen und seinen Fortschritt verwerfen? Der Zielmodus startet nicht automatisch.',
-        switchToQuickConfirm: 'Aktuellen Rundown beenden und zum Quick-Timer wechseln? Der Fortschritt dieser Session wird verworfen.',
-        switchToSessionConfirm: 'Aktuellen Quick-Timer verlassen und den Session-Timer öffnen? Der Fortschritt des Quick-Timers wird verworfen.',
+        switchToQuickConfirm: 'Aktuellen Rundown beenden und zum Quick-Timer wechseln? Der Fortschritt dieses Events wird verworfen.',
+        switchToSessionConfirm: 'Aktuellen Quick-Timer verlassen und den Event-Timer öffnen? Der Fortschritt des Quick-Timers wird verworfen.',
         replaceQuickConfirm: 'Aktuellen Quick-Timer durch den ausgewählten Rundown ersetzen? Der Fortschritt des Quick-Timers wird verworfen. Der Rundown bleibt bereit, bis du ihn startest.',
-        replaceSessionConfirm: 'Aktuellen Rundown durch den ausgewählten Rundown ersetzen? Der Fortschritt dieser Session wird verworfen. Der neue Rundown bleibt bereit, bis du ihn startest.',
-        stopWorkshopConfirm: 'Workshop stoppen und alle Phasen und Überzeiten auf Phase 1 zurücksetzen?', cancel: 'Abbrechen',
+        replaceSessionConfirm: 'Aktuellen Rundown durch den ausgewählten Rundown ersetzen? Der Fortschritt dieses Events wird verworfen. Der neue Rundown bleibt bereit, bis du ihn startest.',
+        stopWorkshopConfirm: 'Timer stoppen, zu Phase 1 zurückkehren und Phasenfortschritt sowie Überzeit zurücksetzen?', cancel: 'Abbrechen',
+        nativeExitHeading: 'Dieses Event verlassen', suspendExecution: 'Unterbrechen & speichern', retainExecution: 'Rundown behalten und Fortschritt zurücksetzen', discardExecution: 'Event verwerfen', archiveExecution: 'Event abschließen und archivieren',
+        suspendHelp: 'Speichert das Event und seinen Fortschritt. Du kannst es später fortsetzen.', retainHelp: 'Behält das Event mit seinem aktuellen Rundown als Geplant. Timerfortschritt, Ergebnisse sowie Event- und Phasen-Notizen werden verworfen.', discardHelp: 'Löscht das Event samt Rundown, Fortschritt, Ergebnissen und Notizen. Sein Event-Template bleibt unverändert.', archiveHelp: 'Behält das abgeschlossene Event im schreibgeschützten Archiv mit seinen Ergebnissen sowie Event- und Phasen-Notizen.',
+        legacyRecoveryHeading: 'Alte Event-Timer-Wiederherstellung', legacyRecoveryBody: 'Dieses Event wurde in einem älteren Format gespeichert und kann nicht fortgesetzt werden. Es bleibt gespeichert, bis du es ausdrücklich verwirfst.', legacyRecoveryDiscard: 'Alte Event-Timer-Wiederherstellung verwerfen', legacyRecoveryKeep: 'Vorerst behalten',
         countdown: 'Countdown', light: 'Hell', dark: 'Dunkel', system: 'System', theme: 'Darstellung', language: 'Sprache',
         de: 'Deutsch', en: 'Englisch', duration: 'Timebox', resetTimebox: 'Timebox auf 00:00 zurücksetzen',
         start: 'Starten', pause: 'Pausieren', resume: 'Fortsetzen', stop: 'Stoppen',
@@ -90,29 +124,90 @@ let language = readPreference('easyTimerLanguage', navigator.language?.startsWit
 const INFORMATION_ORIGIN_KEY = 'easyTimerInformationOrigin.v1';
 // Native navigation retains the Editor's existing beforeunload draft warning.
 document.querySelectorAll('[data-information]').forEach(link => link.addEventListener('click', event => {
+    if (nativeExit || pickerBusy || pickerPending) { event.preventDefault(); return; }
     link.href = `${link.dataset.information}.html?lang=${language}`;
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     // Only navigation metadata: runtime identity and ownership remain in recovery.
-    try { sessionStorage.setItem(INFORMATION_ORIGIN_KEY, JSON.stringify({ view: plannerOpen ? 'editor' : mode })); }
+    try { sessionStorage.setItem(INFORMATION_ORIGIN_KEY, JSON.stringify({ view: plannerOpen ? 'editor' : homeOpen ? 'home' : mode })); }
     catch { /* Returning can still use ordinary view/runtime recovery. */ }
 }));
 let theme = readPreference('easyTimerTheme', 'system', ['light', 'dark', 'system']);
 const DEFAULT_QUICK_DURATION = 0;
 let timer = createTimer(DEFAULT_QUICK_DURATION);
 let mode = 'quick';
+let homeOpen = false;
 let run = null;
 let quickDurationMs = timer.durationMs;
 let pickerOpen = false;
-let pickerTemplates = [];
+let pickerWorkspace = null;
 let pickerMessage = '';
+let pickerPending = null;
+let pickerBusy = false;
+let pickerLoad = null;
+let pickerNeedsRefresh = false;
 const development = location.origin === 'http://localhost:8000' && globalThis.easyTimerDevelopment?.enabled === true ? globalThis.easyTimerDevelopment : null;
-const recovery = await createRecovery({
-    storage: { getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
-        removeItem: key => localStorage.removeItem(key), key: index => localStorage.key(index), get length() { return localStorage.length; } },
-    tabs: { getItem: key => sessionStorage.getItem(key), setItem: (key, value) => sessionStorage.setItem(key, value), removeItem: key => sessionStorage.removeItem(key) },
-    locks: navigator.locks,
+const editorWriter = createEditorStoreWriter({ getStorage: () => localStorage, locks: navigator.locks });
+const editorActiveLock = createEditorActiveTimerLock({ locks: navigator.locks });
+const editorBridge = createEditorRuntimeBridge({ writer: editorWriter, activeLock: editorActiveLock });
+const editorTemplateIntegration = createNativeEditorTemplateIntegration({ writer: editorWriter });
+const editorPlannerService = createNativePlannerService({ integration: editorTemplateIntegration });
+let navigationWorkspaceRead = Promise.resolve();
+function readNavigationWorkspace(isCurrent) {
+    const read = navigationWorkspaceRead.then(() => isCurrent() ? editorPlannerService.loadWorkspace() : null);
+    // Keep the barrier until the writer's lock request settles, even when the view has left.
+    navigationWorkspaceRead = read.then(() => {}, () => {});
+    return read;
+}
+const editorPlannedExecutionService = createNativePlannedExecutionService({ writer: editorWriter });
+const editorLaunchService = createNativeSessionLaunchService({
+    writer: editorWriter,
+    runtimeBridge: editorBridge,
 });
+const editorImportService = createNativeImportService({ writer: editorWriter });
+const editorEventDraftRecovery = createNativeEventDraftRecoveryService({
+    store: createEditorDraftRecoveryStore(localStorage),
+});
+const editorTemplateDraftRecovery = createNativeTemplateDraftRecoveryService({
+    store: createEditorDraftRecoveryStore(localStorage),
+    createId: () => crypto.randomUUID(),
+});
+let nativeRuntime = null;
+let nativeStartupFeedback = '';
+// App handoff progress only; uncertain source/target snapshots remain in the Bridge.
+let nativeExit = null;
+let nativeSessionContext = false;
+try {
+    const adopted = await editorBridge.adoptPersistedActive({ observedAt: Date.now() });
+    // The aggregate revision also survives discarding its last Execution.
+    nativeSessionContext = adopted.record.revision > 0;
+    if (adopted.outcome === 'adopted') {
+        nativeRuntime = { record: adopted.record, pending: false, blocked: false };
+        mode = 'session'; run = adopted.runtime.run; timer = adopted.runtime.clock; pickerOpen = false;
+    }
+} catch (cause) {
+    nativeStartupFeedback = cause?.message === 'lockBusy' ? 'CONTEXT_ACTIVE' : 'NATIVE_RUNTIME_ERROR';
+}
+const inactiveRecovery = {
+    restored: null, error: null, pending: false, candidates: [],
+    async refreshAvailability() {},
+    save() { return true; },
+    async recover() { throw new Error('RECOVERY_UNAVAILABLE'); },
+    async discard() { throw new Error('RECOVERY_UNAVAILABLE'); },
+    dismiss() {}, close() {},
+};
+function createAppRecovery(freshContext = false) {
+    return createRecovery({
+        storage: { getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value),
+            removeItem: key => localStorage.removeItem(key), key: index => localStorage.key(index), get length() { return localStorage.length; } },
+        // A native exit must not overwrite an unrelated previous legacy context.
+        // Existing records remain available through the ordinary recovery chooser.
+        tabs: { getItem: key => freshContext ? null : sessionStorage.getItem(key), setItem: (key, value) => sessionStorage.setItem(key, value), removeItem: key => sessionStorage.removeItem(key) },
+        locks: navigator.locks,
+    });
+}
+let recovery = nativeRuntime ? inactiveRecovery : await createAppRecovery();
 function adoptRecovered(restored) {
+    homeOpen = false;
     if (restored.run) {
         const current = transitionSession(restored.run, restored.clock, { type: 'TICK' }, Date.now());
         mode = 'session'; run = current.run; timer = current.clock;
@@ -123,9 +218,9 @@ function adoptRecovered(restored) {
     }
     pickerOpen = false;
 }
-if (recovery.restored) adoptRecovered(recovery.restored);
-let recoveryFeedback = '';
-const templateStore = development ? development.createStore() : createTemplateStore(() => localStorage);
+let legacyCurrentRecovery = Boolean(!nativeRuntime && recovery.restored?.run);
+if (!nativeRuntime && recovery.restored && !recovery.restored.run) adoptRecovered(recovery.restored);
+let recoveryFeedback = nativeStartupFeedback;
 let limitExceeded = false;
 let expanded = false;
 let fullscreenRequested = false;
@@ -138,7 +233,7 @@ let restoringView = true;
 let lastView;
 function rememberView() {
     if (restoringView) return;
-    const view = plannerOpen ? 'editor' : mode;
+    const view = plannerOpen ? 'editor' : homeOpen ? 'home' : mode;
     if (view === lastView) return;
     lastView = view;
     try { sessionStorage.setItem(VIEW_KEY, view); }
@@ -151,6 +246,10 @@ const recoveryCopy = {
         label: 'Saved timer', placeholder: 'Select a timer', restore: 'Restore timer', dismiss: 'Use current timer',
         timer: 'Timer', start: 'Start', total: 'Timebox', notStarted: 'Not started', unknownStart: 'Start time not recorded', saved: 'Saved', elsewhere: 'In use in another tab',
         error: 'Timer recovery is unavailable or saved data could not be trusted. You can keep using the timer; do not rely on recovery.',
+        recheck: 'Recheck without writing',
+        nativeError: 'This event can no longer be changed safely. Reload to retry; stored data was not overwritten.',
+        handoffError: 'The action for this event is saved, but the timer handoff could not finish. Do not repeat the exit; reload or retry the handoff.',
+        exitUncertain: 'The action for this event could not be confirmed. Keep this timer open until the saved state has been checked; do not repeat the exit.',
         active: 'This timer is already in use in another tab. Switch to that tab or start a new timer here.',
         READY: 'Ready', RUNNING: 'Running', PAUSED: 'Paused', FINISHED: 'Overtime' },
     de: { heading: 'Timer wiederherstellen', choose: 'Ein gespeicherter Timer ist verfügbar. Wähle, welchen Timer du wiederherstellen möchtest.',
@@ -159,10 +258,15 @@ const recoveryCopy = {
         label: 'Gespeicherter Timer', placeholder: 'Timer auswählen', restore: 'Timer wiederherstellen', dismiss: 'Aktuellen Timer verwenden',
         timer: 'Timer', start: 'Start', total: 'Timebox', notStarted: 'Noch nicht gestartet', unknownStart: 'Startzeit nicht erfasst', saved: 'Gespeichert', elsewhere: 'In anderem Tab aktiv',
         error: 'Die Timer-Wiederherstellung ist nicht verfügbar oder gespeicherte Daten sind nicht verlässlich. Du kannst den Timer weiter nutzen; verlasse dich nicht auf die Wiederherstellung.',
+        recheck: 'Ohne Schreiben erneut prüfen',
+        nativeError: 'Dieses Event kann nicht mehr sicher geändert werden. Lade die Seite zum Wiederholen neu; gespeicherte Daten wurden nicht überschrieben.',
+        handoffError: 'Das Beenden oder Unterbrechen ist gespeichert, aber die Timer-Übergabe ist nicht abgeschlossen. Nicht erneut beenden; neu laden oder die Übergabe wiederholen.',
+        exitUncertain: 'Das Beenden oder Unterbrechen konnte nicht bestätigt werden. Diesen Timer bis zur Prüfung des gespeicherten Zustands geöffnet lassen; nicht erneut beenden.',
         active: 'Dieser Timer wird bereits in einem anderen Tab verwendet. Wechsle dorthin oder starte hier einen neuen Timer.',
         READY: 'Bereit', RUNNING: 'Läuft', PAUSED: 'Pausiert', FINISHED: 'Überzeit' },
 };
 let recoverySignature = '';
+let legacyRecoveryCandidateId = null;
 function recoveryDescription(record, index) {
     const t = recoveryCopy[language];
     const ready = record.clock.status === 'READY' && (!record.run || record.run.currentIndex === 0);
@@ -184,11 +288,23 @@ function renderRecovery() {
     if (signature === recoverySignature) return;
     recoverySignature = signature;
     const t = recoveryCopy[language];
-    $('runtime-recovery').hidden = !recovery.error && !recoveryFeedback && (mode !== 'quick' || (!recovery.pending && !candidates.length));
+    $('runtime-recovery').hidden = !legacyCurrentRecovery && !recovery.error && !recoveryFeedback
+        && (mode !== 'quick' || (!recovery.pending && !candidates.length));
     $('recovery-heading').textContent = t.heading;
-    const feedback = recoveryFeedback === 'CONTEXT_ACTIVE' ? t.active : recoveryFeedback || recovery.error ? t.error : !candidates.length && recovery.pending ? t.noCandidates : candidates.length > 1 ? t.chooseMany : t.choose;
+    $('native-recheck').hidden = !nativeExit || nativeExit.busy;
+    $('native-recheck').textContent = t.recheck;
+    $('legacy-recovery-open').hidden = !legacyCurrentRecovery;
+    $('legacy-recovery-open').textContent = copy[language].legacyRecoveryDiscard;
+    const feedback = legacyCurrentRecovery ? copy[language].legacyRecoveryBody
+        : recoveryFeedback === 'CLOCK_ANOMALY' ? copy[language].clockError
+        : recoveryFeedback === 'CONTEXT_ACTIVE' ? t.active
+        : recoveryFeedback === 'NATIVE_HANDOFF_ERROR' ? t.handoffError
+            : recoveryFeedback === 'NATIVE_EXIT_UNCERTAIN' ? t.exitUncertain
+            : recoveryFeedback === 'NATIVE_RUNTIME_ERROR' ? t.nativeError
+            : recoveryFeedback || recovery.error ? t.error
+                : !candidates.length && recovery.pending ? t.noCandidates : candidates.length > 1 ? t.chooseMany : t.choose;
     if ($('recovery-feedback').textContent !== feedback) $('recovery-feedback').textContent = feedback;
-    $('recovery-choices').hidden = mode !== 'quick' || (!recovery.pending && !candidates.length);
+    $('recovery-choices').hidden = legacyCurrentRecovery || mode !== 'quick' || (!recovery.pending && !candidates.length);
     $('recovery-label').textContent = t.label;
     const selected = $('recovery-select').value;
     $('recovery-select').replaceChildren(new Option(t.placeholder, ''));
@@ -206,10 +322,14 @@ $('recovery-select').addEventListener('change', async () => {
     await recovery.refreshAvailability(); renderRecovery();
 });
 $('recovery-dismiss').addEventListener('click', () => {
+    if (nativeExit) return;
     recovery.dismiss(); recoveryFeedback = ''; render(); $('primary').focus({ preventScroll: true });
 });
 $('recovery-restore').addEventListener('click', async () => {
+    if (nativeExit) return;
     if (mode !== 'quick') return;
+    const candidate = recovery.candidates.find(item => item.contextId === $('recovery-select').value);
+    if (candidate?.mode === 'session') { openLegacyRecoveryDialog(candidate.contextId); return; }
     dispatch({ type: 'TICK' });
     if (timer.status !== 'READY' && !window.confirm(copy[language].switchConfirm)) return;
     $('recovery-restore').disabled = true;
@@ -225,14 +345,120 @@ $('recovery-restore').addEventListener('click', async () => {
         $('recovery-feedback').scrollIntoView({ block: 'nearest' });
     } else (timer.status === 'OVERTIME_STOPPED' ? $('stop') : $('primary')).focus({ preventScroll: true });
 });
-const planner = createPlanner($('planner'), () => {
+
+function openLegacyRecoveryDialog(candidateId = null) {
+    legacyRecoveryCandidateId = candidateId;
+    $('legacy-recovery-title').textContent = copy[language].legacyRecoveryHeading;
+    $('legacy-recovery-message').textContent = copy[language].legacyRecoveryBody;
+    $('legacy-recovery-keep').textContent = copy[language].legacyRecoveryKeep;
+    $('legacy-recovery-discard').textContent = copy[language].legacyRecoveryDiscard;
+    const dialog = $('legacy-recovery-dialog');
+    if (!dialog.open) dialog.showModal();
+    $('legacy-recovery-keep').focus({ preventScroll: true });
+}
+$('legacy-recovery-open').addEventListener('click', () => openLegacyRecoveryDialog());
+$('legacy-recovery-dialog').addEventListener('close', () => { legacyRecoveryCandidateId = null; });
+$('legacy-recovery-discard').addEventListener('click', async () => {
+    const candidateId = legacyRecoveryCandidateId;
+    $('legacy-recovery-discard').disabled = true;
+    try {
+        if (candidateId !== null) {
+            await recovery.discard(candidateId, saved => saved.mode === 'session');
+        } else {
+            if (!legacyCurrentRecovery) throw new Error('INVALID_RECOVERY_DECISION');
+            if (!recovery.save(null)) throw new Error('RECOVERY_UNAVAILABLE');
+            recovery.close();
+            recovery = await createAppRecovery(true);
+            if (recovery.error) throw new Error('RECOVERY_UNAVAILABLE');
+        }
+        legacyCurrentRecovery = false;
+        legacyRecoveryCandidateId = null;
+        $('legacy-recovery-dialog').close();
+        recoveryFeedback = '';
+        navigationRevision += 1;
+        render();
+        $('primary').focus({ preventScroll: true });
+    } catch (error) {
+        recoveryFeedback = error.message;
+        render();
+        $('recovery-feedback').focus({ preventScroll: true });
+    } finally { $('legacy-recovery-discard').disabled = false; }
+});
+$('native-recheck').addEventListener('click', async () => {
+    const result = await continueNativeExecutionExit();
+    if (result.status === 'exited') $('home-heading').focus({ preventScroll: true });
+    else { render(); $('recovery-feedback').focus({ preventScroll: true }); }
+});
+const planner = createNativeEditorWorkspace({
+    root: $('planner'),
+    plannerService: editorPlannerService,
+    readNavigationWorkspace,
+    plannedExecutionService: editorPlannedExecutionService,
+    launchService: editorLaunchService,
+    importService: editorImportService,
+    templateRecovery: editorTemplateDraftRecovery,
+    eventRecovery: editorEventDraftRecovery,
+    language,
+    onClose: ({ focus } = {}) => {
+        navigationRevision += 1;
+        plannerOpen = false;
+        document.body.classList.remove('planner-open');
+        $('planner').hidden = true;
+        if (focus === 'home') installHomeState();
+        updatePresentation();
+        $(focus === 'home' ? 'home-heading' : focus === 'timer' ? 'primary' : 'menu-toggle').focus({ preventScroll: true });
+        refreshReturningPicker();
+    },
+    onRequest: requestNativeWorkspaceAction,
+    onRecheck: recheckNativeWorkspaceAction,
+    onRecord: record => {
+        if (pickerOpen && record && record.revision !== pickerWorkspace?.revision) pickerNeedsRefresh = true;
+        if (!nativeRuntime) return;
+        if (record === null) { blockNativeRuntime(); render(); return; }
+        if (nativeRuntime.pending || nativeRuntime.blocked || nativeExit) throw new Error('nativeRuntimeBusy');
+        try { installNativeRecord(record); }
+        catch (error) { blockNativeRuntime(); render(); throw error; }
+    },
+});
+/* The Workspace owns its close guard; the App owns only surrounding navigation. */
+function closePublicWorkspace() {
+    if (!planner.close()) return false;
     navigationRevision += 1;
     plannerOpen = false;
     document.body.classList.remove('planner-open');
     $('planner').hidden = true;
     updatePresentation();
     $('menu-toggle').focus({ preventScroll: true });
-}, language, development, id => loadSavedSession(id, true));
+    return true;
+}
+function installHomeState() {
+    if (nativeRuntime || nativeExit || legacyCurrentRecovery) throw new Error('nativeRuntimeBusy');
+    if (mode === 'quick' && timer) quickDurationMs = timer.durationMs;
+    recovery.save(null);
+    mode = 'quick'; run = null; timer = createTimer(quickDurationMs); pickerOpen = false;
+    homeOpen = true; limitExceeded = false;
+    setMenuOpen(false);
+}
+function hasCurrentTimerProgress() {
+    return Boolean(timer && (mode === 'session' ? hasSessionProgress(run, timer) : timer.status !== 'READY'));
+}
+async function openHome() {
+    if (nativeExit || nativeRuntime || legacyCurrentRecovery || pickerBusy || pickerPending
+        || recovery.pending || recovery.error) {
+        render();
+        (pickerPending ? $('picker-recheck') : $('recovery-feedback')).focus({ preventScroll: true });
+        return;
+    }
+    dispatch({ type: 'TICK' });
+    if (hasCurrentTimerProgress() && !window.confirm(copy[language].switchConfirm)) return;
+    if (plannerOpen && !closePublicWorkspace()) return;
+    navigationRevision += 1;
+    installHomeState();
+    const exiting = exitPresentationForWorkspace();
+    if (exiting) await exiting;
+    updatePresentation();
+    $('home-heading').focus({ preventScroll: true });
+}
 const landscape = matchMedia('(orientation: landscape)');
 const coarsePointer = matchMedia('(any-pointer: coarse)');
 function isSmartphone() {
@@ -242,7 +468,7 @@ function isSmartphone() {
 }
 
 function updateClockView() {
-    const available = isSmartphone() && landscape.matches && !plannerOpen && !pickerOpen;
+    const available = isSmartphone() && landscape.matches && !homeOpen && !plannerOpen && !pickerOpen;
     if (!available) clockOnly = false;
     document.body.classList.toggle('clock-only', clockOnly);
     const button = $('clock-view-toggle');
@@ -275,9 +501,9 @@ function updatePresentation() {
     }
     const roomPresentation = !phone && (Boolean(document.fullscreenElement) || expanded);
     document.body.dataset.device = phone ? 'smartphone' : 'desktop-tablet';
-    $('fullscreen').hidden = phone || plannerOpen || pickerOpen;
+    $('fullscreen').hidden = phone || homeOpen || plannerOpen || pickerOpen;
     if (phone && document.activeElement === $('fullscreen')) $('menu-toggle').focus({ preventScroll: true });
-    document.body.classList.toggle('presentation', !plannerOpen && !pickerOpen && (roomPresentation || (phone && landscape.matches)));
+    document.body.classList.toggle('presentation', !homeOpen && !plannerOpen && !pickerOpen && (roomPresentation || (phone && landscape.matches)));
     document.body.classList.toggle('room-presentation', roomPresentation);
     render();
 }
@@ -318,7 +544,301 @@ async function toggleFullscreen() {
     $('fullscreen').focus({ preventScroll: true });
 }
 
+function activeNativeExecution() {
+    return nativeRuntime?.record.executions.find(entry => entry.execution.lifecycle === 'active')?.execution ?? null;
+}
+function activeBinding(record) {
+    const valid = validateEditorStoreRecord(record);
+    const runtime = valid.activeRuntime;
+    if (!runtime) throw new Error('invalidActiveRuntimeBinding');
+    const entry = valid.executions.find(item => item.execution.id === runtime.executionId);
+    if (!entry || entry.execution.lifecycle !== 'active'
+        || entry.execution.runtimeRevision !== runtime.runtimeRevision
+        || (entry.execution.attempt?.id ?? null) !== runtime.attemptId
+        || (entry.execution.attempt !== null && entry.execution.attempt.runtimeRunId !== runtime.run.runId)) {
+        throw new Error('invalidActiveRuntimeBinding');
+    }
+    return { record: valid, execution: entry.execution, runtime };
+}
+function blockNativeRuntime() {
+    if (nativeRuntime) nativeRuntime.blocked = true;
+    recoveryFeedback = 'NATIVE_RUNTIME_ERROR';
+}
+function installNativeRecordWithAuthority(record, confirmedSessionAction = false) {
+    if (nativeExit) throw new Error('nativeExitPending');
+    if (!nativeRuntime || !editorActiveLock.held) throw new Error('invalidActiveRuntimeBinding');
+    const next = activeBinding(record);
+    const current = activeBinding(nativeRuntime.record);
+    const attemptChanged = next.runtime.attemptId !== current.runtime.attemptId;
+    if (next.execution.id !== current.execution.id
+        || (attemptChanged && !isFirstStartTransitionInRecord(current.record, next.record))
+        || next.runtime.run.runId !== current.runtime.run.runId) throw new Error('invalidActiveRuntimeBinding');
+    if (next.record.revision < current.record.revision) {
+        if (next.execution.revision > current.execution.revision
+            || next.runtime.runtimeRevision > current.runtime.runtimeRevision) throw new Error('nativeRecordConflict');
+        return { status: 'stale' };
+    }
+    if (next.record.revision === current.record.revision) {
+        if (JSON.stringify(next.record) !== JSON.stringify(current.record)) throw new Error('nativeRecordConflict');
+        return { status: 'unchanged' };
+    }
+    if (next.execution.revision < current.execution.revision
+        || next.runtime.runtimeRevision < current.runtime.runtimeRevision) throw new Error('nativeRecordConflict');
+    if (next.runtime.runtimeRevision === current.runtime.runtimeRevision) {
+        if (JSON.stringify(next.runtime) !== JSON.stringify(current.runtime)) {
+            if (!confirmedSessionAction) throw new Error('nativeRecordConflict');
+        } else {
+            nativeRuntime.record = structuredClone(next.record);
+            mode = 'session'; pickerOpen = false;
+            return { status: 'record' };
+        }
+    }
+    if (next.runtime.savedAt < current.runtime.savedAt) throw new Error('nativeRecordConflict');
+    nativeRuntime.record = structuredClone(next.record);
+    run = structuredClone(next.runtime.run);
+    timer = structuredClone(next.runtime.clock);
+    mode = 'session'; pickerOpen = false;
+    return { status: 'runtime' };
+}
+
+export function installNativeRecord(record) {
+    return installNativeRecordWithAuthority(record);
+}
+
+function installConfirmedSessionAction(record, sourceRecord, options) {
+    const expected = applyStartedSessionActionInRecord(sourceRecord, options);
+    if (JSON.stringify(record) !== JSON.stringify(expected)) throw new Error('nativeRecordConflict');
+    return installNativeRecordWithAuthority(record, true);
+}
+
+export async function enterNativeRecord(record) {
+    if (nativeExit || nativeRuntime) throw new Error('nativeEntryPending');
+    if (!editorActiveLock.held) throw new Error('activeLockRequired');
+    const next = activeBinding(record);
+    // The lifecycle write is already authoritative. Local handoff must never
+    // repeat it; remove only this tab's current Quick recovery association.
+    if (mode === 'quick' && timer) quickDurationMs = timer.durationMs;
+    const recoveryCleared = recovery.save(null);
+    recovery.close();
+    recovery = inactiveRecovery;
+    nativeRuntime = { record: structuredClone(next.record), pending: false, blocked: false };
+    nativeSessionContext = true;
+    run = structuredClone(next.runtime.run);
+    timer = structuredClone(next.runtime.clock);
+    mode = 'session'; pickerOpen = false; homeOpen = false; limitExceeded = false;
+    navigationRevision += 1;
+    nativeStartupFeedback = '';
+    recoveryFeedback = recoveryCleared ? '' : 'NATIVE_HANDOFF_ERROR';
+    setMenuOpen(false);
+    updatePresentation();
+    return { status: 'entered', executionId: next.execution.id };
+}
+
+function matchesNativeExit(exit) {
+    const runtime = nativeRuntime?.record.activeRuntime;
+    return nativeRuntime === exit.owner && runtime?.executionId === exit.executionId
+        && runtime.attemptId === exit.attemptId && runtime.run.runId === exit.runtimeRunId
+        && runtime.runtimeRevision === exit.runtimeRevision && run?.runId === exit.runtimeRunId;
+}
+
+async function finishNativeExit(exit) {
+    try {
+        if (!exit.detached) {
+            if (!matchesNativeExit(exit) || !editorActiveLock.held) throw new Error('nativeExitIdentity');
+            // Re-read under the existing Store lock before giving up local authority.
+            const current = await editorWriter.read();
+            if (!matchesNativeExit(exit) || !editorActiveLock.held) throw new Error('nativeExitIdentity');
+            const selected = record => record.executions.find(entry => entry.execution.id === exit.executionId) ?? null;
+            if (current.activeRuntime !== null
+                || JSON.stringify(selected(current)) !== JSON.stringify(selected(exit.confirmed))) {
+                throw new Error('nativeExitConflict');
+            }
+            nativeRuntime = null;
+            run = null;
+            timer = createTimer(quickDurationMs);
+            pickerOpen = false;
+            exit.detached = true;
+        }
+        if (!exit.released) {
+            if (editorActiveLock.held) await editorActiveLock.release();
+            if (editorActiveLock.held) throw new Error('activeLockRequired');
+            exit.released = true;
+        }
+        recovery.close();
+        recovery = await createAppRecovery(true);
+        if (recovery.error) throw new Error('RECOVERY_UNAVAILABLE');
+        mode = 'quick';
+        limitExceeded = false;
+        navigationRevision += 1;
+        nativeStartupFeedback = '';
+        recoveryFeedback = '';
+        nativeExit = null;
+        homeOpen = true;
+        render();
+        return { status: 'exited', persisted: true };
+    } catch (error) {
+        // Persistence is final. A cleanup retry may never repeat the lifecycle write.
+        recoveryFeedback = 'NATIVE_HANDOFF_ERROR';
+        render();
+        return { status: 'handoffFailed', persisted: true, code: error.message };
+    }
+}
+
+// Native lifecycle entry points keep the confirmed Store record authoritative.
+export async function exitNativeExecution(options) {
+    if (nativeExit || nativeRuntime?.pending || nativeRuntime?.blocked) return { status: 'error', code: 'nativeExitPending' };
+    const execution = activeNativeExecution();
+    const runtime = nativeRuntime?.record.activeRuntime;
+    const methods = { suspend: 'suspendActive', retainPlan: 'retainExecutionPlan', discard: 'discardExecution', complete: 'completeExecution' };
+    if (!execution || !runtime || !options || !Object.hasOwn(methods, options.intent)
+        || options.executionId !== execution.id || options.attemptId !== runtime.attemptId
+        || options.runtimeRunId !== runtime.run.runId || run?.runId !== runtime.run.runId
+        || !editorActiveLock.held || plannerOpen) return { status: 'error', code: 'nativeExitIdentity' };
+    let notes;
+    try { notes = structuredClone(options.workshopNotes); }
+    catch { return { status: 'error', code: 'invalidNotes' }; }
+    const exit = nativeExit = {
+        owner: nativeRuntime, executionId: execution.id, attemptId: runtime.attemptId,
+        runtimeRunId: runtime.run.runId, runtimeRevision: runtime.runtimeRevision,
+        confirmed: null, detached: false, released: false, busy: true,
+    };
+    render();
+    try {
+        const common = { executionId: execution.id, expectedAggregateRevision: nativeRuntime.record.revision,
+            expectedExecutionRevision: execution.revision, expectedRuntimeRevision: execution.runtimeRevision,
+            expectedAttemptId: runtime.attemptId, expectedRunId: runtime.run.runId };
+        const args = options.intent === 'suspend'
+            ? { ...common, suspendedAt: Date.now(), workshopNotes: notes }
+            : { ...common, expectedLifecycle: 'active', ...(options.intent === 'complete'
+                ? { completedAt: Date.now(), workshopNotes: notes } : {}) };
+        exit.confirmed = await editorBridge[methods[options.intent]](args);
+        return await finishNativeExit(exit);
+    } catch (error) {
+        if (error.message === 'lockRequest') {
+            recoveryFeedback = 'NATIVE_EXIT_UNCERTAIN'; render();
+            // The request can fail before its callback or after persistence.
+            // Let the Bridge distinguish those cases without retrying a write.
+            try {
+                const result = await editorBridge.reconcilePendingOperation();
+                if (result.outcome === 'target') {
+                    exit.confirmed = result.record;
+                    return await finishNativeExit(exit);
+                }
+                if (result.outcome !== 'source') return { status: 'uncertain', persisted: null, code: 'conflict' };
+            } catch (cause) {
+                if (cause.message !== 'noPendingOperation') return { status: 'uncertain', persisted: null, code: cause.message };
+            }
+            nativeExit = null; recoveryFeedback = ''; render();
+            return { status: 'error', persisted: false, code: 'lockRequest' };
+        }
+        if (['storageUnconfirmed', 'storageReadback'].includes(error.message)) {
+            recoveryFeedback = 'NATIVE_EXIT_UNCERTAIN';
+            render();
+            return { status: 'uncertain', persisted: null, code: error.message };
+        }
+        nativeExit = null;
+        if (error.message === 'CLOCK_ANOMALY') recoveryFeedback = 'CLOCK_ANOMALY';
+        render();
+        return { status: 'error', persisted: false, code: error.message };
+    } finally { exit.busy = false; }
+}
+
+export async function continueNativeExecutionExit() {
+    const exit = nativeExit;
+    if (!exit || exit.busy) return { status: 'error', code: 'nativeExitPending' };
+    exit.busy = true;
+    try {
+        if (!exit.confirmed) {
+            if (!matchesNativeExit(exit)) return { status: 'uncertain', code: 'nativeExitIdentity' };
+            const result = await editorBridge.reconcilePendingOperation();
+            if (result.outcome === 'source') {
+                nativeExit = null; recoveryFeedback = ''; render();
+                return { status: 'source', persisted: false };
+            }
+            if (result.outcome !== 'target') return { status: 'uncertain', persisted: null, code: 'conflict' };
+            exit.confirmed = result.record;
+        }
+        return await finishNativeExit(exit);
+    } catch (error) {
+        return { status: 'uncertain', persisted: null, code: error.message };
+    } finally { exit.busy = false; }
+}
+async function persistNativeAction(action, occurredAt) {
+    if (!nativeRuntime || nativeRuntime.pending || nativeRuntime.blocked) return;
+    if (!editorActiveLock.held) { blockNativeRuntime(); render(); return; }
+    nativeRuntime.pending = true;
+    render();
+    try {
+        const execution = activeNativeExecution();
+        if (!execution) throw new Error('executionNotFound');
+        const common = {
+            executionId: execution.id,
+            expectedAggregateRevision: nativeRuntime.record.revision,
+            expectedExecutionRevision: execution.revision,
+            expectedRuntimeRevision: execution.runtimeRevision,
+        };
+        let record;
+        if (action.type === 'PRIMARY' && execution.attempt === null) {
+            const current = transitionSession(run, timer, { type: 'TICK' }, occurredAt);
+            if (current.clock.status !== 'READY') throw new Error('invalidSessionAction');
+            record = await editorBridge.startReady({
+                ...common,
+                attemptId: crypto.randomUUID(),
+                startedAt: occurredAt,
+            });
+        } else {
+            if (execution.attempt === null) throw new Error('invalidAttempt');
+            const current = transitionSession(run, timer, { type: 'TICK' }, occurredAt);
+            let actionType = action.type;
+            if (actionType === 'PRIMARY') {
+                actionType = current.clock.status === 'READY' ? 'START'
+                    : ['RUNNING', 'FINISHED'].includes(current.clock.status) ? 'PAUSE' : 'RESUME';
+            }
+            const sessionAction = {
+                ...common,
+                expectedAttemptId: execution.attempt.id,
+                expectedRunId: execution.attempt.runtimeRunId,
+                actionType,
+                occurredAt,
+            };
+            const sourceRecord = structuredClone(nativeRuntime.record);
+            record = await editorBridge.applySessionAction(sessionAction);
+            installConfirmedSessionAction(record, sourceRecord, sessionAction);
+        }
+        if (action.type === 'PRIMARY' && execution.attempt === null) installNativeRecord(record);
+        recoveryFeedback = '';
+    } catch {
+        blockNativeRuntime();
+    } finally {
+        nativeRuntime.pending = false;
+        render();
+    }
+}
+function dispatchNative(action) {
+    if (!nativeRuntime) return;
+    if (nativeExit && (action.type !== 'TICK' || nativeExit.confirmed)) return;
+    if (!editorActiveLock.held) {
+        blockNativeRuntime();
+        render();
+        return;
+    }
+    if (action.type === 'TICK') {
+        const current = transitionSession(run, timer, action, Date.now());
+        run = current.run; timer = current.clock;
+        render();
+        return;
+    }
+    if (action.type === 'STOP_WORKSHOP') {
+        recoveryFeedback = 'NATIVE_RUNTIME_ERROR';
+        render();
+        return;
+    }
+    return persistNativeAction(action, Date.now());
+}
 function dispatch(action) {
+    if (homeOpen && action.type === 'TICK') return;
+    if (nativeExit && !nativeRuntime) return;
+    if (nativeRuntime) return dispatchNative(action);
     if (mode === 'session' && run) {
         const next = transitionSession(run, timer, action, Date.now());
         run = next.run; timer = next.clock;
@@ -329,6 +849,15 @@ function dispatch(action) {
     }
     render();
 }
+function pickerSelection(value) {
+    const [kind] = value.split(':', 1);
+    const id = value.slice(kind.length + 1);
+    const entity = kind === 'template'
+        ? pickerWorkspace?.templates.find(item => item.id === id)
+        : pickerWorkspace?.executions.find(item => item.execution.id === id && item.execution.lifecycle === kind);
+    const plan = kind === 'template' ? entity?.plan : kind === 'planned' ? entity?.execution.currentPlan : null;
+    return { kind, id, entity, plan, reason: plan ? startEligibilityReason(plan) : null };
+}
 function renderPicker() {
     const t = copy[language];
     const select = $('session-template');
@@ -336,22 +865,237 @@ function renderPicker() {
     select.replaceChildren();
     const placeholder = document.createElement('option');
     placeholder.value = ''; placeholder.textContent = t.chooseTemplate; select.append(placeholder);
-    for (const template of pickerTemplates) {
-        const option = document.createElement('option');
-        option.value = template.id;
-        option.textContent = `${template.name} · ${t[template.transitionMode]}`;
-        select.append(option);
+    const groups = [
+        ['template', t.templateEntity, pickerWorkspace?.templates ?? [], item => item.plan.name],
+        ['planned', t.plannedEntity, pickerWorkspace?.executions.filter(item => item.execution.lifecycle === 'planned') ?? [], item => item.execution.currentPlan.name],
+        ['active', t.activeEntity, pickerWorkspace?.executions.filter(item => item.execution.lifecycle === 'active') ?? [], item => item.execution.currentPlan.name],
+        ['suspended', t.suspendedEntity, pickerWorkspace?.executions.filter(item => item.execution.lifecycle === 'suspended') ?? [], item => item.execution.currentPlan.name],
+        ['completed', t.completedEntity, pickerWorkspace?.executions.filter(item => item.execution.lifecycle === 'completed') ?? [], item => item.execution.currentPlan.name],
+    ];
+    for (const [kind, label, entries, name] of groups) {
+        if (!entries.length) continue;
+        const group = document.createElement('optgroup'); group.label = label;
+        for (const entry of entries) {
+            const entity = kind === 'template' ? entry : entry.execution;
+            const option = document.createElement('option'); option.value = `${kind}:${entity.id}`;
+            option.textContent = name(entry); group.append(option);
+        }
+        select.append(group);
     }
     select.value = selected;
-    $('prepare-session').disabled = !pickerTemplates.some(item => item.id === select.value);
-    $('session-feedback').textContent = t[pickerMessage] || '';
+    select.disabled = pickerBusy || pickerPending !== null;
+    const { kind: selectedKind, entity, plan, reason } = pickerSelection(select.value);
+    $('prepare-session').disabled = !entity || pickerBusy || pickerPending !== null;
+    $('prepare-session').textContent = reason !== null ? selectedKind === 'template' ? t.editTemplate : t.editPlanned
+        : selectedKind === 'template' ? t.launchTemplate
+        : selectedKind === 'planned' ? t.activateExecution
+            : selectedKind === 'suspended' ? t.resumeExecution
+                : selectedKind === 'active' ? t.openActive
+                    : selectedKind === 'completed' ? t.openArchive : t.prepare;
+    $('picker-recheck').hidden = pickerPending === null;
+    $('picker-recheck').disabled = pickerBusy;
+    $('picker-recheck').textContent = recoveryCopy[language].recheck;
+    $('session-picker-note').hidden = reason !== null;
+    select.setAttribute('aria-describedby', reason === null ? 'session-picker-note' : 'session-feedback');
+    $('session-feedback').textContent = reason === null ? t[pickerMessage] || '' : startUnavailableMessage(language, reason, plan);
 }
-async function loadTemplates() {
+function loadNativeWorkspace() {
+    const expectedNavigationRevision = navigationRevision;
+    if (pickerLoad?.revision === expectedNavigationRevision) return pickerLoad.promise;
+    const isCurrent = () => expectedNavigationRevision === navigationRevision && pickerOpen && !plannerOpen;
+    pickerNeedsRefresh = true;
+    const promise = readNavigationWorkspace(isCurrent).catch(() => null).then(result => {
+        if (!isCurrent()) return false;
+        pickerNeedsRefresh = false;
+        pickerWorkspace = result?.status === 'success' ? result.workspace : null;
+        pickerMessage = !pickerWorkspace ? 'loadTemplatesError'
+            : pickerWorkspace.templates.length || pickerWorkspace.executions.length ? '' : 'emptyTemplates';
+        render();
+        return true;
+    }).finally(() => {
+        if (pickerLoad?.promise === promise) pickerLoad = null;
+    });
+    pickerLoad = { revision: expectedNavigationRevision, promise };
+    return promise;
+}
+
+function refreshReturningPicker() {
+    if (pickerOpen && !plannerOpen && pickerNeedsRefresh) void loadNativeWorkspace();
+}
+
+const nativeActionError = code => ({ status: 'error', error: {
+    type: ['conflict', 'activeExecutionExists', 'lockBusy'].includes(code) ? 'conflict' : 'unexpected', code,
+} });
+
+async function approveNativeEntry() {
+    if (legacyCurrentRecovery || nativeExit || nativeRuntime) return false;
+    dispatch({ type: 'TICK' });
+    const progress = timer && timer.status !== 'READY';
+    return !progress || window.confirm(copy[language].replaceQuickConfirm);
+}
+
+async function releaseUninstalledActiveLock() {
+    if (!nativeRuntime && editorActiveLock.held) await editorActiveLock.release();
+}
+
+async function acceptActivation(result) {
+    if (result.status === 'ready') {
+        await enterNativeRecord(result.record);
+        return { status: 'entered' };
+    }
+    if (result.status === 'uncertain') {
+        return { status: 'uncertain', ticket: {
+            kind: 'activation', executionId: result.executionId, runtimeRunId: result.runtimeRunId,
+        } };
+    }
+    await releaseUninstalledActiveLock();
+    return result.status === 'partial' ? { status: 'partial' } : nativeActionError(result.error?.code ?? 'nativeActionFailed');
+}
+
+async function requestNativeWorkspaceAction({ kind, record, entity }) {
     try {
-        let saved = templateStore.load(); if (saved?.then) saved = await saved;
-        pickerTemplates = saved.templates;
-        pickerMessage = pickerTemplates.length ? '' : 'emptyTemplates';
-    } catch { pickerTemplates = []; pickerMessage = 'loadTemplatesError'; }
+        if (kind === 'launchTemplate' || kind === 'activateExecution') {
+            const plan = kind === 'launchTemplate' ? entity.plan : entity.execution.currentPlan;
+            const reason = startEligibilityReason(plan);
+            if (reason !== null) return { status: 'error', error: { type: 'validation', code: reason } };
+        }
+        if (kind === 'launchTemplate') {
+            if (!await approveNativeEntry()) return { status: 'cancelled' };
+            const result = await editorLaunchService.launchTemplateToReady({
+                templateId: entity.id, expectedAggregateRevision: record.revision,
+            });
+            if (result.status === 'uncertain' && result.stage === 'planning') {
+                return { status: 'uncertain', ticket: {
+                    kind: 'planObservation', executionId: result.executionId,
+                    sourceTemplateId: entity.id, expectedPlan: structuredClone(entity.plan),
+                } };
+            }
+            if (result.status === 'partial') {
+                await releaseUninstalledActiveLock(); return { status: 'partial', record: result.plannedRecord };
+            }
+            return acceptActivation(result.status === 'uncertain' ? result.activation : result);
+        }
+        if (kind === 'activateExecution') {
+            if (!await approveNativeEntry()) return { status: 'cancelled' };
+            const execution = entity.execution;
+            return acceptActivation(await editorLaunchService.activatePlanned({
+                executionId: execution.id,
+                expectedAggregateRevision: record.revision,
+                expectedExecutionRevision: execution.revision,
+                expectedRuntimeRevision: execution.runtimeRevision,
+            }));
+        }
+        if (kind === 'resumeExecution') {
+            if (!await approveNativeEntry()) return { status: 'cancelled' };
+            const execution = entity.execution;
+            const options = {
+                executionId: execution.id,
+                expectedAggregateRevision: record.revision,
+                expectedExecutionRevision: execution.revision,
+                expectedRuntimeRevision: execution.runtimeRevision,
+                expectedAttemptId: execution.attempt?.id ?? null,
+                expectedRunId: execution.attempt?.runtimeRunId ?? null,
+                resumedAt: Date.now(),
+                ...(execution.attempt === null ? { runtimeRunId: crypto.randomUUID() } : {}),
+            };
+            try {
+                const resumed = await editorBridge.resumeSuspended(options);
+                await enterNativeRecord(resumed);
+                return { status: 'entered' };
+            } catch (error) {
+                if (['storageUnconfirmed', 'storageReadback', 'lockRequestUnconfirmed'].includes(error.message)) {
+                    return { status: 'uncertain', ticket: { kind: 'resume', executionId: execution.id } };
+                }
+                await releaseUninstalledActiveLock();
+                return nativeActionError(error.message);
+            }
+        }
+        if (kind === 'showActive') {
+            if (nativeRuntime && activeNativeExecution()?.id === entity.execution.id) return { status: 'entered' };
+            if (nativeRuntime) return nativeActionError('activeExecutionExists');
+            const adopted = await editorBridge.adoptPersistedActive({ observedAt: Date.now() });
+            if (adopted.outcome !== 'adopted' || adopted.runtime.executionId !== entity.execution.id) {
+                await releaseUninstalledActiveLock();
+                return nativeActionError('invalidActiveRuntimeBinding');
+            }
+            await enterNativeRecord(adopted.record);
+            return { status: 'entered' };
+        }
+        if (['retainPlan', 'discardExecution', 'completeExecution'].includes(kind)) {
+            if (mode === 'quick' && hasCurrentTimerProgress()
+                && !window.confirm(copy[language].switchConfirm)) return { status: 'cancelled' };
+            const execution = entity.execution;
+            const common = {
+                executionId: execution.id, expectedLifecycle: 'suspended',
+                expectedAggregateRevision: record.revision,
+                expectedExecutionRevision: execution.revision,
+                expectedRuntimeRevision: execution.runtimeRevision,
+                expectedAttemptId: execution.attempt?.id ?? null,
+                expectedRunId: execution.attempt?.runtimeRunId ?? null,
+            };
+            const method = kind === 'retainPlan' ? 'retainExecutionPlan'
+                : kind === 'discardExecution' ? 'discardExecution' : 'completeExecution';
+            const options = kind === 'completeExecution'
+                ? { ...common, completedAt: Date.now(), workshopNotes: structuredClone(execution.workshopNotes) }
+                : common;
+            try {
+                const confirmed = await editorBridge[method](options);
+                return { status: nativeRuntime ? 'success' : 'home', record: confirmed };
+            } catch (error) {
+                if (['storageUnconfirmed', 'storageReadback', 'lockRequest'].includes(error.message)) {
+                    return { status: 'uncertain', ticket: { kind: 'lifecycle', action: kind, executionId: execution.id } };
+                }
+                return nativeActionError(error.message);
+            }
+        }
+        return nativeActionError('invalidAction');
+    } catch (error) {
+        await releaseUninstalledActiveLock();
+        return nativeActionError(error.message);
+    }
+}
+
+async function recheckNativeWorkspaceAction(ticket) {
+    try {
+        if (ticket.kind === 'planObservation') {
+            const observed = await editorLaunchService.observeExecution(ticket.executionId);
+            const execution = observed.execution;
+            const exact = observed.status === 'observed' && observed.lifecycle === 'planned'
+                && execution.revision === 1 && execution.runtimeRevision === 0
+                && execution.source?.kind === 'template' && execution.source.id === ticket.sourceTemplateId
+                && execution.attempt === null
+                && JSON.stringify(execution.currentPlan) === JSON.stringify(ticket.expectedPlan)
+                && JSON.stringify(execution.workshopNotes) === JSON.stringify({ rundown: '', phases: [] });
+            return exact ? { status: 'partial', record: observed.record } : { status: 'uncertain', ticket };
+        }
+        if (ticket.kind === 'activation') {
+            const result = await editorLaunchService.reconcilePendingActivation({
+                executionId: ticket.executionId, runtimeRunId: ticket.runtimeRunId,
+            });
+            if (result.status === 'ready') {
+                await enterNativeRecord(result.record); return { status: 'entered' };
+            }
+            if (result.status === 'partial') {
+                await releaseUninstalledActiveLock(); return { status: 'source', record: result.record };
+            }
+            return { status: 'uncertain', ticket };
+        }
+        if (['resume', 'lifecycle'].includes(ticket.kind)) {
+            const result = await editorBridge.reconcilePendingOperation();
+            if (result.outcome === 'conflict') return { status: 'uncertain', ticket };
+            if (result.outcome === 'source') {
+                if (ticket.kind === 'resume') await releaseUninstalledActiveLock();
+                return { status: 'source', record: result.record };
+            }
+            if (ticket.kind === 'resume') {
+                await enterNativeRecord(result.record); return { status: 'entered' };
+            }
+            return { status: nativeRuntime ? 'confirmed' : 'home', record: result.record };
+        }
+        return nativeActionError('invalidPendingOperation');
+    } catch (error) {
+        return { status: 'uncertain', ticket, error: { type: 'unexpected', code: error.message } };
+    }
 }
 function exitPresentationForWorkspace() {
     fullscreenRequestId += 1;
@@ -360,46 +1104,71 @@ function exitPresentationForWorkspace() {
     return document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : null;
 }
 async function switchMode(nextMode) {
+    if (nativeExit || pickerBusy || pickerPending) {
+        render(); $('picker-recheck').focus({ preventScroll: true }); return;
+    }
+    if ((nativeRuntime && nextMode !== 'session') || (nativeStartupFeedback && nextMode === 'session')) {
+        recoveryFeedback = 'NATIVE_RUNTIME_ERROR'; render();
+        $('recovery-feedback').focus({ preventScroll: true });
+        return;
+    }
     dispatch({ type: 'TICK' });
     if (nextMode === mode) {
-        if (plannerOpen && !planner.close()) { dispatch({ type: 'TICK' }); return; }
+        if (plannerOpen && !closePublicWorkspace()) { dispatch({ type: 'TICK' }); return; }
+        homeOpen = false;
         setMenuOpen(false); updatePresentation();
         (pickerOpen ? $('session-picker-heading') : $('primary')).focus({ preventScroll: true });
+        refreshReturningPicker();
         return;
     }
     const hasProgress = timer && (mode === 'session' ? hasSessionProgress(run, timer) : timer.status !== 'READY');
     const confirmation = mode === 'session' ? copy[language].switchToQuickConfirm : copy[language].switchToSessionConfirm;
     if (hasProgress && !window.confirm(confirmation)) { dispatch({ type: 'TICK' }); return; }
-    if (plannerOpen && !planner.close()) { dispatch({ type: 'TICK' }); return; }
+    if (plannerOpen && !closePublicWorkspace()) { dispatch({ type: 'TICK' }); return; }
     navigationRevision += 1;
+    const switchingRevision = navigationRevision;
     if (mode === 'quick') quickDurationMs = timer.durationMs;
-    mode = nextMode; run = null; limitExceeded = false;
+    mode = nextMode; run = null; homeOpen = false; limitExceeded = false;
     recovery.save(null);
     pickerOpen = nextMode === 'session';
     timer = pickerOpen ? null : createTimer(quickDurationMs);
-    if (pickerOpen) { const loading = loadTemplates(); if (development) await loading; }
+    if (pickerOpen) {
+        const loading = loadNativeWorkspace();
+        if (development) await loading;
+        if (navigationRevision !== switchingRevision) return;
+    }
     setMenuOpen(false);
     const exiting = exitPresentationForWorkspace();
     if (exiting) await exiting;
+    if (navigationRevision !== switchingRevision) return;
     updatePresentation();
     (pickerOpen ? $('session-picker-heading') : $('primary')).focus({ preventScroll: true });
 }
 function render() {
     rememberView();
-    recovery.save(timer, null, mode === 'session' ? run : null, quickDurationMs);
+    if (!homeOpen && !nativeRuntime && !nativeExit && !legacyCurrentRecovery) recovery.save(timer, null, mode === 'session' ? run : null, quickDurationMs);
     renderRecovery();
     const t = copy[language];
     const session = mode === 'session' && run;
     development?.updateAccount?.({ language, fullscreen: Boolean(document.fullscreenElement) || expanded, mobileLandscape: isSmartphone() && landscape.matches, clockOnly,
         canChange: () => planner.canChangeAccount(), closeMenu: () => setMenuOpen(false),
-        openSetup: async () => { await openEditor(); const details = document.getElementById('data-backup'); if (details) { details.open = true; document.getElementById('backup-summary').focus(); } },
+        openSetup: () => openEditor(),
     });
-    document.body.dataset.mode = mode;
+    document.body.dataset.mode = homeOpen ? 'home' : mode;
+    document.body.classList.toggle('home-open', homeOpen);
     document.body.classList.toggle('picker-open', pickerOpen);
+    $('home-view').hidden = !homeOpen || plannerOpen;
+    $('timer-view').hidden = homeOpen;
     $('session-picker').hidden = !pickerOpen || plannerOpen;
-    $('open-quick').setAttribute('aria-pressed', String(mode === 'quick'));
-    $('open-session').setAttribute('aria-pressed', String(mode === 'session'));
-    $('export-rundown').hidden = !session;
+    if (homeOpen) $('open-home').setAttribute('aria-current', 'page');
+    else $('open-home').removeAttribute('aria-current');
+    $('open-quick').setAttribute('aria-pressed', String(!homeOpen && mode === 'quick'));
+    $('open-session').setAttribute('aria-pressed', String(!homeOpen && mode === 'session'));
+    $('open-home').disabled = Boolean(nativeRuntime || nativeExit || legacyCurrentRecovery || pickerBusy || pickerPending || recovery.pending || recovery.error);
+    $('open-quick').disabled = Boolean(nativeRuntime || nativeExit || legacyCurrentRecovery || pickerBusy || pickerPending);
+    $('open-session').disabled = Boolean(nativeExit || legacyCurrentRecovery || (nativeStartupFeedback && !nativeRuntime));
+    $('open-planner').disabled = Boolean(nativeExit || legacyCurrentRecovery || pickerBusy || pickerPending);
+    $('export-rundown').hidden = true;
     if (!session) { $('export-feedback').hidden = true; $('export-feedback').textContent = ''; }
     else if (!$('export-feedback').hidden) $('export-feedback').textContent = t.exportFailed;
     $('session-context').hidden = !session;
@@ -416,11 +1185,13 @@ function render() {
     const { totalMs, plannedMs, adjustmentMs } = timer ? timeBudget(timer) : { totalMs: 1, plannedMs: 0, adjustmentMs: 0 };
     $('time').dataset.visualState = timer ? timeVisualState(timer, totalMs) : 'NORMAL';
     const remaining = timer ? totalMs > 0 ? Math.max(0, Math.min(1, timer.remainingMs / totalMs)) : 0 : 1;
-    $('primary').disabled = mode === 'quick' && timer?.status === 'READY' && timer.durationMs === 0;
+    const nativeUnavailable = Boolean(legacyCurrentRecovery || nativeExit || (nativeRuntime && (nativeRuntime.pending || nativeRuntime.blocked)));
+    $('primary').disabled = nativeUnavailable || (mode === 'quick' && timer?.status === 'READY' && timer.durationMs === 0);
     $('progress').style.setProperty('--remaining', `${remaining * 100}%`);
     document.documentElement.lang = language;
     document.documentElement.dataset.theme = theme;
     document.querySelectorAll('[data-copy]').forEach(el => { el.textContent = t[el.dataset.copy]; });
+    document.querySelectorAll('[data-home-language]').forEach(el => { el.hidden = el.lang !== language; });
     document.querySelector('.duration-config').hidden = mode !== 'quick' || timer?.status !== 'READY';
     document.querySelector('.duration-adjustments').hidden = mode !== 'quick' || timer?.status === 'READY';
     $('reset-timebox').disabled = mode !== 'quick' || timer?.status !== 'READY';
@@ -447,6 +1218,12 @@ function render() {
         button.disabled = mode !== 'quick' || timer?.status !== 'READY';
     });
     if (pickerOpen) renderPicker();
+    if (homeOpen) {
+        updateClockView();
+        if (document.title !== 'easyTimer') document.title = 'easyTimer';
+        document.querySelector('main').removeAttribute('aria-busy');
+        return;
+    }
     if (!timer) {
         updateClockView();
         if (document.title !== 'easyTimer') document.title = 'easyTimer';
@@ -485,13 +1262,15 @@ function render() {
     $('primary').title = t[primary];
     $('primary').setAttribute('aria-label', t[primary]);
     $('stop').hidden = session ? !hasSessionProgress(run, timer) : timer.status === 'READY';
-    const stopLabel = session ? t.stopWorkshop : t.stop;
+    $('stop').disabled = nativeUnavailable;
+    const stopLabel = session ? (nativeRuntime ? t.nativeExitHeading : t.stopWorkshop) : t.stop;
     $('stop').querySelector('.action-label').textContent = stopLabel;
     $('stop').setAttribute('aria-label', stopLabel);
     $('stop').title = stopLabel;
     const automatic = session && run.transitionMode === 'automatic';
     $('next').hidden = !session || automatic || run.stage === 'COMPLETED';
-    $('next').disabled = !session || automatic || run.stage === 'COMPLETED';
+    $('next').disabled = !session || automatic || run.stage === 'COMPLETED' || nativeUnavailable
+        || Boolean(nativeRuntime && activeNativeExecution()?.attempt === null);
     const upcoming = session && run.stage === 'PHASE' ? run.phases[run.currentIndex + 1] : null;
     const nextLabel = upcoming ? `${t.upNext}: ${upcoming.title}` : t.complete;
     $('next-label').textContent = upcoming ? t.upNext : t.complete;
@@ -504,6 +1283,7 @@ function render() {
     $('automatic-next-phase').textContent = upcoming ? upcoming.title : '';
     $('automatic-next-phase').hidden = !upcoming;
     $('stop-overtime').hidden = !session || run.stage !== 'COMPLETED' || timer.status === 'OVERTIME_STOPPED';
+    $('stop-overtime').disabled = nativeUnavailable;
     $('stop-overtime').setAttribute('aria-label', t.stopOvertime); $('stop-overtime').title = t.stopOvertime;
     document.querySelectorAll('[data-adjustment]').forEach(button => button.setAttribute('aria-label', t.addTime(Number(button.dataset.adjustment) / 1000)));
     $('adjustment-shortcut').textContent = t.adjustmentShortcut;
@@ -554,8 +1334,46 @@ stopWorkshopDialog.addEventListener('close', () => {
     }
     stopWorkshopReturnFocus = null;
 });
+const nativeLifecycleDialog = $('native-lifecycle-dialog');
+function openNativeLifecycleDialog() {
+    const execution = activeNativeExecution();
+    if (!execution || nativeExit || nativeLifecycleDialog.open) return;
+    const t = copy[language];
+    $('native-lifecycle-title').textContent = t.nativeExitHeading;
+    for (const [id, label, help] of [
+        ['native-suspend', 'suspendExecution', 'suspendHelp'],
+        ['native-retain', 'retainExecution', 'retainHelp'],
+        ['native-discard', 'discardExecution', 'discardHelp'],
+        ['native-complete', 'archiveExecution', 'archiveHelp'],
+    ]) {
+        $(id).textContent = t[label]; $(`${id}-help`).textContent = t[help];
+    }
+    $('native-lifecycle-cancel').textContent = t.cancel;
+    $('native-complete').hidden = execution.attempt === null;
+    $('native-complete-help').hidden = execution.attempt === null;
+    nativeLifecycleDialog.showModal();
+    $('native-lifecycle-cancel').focus({ preventScroll: true });
+}
+async function performNativeExit(intent) {
+    const execution = activeNativeExecution();
+    const runtime = nativeRuntime?.record.activeRuntime;
+    if (!execution || !runtime) return;
+    nativeLifecycleDialog.close();
+    const result = await exitNativeExecution({
+        intent, executionId: execution.id, attemptId: runtime.attemptId,
+        runtimeRunId: runtime.run.runId, workshopNotes: structuredClone(execution.workshopNotes),
+    });
+    if (result.status === 'exited') $('home-heading').focus({ preventScroll: true });
+    else { render(); $('recovery-feedback').focus({ preventScroll: true }); }
+}
+$('native-suspend').addEventListener('click', () => performNativeExit('suspend'));
+$('native-retain').addEventListener('click', () => performNativeExit('retainPlan'));
+$('native-discard').addEventListener('click', () => performNativeExit('discard'));
+$('native-complete').addEventListener('click', () => performNativeExit('complete'));
 $('stop').addEventListener('click', () => {
+    if (nativeExit) return;
     if (mode === 'session') {
+        if (nativeRuntime) { dispatch({ type: 'TICK' }); openNativeLifecycleDialog(); return; }
         dispatch({ type: 'TICK' });
         openStopWorkshopDialog();
         return;
@@ -592,71 +1410,80 @@ applicationHeader.bindPreferences(next => {
 }, next => {
     theme = next; savePreference('easyTimerTheme', theme); render();
 });
+$('open-home').addEventListener('click', () => openHome());
 $('open-session').addEventListener('click', () => switchMode('session'));
 $('open-quick').addEventListener('click', () => switchMode('quick'));
+$('home-quick').addEventListener('click', () => switchMode('quick'));
+$('home-session').addEventListener('click', () => switchMode('session'));
+$('home-editor').addEventListener('click', () => openEditor());
 $('picker-back').addEventListener('click', () => switchMode('quick'));
-$('reload-templates').addEventListener('click', async () => { const loading = loadTemplates(); if (development) await loading; render(); });
-$('session-template').addEventListener('change', () => {
-    $('prepare-session').disabled = !pickerTemplates.some(item => item.id === $('session-template').value);
+$('reload-templates').addEventListener('click', () => {
+    if (!pickerOpen || plannerOpen || pickerBusy || pickerPending) return;
+    void loadNativeWorkspace();
 });
-async function loadSavedSession(id, fromEditor = false) {
-    const navigation = navigationRevision;
-    const saved = await templateStore.load();
-    if (navigation !== navigationRevision || (fromEditor ? !plannerOpen : !pickerOpen || plannerOpen)) return;
-    const template = saved.templates.find(item => item.id === id);
-    if (!template) throw new Error('Missing saved Rundown');
-    const prepared = prepareSession(template);
-    dispatch({ type: 'TICK' });
-    const hasProgress = timer && (mode === 'session' ? hasSessionProgress(run, timer) : timer.status !== 'READY');
-    const confirmation = mode === 'session' ? copy[language].replaceSessionConfirm : copy[language].replaceQuickConfirm;
-    if (hasProgress && !window.confirm(confirmation)) { dispatch({ type: 'TICK' }); return; }
-    if (fromEditor && !planner.close()) return;
-    if (mode === 'quick' && timer) quickDurationMs = timer.durationMs;
-    mode = 'session'; run = prepared.run; timer = prepared.clock;
-    pickerOpen = false; limitExceeded = false;
-    navigationRevision += 1;
-    setMenuOpen(false);
-    updatePresentation(); $('primary').focus({ preventScroll: true });
-}
+$('session-template').addEventListener('change', () => {
+    renderPicker();
+});
 $('prepare-session').addEventListener('click', async () => {
     if (mode !== 'session' || !pickerOpen || plannerOpen) return;
-    const id = $('session-template').value;
-    if (!id) return;
+    const { kind, id, entity, reason } = pickerSelection($('session-template').value);
+    if (!kind || !id || !pickerWorkspace || pickerPending || pickerBusy) return;
+    if (!entity) return;
+    if (reason !== null) { await openEditor({ edit: { kind, id } }); return; }
+    if (kind === 'completed') { await openEditor({ archiveId: id }); return; }
+    pickerBusy = true; render();
     try {
-        await loadSavedSession(id);
+        const action = { template: 'launchTemplate', planned: 'activateExecution', active: 'showActive', suspended: 'resumeExecution' }[kind];
+        if (!action) throw new Error('missing');
+        const result = await requestNativeWorkspaceAction({ kind: action, record: pickerWorkspace, entity });
+        if (result.status === 'uncertain') { pickerPending = result.ticket; pickerMessage = 'nativeActionFailed'; render(); return; }
+        if (result.status === 'cancelled') { pickerMessage = ''; render(); }
+        else if (result.status !== 'entered') { await loadNativeWorkspace(); pickerMessage = result.status === 'partial' ? '' : result.error?.code === 'CLOCK_ANOMALY' ? 'clockError' : 'nativeActionFailed'; render(); }
+        else $('primary').focus({ preventScroll: true });
     } catch { pickerMessage = 'loadTemplatesError'; render(); }
+    finally { pickerBusy = false; if (pickerOpen) render(); }
+});
+$('picker-recheck').addEventListener('click', async () => {
+    if (!pickerPending || pickerBusy) return;
+    pickerBusy = true; render();
+    try {
+        const result = await recheckNativeWorkspaceAction(pickerPending);
+        if (result.status === 'uncertain') { pickerPending = result.ticket; pickerMessage = 'nativeActionFailed'; return; }
+        pickerPending = null;
+        if (result.status !== 'entered') { await loadNativeWorkspace(); pickerMessage = ''; }
+    } finally { pickerBusy = false; if (pickerOpen) render(); }
 });
 $('next').addEventListener('click', () => {
     if (mode !== 'session' || !run || run.stage !== 'PHASE' || run.transitionMode !== 'manual') return;
     dispatch({ type: run.currentIndex === run.phases.length - 1 ? 'COMPLETE' : 'NEXT' });
     $('primary').focus({ preventScroll: true });
 });
-$('stop-overtime').addEventListener('click', () => {
+$('stop-overtime').addEventListener('click', async () => {
     if (mode !== 'session' || !run) return;
-    dispatch({ type: 'STOP_OVERTIME' }); $('stop').focus({ preventScroll: true });
+    const native = Boolean(nativeRuntime);
+    await dispatch({ type: 'STOP_OVERTIME' });
+    $(native ? isSmartphone() ? 'menu-toggle' : 'fullscreen' : 'stop').focus({ preventScroll: true });
 });
-$('export-rundown').addEventListener('click', () => {
-    if (mode !== 'session' || !run) return;
-    try {
-        downloadRundowns(rundownFromRun(run), exportFilename(run.name));
-        $('export-feedback').hidden = true;
-    } catch {
-        $('export-feedback').textContent = copy[language].exportFailed;
-        $('export-feedback').hidden = false;
+async function openEditor(options = {}) {
+    if (nativeExit || pickerBusy || pickerPending) {
+        render(); $('picker-recheck').focus({ preventScroll: true }); return false;
     }
-});
-async function openEditor(newDraft = false) {
-    navigationRevision += 1;
+    if (!plannerOpen) navigationRevision += 1;
+    const openingRevision = navigationRevision;
     setMenuOpen(false);
     // Navigation invalidates fullscreen requests; returning never restores them implicitly.
     plannerOpen = true;
     document.body.classList.add('planner-open');
     $('planner').hidden = false;
     const exiting = exitPresentationForWorkspace();
-    if (exiting) await exiting;
-    if (!plannerOpen) return;
     updatePresentation();
-    await planner.open({ newDraft });
+    const opening = planner.open(options, exiting);
+    if (exiting) {
+        await exiting;
+        if (plannerOpen && navigationRevision === openingRevision) updatePresentation();
+    }
+    const opened = await opening;
+    return opened !== false && plannerOpen && navigationRevision === openingRevision;
 }
 $('open-planner').addEventListener('click', () => openEditor());
 $('create-rundown').addEventListener('click', () => {
@@ -672,6 +1499,9 @@ document.addEventListener('click', event => {
         setClockOnly(true);
     }
 }, true);
+window.addEventListener('beforeunload', event => {
+    if (nativeExit || pickerBusy || pickerPending) { event.preventDefault(); event.returnValue = ''; }
+});
 // Callbacks only refresh the display; the deadline remains authoritative.
 setInterval(() => { if (timer && ['RUNNING', 'FINISHED'].includes(timer.status)) dispatch({ type: 'TICK' }); }, 100);
 document.addEventListener('visibilitychange', () => dispatch({ type: 'TICK' }));
@@ -694,6 +1524,7 @@ document.addEventListener('keydown', event => {
         setClockOnly(false);
         return;
     }
+    if (event.key === 'Escape' && stopWorkshopDialog.open) return;
     if (event.key === 'Escape' && document.fullscreenElement) {
         fullscreenRequestId += 1;
         fullscreenRequested = false;
@@ -713,31 +1544,40 @@ let savedView;
 try { savedView = sessionStorage.getItem(VIEW_KEY); } catch { /* Use the recovered runtime view. */ }
 const returnURL = new URL(location.href);
 let informationIntent = null;
+let returningToInformationEditor = false;
 if (returnURL.searchParams.get('from') === 'information') {
     const intent = returnURL.searchParams.get('open');
-    if (['quick', 'session', 'editor'].includes(intent)) informationIntent = intent;
+    if (['home', 'quick', 'session', 'editor'].includes(intent)) informationIntent = intent;
     // Consume before any asynchronous view restoration or confirmation can run.
     returnURL.searchParams.delete('open');
     try {
         const origin = JSON.parse(sessionStorage.getItem(INFORMATION_ORIGIN_KEY));
-        if (['quick', 'session', 'editor'].includes(origin?.view)) savedView = origin.view;
+        if (['home', 'quick', 'session', 'editor'].includes(origin?.view)) savedView = origin.view;
+        returningToInformationEditor = origin?.view === 'editor' && informationIntent === null;
     } catch { /* Invalid/missing navigation metadata does not affect recovery. */ }
     returnURL.searchParams.delete('from');
     history.replaceState(null, '', returnURL);
 }
 try { sessionStorage.removeItem(INFORMATION_ORIGIN_KEY); } catch { /* Optional navigation metadata. */ }
-const unresolvedRecovery = (mode === 'quick' && recovery.pending) || (!recovery.restored && recovery.error);
-if (!unresolvedRecovery && savedView === 'editor') {
+const unresolvedRecovery = legacyCurrentRecovery || Boolean(nativeStartupFeedback)
+    || (mode === 'quick' && recovery.pending) || (!recovery.restored && recovery.error);
+if (!unresolvedRecovery && !nativeRuntime && savedView === 'home' && !recovery.restored) {
+    homeOpen = true;
+} else if (!unresolvedRecovery && savedView === 'editor' && (!nativeRuntime || returningToInformationEditor)) {
     await openEditor();
-} else if (!unresolvedRecovery && savedView === 'session' && mode !== 'session' && !recovery.restored) {
+} else if (!unresolvedRecovery && !nativeRuntime && savedView === 'session' && mode !== 'session' && !recovery.restored) {
     // No accessible Run: restore the existing picker, never an empty Session screen.
     mode = 'session'; pickerOpen = true; timer = null;
-    await loadTemplates();
+    await loadNativeWorkspace();
+} else if (!unresolvedRecovery && !nativeRuntime && !recovery.restored && !savedView) {
+    homeOpen = true;
 }
 restoringView = false;
 updatePresentation();
+if (legacyCurrentRecovery) openLegacyRecoveryDialog();
 if (!unresolvedRecovery && informationIntent) {
-    if (informationIntent === 'editor') await openEditor();
+    if (informationIntent === 'home') await openHome();
+    else if (informationIntent === 'editor') await openEditor();
     else await switchMode(informationIntent);
 }
 // Unresolved recovery deliberately discards, rather than defers, the intent.

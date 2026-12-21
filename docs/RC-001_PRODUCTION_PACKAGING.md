@@ -1,9 +1,85 @@
 # RC-001 — Local Production Packaging and Offline Hardening
 
+> **Current operating authority (2026-12-04):**
+> [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md) owns release authorization, risk-based
+> verification/backup/client precautions and their explicit supersession of older
+> blanket instructions below. This document retains packaging guidance and
+> historical RC-001/release evidence; old main-push migration, version/file-count,
+> transport and initial-hosting statements are historical. The current packager
+> is authoritative for artifact contents. Exact reserved recovery and unresolved
+> Production product gates remain binding. No release is authorized by this update.
+
+> **Corrective v94 release (2026-12-08):** the
+> [RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
+> owns the separately authorized rollout, actual candidate/deployment verification,
+> failed-live-profile recovery and pending Owner acceptance. The expected current
+> artifact is **43 files**;
+> version references alone do not prove deployment. Packaging behavior is unchanged.
+> Production remains v67 and NO-GO.
+
+> **Historical v92 delivery (2026-12-04):** the
+> [RC-002 v92 rollout checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
+> records verified cumulative Staging delivery, exact source/artifact identity,
+> registered manual workflow, fresh release checks and confirmed Owner Staging
+> acceptance. Historical inventory/preparation statements below retain their
+> original scope; Production remains v67 and NO-GO.
+
+> **Package 03 / IOS-001 CLOSED FOR STAGING (2026-12-01):** Owner actual iPhone
+> keyboard/sticky restoration and desktop functional acceptance PASS on v90
+> `8a45cb3`; workflow 46535906517, all 41 live files and 43 cache entries verified.
+> Acceptance does not establish other device scenarios or resolve historical
+> CDP/legacy refresh/v88 reload/DEVENV-001 observations. Mandatory production
+> safeguard remains open; production NO-GO. Exact v89 remains reserved (old
+> keyboard presentation); no automatic recovery deployment. See the
+> [acceptance record](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01).
+> Later closure supersedes earlier staging-pending status below, preserving
+> all historical observations and production/compatible-reader recovery gates.
+
 > **Current context (2026-10-30):** The deterministic 24-file package and
 > offline safeguards are active in the verified PWA v62 staging and production
 > pipelines. The local NO-GO wording below records the original RC-001 review
 > stage and is preserved as historical evidence.
+
+> **Unreleased EDITOR-001 update (2026-11-12):** The coordinated Schema-2
+> cutover expands the deterministic package to 36 files. Its v73 checkpoint is
+> superseded by the unreleased PWA v74 Landing Page shell. The native
+> Workspace, Planner/launch/import/portability services and their dependencies
+> replace public `planner.js`, `planner-v1.mjs` and `portability.mjs`; those V1
+> modules are excluded from the allowlist and precache. The package verifier still
+> requires exact inventory, hashes, static dependency closure and matching cache
+> versions. This update is under review and has not been deployed. The explicit
+> 18-file inventory below remains historical RC-001 evidence, not the current
+> allowlist; `tools/release/package.mjs` is authoritative.
+
+> **Package 03 candidate (2026-11-30):** The current deterministic allowlist
+> contains 41 files. PWA v88 is prepared locally on accepted implementation
+> `127065061163c764bc3fabc7e6d7ecfe8a52e750`. The later release commit
+> `e888a942f874a6168614bf4a66140cb676f555dd` is deployed on staging; all 41
+> live files match. Live reload verification stopped before cache checks;
+> Owner acceptance remains pending in the rollout checkpoint below.
+> Actual packaged v87→v88 cache replacement, true offline Store/draft recovery
+> and complete compatible-reader rollback/forward are verified; operational
+> rollback approval, iPhone and the mandatory production safeguard remain open.
+> Deployed v87 is not a complete `executionCreate` rollback reader. Earlier
+> inventory counts below are historical; the packager remains authoritative.
+> [Exact release evidence and exceptions](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md).
+
+> **Reserved recovery preparation (2026-11-30):** Independent v88 release
+> review passed, retaining the aggregate CDP exception. The accepted v88
+> application/tests/artifact are unchanged. Compatible recovery v89 is prepared
+> separately with `easytimer-shell-v89`; all 41 package files, exact cache bytes,
+> v87/v88/failed-install/interrupted-activation paths and offline browser restarts
+> verify locally. Focused independent re-review passed. See the
+> [identity, backup prerequisites and operational runbook](PACKAGE_03_RECOVERY_V89.md)
+> and [focused evidence](archive/implementation/EDITOR-001_PACKAGE_03_V89_RECOVERY_PREPARATION.md).
+> The exact archive is durably preserved locally. Conditional v88 staging
+> authorization and integrity checks are recorded in the
+> [rollout checkpoint](archive/implementation/EDITOR-001_PACKAGE_03_V88_STAGING_ROLLOUT.md).
+> The v88 staging transfer succeeded; no v89 transfer occurred. The Owner confirms
+> staging shutdown including iPhone and fulfilled FTP prerequisites, and explicitly
+> waives full profile backups for this disposable-test-data v88 staging rollout
+> only. No private-backup inspection is claimed. Real-device acceptance,
+> operational v89 recovery approval and all production safeguards remain open.
 
 Based on `4b2de246712f855d21b3e986280be5efbe06457f`, on
 `feature/rc-001-production-hardening`. Local RC-001 owner acceptance is COMPLETE
@@ -31,7 +107,8 @@ content produces identical bytes and checksums across LF/CRLF checkouts.
 every file. `--verify` checks exact upload-tree membership, hashes and dependencies.
 Archive the inventory with the release artifact and source commit identity.
 
-The explicit allowlist contains exactly 18 files:
+The original RC-001 allowlist below contains 18 files (historical). The current
+packager, not this historical inventory, determines the release contents:
 
 ```text
 src/assets/branding/android-chrome-192x192.png
@@ -130,7 +207,7 @@ Actual iOS/PWA and screen-reader acceptance remain OPEN. Hosting DocumentRoot,
 remote file inventory, server backup/rollback, transport security and owner-approved
 publication/privacy information remain separate release gates. Production remains NO-GO.
 
-## Workflow preparation and unresolved remote gates
+## Historical workflow preparation and remote gates
 
 The existing main-push workflow now builds, tests and verifies the package before
 FTP, using `<runner.temp>/easytimer-release/ftp/` as `local-dir`. Existing

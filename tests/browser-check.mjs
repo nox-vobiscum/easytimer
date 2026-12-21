@@ -5,29 +5,26 @@ import { tmpdir } from 'node:os';
 import { join, resolve, extname } from 'node:path';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { checkPlanner } from './planner-browser.mjs';
-import { checkSession } from './session-browser.mjs';
-import { checkTimeVisuals } from './time-visuals-browser.mjs';
-import { checkClockView } from './clock-view-browser.mjs';
-import { checkAutomaticSession } from './automatic-session-browser.mjs';
+import { checkEditorKeyboard } from './editor-keyboard-browser.mjs';
+import { checkLibraryPresentation } from './editor-library-browser.mjs';
+import { checkNativePhaseFields } from './editor-phase-fields-browser.mjs';
+import { checkNativeEditorWorkspace, checkNativeDraftReload } from './editor-workspace-browser.mjs';
 import { checkMenuPolish } from './menu-browser.mjs';
-import { checkRundownEntry } from './rundown-entry-browser.mjs';
-import { checkDirectLaunch } from './direct-launch-browser.mjs';
 import { checkRecovery, checkRecoveryCorrections } from './recovery-browser.mjs';
-import { checkSessionRecovery } from './session-recovery-browser.mjs';
-import { checkNavigation } from './navigation-browser.mjs';
+import { checkEditorRuntimeApp } from './editor-runtime-app-browser.mjs';
+import { checkEditorNavigation } from './editor-navigation-browser.mjs';
+import { checkZeroPhasePlanning } from './editor-planning-browser.mjs';
+import { checkUnspecifiedTimeboxes } from './editor-duration-browser.mjs';
+import { checkPublicEditorCutover } from './public-editor-cutover-browser.mjs';
 import { checkSubtraction } from './subtraction-browser.mjs';
 import { configureQuickTimebox } from './quick-timebox.mjs';
-import { checkTimeboxControls } from './timebox-browser.mjs';
-import { checkSessionNavigation } from './session-navigation-browser.mjs';
-import { checkPortability } from './portability-browser.mjs';
 import { parseTimeTravelOptions, runTimeTravel, timeTravelHelp } from './time-travel.mjs';
 
 const timeTravelOptions=parseTimeTravelOptions(process.argv.slice(2));
 if(timeTravelOptions.help||timeTravelOptions.list) {console.log(timeTravelHelp());process.exit(0);}
 
 const root = resolve(process.env.EASYTIMER_WEB_ROOT || 'src');
-const server = createServer(async (req, res) => {
+const serveApp = async (req, res) => {
     try {
         const requestPath = new URL(req.url, 'http://localhost').pathname;
         const path = resolve(root, '.' + (requestPath === '/' ? '/index.html' : requestPath));
@@ -42,7 +39,8 @@ const server = createServer(async (req, res) => {
         }
         res.end(await readFile(path));
     } catch { res.writeHead(404); res.end(); }
-});
+};
+const server = createServer(serveApp);
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const profile = await mkdtemp(join(tmpdir(), 'easytimer-browser-'));
 const browser = spawn(process.env.EASYTIMER_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -64,17 +62,56 @@ try {
     socket = new WebSocket(targets.find(target => target.type === 'page').webSocketDebuggerUrl);
     await new Promise((done, reject) => { socket.onopen = done; socket.onerror = reject; });
     let nextId = 0;
+    let draftReloadActive = false;
+    let expectedDialog;
+    let openDialog;
     const pending = new Map();
     socket.onmessage = ({ data }) => {
         const message = JSON.parse(data);
+        if (message.method === 'Page.javascriptDialogOpening') openDialog = message.params;
+        if (message.method === 'Page.javascriptDialogClosed') openDialog = undefined;
+        if (draftReloadActive && message.method === 'Page.javascriptDialogOpening' && message.params.type === 'beforeunload') {
+            void cdp('Page.handleJavaScriptDialog', { accept: true }).catch(error => errors.push(error));
+        }
+        if (message.method === 'Page.javascriptDialogOpening' && expectedDialog
+            && !expectedDialog.response && expectedDialog.matches(message.params)) {
+            const { accept } = expectedDialog;
+            expectedDialog.response = cdp('Page.handleJavaScriptDialog', { accept })
+                .then(() => ({ handled: true, accepted: accept }), error => ({ error }));
+        }
         if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails);
         const request = pending.get(message.id);
         if (request) { clearTimeout(request.timeout); pending.delete(message.id); message.error ? request.reject(message.error) : request.resolve(message.result); }
     };
+    async function withExpectedDialog(matches, accept, action) {
+        assert.equal(expectedDialog, undefined, 'dialog expectations must not overlap');
+        const { frameTree: { frame } } = await cdp('Page.getFrameTree');
+        const expectation = { matches: event => event.frameId === frame.id && event.url === frame.url && matches(event), accept };
+        expectedDialog = expectation;
+        try {
+            const value = await action();
+            const outcome = await expectation.response;
+            if (outcome?.error) throw outcome.error;
+            return { value, handled: outcome?.handled ?? false, accepted: outcome?.accepted ?? false };
+        } finally {
+            expectedDialog = undefined;
+        }
+    }
+    function acceptExpectedConfirm(messages, action, { accept = true } = {}) {
+        return withExpectedDialog(event => event.type === 'confirm' && messages.includes(event.message), accept, action);
+    }
+    function acceptExpectedUnload(action) {
+        return withExpectedDialog(event => event.type === 'beforeunload', true, action);
+    }
     function cdp(method, params = {}) {
+        const error = new Error(`Browser command timed out: ${method}`);
         return new Promise((resolve, reject) => {
             const id = ++nextId;
-            const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`Browser command timed out: ${method}`)); }, 10000);
+            const timeout = setTimeout(() => {
+                pending.delete(id);
+                if (openDialog) error.message += ` (open ${openDialog.type} dialog at ${openDialog.url}: ${JSON.stringify(openDialog.message)})`;
+                reject(error);
+            }, 10000);
             pending.set(id, { resolve, reject, timeout });
             socket.send(JSON.stringify({ id, method, params }));
         });
@@ -86,6 +123,54 @@ try {
     }
     const click = selector => evaluate(`(()=>{const target=document.querySelector(${JSON.stringify(selector)});const preference=target.closest('#preferences');const wasHidden=preference?.hidden;if(wasHidden)document.querySelector('#menu-toggle').click();target.click();if(wasHidden)document.querySelector('#menu-toggle').click();})()`);
     const text = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).textContent`);
+    async function waitForDocument(previous, origin, mode) {
+        for (let attempt = 0; attempt < 100; attempt++) {
+            if (await evaluate(`performance.timeOrigin !== ${previous} && location.origin === ${JSON.stringify(origin)}
+                && document.body?.dataset.mode === ${JSON.stringify(mode)} && Boolean(document.querySelector('main:not([aria-busy])'))`)) return;
+            await delay(50);
+        }
+        assert.fail(`Disposable Workspace navigation did not reach ${origin} in ${mode} mode`);
+    }
+    async function checkWorkspaceInDisposableDocument() {
+        const mainOrigin = await evaluate('location.origin');
+        const fixtureServer = createServer(serveApp);
+        await new Promise(done => fixtureServer.listen(0, '127.0.0.1', done));
+        const fixtureOrigin = `http://127.0.0.1:${fixtureServer.address().port}`;
+        try {
+            const initial = await evaluate('performance.timeOrigin');
+            await cdp('Page.navigate', { url: fixtureOrigin + '/' });
+            await waitForDocument(initial, fixtureOrigin, 'home');
+            await checkEditorKeyboard({ evaluate, click, cdp, waitForBrowserState, acceptExpectedConfirm });
+            await click('#home-quick');
+            await checkLibraryPresentation({ evaluate, cdp, acceptExpectedConfirm, waitForBrowserState });
+            await checkNativeEditorWorkspace({ evaluate, click, cdp, acceptExpectedConfirm });
+            const leaving = await evaluate('performance.timeOrigin');
+            // Simulated reloads deliberately abandon guarded fixtures in this
+            // document. Accept only its expected unload and prove it is gone.
+            const { handled } = await withExpectedDialog(event => event.type === 'beforeunload', true, async () => {
+                await cdp('Page.navigate', { url: mainOrigin + '/' });
+                await waitForDocument(leaving, mainOrigin, 'quick');
+            });
+            assert.equal(handled, true, 'Leaving the disposable Workspace triggers its guarded unload');
+            assert.equal(await evaluate('typeof window.nativeWorkspaceFixture'), 'undefined');
+            console.log('PASS: disposable Workspace document unloaded through its expected guard; the Quick regression document is fresh.');
+        } finally {
+            fixtureServer.close();
+        }
+    }
+    async function checkEditorInDisposableDocument(check) {
+        const fixtureServer = createServer(serveApp);
+        await new Promise(done => fixtureServer.listen(0, '127.0.0.1', done));
+        const fixtureOrigin = `http://127.0.0.1:${fixtureServer.address().port}`;
+        try {
+            const initial = await evaluate('performance.timeOrigin');
+            await cdp('Page.navigate', { url: fixtureOrigin + '/' });
+            await waitForDocument(initial, fixtureOrigin, 'home');
+            await check({ evaluate, click, cdp, waitForBrowserState, assertPrimaryView, acceptExpectedUnload, acceptExpectedConfirm });
+        } finally {
+            fixtureServer.close();
+        }
+    }
     async function reloadReady(expectedMode = 'quick') {
         const origin = await evaluate('performance.timeOrigin');
         await cdp('Page.reload');
@@ -102,6 +187,19 @@ try {
     }
     async function configure(h, m, s) {
         await configureQuickTimebox(evaluate, (h * 3600 + m * 60 + s) * 1000);
+    }
+    async function assertPrimaryView(expected, label) {
+        const state = await evaluate(`(() => {
+            const views={home:'#home-view',quick:'#timer-view',picker:'#session-picker',editor:'#planner'};
+            const entries=Object.entries(views).map(([name,selector])=>{
+                const node=document.querySelector(selector);
+                return [name,{hidden:node.hidden,display:getComputedStyle(node).display,focused:node.contains(document.activeElement)}];
+            });
+            return Object.fromEntries(entries);
+        })()`);
+        assert.deepEqual(Object.entries(state).filter(([, value]) => value.display !== 'none').map(([name]) => name), [expected], label);
+        assert.equal(Object.entries(state).some(([name, value]) => name !== expected && value.focused), false,
+            `${label}: hidden primary views retain no focus`);
     }
     async function checkMenu(state) {
         const before=await evaluate(`({status:document.querySelector('#status').textContent,time:document.querySelector('#time').textContent,budget:document.querySelector('#time-budget').textContent,presentation:document.body.classList.contains('presentation')})`);
@@ -131,10 +229,13 @@ try {
         await evaluate(`document.querySelector('#menu-toggle').focus()`);
         await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
         await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
-        assert.equal(await evaluate(`document.activeElement===document.querySelector('#open-quick')`),true,'Tab reaches Quick Timer mode choice first');
+        assert.equal(await evaluate(`document.activeElement===document.querySelector('#open-home')`),true,'Tab reaches Home first');
         await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
         await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
-        assert.equal(await evaluate(`document.activeElement===document.querySelector('#open-session')`),true,'Tab reaches Session Timer mode choice next');
+        assert.equal(await evaluate(`document.activeElement===document.querySelector('#open-quick')`),true,'Tab reaches Quick Timer mode choice next');
+        await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+        await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+        assert.equal(await evaluate(`document.activeElement===document.querySelector('#open-session')`),true,'Tab reaches Session Timer mode choice after Quick Timer');
         await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
         await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
         assert.equal(await evaluate(`document.activeElement===document.querySelector('#open-planner')&&getComputedStyle(document.activeElement).outlineStyle!=='none'`),true,'Planner follows modes with visible keyboard focus');
@@ -149,26 +250,289 @@ try {
         assert.equal(await text('#time-budget'),before.budget,'Menu preserves budget');
         if(state==='READY'||state==='PAUSED') assert.equal(await text('#time'),before.time,'Menu preserves frozen time');
     }
+    async function waitForBrowserState(expression, message) {
+        for (let attempt = 0; attempt < 100; attempt++) {
+            const value = await evaluate(expression);
+            if (value) return value;
+            await delay(50);
+        }
+        assert.fail(message);
+    }
+    function waitForWorkspaceLibrary() {
+        return waitForBrowserState("Boolean(document.querySelector('#planner:not([hidden]) [role=tablist]'))",
+            'The Event Editor did not render its Template library');
+    }
+    async function checkWorkspaceBack() {
+        await click('#menu-toggle'); await click('#open-session');
+        assert.equal(await evaluate(`document.querySelector('#open-session').getAttribute('aria-pressed')==='true'&&document.querySelector('#open-quick').getAttribute('aria-pressed')==='false'`),true,'Session picker marks Session active');
+        const origin = await evaluate('performance.timeOrigin');
+        const history = await cdp('Page.getNavigationHistory');
+        await click('#menu-toggle');
+        const opening = await evaluate(`(() => {
+            document.querySelector('#open-planner').click();
+            return {
+                mode:document.body.dataset.mode, view:sessionStorage.getItem('easyTimerView.v1'),
+                visible:['#home-view','#timer-view','#session-picker','#planner'].filter(selector =>
+                    getComputedStyle(document.querySelector(selector)).display !== 'none'),
+                back:!!document.querySelector('#planner .planner-back'),
+                content:document.querySelector('#planner').textContent.slice(0,160)
+            };
+        })()`);
+        assert.equal(await evaluate(`!document.querySelector('#planner').hidden&&document.querySelector('#open-session').getAttribute('aria-pressed')==='true'&&!document.querySelector('#open-planner').hasAttribute('aria-pressed')`),true,'Planner does not become a third mode');
+        if (process.env.EASYTIMER_WORKSPACE_BACK_ONLY === '1') {
+            console.log('Workspace opening:', opening, 'history index:', history.currentIndex);
+        }
+        await waitForWorkspaceLibrary();
+        await assertPrimaryView('editor', 'The rendered Workspace is the only primary view');
+        await click('#planner .planner-back');
+        await assertPrimaryView('picker', 'Workspace Back restores only the Event Picker');
+        assert.equal(await evaluate('performance.timeOrigin'), origin, 'Workspace navigation stays in the same document');
+        assert.deepEqual(await cdp('Page.getNavigationHistory'), history, 'Workspace navigation leaves browser history unchanged');
+        await click('#menu-toggle'); await click('#open-quick');
+        assert.equal(await text('#time'),'05:00'); await checkTitle('READY');
+        console.log('PASS: Event Picker to Workspace and Back preserves the active mode and the Quick Timer.');
+    }
+    async function checkOfflineFirstStart() {
+        await click('[data-language="en"]');
+        await configure(0, 5, 0);
+        await click('#menu-toggle'); await click('#open-planner');
+        await waitForWorkspaceLibrary();
+        await evaluate(`Array.from(document.querySelectorAll('#planner button')).find(button=>button.textContent==='New Event Template').click()`);
+        await evaluate(`(()=>{const input=document.querySelector('#planner [data-field="name"]');input.value='Offline workshop';input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+        await evaluate(`Array.from(document.querySelectorAll('#planner button')).find(button=>button.textContent==='Add phase').click()`);
+        await evaluate(`(()=>{const title=document.querySelector('#planner [data-field="title"]');title.value='Offline phase';title.dispatchEvent(new Event('input',{bubbles:true}));const duration=document.querySelector('#planner [data-field="duration"]');duration.value='1';duration.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+        await evaluate(`document.querySelector('#planner form').requestSubmit()`);
+        for (let i=0;i<100&&!await evaluate(`(document.querySelector('#planner').querySelector('[data-native-draft-status]')?.textContent === 'Saved')`);i++) await delay(20);
+        assert.equal(await text('#planner [data-native-draft-status]'), 'Saved', 'The offline fixture saves before leaving the Editor');
+        const offlineTemplateId = await evaluate(`JSON.parse(localStorage.getItem('easyTimerEditor.v1')).templates.find(item=>item.plan.name==='Offline workshop').id`);
+        await click('.planner-back');
+        await waitForBrowserState('Boolean(navigator.serviceWorker.controller)', 'The service worker did not take control before going offline');
+        await cdp('Network.enable');
+        await cdp('Network.emulateNetworkConditions', { offline:true, latency:0, downloadThroughput:0, uploadThroughput:0 });
+        await reloadReady();
+        assert.equal(await text('#time'), '05:00');
+        assert.equal(await evaluate('Boolean(navigator.serviceWorker.controller)'), true);
+        await click('#menu-toggle'); await click('#open-planner');
+        await waitForWorkspaceLibrary();
+        assert.match(await text('.template-library'), /Offline workshop/, 'Native Templates and Workspace modules survive an offline reload');
+        await reloadReady();
+        assert.equal(await evaluate("document.body.classList.contains('planner-open')"), true, 'Offline refresh restores the Editor view');
+        assert.match(await text('.template-library'), /Offline workshop/);
+        await click('.planner-back');
+        await click('#menu-toggle'); await click('#open-session');
+        await waitForBrowserState(`Array.from(document.querySelector('#session-template').options)
+            .some(option => option.value === 'template:' + ${JSON.stringify(offlineTemplateId)})`,
+            'The Event Picker did not load the offline Template');
+        await evaluate(`(()=>{const select=document.querySelector('#session-template');select.value='template:'+${JSON.stringify(offlineTemplateId)};select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+        await click('#prepare-session');
+        await waitForBrowserState(`document.querySelector('#session-picker').hidden
+            && document.querySelector('#status').textContent === 'Ready'
+            && JSON.parse(localStorage.getItem('easyTimerEditor.v1')).activeRuntime?.clock.status === 'READY'`,
+            'Start Event did not install the authoritative READY timer offline');
+        assert.equal(await text('#status'), 'Ready', 'A saved Session template prepares offline using cached engine/modules');
+        const readyRecord = await evaluate(`JSON.parse(localStorage.getItem('easyTimerEditor.v1'))`);
+        const offlineRunId = readyRecord.activeRuntime.run.runId;
+        assert.equal(readyRecord.activeRuntime.clock.status, 'READY');
+        assert.equal(readyRecord.activeRuntime.attemptId, null);
+        await click('#primary');
+        const startedRecord = await waitForBrowserState(`(() => {
+            const record = JSON.parse(localStorage.getItem('easyTimerEditor.v1'));
+            return record.activeRuntime?.clock.status === 'RUNNING' && record.activeRuntime.attemptId !== null ? record : null;
+        })()`, 'First Start did not persist the authoritative RUNNING timer offline');
+        assert.equal(startedRecord.activeRuntime.clock.status, 'RUNNING', 'First Start is confirmed before offline reload');
+        assert.notEqual(startedRecord.activeRuntime.attemptId, null);
+        assert.equal(startedRecord.activeRuntime.run.runId, offlineRunId);
+        assert.equal(startedRecord.revision, readyRecord.revision + 1, 'First Start performs exactly one authoritative write');
+        await reloadReady('session');
+        assert.equal(await evaluate('document.body.dataset.mode'), 'session', 'Session runtime is restored during offline PWA reload');
+        assert.equal(await evaluate(`JSON.parse(localStorage.getItem('easyTimerEditor.v1')).activeRuntime.run.runId`), offlineRunId);
+        assert.deepEqual(await evaluate(`JSON.parse(localStorage.getItem('easyTimerEditor.v1'))`), startedRecord,
+            'Offline recovery preserves the exact Event store without extra writes');
+        assert.equal(await text('#status'), 'Running');
+        await cdp('Network.emulateNetworkConditions', { offline:false, latency:0, downloadThroughput:-1, uploadThroughput:-1 });
+        console.log(`PASS: offline first Start writes RUNNING once (revision ${readyRecord.revision} → ${startedRecord.revision}) and reload preserves the same Run and exact store.`);
+    }
     await cdp('Runtime.enable');
     await cdp('Page.enable');
+    if (!timeTravelOptions.names.length && process.env.EASYTIMER_NATIVE_PHASE_FIELDS_ONLY !== '1'
+        && process.env.EASYTIMER_EDITOR_RUNTIME_ONLY !== '1' && process.env.EASYTIMER_PUBLIC_CUTOVER_ONLY !== '1'
+        && process.env.EASYTIMER_UX011_ONLY !== '1' && process.env.EASYTIMER_WORKSPACE_BACK_ONLY !== '1'
+        && process.env.EASYTIMER_OFFLINE_FIRST_START_ONLY !== '1' && process.env.EASYTIMER_EDITOR_NAVIGATION_ONLY !== '1'
+        && process.env.EASYTIMER_EDITOR_KEYBOARD_ONLY !== '1' && process.env.EASYTIMER_LIBRARY_ONLY !== '1'
+        && process.env.EASYTIMER_ZERO_PHASE_PLANNING_ONLY !== '1' && process.env.EASYTIMER_UNSPECIFIED_DURATION_ONLY !== '1') {
+        // Separate the fresh Draft Recovery scenario from the other tests' library and view state.
+        draftReloadActive = true;
+        try { await checkNativeDraftReload({ evaluate, cdp, origin: `http://localhost:${server.address().port}` }); }
+        finally { draftReloadActive = false; }
+    }
     await cdp('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/` });
     for (let i = 0; i < 100; i++) {
         if (await evaluate(`document.querySelector('#primary')?.title?.length > 0`)) break;
         await delay(50);
     }
+    assert.equal(await evaluate(`document.body.dataset.mode==='home'&&!document.querySelector('#home-view').hidden&&document.querySelector('#timer-view').hidden`),true,'Fresh ordinary visit opens Home');
+    await assertPrimaryView('home', 'Fresh ordinary visit exposes only Home');
+    assert.equal(await evaluate(`document.querySelector('#home-stopwatch').disabled&&document.querySelector('#home-stopwatch').getAttribute('aria-describedby')?.split(' ').includes('home-stopwatch-note')`),true,'Stopwatch is visible and accessibly unavailable');
+    assert.equal(await evaluate(`Array.from(document.querySelectorAll('.home-action .navigation-icon')).length===4`),true,'Landing actions reuse the established menu icon artwork');
+    for (const language of ['de', 'en']) {
+        await click(`[data-language="${language}"]`);
+        assert.equal(await text('#home-heading'), 'Timing is everything.');
+        assert.equal(await text('.home-introduction > p'), 'Apparently.');
+        assert.equal(await evaluate(`(() => {
+            const heading = document.querySelector('#home-heading');
+            const suffix = document.querySelector('.home-introduction > p');
+            const style = getComputedStyle(suffix);
+            return style.fontWeight === '400' && parseFloat(style.fontSize) < parseFloat(getComputedStyle(heading).fontSize)
+                && suffix.getBoundingClientRect().top >= heading.getBoundingClientRect().bottom;
+        })()`), true, 'The fixed suffix is smaller, regular weight, and on a separate line');
+    }
+    assert.equal(await evaluate("document.querySelector('.home-actions').nextElementSibling.matches('.home-about')"), true,
+        'No redundant copy appears between the mode tiles and the disclosure');
+    const homeDisclosure = '.home-about summary';
+    assert.equal(await evaluate("document.querySelector('.home-about').open"), false);
+    for (const [width,height] of [[1280,720],[600,720],[320,568]]) {
+        await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
+        for (const language of ['de', 'en']) {
+            await click(`[data-language="${language}"]`);
+            assert.deepEqual(await evaluate(`[...document.querySelectorAll('.home-action-copy > small[data-copy$="Description"]')].map(node => node.textContent)`), language === 'de'
+                ? ['Zeit einstellen und direkt loslegen.', 'Events mit mehreren Zeitabschnitten durchführen.', 'Events vorbereiten und wiederverwendbare Event-Templates erstellen.', 'Verstrichene Zeit messen.']
+                : ['Set a duration and start a countdown.', 'Run events with multiple timed activities.', 'Prepare events and create reusable Event Templates.', 'Measure elapsed time.']);
+            assert.equal(await text(homeDisclosure), language === 'de' ? 'Was ist easyTimer?' : 'What is easyTimer?');
+            assert.equal(await evaluate(`document.querySelector('[data-home-language]:not([hidden])').lang`), language);
+            for (const theme of ['light', 'dark', 'system']) {
+                await click(`[data-theme="${theme}"]`);
+                assert.equal(await evaluate(`document.documentElement.dataset.theme === '${theme}' && document.documentElement.scrollWidth <= innerWidth &&
+                    [...document.querySelectorAll('.home-action, .home-about summary')].every(node => {
+                        const box = node.getBoundingClientRect();
+                        return box.width >= 44 && box.height >= 44 && node.scrollWidth <= node.clientWidth;
+                    })`), true, `Home fits at ${width}px in ${language}/${theme}`);
+            }
+        }
+    }
+    await evaluate("document.querySelector('#home-editor').focus()");
+    await cdp('Input.dispatchKeyEvent', { type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9 });
+    await cdp('Input.dispatchKeyEvent', { type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9 });
+    assert.equal(await evaluate("document.activeElement.matches('.home-about summary:focus-visible')"), true,
+        'Tab skips the disabled Stopwatch and reaches the disclosure');
+    await cdp('Input.dispatchKeyEvent', { type:'keyDown', key:'Enter', code:'Enter', text:'\r', unmodifiedText:'\r', windowsVirtualKeyCode:13 });
+    await cdp('Input.dispatchKeyEvent', { type:'keyUp', key:'Enter', code:'Enter', windowsVirtualKeyCode:13 });
+    assert.equal(await evaluate("document.querySelector('.home-about').open"), true);
+    assert.equal(await evaluate("document.querySelectorAll('[data-home-language]:not([hidden]) p').length"), 3);
+    await cdp('Emulation.setTouchEmulationEnabled', { enabled:true });
+    const summaryPoint = await evaluate(`(() => {
+        const summary = document.querySelector('.home-about summary');
+        summary.scrollIntoView({ block:'center' });
+        const box = summary.getBoundingClientRect();
+        return { x:box.left + box.width / 2, y:box.top + box.height / 2 };
+    })()`);
+    await cdp('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[summaryPoint] });
+    await cdp('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+    assert.equal(await evaluate("document.querySelector('.home-about').open"), false, 'Touch closes the disclosure');
+    await cdp('Emulation.setTouchEmulationEnabled', { enabled:false });
+    await cdp('Emulation.clearDeviceMetricsOverride');
+    await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+    await click('#home-session');
+    assert.equal(await evaluate(`document.body.dataset.mode==='session'&&!document.querySelector('#session-picker').hidden`),true,'Home opens the native Session Picker');
+    await assertPrimaryView('picker', 'Session navigation exposes only the Picker');
+    await click('#open-home');
+    assert.equal(await evaluate(`document.body.dataset.mode==='home'&&!document.querySelector('#home-view').hidden`),true,'Menu returns safely to Home');
+    await assertPrimaryView('home', 'Picker to Home hides the Picker and Timer');
+    await click('#home-editor');
+    assert.equal(await evaluate(`document.body.classList.contains('planner-open')&&!document.querySelector('#planner').hidden`),true,'Home opens the native Editor Workspace');
+    await waitForWorkspaceLibrary();
+    await assertPrimaryView('editor', 'Editor navigation exposes only the Workspace');
+    await click('.planner-back');
+    assert.equal(await evaluate(`document.body.dataset.mode==='home'`),true,'Editor Back returns to its Home origin');
+    await assertPrimaryView('home', 'Editor Back restores only Home');
+    assert.equal(await evaluate(`document.activeElement.id`), 'menu-toggle', 'Editor Back restores focus to the menu toggle');
+    await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+    await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+    assert.equal(await evaluate(`document.activeElement.id`), 'home-quick', 'Tab reaches the Quick Timer action');
+    assert.equal(await evaluate(`document.activeElement.matches(':focus-visible')`), true, 'Tab activates focus-visible');
+    assert.notEqual(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`),'none','Home action has visible keyboard focus');
+    await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:13});
+    await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    assert.equal(await evaluate(`document.body.dataset.mode==='quick'&&!document.querySelector('#timer-view').hidden`),true,'Home opens Quick Timer');
+    assert.deepEqual(await evaluate(`['#home-view','#timer-view','#session-picker','#planner']
+        .filter(selector => getComputedStyle(document.querySelector(selector)).display !== 'none')`), ['#timer-view']);
+    await evaluate(`(async () => {
+        const home = document.querySelector('#home-view');
+        for (let frame = 0; frame < 12 && home.contains(document.activeElement); frame++) {
+            await new Promise(requestAnimationFrame);
+        }
+    })()`);
+    await assertPrimaryView('quick', 'Home to Quick exposes only the Timer');
+    for (const [width,height] of [[1280,720],[320,568]]) {
+        await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
+        await assertPrimaryView('quick', `Quick remains isolated at ${width}x${height}`);
+    }
+    await cdp('Emulation.clearDeviceMetricsOverride');
+    assert.equal(await text('#time'), '00:00');
+    assert.equal(await evaluate(`document.querySelector('#primary').disabled`), true, 'Zero duration disables Start');
+    const preset = '[data-preset="60000"]';
+    for (let i = 0; i < 12 && !await evaluate(`document.activeElement.matches(${JSON.stringify(preset)})`); i++) {
+        await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+        await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+    }
+    assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(preset)})`), true, 'Tab reaches a duration preset at zero');
+    await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:13});
+    await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    assert.equal(await text('#time'), '01:00');
+    assert.equal(await evaluate(`document.querySelector('#primary').disabled`), false, 'Positive duration enables Start');
+    for (let index=0;index<2;index++) {
+        await click('#menu-toggle');
+        await evaluate(`document.querySelector('#open-home').click()`);
+        await assertPrimaryView('home', `Quick READY to Home transition ${index+1}`);
+        assert.equal(await evaluate(`document.activeElement===document.querySelector('#home-heading')`),true,
+            'Home navigation focuses its heading');
+        await click('#home-quick');
+        await assertPrimaryView('quick', `Repeated Home to Quick transition ${index+1}`);
+        assert.equal(await evaluate(`document.activeElement===document.querySelector('#primary')`),true,
+            'Quick navigation focuses its primary action');
+    }
+    await click('#reset-timebox');
     if(timeTravelOptions.names.length) {
         await runTimeTravel({evaluate,click,text,cdp,configure},timeTravelOptions);
         assert.equal(errors.length,0,JSON.stringify(errors));
-    } else if (process.env.EASYTIMER_UX011_ONLY === '1') {
-        await checkSessionNavigation({evaluate,click,text,cdp,configure});
+    } else if (process.env.EASYTIMER_LIBRARY_ONLY === '1') {
+        await checkEditorInDisposableDocument(checkLibraryPresentation);
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_EDITOR_KEYBOARD_ONLY === '1') {
+        await checkEditorInDisposableDocument(checkEditorKeyboard);
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_NATIVE_PHASE_FIELDS_ONLY === '1') {
+        await checkNativePhaseFields({evaluate,click,cdp});
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_NATIVE_WORKSPACE_ONLY === '1') {
+        await checkWorkspaceInDisposableDocument();
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_EDITOR_RUNTIME_ONLY === '1') {
+        await checkEditorRuntimeApp({evaluate,click,text,cdp,acceptExpectedConfirm,acceptExpectedUnload});
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_PUBLIC_CUTOVER_ONLY === '1' || process.env.EASYTIMER_UX011_ONLY === '1') {
+        await checkPublicEditorCutover({evaluate,click,text,cdp});
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_WORKSPACE_BACK_ONLY === '1') {
+        await checkSubtraction({ evaluate, click, text, cdp, configure });
+        await checkWorkspaceBack();
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_OFFLINE_FIRST_START_ONLY === '1') {
+        await checkOfflineFirstStart();
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_EDITOR_NAVIGATION_ONLY === '1') {
+        await checkEditorInDisposableDocument(checkEditorNavigation);
+        assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_ZERO_PHASE_PLANNING_ONLY === '1') {
+        await checkEditorInDisposableDocument(checkZeroPhasePlanning);
+    } else if (process.env.EASYTIMER_UNSPECIFIED_DURATION_ONLY === '1') {
+        await checkEditorInDisposableDocument(checkUnspecifiedTimeboxes);
         assert.equal(errors.length,0,JSON.stringify(errors));
     } else {
     assert.equal(await text('#time'), '00:00');
-    await checkTimeboxControls({ evaluate, click, text, cdp, configure });
+    await checkNativePhaseFields({evaluate,click,cdp});
+    await checkWorkspaceInDisposableDocument();
     await checkRecovery({ evaluate, click, text, cdp, configure });
     await checkRecoveryCorrections({ evaluate, click, text, cdp, configure });
-    await checkSessionRecovery({ evaluate, click, text, cdp });
-    await checkNavigation({ evaluate, click, text, cdp });
     await checkSubtraction({ evaluate, click, text, cdp, configure });
     await checkTitle('READY');
     assert.equal(await evaluate("document.getElementById('account-toggle')"), null, 'Normal application has no Google account control');
@@ -176,22 +540,14 @@ try {
     assert.equal((await text('footer')).replace(/\uFE0E/g,''),'Crafted with ♥ by Roland B. Seper | rbsnet.at © 2026');
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('footer a')).map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))`),[{href:'https://rolandseper.at',target:'_blank',rel:'noopener noreferrer'},{href:'https://rbsnet.at',target:'_blank',rel:'noopener noreferrer'}]);
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.footer-heart')).color===getComputedStyle(document.querySelector('footer')).color&&document.querySelector('.footer-heart').textContent.includes('\uFE0E')`),true,'Monochrome Unicode heart follows the footer text color');
-    assert.equal(await evaluate(`(()=>{const css=document.querySelector('link[rel="stylesheet"]').getAttribute('href');const js=document.querySelector('script[type="module"]').getAttribute('src');return css==='css/styles.css?v=67'&&js==='js/app.js?v=67'})()`),true,'New HTML bypasses stale unversioned app resources');
-    assert.equal(await evaluate(`fetch('service-worker.js').then(r=>r.text()).then(source=>Object.entries({'styles.css':'67','app.js':'67','info.js':'59','header.mjs':'59','recovery.mjs':'54','planner.js':'65','templates.mjs':'37','timer.mjs':'54','session.mjs':'54','time-visuals.mjs':'54','portability.mjs':'37'}).every(([file,version])=>source.includes(file+'?v='+version)))`),true,'Worker precaches matching versioned resources including information pages, recovery, the engine, Session and shared visual helper');
+    assert.equal(await evaluate(`(()=>{const css=document.querySelector('link[rel="stylesheet"]').getAttribute('href');const js=document.querySelector('script[type="module"]').getAttribute('src');return css==='css/styles.css?v=94'&&js==='js/app.js?v=94'})()`),true,'New HTML bypasses stale unversioned app resources');
+    assert.equal(await evaluate(`fetch('service-worker.js').then(r=>r.text()).then(source=>Object.entries({'styles.css':'94','app.js':'94','info.js':'94','header.mjs':'94','recovery.mjs':'55','templates.mjs':'37','timer.mjs':'54','session.mjs':'54','time-visuals.mjs':'54'}).every(([file,version])=>source.includes(file+'?v='+version))&&['editor-workspace.mjs','editor-launch-service.mjs','editor-planner-service.mjs','editor-portability.mjs','editor-phase-drag.mjs','editor-phase-dndkit-vendor.mjs','editor-draft-recovery.mjs','editor-template-draft-recovery-service.mjs'].every(file=>source.includes(file))&&!source.includes('planner-v1.mjs')&&!source.includes('planner.js?v='))`),true,'Worker precaches matching native Editor resources, information pages, recovery, the engine, Session and shared visual helper without V1 public Editor dependencies');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.presentation-brand')).display`), 'none');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('#menu-toggle')).display`), 'grid');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('#preferences')).display`), 'none');
     await checkMenu('READY');
-    await click('#menu-toggle'); await click('#open-session');
-    assert.equal(await evaluate(`document.querySelector('#open-session').getAttribute('aria-pressed')==='true'&&document.querySelector('#open-quick').getAttribute('aria-pressed')==='false'`),true,'Session picker marks Session active');
-    await click('#menu-toggle'); await click('#open-planner');
-    assert.equal(await evaluate(`!document.querySelector('#planner').hidden&&document.querySelector('#open-session').getAttribute('aria-pressed')==='true'&&!document.querySelector('#open-planner').hasAttribute('aria-pressed')`),true,'Planner does not become a third mode');
-    await click('.planner-back'); await click('#menu-toggle'); await click('#open-quick');
-    assert.equal(await text('#time'),'05:00'); await checkTitle('READY');
+    await checkWorkspaceBack();
     await checkMenuPolish({evaluate,click,text,cdp});
-    await checkRundownEntry({evaluate,click,text,cdp});
-    await checkDirectLaunch({evaluate,click,text,cdp});
-    await checkSessionNavigation({evaluate,click,text,cdp,configure});
     assert.equal(await evaluate(`Array.from(document.querySelectorAll('.brand-logo')).every(image => image.complete && image.naturalWidth === 96)`), true);
     assert.equal(await evaluate(`document.querySelector('link[rel="icon"]').getAttribute('href')`), 'assets/branding/favicon.ico');
     assert.equal(await evaluate(`document.querySelector('link[rel="manifest"]').getAttribute('href')`), 'manifest.webmanifest');
@@ -606,8 +962,7 @@ try {
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.brand-logo-standard')).display`), 'block');
     await click('[data-theme="light"]');
     await click('[data-language="de"]');
-    await cdp('Page.reload');
-    await delay(500);
+    await reloadReady();
     assert.equal(await evaluate('document.documentElement.lang'), 'de');
     assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
     await configure(99,59,59);
@@ -846,35 +1201,12 @@ try {
     assert.equal(await evaluate(`(()=>{const b=document.querySelector('#time-budget').getBoundingClientRect();const a=document.querySelector('.duration-adjustments').getBoundingClientRect();const p=document.querySelector('#progress').getBoundingClientRect();return b.top>=a.bottom&&b.bottom<=p.top+1&&p.bottom<=innerHeight})()`),true,'Extended budget fits short landscape');
     await click('#stop');
     assert.equal(await evaluate(`(document.querySelector('#time').dataset.visualState !== 'EXPIRED')`),true);
-    await checkPlanner({ evaluate, click, text, cdp, configure });
-    await checkSession({ evaluate, click, text, cdp, configure });
-    await checkAutomaticSession({ evaluate, click, text, cdp });
-    await checkPortability({ evaluate, click, text, cdp, configure });
-    await checkTimeVisuals({ evaluate, click, text, cdp, configure });
-    await checkClockView({ evaluate, click, text, cdp, configure });
-    await evaluate(`(()=>{const data=JSON.parse(localStorage.getItem('easyTimerTemplates'));data.templates.push({id:'offline-session',name:'Offline workshop',transitionMode:'manual',phases:[{id:'offline-phase',title:'Offline phase',durationSeconds:60}]});localStorage.setItem('easyTimerTemplates',JSON.stringify(data));})()`);
-    await cdp('Network.enable');
-    await cdp('Network.emulateNetworkConditions', { offline:true, latency:0, downloadThroughput:0, uploadThroughput:0 });
-    await reloadReady();
-    assert.equal(await text('#time'), '05:00');
-    assert.equal(await evaluate('Boolean(navigator.serviceWorker.controller)'), true);
-    await click('#menu-toggle'); await click('#open-planner');
-    assert.match(await text('.template-library'), /Changed elsewhere/, 'Templates and planner modules survive an offline reload');
-    await reloadReady();
-    assert.equal(await evaluate("document.body.classList.contains('planner-open')"), true, 'Offline refresh restores the Editor view');
-    assert.match(await text('.template-library'), /Changed elsewhere/);
-    await click('.planner-back');
-    await click('#menu-toggle'); await click('#open-session');
-    await evaluate(`(()=>{const select=document.querySelector('#session-template');select.value=Array.from(select.options).find(option=>option.value&&!option.disabled).value;select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-    await click('#prepare-session');
-    assert.equal(await text('#status'), 'Ready', 'A saved Session template prepares offline using cached engine/modules');
-    await click('#primary');
-    const offlineRunId = await evaluate(`JSON.parse(localStorage.getItem('easyTimerRuntime.v1.'+sessionStorage.getItem('easyTimerRuntimeContext.v1'))).run.runId`);
-    await reloadReady('session');
-    assert.equal(await evaluate('document.body.dataset.mode'), 'session', 'Session runtime is restored during offline PWA reload');
-    assert.equal(await evaluate(`JSON.parse(localStorage.getItem('easyTimerRuntime.v1.'+sessionStorage.getItem('easyTimerRuntimeContext.v1'))).run.runId`), offlineRunId);
-    assert.equal(await text('#status'), 'Running');
-    await cdp('Network.emulateNetworkConditions', { offline:false, latency:0, downloadThroughput:-1, uploadThroughput:-1 });
+    await checkPublicEditorCutover({ evaluate, click, text, cdp });
+    await checkOfflineFirstStart();
+    await checkEditorRuntimeApp({ evaluate, click, text, cdp, acceptExpectedConfirm, acceptExpectedUnload });
+    await checkEditorInDisposableDocument(checkEditorNavigation);
+    await checkEditorInDisposableDocument(checkZeroPhasePlanning);
+    await checkEditorInDisposableDocument(checkUnspecifiedTimeboxes);
     assert.equal(errors.length, 0, JSON.stringify(errors));
     console.log('PASS: responsive timer stage, independent screen/viewport tablet split profiles, smartphone toggle/branding rules, exact running/overtime/addition preservation, universal menu and touch, focus, dynamic titles, presets, budget, PWA offline reload, frozen-tab timing, DE/EN, themes, responsive geometry, fullscreen/fallback and sticky progress dock.');
     }

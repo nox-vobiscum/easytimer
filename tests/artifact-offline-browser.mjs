@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile, mkdtemp } from 'node:fs/promises';
+import { readFile, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, extname } from 'node:path';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { packageProduction, verifyArtifact } from '../tools/release/package.mjs';
 import { checkInformation, checkInformationContinuity, checkHeaderIntents } from './information-browser.mjs';
+
+const homeReady = `document.body?.dataset.mode === 'home'
+    && Boolean(document.querySelector('main:not([aria-busy]) #home-view:not([hidden]) #home-quick:enabled'))`;
 
 const artifact = await packageProduction();
 await verifyArtifact(artifact.directory);
@@ -21,7 +24,7 @@ async function checkOffline(negativeControl) {
             // Serve only the generated artifact, never the repository or tools.
             assert(artifact.inventory.files.some(file => file.path === 'src/' + relative));
             const path = resolve(artifact.webRoot, relative), body = await readFile(path);
-            res.writeHead(200, { 'Content-Type': ({ '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webmanifest':'application/manifest+json', '.png':'image/png', '.ico':'image/x-icon' })[extname(path)] });
+            res.writeHead(200, { 'Content-Type': ({ '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webmanifest':'application/manifest+json', '.png':'image/png', '.ico':'image/x-icon', '.txt':'text/plain' })[extname(path)] });
             res.end(body);
         } catch { res.writeHead(404); res.end(); }
     });
@@ -70,32 +73,39 @@ async function checkOffline(negativeControl) {
         const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
         await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable');
         await cdp('Page.navigate', { url: origin + '/' });
-        await wait('Boolean(document.getElementById("primary")?.title)&&Boolean(navigator.serviceWorker.controller)');
+        await wait(homeReady);
+        await wait('Boolean(navigator.serviceWorker.controller)');
+        await click('#home-quick');
+        await wait('document.body.dataset.mode === "quick" && !document.getElementById("timer-view").hidden && document.getElementById("primary").dataset.action === "start"');
         assert.equal(await evaluate('document.getElementById("time").textContent'), '00:00');
         assert.deepEqual(await evaluate('Promise.all(["/tools/app-sync/account.mjs","/tools/sync-poc/index.html","/tests/browser-check.mjs","/docs/backlog.md"].map(url=>fetch(url).then(r=>r.status)))'), [404,404,404,404]);
         assert.equal(await evaluate('document.querySelectorAll("#account-toggle,#account-menu-entry,.development-sync").length'), 0);
         assert.equal(await evaluate('typeof globalThis.easyTimerDevelopment'), 'undefined');
         if (!negativeControl) {
+            await click('#menu-toggle');
+            await click('#open-home');
+            await wait(homeReady);
             await checkInformation({ cdp, evaluate, wait, origin, screenshots:profile });
             await checkInformationContinuity({ cdp, evaluate, wait });
             await checkHeaderIntents({ cdp, evaluate, wait, setConfirmation: value => { acceptConfirmation = value; }, confirmations: () => dialogs.filter(type => type === 'confirm').length });
             await click('#menu-toggle');
             assert.equal(await evaluate('document.querySelectorAll(".menu-information a").length'), 4);
             await click('#open-planner');
-            assert.equal(await evaluate('document.querySelector(".backup-subtitle").textContent'), 'Local JSON import and export');
-            await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="Create Rundown").click()');
-            await evaluate('const name=document.querySelector("#template-name");name.value="Unsaved information test";name.dispatchEvent(new Event("input",{bubbles:true}))');
+            await wait('Boolean(document.querySelector("#planner [data-native-import-file]"))');
+            assert.equal(await evaluate(`Boolean(document.querySelector('#planner #data-backup')) || document.querySelector('#planner').textContent.includes('Export all local data')`),false,'No public complete-data export');
+            await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="New Event Template").click()');
+            await evaluate('const name=document.querySelector("#planner [data-field=name]");name.value="Unsaved information test";name.dispatchEvent(new Event("input",{bubbles:true}))');
             // A real pointer gesture activates native beforeunload protection.
             await click('#menu-toggle');
             const point = await evaluate('(()=>{const r=document.querySelector("[data-information=about]").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
             await cdp('Input.dispatchMouseEvent', { type:'mousePressed', button:'left', clickCount:1, ...point });
             await cdp('Input.dispatchMouseEvent', { type:'mouseReleased', button:'left', clickCount:1, ...point });
-            await wait('document.querySelector("#template-name")?.value === "Unsaved information test"');
+            await wait('document.querySelector("#planner [data-field=name]")?.value === "Unsaved information test"');
             await delay(200);
             assert(dialogs.includes('beforeunload'), 'Native draft warning is preserved for information links');
             assert.equal(await evaluate('location.pathname'), '/');
             await click('#menu-toggle');
-            await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="Cancel").click()');
+            await click('#planner [data-native-discard]');
             await click('.planner-back');
         }
         const urls = await evaluate('(async()=>{const cache=await caches.open("easytimer-shell-v' + artifact.inventory.pwaVersion + '");return (await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)})()');
@@ -117,27 +127,144 @@ async function checkOffline(negativeControl) {
         } else {
             await wait('Boolean(document.getElementById("primary")?.title)');
             await click('[data-language="en"]');
+            await click('[data-preset="60000"]');
             await click('#primary'); await wait('document.getElementById("status").textContent==="Running"');
             await click('#primary'); assert.equal(await evaluate('document.getElementById("status").textContent'), 'Paused');
             await click('#stop'); await click('#menu-toggle'); await click('#open-planner');
-            await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="Create Rundown").click()');
-            for (const [selector, value] of [['#template-name','Offline artifact'],['.phase-title input','Opening']]) {
+            await wait('Boolean(document.querySelector("#planner [role=tablist]")) && document.querySelector("#planner [data-library-tab=templates]")?.disabled === false');
+            await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="New Event Template").click()');
+            await evaluate('Array.from(document.querySelectorAll("#planner button")).find(b=>b.textContent==="Add phase").click()');
+            for (const [selector, value] of [['#planner [data-field=name]','Offline artifact'],['#planner [data-field=title]','Opening'],['#planner [data-field=duration]','1']]) {
                 await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
             }
             await evaluate('document.querySelector("#planner form").requestSubmit()');
-            const library = await evaluate('JSON.parse(localStorage.getItem("easyTimerTemplates"))');
-            assert.equal(library.templates[0].name, 'Offline artifact');
+            await wait('(document.querySelector("#planner").querySelector("[data-native-draft-status]")?.textContent === "Saved")');
+            const library = await evaluate('JSON.parse(localStorage.getItem("easyTimerEditor.v1"))');
+            assert.equal(library.templates[0].plan.name, 'Offline artifact');
+            assert.equal(await evaluate('document.querySelector("#planner [data-native-save]").disabled'), true);
+            await click('#planner [data-native-save-back]');
+            await wait('Boolean(document.querySelector("#planner [role=tablist]")) && document.querySelector("#planner [data-library-tab=templates]")?.disabled === false');
+            // Real packaged app, native files on disk and no reachable HTTP server.
+            // Exercise the new transitive import modules from precache, not a fixture service.
+            const documents = await evaluate(`(async () => {
+                const domain = await import('/js/editor-domain.mjs');
+                const store = await import('/js/editor-storage.mjs');
+                const portability = await import('/js/editor-portability.mjs');
+                const template = JSON.parse(localStorage.getItem('easyTimerEditor.v1')).templates[0];
+                const documents = [portability.serializeEditorTemplate(template)];
+                for (const variant of ['planned','ready','started','completed']) {
+                    const executionId = 'offline-source-' + variant;
+                    let record = {schemaVersion:1, revision:0, templates:[], executions:[{
+                        execution:domain.createPlannedExecution(template,executionId), suspendedCheckpoint:null}],activeRuntime:null};
+                    const binding = () => { const e=record.executions[0].execution; return {executionId,
+                        expectedAggregateRevision:record.revision, expectedExecutionRevision:e.revision,
+                        expectedRuntimeRevision:e.runtimeRevision, expectedAttemptId:e.attempt?.id ?? null,
+                        expectedRunId:e.attempt?.runtimeRunId ?? record.activeRuntime?.run.runId ?? null}; };
+                    if (variant !== 'planned') {
+                        record = store.activatePlannedExecutionInRecord(record,{...binding(),runtimeRunId:'offline-run',savedAt:1000});
+                        if (variant !== 'ready') record = store.startReadyExecutionInRecord(record,{...binding(),attemptId:'offline-attempt',startedAt:1000});
+                        record = variant === 'completed'
+                            ? store.completeExecutionInRecord(record,{...binding(),expectedLifecycle:'active',completedAt:11000,workshopNotes:{rundown:'Offline history',phases:[]}})
+                            : store.suspendActiveExecutionInRecord(record,{...binding(),suspendedAt:11000,workshopNotes:{rundown:'Offline notes',phases:[]}});
+                    }
+                    documents.push(portability.serializeEditorExecution(record.executions[0]));
+                }
+                return documents;
+            })()`);
+            await cdp('Page.setInterceptFileChooserDialog', {enabled:true});
+            for (const [index, document] of documents.entries()) {
+                const filename = join(profile, 'native-import.json');
+                await writeFile(filename, document);
+                await click(await evaluate('Boolean(document.querySelector("#planner [data-import-next]"))') ? '#planner [data-import-next]' : '#planner [data-library-panel=templates] [data-import-entry]');
+                const {root} = await cdp('DOM.getDocument');
+                const {nodeId} = await cdp('DOM.querySelector',{nodeId:root.nodeId,selector:'#planner [data-native-import-file]'});
+                await cdp('DOM.setFileInputFiles',{nodeId,files:[filename]});
+                await wait('Boolean(document.querySelector("#planner [data-import-preview]"))');
+                const beforeImport = JSON.parse(await evaluate('localStorage.getItem("easyTimerEditor.v1")'));
+                await click('#planner [data-action=confirm-import]');
+                await wait('Boolean(document.querySelector("#planner [data-import-next]"))');
+                const afterImport = JSON.parse(await evaluate('localStorage.getItem("easyTimerEditor.v1")'));
+                assert.equal(afterImport.revision,beforeImport.revision+1);
+                assert.deepEqual(afterImport.templates.slice(0,beforeImport.templates.length),beforeImport.templates);
+                assert.deepEqual(afterImport.executions.slice(0,beforeImport.executions.length),beforeImport.executions);
+                assert.equal(afterImport.activeRuntime,null,'Import never activates a Timer');
+                assert.equal(await evaluate('document.body.classList.contains("planner-open")'),true);
+                if (index === 3) {
+                    // Real regular Resume/Completion reject a destination clock behind
+                    // the imported checkpoint; presentation is localized, data untouched.
+                    const id = afterImport.executions.at(-1).execution.id;
+                    await evaluate('window.offlineClockOriginal=Date.now; Date.now=()=>10000');
+                    try {
+                        for (const language of ['de','en']) {
+                            await click('[data-language="'+language+'"]');
+                            const row = '#planner [data-native-record-id="'+id+'"]';
+                            await click(row+' .native-entry-actions button');
+                            await wait('document.querySelector("#planner").textContent.includes('+JSON.stringify(language==='de'?'Gerätezeit':'device clock')+')');
+                            assert.deepEqual(JSON.parse(await evaluate('localStorage.getItem("easyTimerEditor.v1")')),afterImport);
+                            await click(row+' .native-entry-actions button:nth-child(2)');
+                            await click('#planner [data-native-lifecycle-dialog] .confirm-stop');
+                            await wait('!document.querySelector("#planner [data-native-lifecycle-dialog]") && document.querySelector("#planner").textContent.includes('+JSON.stringify(language==='de'?'Gerätezeit':'device clock')+')');
+                            assert.deepEqual(JSON.parse(await evaluate('localStorage.getItem("easyTimerEditor.v1")')),afterImport);
+                        }
+                    } finally { await evaluate('Date.now=window.offlineClockOriginal; delete window.offlineClockOriginal'); }
+                    await click('[data-language="en"]');
+                    // Clock feedback replaces success feedback; use the regular entry.
+                    await click('#planner [data-library-tab=templates]');
+                }
+            }
+            await cdp('Page.setInterceptFileChooserDialog', {enabled:false});
+            console.log('PASS: actual offline public Import of all five variants through native on-disk files, exact additive persistence, identity navigation and no activation; real clock-guard Resume/Completion feedback DE/EN preserves imported progress.');
+            await click('#planner [data-library-tab=templates]');
             await evaluate('document.querySelector(".rundown-launch").click()');
+            await wait('document.body.dataset.mode === "session"');
             assert.equal(await evaluate('document.body.dataset.mode'), 'session');
             assert.equal(await evaluate('document.getElementById("status").textContent'), 'Ready');
-            await click('#primary'); await click('#primary');
-            const run = await evaluate('JSON.parse(localStorage.getItem("easyTimerRuntime.v1."+sessionStorage.getItem("easyTimerRuntimeContext.v1")))');
-            assert.equal(run.clock.status, 'PAUSED');
+            const storedSession = 'JSON.parse(localStorage.getItem("easyTimerEditor.v1"))';
+            const sessionIdentity = ({ activeRuntime, executions }) => [
+                activeRuntime.run.runId, activeRuntime.executionId,
+                executions.find(entry => entry.execution.id === activeRuntime.executionId).execution.attempt.id,
+                activeRuntime.run.currentIndex,
+            ];
+            await click('#primary');
+            await wait(`${storedSession}.activeRuntime.clock.status === "RUNNING" &&
+                document.getElementById("status").textContent === "Running" &&
+                Boolean(document.querySelector("#primary:enabled")?.getClientRects().length)`);
+            const running = await evaluate(storedSession);
+            assert.ok(Number.isFinite(running.activeRuntime.clock.deadlineMs), 'RUNNING persists a deadline');
+            await click('#primary');
+            await wait(`${storedSession}.activeRuntime.clock.status === "PAUSED" &&
+                document.getElementById("status").textContent === "Paused"`);
+            const run = await evaluate(storedSession);
+            assert.equal(run.activeRuntime.clock.status, 'PAUSED');
+            assert.deepEqual(sessionIdentity(run), sessionIdentity(running), 'Pause preserves Session identity and phase progress');
+            assert.equal(run.activeRuntime.clock.deadlineMs, null, 'Pause clears the running deadline');
+            assert.ok(run.activeRuntime.clock.remainingMs > 0 &&
+                run.activeRuntime.clock.remainingMs <= running.activeRuntime.clock.remainingMs);
+            await click('#menu-toggle'); await click('#open-planner');
+            await wait('Boolean(document.querySelector("#planner [data-library-tab=templates]:enabled"))');
+            await cdp('Page.setInterceptFileChooserDialog',{enabled:true});
+            await click('#planner [data-library-panel=templates] [data-import-entry]');
+            const importDom = await cdp('DOM.getDocument');
+            const importInput = await cdp('DOM.querySelector',{nodeId:importDom.root.nodeId,selector:'#planner [data-native-import-file]'});
+            await writeFile(join(profile,'native-import.json'),documents[1]);
+            await cdp('DOM.setFileInputFiles',{nodeId:importInput.nodeId,files:[join(profile,'native-import.json')]});
+            await wait('Boolean(document.querySelector("#planner [data-import-preview]"))');
+            await click('#planner [data-action=confirm-import]');
+            await wait('Boolean(document.querySelector("#planner [data-import-next]"))');
+            assert.deepEqual((await evaluate(storedSession)).activeRuntime,run.activeRuntime,'Public offline import preserves the installed active Session and paused clock exactly');
+            await click('#planner [data-library-tab=events]');
+            await click('#planner [data-native-record-id="'+run.activeRuntime.executionId+'"] .native-entry-actions button');
+            await wait('!document.body.classList.contains("planner-open") && document.body.dataset.mode === "session"');
+            await cdp('Page.setInterceptFileChooserDialog',{enabled:false});
+            console.log('PASS: offline public import while a destination Session owns the runtime preserves its exact identity, phase progress and paused clock; regular Return to Timer remains usable.');
             const pausedOrigin = await evaluate('performance.timeOrigin');
             await cdp('Page.reload'); await wait(`performance.timeOrigin!==${pausedOrigin} && document.body?.dataset.mode==="session" && document.getElementById("status")?.textContent==="Paused"`);
             assert.equal(await evaluate('document.body.dataset.mode'), 'session');
-            assert.equal(await evaluate('JSON.parse(localStorage.getItem("easyTimerTemplates")).templates[0].id'), library.templates[0].id);
-            assert.equal(await evaluate('JSON.parse(localStorage.getItem("easyTimerRuntime.v1."+sessionStorage.getItem("easyTimerRuntimeContext.v1"))).run.runId'), run.run.runId);
+            assert.equal(await evaluate('JSON.parse(localStorage.getItem("easyTimerEditor.v1")).templates[0].id'), library.templates[0].id);
+            assert.equal(await evaluate('JSON.parse(localStorage.getItem("easyTimerEditor.v1")).activeRuntime.run.runId'), run.activeRuntime.run.runId);
+            const reloaded = await evaluate(storedSession);
+            assert.deepEqual(sessionIdentity(reloaded), sessionIdentity(run), 'Reload preserves paused Session identity and phase progress');
+            assert.deepEqual(reloaded.activeRuntime.clock, run.activeRuntime.clock, 'Reload preserves the paused clock');
             await checkInformation({ cdp, evaluate, wait, origin, screenshots:profile, offline:true });
             assert.deepEqual(exceptions, []);
             console.log('PASS: packaged production cold-starts with server stopped and HTTP cache disabled; Quick, Editor save, Session READY/pause and reload recovery work offline.');

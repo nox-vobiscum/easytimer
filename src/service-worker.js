@@ -1,4 +1,4 @@
-const CACHE_NAME = 'easytimer-shell-v67';
+const CACHE_NAME = 'easytimer-shell-v94';
 const APP_SHELL = [
     './',
     './index.html',
@@ -6,18 +6,39 @@ const APP_SHELL = [
     './faq.html',
     './imprint.html',
     './privacy.html',
-    './js/info.js?v=59',
-    './js/header.mjs?v=59',
-    './css/styles.css?v=67',
-    './js/app.js?v=67',
-    './js/recovery.mjs?v=54',
-    './js/planner.js?v=65',
+    './js/info.js?v=94',
+    './js/header.mjs?v=94',
+    './css/styles.css?v=94',
+    './js/app.js?v=94',
+    './js/editor-active-lock.mjs',
+    './js/editor-domain.mjs',
+    './js/editor-draft-recovery.mjs',
+    './js/editor-launch-service.mjs',
+    './js/editor-native-import.mjs',
+    './js/editor-execution-import.mjs',
+    './js/editor-phase-fields.mjs',
+    './js/editor-phase-drag.mjs',
+    './js/editor-phase-dndkit-vendor.mjs',
+    './js/editor-planner-service.mjs',
+    './js/editor-portability.mjs',
+    './js/editor-runtime-bridge.mjs',
+    './js/editor-storage-lock.mjs',
+    './js/editor-storage.mjs',
+    './js/editor-template-draft.mjs',
+    './js/editor-template-draft-recovery-service.mjs',
+    './js/editor-template-import.mjs',
+    './js/editor-template-integration.mjs',
+    './js/editor-workspace.mjs',
+    './js/execution-runtime.mjs',
+    './js/recovery.mjs',
+    './js/recovery.mjs?v=55',
     './js/templates.mjs?v=37',
     './js/timer.mjs?v=54',
     './js/session.mjs?v=54',
+    './js/session.mjs',
     './js/time-visuals.mjs?v=54',
-    './js/portability.mjs?v=37',
     './manifest.webmanifest',
+    './THIRD_PARTY_NOTICES.txt',
     './assets/branding/favicon.ico',
     './assets/branding/apple-touch-icon.png',
     './assets/branding/android-chrome-192x192.png',
@@ -27,7 +48,7 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' })))));
     self.skipWaiting();
 });
 

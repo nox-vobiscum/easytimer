@@ -17,6 +17,10 @@ export async function checkAutomaticSession({evaluate,click,text,cdp}) {
     ]};
     const saved=JSON.stringify({schemaVersion:1,templates:[template]});
     const menu=async selector=>{await click('#menu-toggle');await click(selector);};
+    const wait=async expression=>{
+        for(let i=0;i<100;i++){if(await evaluate(expression))return;await delay(50);}
+        assert.fail('Automatic Session timeout: '+expression);
+    };
     const prepare=async()=>{
         await evaluate('window.autoAccept=true;window.autoConfirmAdvance=0');
         if(await evaluate(`document.body.dataset.mode==='session'`))await menu('#open-quick');
@@ -53,10 +57,10 @@ export async function checkAutomaticSession({evaluate,click,text,cdp}) {
         await clock.advance('1h');assert.equal(await text('#time'),'02:00');
         await click('#primary');await clock.advance('2m');
         assert.equal(await text('#phase-number'),'Phase 3 of 3');assert.equal(await text('#time'),'01:00');
-        assert.equal(await text('#automatic-next-label'),'Workshop ends automatically');
+        assert.equal(await text('#automatic-next-label'),'Rundown ends automatically');
         await click('[data-language="de"]');assert.equal(await text('#automatic-next-label'),'Workshop endet automatisch');await click('[data-language="en"]');
         await click('#next');assert.equal(await text('#status'),'Running','No early automatic completion');
-        await clock.advance('1m');assert.equal(await text('#status'),'Workshop complete');assert.equal(await text('#time'),'+00:00');
+        await clock.advance('1m');assert.equal(await text('#status'),'Rundown finished');assert.equal(await text('#time'),'+00:00');
         await click('#primary');await clock.advance('1h');assert.equal(await text('#time'),'+00:00');
         await click('#primary');await clock.advance('7s');await click('#stop-overtime');await clock.advance('1h');
         assert.equal(await text('#time'),'+00:07');assert.equal(await evaluate(`document.querySelector('#automatic-preview').hidden&&document.querySelector('#next').hidden`),true);
@@ -66,10 +70,10 @@ export async function checkAutomaticSession({evaluate,click,text,cdp}) {
         assert.deepEqual(await evaluate('window.autoRenderTimes'),['00:40']);
         assert.deepEqual(await evaluate('window.autoRenderPhases'),[template.phases[2].title]);
         await evaluate('window.autoTimeObserver.disconnect();window.autoPhaseObserver.disconnect()');
-        assert.equal(await text('#workshop-remaining-label'),'Workshop remaining');
+        assert.equal(await text('#workshop-remaining-label'),'Event time remaining');
         assert.equal(await text('#time-budget-value'),'00:40');
         await evaluate(`const stored=JSON.parse(localStorage.getItem('easyTimerTemplates'));stored.templates[0].transitionMode='manual';stored.templates[0].phases[2].durationSeconds=600;localStorage.setItem('easyTimerTemplates',JSON.stringify(stored))`);
-        await clock.advance('40s');assert.equal(await text('#status'),'Workshop complete','Stored template edits cannot change the active automatic snapshot');
+        await clock.advance('40s');assert.equal(await text('#status'),'Rundown finished','Stored template edits cannot change the active automatic snapshot');
         await evaluate(`localStorage.setItem('easyTimerTemplates',${JSON.stringify(saved)})`);
 
         await prepare();await click('#primary');await menu('#open-planner');
@@ -85,12 +89,21 @@ export async function checkAutomaticSession({evaluate,click,text,cdp}) {
             if(selector==='#open-quick')await click('#menu-toggle');
             await evaluate('window.autoAccept=false;window.autoConfirmAdvance=50000');
             await rawClick(200000,selector);
-            const prompt=await evaluate('window.autoPrompts.at(-1)');
-            assert.equal(prompt.phase,'Phase 3 of 3');assert.equal(prompt.time,'00:40','Action reconciles before confirmation');
+            if(selector==='#stop') {
+                assert.equal(await evaluate(`document.querySelector('#stop-workshop-dialog').open`),true);
+                assert.equal(await text('#phase-number'),'Phase 3 of 3');assert.equal(await text('#time'),'00:40','Stop reconciles before opening its confirmation');
+                await evaluate('globalThis.__easyTimerTestClock.now+=50000');await click('#stop-workshop-cancel');
+                await wait(`!document.querySelector('#stop-workshop-dialog').open&&document.querySelector('#time').textContent==='+00:10'`);
+            } else {
+                const prompt=await evaluate('window.autoPrompts.at(-1)');
+                assert.equal(prompt.phase,'Phase 3 of 3');assert.equal(prompt.time,'00:40','Action reconciles before confirmation');
+            }
             assert.equal(await text('#time'),'+00:10','Cancelled confirmation catches up across its elapsed time');
             if(selector==='#open-quick')await click('#menu-toggle');
         }
         await prepare();await click('#primary');await rawClick(200000,'#stop');
+        assert.equal(await evaluate(`document.querySelector('#stop-workshop-dialog').open`),true);await click('#stop-workshop-confirm');
+        await wait(`!document.querySelector('#stop-workshop-dialog').open&&document.querySelector('#phase-number').textContent==='Phase 1 of 3'&&document.querySelector('#status').textContent==='Ready'&&document.querySelector('#time').textContent==='01:00'`);
         assert.equal(await text('#phase-number'),'Phase 1 of 3');assert.equal(await text('#status'),'Ready');
         await clock.advance('1h');assert.equal(await text('#time'),'01:00');
         await click('#primary');await click('#menu-toggle');await rawClick(250000,'#open-quick');
@@ -118,7 +131,7 @@ export async function checkAutomaticSession({evaluate,click,text,cdp}) {
                 assert.equal(await text('#time'),'+00:05');assert.equal(await evaluate(`document.body.classList.contains('clock-only')`),true);
                 await capture(`clock-only-complete-${theme}`);await key('Escape','Escape',27);
             } else await clock.advance('185s');
-            assert.equal(await text('#status'),'Workshop complete');await capture(`completion-${width}-${theme}`);
+            assert.equal(await text('#status'),'Rundown finished');await capture(`completion-${width}-${theme}`);
             await click('#stop-overtime');await clock.advance('1h');assert.equal(await text('#time'),'+00:05');
         }
         assert.equal(await evaluate(`localStorage.getItem('easyTimerTemplates')`),saved,'All runtime actions preserve saved templates');
