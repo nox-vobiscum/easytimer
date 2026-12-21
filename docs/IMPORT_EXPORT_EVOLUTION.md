@@ -1081,8 +1081,7 @@ placement stays as deployed; any later placement or copy refinement belongs to t
 frozen final-visual-polish intention
 ([Editor Freeze](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)).
 
-Production v67 remains **NO-GO** until the remaining release gates close (the
-incompatible Planning-write safeguard was retired on 2026-12-21); the
-[Production Readiness preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
-owns the current gate register. No implementation, version change, deployment or
-subsequent package is authorized by this closure.
+Production v94 was deployed and technically verified on 2026-12-21. The
+[RC-002 closure](RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21)
+records completed gates, PR-1 retirement and the scope of individual Owner
+Production checks.

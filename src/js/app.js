@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=94';
+import { mountApplicationHeader } from './header.mjs?v=95';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -16,12 +16,15 @@ import { createNativeEditorTemplateIntegration } from './editor-template-integra
 import {
     createNativePlannerService,
     createNativePlannedExecutionService,
+    createNativeExecutionWorkshopNotesService,
 } from './editor-planner-service.mjs';
 import { createNativeSessionLaunchService } from './editor-launch-service.mjs';
 import { createNativeImportService } from './editor-native-import.mjs';
 import { createNativeEditorWorkspace, startUnavailableMessage } from './editor-workspace.mjs';
 import { createEditorDraftRecoveryStore } from './editor-draft-recovery.mjs';
 import { createNativeTemplateDraftRecoveryService, createNativeEventDraftRecoveryService } from './editor-template-draft-recovery-service.mjs';
+import { createFacilitatorPanel } from './facilitator-panel.mjs';
+import { createNanoView } from './nano-view.mjs';
 
 const applicationHeader = mountApplicationHeader();
 const copy = {
@@ -164,6 +167,10 @@ const editorLaunchService = createNativeSessionLaunchService({
     runtimeBridge: editorBridge,
 });
 const editorImportService = createNativeImportService({ writer: editorWriter });
+const workshopNotesService = createNativeExecutionWorkshopNotesService({ writer: editorWriter });
+// Companion views are display/input surfaces of this one runtime; they own no timer state.
+let facilitatorPanel = null;
+let nanoView = null;
 const editorEventDraftRecovery = createNativeEventDraftRecoveryService({
     store: createEditorDraftRecoveryStore(localStorage),
 });
@@ -468,7 +475,7 @@ function isSmartphone() {
 }
 
 function updateClockView() {
-    const available = isSmartphone() && landscape.matches && !homeOpen && !plannerOpen && !pickerOpen;
+    const available = isSmartphone() && landscape.matches && !homeOpen && !plannerOpen && !pickerOpen && !facilitatorPanel?.open;
     if (!available) clockOnly = false;
     document.body.classList.toggle('clock-only', clockOnly);
     const button = $('clock-view-toggle');
@@ -1144,7 +1151,120 @@ async function switchMode(nextMode) {
     updatePresentation();
     (pickerOpen ? $('session-picker-heading') : $('primary')).focus({ preventScroll: true });
 }
+// One serialized write per note action: Store writes share nativeRuntime.pending with
+// timer actions, so aggregate revisions never race. Timer state is never touched.
+async function saveFacilitatorNotes(mutate) {
+    // A timer write normally settles within milliseconds; wait briefly instead of failing at once.
+    for (let attempt = 0; attempt < 40 && nativeRuntime?.pending; attempt++) await new Promise(done => setTimeout(done, 50));
+    const owner = nativeRuntime;
+    if (!owner || owner.pending || owner.blocked || nativeExit || !editorActiveLock.held) return { status: 'error' };
+    const execution = activeNativeExecution();
+    const runtime = owner.record.activeRuntime;
+    if (!execution || !runtime) return { status: 'error' };
+    let workshopNotes;
+    try { workshopNotes = mutate(structuredClone(execution.workshopNotes), execution.currentPlan); }
+    catch { return { status: 'error' }; }
+    owner.pending = true;
+    render();
+    try {
+        const draft = {
+            executionId: execution.id, expectedLifecycle: 'active',
+            expectedAggregateRevision: owner.record.revision,
+            expectedExecutionRevision: execution.revision,
+            expectedRuntimeRevision: execution.runtimeRevision,
+            expectedAttemptId: execution.attempt?.id ?? null,
+            expectedRunId: runtime.run.runId,
+            workshopNotes,
+        };
+        let result = await workshopNotesService.saveDraft(draft);
+        if (result.status === 'uncertain') {
+            // Read back once without writing; an unresolved outcome stops further writes.
+            const checked = await workshopNotesService.reconcileSave(result.reconciliation);
+            if (checked.status === 'absent') return { status: 'error' };
+            if (checked.status !== 'confirmed') { blockNativeRuntime(); return { status: 'uncertain' }; }
+            result = checked;
+        } else if (result.status !== 'success') return { status: 'error' };
+        if (nativeRuntime !== owner) return { status: 'uncertain' };
+        try { installNativeRecord(result.record); }
+        catch { blockNativeRuntime(); return { status: 'uncertain' }; }
+        return { status: 'saved' };
+    } catch {
+        return { status: 'error' };
+    } finally {
+        owner.pending = false;
+        render();
+    }
+}
+const SIDE_PANEL_MIN_WIDTH = 760;
+function facilitatorLayout() {
+    if (!facilitatorPanel?.open) return 'closed';
+    return !isSmartphone() && innerWidth >= SIDE_PANEL_MIN_WIDTH ? 'side' : 'overlay';
+}
+function renderFacilitatorPanel() {
+    const execution = nativeRuntime ? activeNativeExecution() : null;
+    facilitatorPanel.update(execution && run && timer ? {
+        available: Boolean(!nativeExit && mode === 'session' && !homeOpen && !plannerOpen && !pickerOpen && !clockOnly),
+        execution, run,
+        readout: { time: $('time').textContent, status: $('status').textContent, visualState: $('time').dataset.visualState },
+    } : null, language);
+    const layout = facilitatorLayout();
+    document.body.dataset.facilitator = layout;
+    document.body.dataset.facilitatorWidth = facilitatorPanel.width;
+    // The full-viewport Panel is modal for pointer and keyboard; the timer keeps running.
+    const covered = layout === 'overlay';
+    for (const node of [document.querySelector('header'), $('preferences-menu'), $('runtime-recovery'), document.querySelector('main'), document.querySelector('.bottom-dock'), document.querySelector('footer')]) {
+        if (node && node.inert !== covered) node.inert = covered;
+    }
+}
+function nanoToken() {
+    return [mode, run?.runId ?? '', activeNativeExecution()?.id ?? '', navigationRevision,
+        $('primary').dataset.action ?? '', run?.currentIndex ?? '', run?.stage ?? ''].join('|');
+}
+// Nano displays the main view's already-derived state, so labels and eligibility stay identical.
+function nanoSnapshot() {
+    if (!timer || homeOpen || pickerOpen || nativeExit?.confirmed) return { active: false, theme };
+    const t = copy[language];
+    const session = mode === 'session' && run;
+    const reachable = !plannerOpen && !document.querySelector('dialog[open]');
+    const control = (button, label, icon) => ({
+        hidden: button.hidden || !reachable, disabled: button.disabled, action: button.dataset.action ?? null,
+        label, ariaLabel: button.getAttribute('aria-label'), icon,
+    });
+    const phase = session && run.stage !== 'COMPLETED' ? run.phases[run.currentIndex].title : null;
+    return {
+        active: true, theme, mode, token: nanoToken(),
+        context: session ? phase ?? t.workshopComplete : t.countdown,
+        contextTitle: session ? `${run.name} · ${phase ?? t.workshopComplete}` : t.countdown,
+        time: $('time').textContent, timeLabel: $('time').getAttribute('aria-label') ?? $('time').textContent,
+        visualState: $('time').dataset.visualState, status: $('status').textContent,
+        primary: control($('primary'), $('primary-label').textContent, $('primary-icon').getAttribute('d')),
+        next: session ? control($('next'), $('next-label').textContent, $('next-icon').getAttribute('d')) : null,
+    };
+}
+function renderCompanions() {
+    if (facilitatorPanel) renderFacilitatorPanel();
+    if (nanoView) {
+        $('nano-view').hidden = !nanoView.supported || isSmartphone();
+        nanoView.update(nanoSnapshot(), language);
+    }
+}
+// Nano commands run the main control's handler only if the state they were shown for still holds.
+function nanoCommand(kind, token) {
+    dispatch({ type: 'TICK' });
+    render();
+    if (!nanoView?.isOpen || token !== nanoToken() || homeOpen || pickerOpen || plannerOpen || document.querySelector('dialog[open]')) return;
+    const button = $(kind === 'next' ? 'next' : 'primary');
+    if (button.hidden || button.disabled) return;
+    if (kind === 'next') activateNext(false); else activatePrimary();
+}
+function tickRunning() {
+    if (timer && ['RUNNING', 'FINISHED'].includes(timer.status)) dispatch({ type: 'TICK' });
+}
 function render() {
+    renderMain();
+    renderCompanions();
+}
+function renderMain() {
     rememberView();
     if (!homeOpen && !nativeRuntime && !nativeExit && !legacyCurrentRecovery) recovery.save(timer, null, mode === 'session' ? run : null, quickDurationMs);
     renderRecovery();
@@ -1301,13 +1421,14 @@ function render() {
     document.querySelector('main').removeAttribute('aria-busy');
 }
 
-$('primary').addEventListener('click', () => {
+function activatePrimary() {
     if (mode === 'session') { if (run) dispatch({ type: 'PRIMARY' }); return; }
     limitExceeded = false;
     if (timer.status === 'RUNNING') dispatch({ type: 'PAUSE' });
     else if (timer.status === 'PAUSED') dispatch({ type: 'RESUME' });
     else dispatch({ type: 'START' });
-});
+}
+$('primary').addEventListener('click', () => activatePrimary());
 const stopWorkshopDialog = $('stop-workshop-dialog');
 let stopWorkshopReturnFocus = null;
 function openStopWorkshopDialog() {
@@ -1359,9 +1480,14 @@ async function performNativeExit(intent) {
     const runtime = nativeRuntime?.record.activeRuntime;
     if (!execution || !runtime) return;
     nativeLifecycleDialog.close();
+    // Suspend and Archive keep every open Panel draft in the one lifecycle write;
+    // Retain Plan and Discard remove occurrence notes, drafts included.
+    const workshopNotes = ['suspend', 'complete'].includes(intent)
+        ? facilitatorPanel.notesForExit(execution.workshopNotes, execution.currentPlan)
+        : structuredClone(execution.workshopNotes);
     const result = await exitNativeExecution({
         intent, executionId: execution.id, attemptId: runtime.attemptId,
-        runtimeRunId: runtime.run.runId, workshopNotes: structuredClone(execution.workshopNotes),
+        runtimeRunId: runtime.run.runId, workshopNotes,
     });
     if (result.status === 'exited') $('home-heading').focus({ preventScroll: true });
     else { render(); $('recovery-feedback').focus({ preventScroll: true }); }
@@ -1453,11 +1579,12 @@ $('picker-recheck').addEventListener('click', async () => {
         if (result.status !== 'entered') { await loadNativeWorkspace(); pickerMessage = ''; }
     } finally { pickerBusy = false; if (pickerOpen) render(); }
 });
-$('next').addEventListener('click', () => {
+function activateNext(restoreFocus) {
     if (mode !== 'session' || !run || run.stage !== 'PHASE' || run.transitionMode !== 'manual') return;
     dispatch({ type: run.currentIndex === run.phases.length - 1 ? 'COMPLETE' : 'NEXT' });
-    $('primary').focus({ preventScroll: true });
-});
+    if (restoreFocus) $('primary').focus({ preventScroll: true });
+}
+$('next').addEventListener('click', () => activateNext(true));
 $('stop-overtime').addEventListener('click', async () => {
     if (mode !== 'session' || !run) return;
     const native = Boolean(nativeRuntime);
@@ -1500,10 +1627,10 @@ document.addEventListener('click', event => {
     }
 }, true);
 window.addEventListener('beforeunload', event => {
-    if (nativeExit || pickerBusy || pickerPending) { event.preventDefault(); event.returnValue = ''; }
+    if (nativeExit || pickerBusy || pickerPending || facilitatorPanel?.hasUnsavedDrafts()) { event.preventDefault(); event.returnValue = ''; }
 });
 // Callbacks only refresh the display; the deadline remains authoritative.
-setInterval(() => { if (timer && ['RUNNING', 'FINISHED'].includes(timer.status)) dispatch({ type: 'TICK' }); }, 100);
+setInterval(tickRunning, 100);
 document.addEventListener('visibilitychange', () => dispatch({ type: 'TICK' }));
 window.addEventListener('pageshow', () => dispatch({ type: 'TICK' }));
 $('fullscreen').addEventListener('click', toggleFullscreen);
@@ -1539,6 +1666,16 @@ document.addEventListener('keydown', event => {
     }
     if (event.key === 'Escape') setTimeout(updatePresentation, 0);
 });
+facilitatorPanel = createFacilitatorPanel({
+    panel: $('facilitator-panel'), tab: $('facilitator-tab'), onSaveNotes: saveFacilitatorNotes,
+    onOpenChange: () => { updateClockView(); render(); },
+});
+nanoView = createNanoView({ button: $('nano-view'), onCommand: nanoCommand, onTick: tickRunning, onClosed: () => render() });
+// Opening or closing any modal dialog changes Nano control eligibility without a timer change, so
+// READY/PAUSED would otherwise keep stale controls. Presentation only: no dispatch, no write.
+new MutationObserver(records => {
+    if (nanoView.isOpen && records.some(entry => entry.target instanceof HTMLDialogElement)) nanoView.update(nanoSnapshot(), language);
+}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
 // View state never selects a recovery candidate or changes an accessible runtime.
 let savedView;
 try { savedView = sessionStorage.getItem(VIEW_KEY); } catch { /* Use the recovered runtime view. */ }

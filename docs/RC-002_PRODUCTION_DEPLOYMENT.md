@@ -18,6 +18,8 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
+**Current Production baseline:** [v94 release closure](#v94-production-release-closure--2026-12-21).
+
 **Historical preparation baseline, 2026-12-04:** the reviewed documentation and
 minimal Staging workflow, including release-process F-001 expected-SHA validation,
 were prepared locally against both branches. Before the accepted rollout GO:
@@ -28,6 +30,51 @@ Production v67. Independent focused re-review is **ACCEPTED**, release-process
 **F-001 closed**. One Owner GO covers acceptance commits, publication, Staging
 delivery and documentation closure. **Production remains NO-GO**, including the then-unresolved (retired 2026-12-21)
 [incompatible Planning-write safeguard](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md#rollback-boundaries-and-remaining-release-gates).
+
+## v94 Production release closure — 2026-12-21
+
+**Production v94 was deployed and technically verified.** The Owner authorizes
+documentation closure. The deployed release is
+`2bf9ad7cfbdae89091684d2a2d08f9dd6e38bc8f`. The later documentation commit
+records this release separately from the deployed SHA.
+
+- **PR-7 closed.** The approved `main` release integrates `develop` at
+  `b6a880fbf6d9508da5488ce2175e0157006d21ef` with an identical tree. The
+  Production inventory is byte-identical to the accepted v94 inventory below.
+  The separate Production GO was exercised in the manual deployment; the
+  workflow validated the selected SHA and its trusted-main ancestry.
+- **PR-6 closed for v94.** [Production run 50821606113](https://github.com/nox-vobiscum/easytimer/actions/runs/50821606113)
+  and job `156845336330` completed successfully. Node `20.20.2`, packaging
+  safeguards (2/2), the allowlisted package build and inventory verification
+  passed before the Production FTPS sync completed. Node 20 packaging and
+  verification remain mandatory and fail closed for future runs.
+- **Technical post-promotion verification closed.** At
+  `2026-12-21T14:26:51.801Z`, the Owner-executed live verifier at
+  `https://easytimer.at` returned **50/50 PASS**, `complete=true`. All 43
+  inventory files matched, and the verifier confirmed the v94 root document,
+  `easytimer-shell-v94` in the served worker, manifest parsing and all four
+  information pages.
+- **Individual Owner Production scenarios lack confirmation in this record.**
+  The reserved checks cover the upgrade/relaunch of an installed v67 PWA and
+  an existing Firefox profile, offline cold start, a running v67 Quick Timer
+  offered for recovery, and legacy Rundown visibility in the Library. The
+  earlier browser drill and the Owner's ten Staging checks retain their
+  recorded scope. PR-10/PR-11 remain tracked observations without a new
+  Production reproduction result.
+
+The versioned evidence includes the Owner's original
+[live verification JSON](evidence/production-v94/live-verification.json), the
+[43-file inventory](evidence/production-v94/inventory-v94.json) (SHA-256
+`1cba7de48775cfb619f84ea5378b439be117bf5a12e4b0a4c17baf579d4b585f`),
+[GitHub job and step results](evidence/production-v94/workflow-jobs.json), and
+[selected deployment log lines](evidence/production-v94/deployment-log-excerpt.txt)
+showing the approved SHA, packaging and FTPS completion.
+
+PR-1 remains retired and PR-2 moot. The [compatible reader rule](#planning-write-safeguard-reassessment-pr-1)
+and [roll-forward-first recovery rules](#compatible-recovery-strategy) remain
+binding. The [Editor Freeze and deferred requirements](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)
+continue. The next priorities are Facilitator Panel → Nano-View → Stopwatch,
+each with its own scoped GO.
 
 ## v94 corrective Staging rollout — 2026-12-08
 
@@ -879,13 +926,13 @@ above; earlier v87–v89 drills remain generation-specific history.
 | PR-1 | Planning-write safeguard: no applicable Production scenario (above) | **RETIRED — Owner decision 2026-12-21** (no longer a blocker; standing release rule applies) |
 | PR-2 | Safeguard verification matrix | **Moot** (PR-1 retired; superseded fallback kept as history only) |
 | PR-3 | Recovery artifact and policy | **CLOSED within the verified scope** — practical drill passed in run 2 (S11, S11b); v94 under the stated conditions, roll-forward first; never v67 once native data exists |
-| PR-4 | Real v67 → candidate browser upgrade, legacy retention, heuristic-cache document freshness, open v67 tab, offline, restart | **CLOSED within the verified scope** — run 2: 35/35 PASS (S1–S12, S11b); run 1 failures were harness defects. Real Production host/headers remain a post-promotion check |
+| PR-4 | Real v67 → candidate browser upgrade, legacy retention, heuristic-cache document freshness, open v67 tab, offline, restart | **CLOSED within the verified scope** — run 2: 35/35 PASS (S1–S12, S11b); run 1 failures were harness defects. Live Production artifact checks passed; individual browser scenarios remain unconfirmed |
 | PR-5 | V1 Rundowns in Production | **Resolved by Owner decision** (dispensable; no migration; no deletion) |
-| PR-6 | Node 20 packaging | **Mandatory fail-closed release gate** (Production workflow, Node 20, before any FTP step); not executable here, never waived |
-| PR-7 | `develop` → `main` integration with byte-identical package, ancestry, separate Production GO | Required release step |
+| PR-6 | Node 20 packaging | **CLOSED for v94** — Node 20 packaging and inventory verification passed before FTPS in run 50821606113; mandatory for future releases |
+| PR-7 | `develop` → `main` integration with byte-identical package, ancestry, separate Production GO | **CLOSED for v94** — trusted-main integration, identical package and separate Production GO |
 | PR-8 | Installed iPhone PWA acceptance | **CLOSED — Owner acceptance of Staging v94, 2026-12-21** (all agreed iPhone checks PASS; scope below) |
 | PR-9 | Firefox acceptance incl. BUG-002 | **CLOSED — Owner acceptance of Staging v94, 2026-12-21** (all agreed Firefox checks PASS; scope below) |
-| PR-10, PR-11 | Intermittent legacy-recovery refresh interruption; undiagnosed v88 reload probe | Covered by PR-4 on the real surface; reproduction becomes a defect |
+| PR-10, PR-11 | Intermittent legacy-recovery refresh interruption; undiagnosed v88 reload probe | Tracked observations; PR-4 drill passed in scope; no new Production reproduction confirmed |
 | PR-12–14 | Non-deterministic Slice 1 observations, remaining DEVENV-001, UX-021/Package 08/polish | Non-blocking deferred debt |
 | PR-15–17 | Compatible reader in source (now also matrix-verified), single write choke point, SW/PWA-F001/Import-Export/isolation evidence | Already resolved with sufficient evidence |
 
@@ -929,6 +976,8 @@ new Home, offline cold start works, a running v67 Quick Timer is offered for rec
 not listed (expected, not deleted).
 
 ### Remaining genuine blockers and smallest scope
+
+Historical pre-promotion checklist. See the [v94 Production closure](#v94-production-release-closure--2026-12-21) for completed gates and individual Owner scenario status.
 
 No product implementation is required; PR-1 is retired, PR-2 moot, PR-3/PR-4 closed within the verified scope and
 PR-8/PR-9 closed by the Owner's Staging v94 acceptance. The Production candidate is the **accepted v94 bytes

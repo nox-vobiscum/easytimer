@@ -6,6 +6,44 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **PWA v95 (2026-12-22, Staging release candidate, not in Production):**
+  - **Facilitator Panel (Infos & Notizen):** for the active Event, a right-edge tab opens the
+    prepared Event and Phase Information read-only, with safe new-tab resource links and a
+    current-phase marker plus jump. It also offers editable Event and Phase Notes: Save, Discard,
+    Delete, and Save & Close on collapse and Panel close. Suspend and Archive keep open drafts.
+  - **Archive:** shows archived Phase Notes.
+  - **Nano-View:** an always-on-top Document Picture-in-Picture window of the same timer with its
+    essential controls, offered only where the browser supports it.
+  - **Verification:** complete Node suite 721/721 (v94 baseline 711 + 10 new) and packaging pass.
+    Owner run 4 of the headed Panel/Nano browser acceptance passed 25/25. The four browser regression
+    suites completed without unexpected failures. The final pre-staging Owner run passed 14/14 (0 FAIL,
+    0 WARN): genuine Production v94 artifact (43 files matching the accepted inventory) to v95 with a
+    running native Event, saved Event and Phase Notes, one v95 cache afterwards and an offline cold start;
+    native Nano View with the Quick Timer (Start, Pause, Resume, overtime, close/reopen).
+  - **Observed transient mixed-version first navigation:** on the first load after deployment the
+    v95 document and `app.js?v=95` ran together with `editor-workspace.mjs` still served from the v94
+    cache, until the v95 service worker activated. In that run the Event stayed RUNNING, nothing was
+    written and no exception occurred; afterwards only `easytimer-shell-v95` remained. This is verified
+    only for this transition (header-less static server) and does not claim wider compatibility.
+  - **Inventory:** 46 files, SHA-256 `d80b5222a95e0f287502b630561ece9ba384859b4dac855f764f80138170faed`.
+
+## PWA v94 — 2026-12-21
+
+- Production release SHA `2bf9ad7cfbdae89091684d2a2d08f9dd6e38bc8f`.
+  [Production workflow 50821606113](https://github.com/nox-vobiscum/easytimer/actions/runs/50821606113)
+  completed Node 20 packaging, inventory verification and FTPS deployment.
+- Owner-executed live verification passed **50/50**, with `complete=true` and
+  all **43** inventory files matched. [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21) records Production
+  closure and the scope of individual Owner post-promotion confirmation.
+- The release delivers the native Schema-2 Event Editor and Library, individual
+  Event Template and inactive Event JSON portability, and the PWA-F001
+  service-worker correction.
+
+### Development and Staging history
+
+The following checkpoints describe work leading up to v94 and retain their
+original verification and release scope.
+
 - **Production Readiness focused verification (2026-12-21):** the Owner confirms that existing
   Production V1 Rundowns are dispensable (no migration, no deletion) and that personal Firefox and
   installed-iPhone PWA acceptance was required (granted later the same day, below). Real historical reader code shows only Staging

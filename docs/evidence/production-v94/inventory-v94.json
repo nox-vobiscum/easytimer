@@ -1,0 +1,221 @@
+{
+  "formatVersion": 1,
+  "pwaVersion": 94,
+  "files": [
+    {
+      "path": "src/THIRD_PARTY_NOTICES.txt",
+      "bytes": 4138,
+      "sha256": "3345f671df6b5a6363eaa7a42275924724a3136c5ae47ec6192b9522ae3ad551"
+    },
+    {
+      "path": "src/about.html",
+      "bytes": 3870,
+      "sha256": "b6e3deffddea3909d63d2dcfcf65402e4b56fa8ede8f118d4613911dee298972"
+    },
+    {
+      "path": "src/assets/branding/android-chrome-192x192.png",
+      "bytes": 17541,
+      "sha256": "66a40ec27fcd5a830dc66e1dde2674817960487de37d3a5db8aa964dcc55ee3f"
+    },
+    {
+      "path": "src/assets/branding/android-chrome-512x512.png",
+      "bytes": 74301,
+      "sha256": "b4d5f4ef803748413d814c09c57c359fe8a179353a695e31a34a66d5b8e6b1c3"
+    },
+    {
+      "path": "src/assets/branding/apple-touch-icon.png",
+      "bytes": 13590,
+      "sha256": "2c830d69968687c31e9f9cf8232c2a90cb658a7072ad133316ecf6ada752285f"
+    },
+    {
+      "path": "src/assets/branding/favicon.ico",
+      "bytes": 13758,
+      "sha256": "f63e40e4ca6ebbdd4992e52fc13dce58b5d580fdf7f5393a4e3d772b7837bb64"
+    },
+    {
+      "path": "src/assets/branding/stopwatch-header-dark-96.png",
+      "bytes": 11052,
+      "sha256": "30b985f2e7172926918265b00684745cd136c6835638c44e82997a7599f03398"
+    },
+    {
+      "path": "src/assets/branding/stopwatch-header-standard-96.png",
+      "bytes": 7410,
+      "sha256": "434aaf467cc64479dbd33dd6ab8bc5ce8413fa5ba361a29047e880a09ad86891"
+    },
+    {
+      "path": "src/css/styles.css",
+      "bytes": 64157,
+      "sha256": "caf3bdfdccb58e4f7796b5dbb9ad384e140f14a5b355774fc79781e52b4c03c3"
+    },
+    {
+      "path": "src/faq.html",
+      "bytes": 12072,
+      "sha256": "aa9fa7a883f4f0ac7af2d5f760d9f8b59aed608c9318640554696a57ccb8c2df"
+    },
+    {
+      "path": "src/imprint.html",
+      "bytes": 2805,
+      "sha256": "da1cc4726ef7303aeff2b18cb0c12dc966254480043767f94a26cb9eedbbaff5"
+    },
+    {
+      "path": "src/index.html",
+      "bytes": 15704,
+      "sha256": "ec7331807b94bb01e8cb27b92230ba3d40093b7284ae7e13c71925bd16e650ef"
+    },
+    {
+      "path": "src/js/app.js",
+      "bytes": 94970,
+      "sha256": "368458f8045f7ed9a7acaae23864b923c5e64f31b550086c8c6e4817c495c537"
+    },
+    {
+      "path": "src/js/editor-active-lock.mjs",
+      "bytes": 3559,
+      "sha256": "b88dbcb095657a05e707cb6d666d315dbe8d2684e005d451f189944213164d5e"
+    },
+    {
+      "path": "src/js/editor-domain.mjs",
+      "bytes": 18357,
+      "sha256": "f14a4f1cda72905427d3df6f94811e032d15f06cca58ab61a22cc99821f82be4"
+    },
+    {
+      "path": "src/js/editor-draft-recovery.mjs",
+      "bytes": 20533,
+      "sha256": "59bc2c6579fb9f6f6dc0f84c666745963f47fd98890e7ca2f72e16e040e95b8a"
+    },
+    {
+      "path": "src/js/editor-execution-import.mjs",
+      "bytes": 2240,
+      "sha256": "be814b23bd5e229381b391c54c5b8dc7b13779caf0378af9f3242fdafbeecef2"
+    },
+    {
+      "path": "src/js/editor-launch-service.mjs",
+      "bytes": 9749,
+      "sha256": "a397a89a59bc81c86fc0f72c9998dc9da42bd17499bc62dce02f48ba4343b886"
+    },
+    {
+      "path": "src/js/editor-native-import.mjs",
+      "bytes": 6019,
+      "sha256": "096fcf984a0e3852c682216b5f0c8e00d55d2a4518df92deb60a0274549fef7d"
+    },
+    {
+      "path": "src/js/editor-phase-dndkit-vendor.mjs",
+      "bytes": 108590,
+      "sha256": "ce8b8d3e3b938ad3cec63a3cbc3debd0f72269d57d49b72e6de77ffe8be14fd9"
+    },
+    {
+      "path": "src/js/editor-phase-drag.mjs",
+      "bytes": 4520,
+      "sha256": "7b5099ad40187ed06a87abc1b1855ef766daaf858908c00400c7d13235a37aa0"
+    },
+    {
+      "path": "src/js/editor-phase-fields.mjs",
+      "bytes": 17378,
+      "sha256": "7b3ffc6751639223ede36c74395b49a2007dc89518a2dc5ef0b3f37f395275b9"
+    },
+    {
+      "path": "src/js/editor-planner-service.mjs",
+      "bytes": 31333,
+      "sha256": "d6078c2007ec372939c374e7b35ecb2de2a0d58d22f6f39b0a6f3a720fe1cea8"
+    },
+    {
+      "path": "src/js/editor-portability.mjs",
+      "bytes": 4737,
+      "sha256": "e09fda2bba1bee1d99845f90d4582c1e6ac4031f8f6eda2f0cf8185287637160"
+    },
+    {
+      "path": "src/js/editor-runtime-bridge.mjs",
+      "bytes": 9485,
+      "sha256": "c6f1a26143ee8452c3c9ce3f902eda4588c8d9cd5ac488c4beeb7772e364e1f7"
+    },
+    {
+      "path": "src/js/editor-storage-lock.mjs",
+      "bytes": 1825,
+      "sha256": "a7b3a13488b8b201dee5ee90c68615a1b9dc408e667eb4c8139f611862e85622"
+    },
+    {
+      "path": "src/js/editor-storage.mjs",
+      "bytes": 43615,
+      "sha256": "67b568159e6e585b54d31810dd2ed6d4120ed351f57ef31059952294fc61acb0"
+    },
+    {
+      "path": "src/js/editor-template-draft-recovery-service.mjs",
+      "bytes": 13063,
+      "sha256": "d99b006c6fcb63f34e9bd3e379b40680b3ca53779689ec43e70fce42124b469f"
+    },
+    {
+      "path": "src/js/editor-template-draft.mjs",
+      "bytes": 3156,
+      "sha256": "7438b413744cb7fc4ac79067e241c44df33515bf0327b44ef88d6be1e6711d57"
+    },
+    {
+      "path": "src/js/editor-template-import.mjs",
+      "bytes": 7234,
+      "sha256": "dc946b447ca5b113d40c689cca99210621b91e43fe13ab342e751e32e2f043ba"
+    },
+    {
+      "path": "src/js/editor-template-integration.mjs",
+      "bytes": 4217,
+      "sha256": "9579163a4beb5ba8fba73545b3710a945a62bfa63ad8036850ae43b2cfc78d7f"
+    },
+    {
+      "path": "src/js/editor-workspace.mjs",
+      "bytes": 134056,
+      "sha256": "c81f54adbff4b72ec77b993122fb071f082c73561f5787670a486cb79eda12ab"
+    },
+    {
+      "path": "src/js/execution-runtime.mjs",
+      "bytes": 8270,
+      "sha256": "27ba2787eddf0b95e472b8c144bfe67afda468e7a5f3bd9c38ba14fd3e148354"
+    },
+    {
+      "path": "src/js/header.mjs",
+      "bytes": 8793,
+      "sha256": "f9c8dc75aa35dd6f3936ec689027033b400796aba784d256b37e7bae22045548"
+    },
+    {
+      "path": "src/js/info.js",
+      "bytes": 4459,
+      "sha256": "e1be7d8abe7dbc656025e867ae749fd851474c6b2a1731d0b37358500e3416b2"
+    },
+    {
+      "path": "src/js/recovery.mjs",
+      "bytes": 15806,
+      "sha256": "d216851c6e967f2944da21b7d6ed560f727ef5ff8a624e74eaee1ceb17d8cc8c"
+    },
+    {
+      "path": "src/js/session.mjs",
+      "bytes": 4261,
+      "sha256": "25b00f2a2985d206b9324f7988daeb1786ddf13f6c7b6e839384ca3a1979218d"
+    },
+    {
+      "path": "src/js/templates.mjs",
+      "bytes": 4388,
+      "sha256": "31be045cf79f4911bfbac0dbc2b8aa9646afaee46de2bf07817ee1369047ea0f"
+    },
+    {
+      "path": "src/js/time-visuals.mjs",
+      "bytes": 922,
+      "sha256": "a0faf309b0f3293fb524d8251ef1f549fc55296fc6386b11dd36f237ba5d56ca"
+    },
+    {
+      "path": "src/js/timer.mjs",
+      "bytes": 5223,
+      "sha256": "0a0dd5f58ee8f579d9dd48231fdf6923a00df4a4520fc938cab96079f5f7044a"
+    },
+    {
+      "path": "src/manifest.webmanifest",
+      "bytes": 606,
+      "sha256": "074efd817ebfe9e25ef3fe345218793661c8f1b0c4533611a787801c9ce9109f"
+    },
+    {
+      "path": "src/privacy.html",
+      "bytes": 10183,
+      "sha256": "c0c152a3eeaf5dc96caef00674e9b2af341e32c1171264259f0a92c32c82681d"
+    },
+    {
+      "path": "src/service-worker.js",
+      "bytes": 2986,
+      "sha256": "0453d93c90540d0cc19d7d354549c412c99458076727a05ffe3a3cc744da354d"
+    }
+  ]
+}

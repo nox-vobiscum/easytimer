@@ -148,7 +148,7 @@ forms, expandable phases, safe external links, 44 px controls, accessible
 Delete confirmation with Escape/focus restoration and responsive portrait/
 landscape rules reuse the existing Planner design. The public App owns surrounding
 navigation and lifecycle callbacks; the Workspace remains UI-neutral about Timer
-implementation. The Facilitator Panel is still pending.
+implementation. The Facilitator Panel followed in the v95 Staging candidate.
 
 **Runtime and lifecycle safety:** entering an ACTIVE Execution requires the
 matching Active Lock and exact Execution, Attempt, Run and runtime-revision
@@ -819,6 +819,38 @@ Potential information to prepare:
 No file uploads or embedded multimedia storage are planned. Links/shortcuts to resources are sufficient for the initial scope. A direct integration with Miro is explicitly out of scope for now; links to Miro boards are in scope.
 
 ## 2. Facilitator Panel — on-demand reference, not a workspace
+
+> **Implementation status (2026-12-22, PWA v95 Staging candidate):** The Facilitator Panel and NANO-001 were implemented together under the
+> combined Owner authorization. Verified by the Owner's headed Chrome runs (Panel/Nano run 4: 25/25; final pre-staging run: 14/14 with the genuine Production v94 artifact) and the browser regressions. Staging release authorized 2026-12-22; physical-device and Owner acceptance pending. Code: `src/js/facilitator-panel.mjs`
+> (DOM view), `src/js/facilitator-panel-model.mjs` (pure note rules) and the App binding in
+> `src/js/app.js`. The UI label is **Infos & Notizen / Info & Notes**. Occurrence notes use the
+> current terms **Event-Notizen** and **Phasen-Notizen**; "Workshop-Notizen" below is historical wording.
+>
+> - **Availability:** native active Event only, in the Event Timer view. The Panel is hidden while
+>   the Editor, Home, Picker, clock-only view or a lifecycle exit is in progress; its in-memory state
+>   and drafts are kept while hidden for the same Event. It is reset when the Event leaves the Timer.
+> - **Single write path:** every note action (Save, Delete, collapse/Save & Close, Panel
+>   Save & Close) produces one `workshopNotes` snapshot. It is written through
+>   `createNativeExecutionWorkshopNotesService` (`updateExecutionWorkshopNotesInRecord`) with
+>   aggregate, execution, runtime, attempt and run revision checks. The write is serialized with timer
+>   writes via `nativeRuntime.pending`, and the confirmed record is installed without touching
+>   `activeRuntime`. An unconfirmed write is read back once. If it is still unresolved, the runtime
+>   blocks further writes (fail-closed). A conflict or failure keeps every draft.
+> - **Lifecycle:** Suspend and Archive pass the persisted notes plus every changed draft in their
+>   one lifecycle write. Retain Plan and Discard remove occurrence notes, drafts included. A page unload
+>   with unsaved drafts triggers the browser's leave warning.
+> - **Layout:** right-edge tab; idle fade only in desktop presentation with a fine pointer;
+>   desktop side-by-side from 760 px viewport width with **two widths** (narrow/wide). This is the
+>   agreed fallback; drag-to-resize was not implemented. Smartphones and narrow windows use a
+>   full-viewport Panel with a sticky time/status readout, and the covered content is inert.
+> - **Archive:** the completed-Event archive now also shows archived Phase Notes read-only, next to
+>   the existing Event Notes.
+> - **Not implemented (by design or Editor Freeze):**
+>   - **Im Editor bearbeiten / Save & Navigate:** the Event Editor cannot edit ACTIVE Events, so this
+>     would require new Editor capability.
+>   - **Live edit freshness:** follows from the above.
+>   - **Formatting toolbar:** notes are plain text.
+>   - **Crash/reload draft recovery:** remains EDITOR-002.
 
 Keep the existing Session Timer and its controls substantially unchanged. In the moderator's view, an unobtrusive collapsed affordance (e.g. a slim edge tab) may open a panel or overlay **only after an intentional action**.
 

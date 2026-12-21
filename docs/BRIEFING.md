@@ -1,18 +1,20 @@
 # easyTimer — Developer Briefing
 
-> **Current priority — Editor Freeze and Production Readiness (2026-12-21):** the
-> Owner defers further Editor and Library enhancements (Slice 05.3, Package 06,
-> responsive Editor, phase-detail/information-overlay refinements, final visual
-> polish, non-blocking mobile UX debt); all accepted concepts stay in the backlog.
-> Functional defects, data-integrity safeguards and production blockers are
-> excluded. Production Readiness precedes further feature development; Facilitator
-> Panel, NANO-001 and SW-001 remain the subsequent priorities. The
-> [backlog freeze record](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)
-> owns scope and order; the
-> [RC-002 preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
-> owns the gate register, the planning-write blocker retired by Owner decision (2026-12-21)
-> and the superseded fallback scope (history only). Earlier
-> dated blocks below that sequence Slice 05.3 or Package 06 are historical.
+> **Production v94 and Editor Freeze (2026-12-21):** Production v94 was deployed
+> and technically verified (50/50 live checks, 43 files). The
+> [RC-002 closure](RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21) records completed gates, the limits of individual Owner
+> Production confirmation, PR-1 retirement and the binding compatibility and
+> recovery rules. The Editor Freeze continues with all accepted requirements
+> retained. Facilitator Panel → Nano-View → Stopwatch are the subsequent
+> priorities, each subject to its own GO. The [backlog freeze record](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)
+> owns the deferred scope. Earlier dated release and priority checkpoints below
+> retain their historical scope.
+
+> **Facilitator Panel + Nano-View candidate (2026-12-21):** both features are implemented as an
+> **PWA v95** (46-file artifact, Staging release authorized 2026-12-22) under a combined Owner GO.
+> Headed-browser runs and native Document Picture-in-Picture passed; physical-device Owner acceptance is pending. Status and
+> decisions: [Panel](SESSION_EDITOR_EVOLUTION.md#2-facilitator-panel--on-demand-reference-not-a-workspace),
+> [NANO-001](backlog.md#nano-001--nano-view--always-on-top-timer-view).
 
 > **Release policy supersession (2026-12-04):** Owner-approved D-001–D-003 and
 > subsequent decisions are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).
@@ -571,7 +573,7 @@ Current commands include:
 
 ```powershell
 # Node unit/integration tests
-node --test tests/*.test.mjs tools/app-sync/*.test.mjs tools/sync-poc/*.test.mjs
+node --test tests/*.test.mjs tools/*/*.test.mjs
 
 # Full application/PWA browser regression
 node tests/browser-check.mjs
@@ -585,7 +587,16 @@ node tests/artifact-offline-browser.mjs
 # Development-only synchronization regression
 node tools/app-sync/browser-check.mjs
 
-# Packaging safeguards and current deterministic 43-file development artifact
+# Facilitator Panel + Nano-View (headed for native Document Picture-in-Picture);
+# optional EASYTIMER_SCREENSHOT_DIR must be a new or empty directory per run
+EASYTIMER_HEADED=1 node tests/facilitator-nano-browser.mjs
+
+# Pre-staging (headed): accepted v94 artifact from the release commit -> candidate on one profile
+# (running Event, saved notes, offline cold start) and Nano View with the Quick Timer;
+# optional EASYTIMER_EVIDENCE_DIR must be a new or empty directory per run
+node tests/release-transition-browser.mjs
+
+# Packaging safeguards and current deterministic 46-file development artifact (v95 candidate)
 node --test tests/packaging.test.mjs
 node tools/release/package.mjs
 

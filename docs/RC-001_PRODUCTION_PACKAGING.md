@@ -9,7 +9,10 @@
 > is authoritative for artifact contents. Exact reserved recovery and unresolved
 > Production product gates remain binding. No release is authorized by this update.
 
-> **Corrective v94 release (2026-12-08):** the
+> **Production v94 (2026-12-21):** the [RC-002 closure](RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21) records the
+> successful Node 20 package verification, 43-file inventory and Production deployment.
+
+> **Historical corrective Staging v94 release (2026-12-08):** the
 > [RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
 > owns the separately authorized rollout, actual candidate/deployment verification,
 > failed-live-profile recovery and pending Owner acceptance. The expected current
