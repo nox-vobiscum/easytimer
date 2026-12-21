@@ -2,7 +2,9 @@
 
 easyTimer is a free, local-first facilitation timer for focused timeboxes and
 multi-phase workshop Rundowns. The production application is available at
-[easytimer.at](https://easytimer.at/).
+[easytimer.at](https://easytimer.at/). PWA v94 was deployed and technically
+verified on 2026-12-21. The [Production release record](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21)
+contains the deployment and live verification evidence and the scope of Owner checks.
 
 > **Contributors and coding agents:** Before making any changes, read
 > [`docs/BRIEFING.md`](docs/BRIEFING.md) and follow its collaboration,
@@ -13,8 +15,7 @@ multi-phase workshop Rundowns. The production application is available at
 
 ## What it does
 
-This overview describes the development version. See the
-[changelog](CHANGELOG.md) for verified production releases.
+See the [changelog](CHANGELOG.md) for verified production releases and their development history.
 
 <a id="st-001-session-planner"></a>
 
@@ -40,9 +41,8 @@ This overview describes the development version. See the
   v93 remains historically NOT accepted. [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-live-verification--2026-12-08)
   owns candidate, delivery, preserved harness failures and final live evidence.
   [Final technical release review](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)
-  is accepted on 2026-12-09. Further Editor/Library enhancements are frozen and
-  Production Readiness comes first
-  ([priority](docs/backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)).
+  is accepted on 2026-12-09. Further Editor/Library enhancements are deferred
+  under the [Editor Freeze](docs/backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21).
   Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON
@@ -63,8 +63,8 @@ This overview describes the development version. See the
   Reserved v89 remains exact and does not contain the keyboard correction; its
   [runbook](docs/PACKAGE_03_RECOVERY_V89.md) remains binding. Historical unresolved
   observations remain open; the production planning-write safeguard was retired on
-  2026-12-21 ([record](docs/PACKAGE_02_PLANNING_AND_START.md#retirement-of-the-planning-write-safeguard--2026-12-21)). Production
-  is NO-GO. Slice 04.1 is accepted after independent re-review: accessible Event
+  2026-12-21 ([record](docs/PACKAGE_02_PLANNING_AND_START.md#retirement-of-the-planning-write-safeguard--2026-12-21)).
+  Slice 04.1 is accepted after independent re-review: accessible Event
   Templates / Events tabs, welcoming empty states, independent lifecycle
   disclosures and a shared task-oriented draft Recovery area. Templates sort
   by localized A–Z; Events show newest-created first using verified authoritative
@@ -77,23 +77,22 @@ This overview describes the development version. See the
   workflow 46991806003 succeeded, all 41 live files and 43 cache entries match,
   and fresh-profile Home/Library/information initialization passes. The Owner
   subsequently reports 40/40 manual staging checks PASS, including physical iPhone
-  and IOS-001 keyboard/sticky-action verification. Package 04 is closed for staging;
-  production remains NO-GO. See [acceptance and delivery status](docs/PACKAGE_04_LIBRARY.md)
+  and IOS-001 keyboard/sticky-action verification. Package 04 is closed for staging. See [acceptance and delivery status](docs/PACKAGE_04_LIBRARY.md)
   for navigation clarification, non-blocking mobile follow-ups, operational
   confirmation, the v91-only disposable-data backup waiver and verification limits.
   Subsequent [UX-021 corrections](docs/backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
   for resource-creation focus and information-field font sizes are independently
   accepted and locally verified. The Owner's subsequent physical iPhone follow-up
   accepts the residual findings as non-blocking UX debt; neither issue is fully
-  resolved. Package 04 remains accepted and IOS-001 closed. These findings are
-  not production release blockers; overall production remains NO-GO.
+  resolved. Package 04 remains accepted and IOS-001 closed. These findings are deferred
+  as non-blocking UX debt.
   The unused [prepared v92](docs/backlog.md#staging-v92-preparation--2026-12-03)
   has been reused for the accepted cumulative Library release. The
   [verified Staging rollout](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v92-staging-rollout-checkpoint--2026-12-04)
   records the deployed source separately from the later documentation-only HEAD,
   fresh release verification and confirmed Owner acceptance. Manual Staging dispatch
   is registered with required expected-SHA validation. Current release precautions
-  follow the risk-based policy; Production remains v67 and NO-GO.
+  follow the risk-based policy.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
   and offers an optional introduction. Stopwatch is shown as unavailable.
 - Responsive DE/EN interface with Light, Dark and System themes.

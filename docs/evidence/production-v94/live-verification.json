@@ -1,0 +1,257 @@
+{
+ "base": "https://easytimer.at",
+ "checkedAt": "2026-12-21T14:26:51.801Z",
+ "complete": true,
+ "results": [
+  {
+   "name": "file THIRD_PARTY_NOTICES.txt",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file about.html",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file assets/branding/android-chrome-192x192.png",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file assets/branding/android-chrome-512x512.png",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file assets/branding/apple-touch-icon.png",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file assets/branding/favicon.ico",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file assets/branding/stopwatch-header-dark-96.png",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file assets/branding/stopwatch-header-standard-96.png",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file css/styles.css",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file faq.html",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file imprint.html",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file index.html",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/app.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-active-lock.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-domain.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-draft-recovery.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-execution-import.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-launch-service.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-native-import.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-phase-dndkit-vendor.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-phase-drag.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-phase-fields.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-planner-service.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-portability.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-runtime-bridge.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-storage-lock.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-storage.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-template-draft-recovery-service.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-template-draft.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-template-import.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-template-integration.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/editor-workspace.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/execution-runtime.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/header.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/info.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/recovery.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/session.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/templates.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/time-visuals.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file js/timer.mjs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file manifest.webmanifest",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file privacy.html",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "file service-worker.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "service worker cache generation is easytimer-shell-v94",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "document root serves the v94 document (js/app.js?v=94, no ?v=67)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "manifest parses and has a name",
+   "pass": true,
+   "detail": "easyTimer"
+  },
+  {
+   "name": "page about.html responds 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "page faq.html responds 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "page imprint.html responds 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "page privacy.html responds 200",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,18 +1,14 @@
 # easyTimer — Developer Briefing
 
-> **Current priority — Editor Freeze and Production Readiness (2026-12-21):** the
-> Owner defers further Editor and Library enhancements (Slice 05.3, Package 06,
-> responsive Editor, phase-detail/information-overlay refinements, final visual
-> polish, non-blocking mobile UX debt); all accepted concepts stay in the backlog.
-> Functional defects, data-integrity safeguards and production blockers are
-> excluded. Production Readiness precedes further feature development; Facilitator
-> Panel, NANO-001 and SW-001 remain the subsequent priorities. The
-> [backlog freeze record](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)
-> owns scope and order; the
-> [RC-002 preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
-> owns the gate register, the planning-write blocker retired by Owner decision (2026-12-21)
-> and the superseded fallback scope (history only). Earlier
-> dated blocks below that sequence Slice 05.3 or Package 06 are historical.
+> **Production v94 and Editor Freeze (2026-12-21):** Production v94 was deployed
+> and technically verified (50/50 live checks, 43 files). The
+> [RC-002 closure](RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21) records completed gates, the limits of individual Owner
+> Production confirmation, PR-1 retirement and the binding compatibility and
+> recovery rules. The Editor Freeze continues with all accepted requirements
+> retained. Facilitator Panel → Nano-View → Stopwatch are the subsequent
+> priorities, each subject to its own GO. The [backlog freeze record](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)
+> owns the deferred scope. Earlier dated release and priority checkpoints below
+> retain their historical scope.
 
 > **Release policy supersession (2026-12-04):** Owner-approved D-001–D-003 and
 > subsequent decisions are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).

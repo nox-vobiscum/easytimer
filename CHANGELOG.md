@@ -6,6 +6,23 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+## PWA v94 — 2026-12-21
+
+- Production release SHA `2bf9ad7cfbdae89091684d2a2d08f9dd6e38bc8f`.
+  [Production workflow 50821606113](https://github.com/nox-vobiscum/easytimer/actions/runs/50821606113)
+  completed Node 20 packaging, inventory verification and FTPS deployment.
+- Owner-executed live verification passed **50/50**, with `complete=true` and
+  all **43** inventory files matched. [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21) records Production
+  closure and the scope of individual Owner post-promotion confirmation.
+- The release delivers the native Schema-2 Event Editor and Library, individual
+  Event Template and inactive Event JSON portability, and the PWA-F001
+  service-worker correction.
+
+### Development and Staging history
+
+The following checkpoints describe work leading up to v94 and retain their
+original verification and release scope.
+
 - **Production Readiness focused verification (2026-12-21):** the Owner confirms that existing
   Production V1 Rundowns are dispensable (no migration, no deletion) and that personal Firefox and
   installed-iPhone PWA acceptance was required (granted later the same day, below). Real historical reader code shows only Staging

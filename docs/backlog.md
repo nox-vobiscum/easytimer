@@ -1,12 +1,11 @@
 # easyTimer — Future Backlog
 
-> **Editor Freeze and Production Readiness priority (2026-12-21):** the Owner defers
-> further Editor/Library enhancements and puts Production Readiness before feature
-> development; accepted requirements are retained. Import/Export Evolution is closed
-> after Owner acceptance of Staging v94. See the
-> [freeze record](#editor-freeze-and-production-readiness-priority--2026-12-21) and the
-> [RC-002 preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21).
-> Production v67 remains NO-GO.
+> **Production v94 and Editor Freeze (2026-12-21):** The Production deployment
+> and technical verification are complete. [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21) records closure,
+> evidence and the scope of individual Owner checks. The [Editor Freeze](#editor-freeze-and-production-readiness-priority--2026-12-21)
+> continues with accepted requirements retained. Subsequent priorities are
+> Facilitator Panel → Nano-View → Stopwatch, each subject to its own GO.
+> Earlier dated release statuses below are historical.
 
 > **Release process accepted and Staging v92 deployed (2026-12-04):** Owner decisions D-001–D-003 and
 > subsequent refinements are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md),
@@ -117,8 +116,8 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | PLAN-001 | Insert a new phase directly at a chosen position | Released in PWA v63 | Compact Session Planner finalized |
 | PLAN-002 | Friendlier planned-total formatting | Released in PWA v65 | Presentation-only refinement |
 | PLAN-003 | Optional target total duration for Rundowns | Later / Future idea | Planning aid only; no automatic duration allocation |
-| EDITOR-001 | Session Editor Evolution & Facilitator Panel | High / Near-term — public Schema-2 cutover on staging; Package 01 accepted by the Product Owner; Editor/Library enhancements frozen 2026-12-21 | Production Readiness first; Package 01 production release remains unauthorized; Facilitator Panel remains the next EDITOR-001 priority |
-| NANO-001 | Nano-View – Always-on-Top Timer View | Next feature after EDITOR-001 is complete, accepted and production-released; before SW-001; follows Production Readiness | Secondary Document Picture-in-Picture view of the authoritative active timer; separate approval required |
+| EDITOR-001 | Session Editor Evolution & Facilitator Panel | High / Near-term — public Schema-2 cutover released in v94; Package 01 accepted by the Product Owner; Editor/Library enhancements frozen 2026-12-21 | Facilitator Panel is the next EDITOR-001 priority; explicit GO required |
+| NANO-001 | Nano-View – Always-on-Top Timer View | Next feature after EDITOR-001 is complete, accepted and production-released; before SW-001 | Secondary Document Picture-in-Picture view of the authoritative active timer; separate approval required |
 | EDITOR-002 | Restore unsaved Workshop-Notizen after reload/crash | Someday / Spike — „für lange Winternächte“ | Explicitly deferred; at most a tiny feasibility spike if a safe, simple approach appears |
 | SYNC-001 | Optional Google Drive template sync | Immutable snapshot PoC validated; production NO-GO | DATA-001; isolated SYNC-002C real Drive acceptance; iOS/PWA and production gates open |
 | SYNC-002C | Isolated storage/snapshot/Drive integration | Isolated integration PoC validated with real Google Drive | [Owner acceptance and open gates](archive/investigations/SYNC-002C_ISOLATED_INTEGRATION.md); no production integration |
@@ -316,13 +315,11 @@ accepted concepts, and replaces the order “Import/Export → Slice 05.3 → Pa
 **Excluded from the freeze:** functional defects, data-integrity safeguards and
 production blockers.
 
-**New priority: Production Readiness before further feature development.** The
-[RC-002 preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
-owns the evidence-based gate register, the planning-write safeguard blocker retired by
-Owner decision (2026-12-21) and the superseded fallback scope (history only).
-After it, development resumes with the preserved order: Facilitator Panel
-(EDITOR-001) → [NANO-001](#nano-001--nano-view--always-on-top-timer-view) →
-[SW-001](#sw-001--stopwatch-with-time-marks). Each still needs its own scoped GO.
+**Production Readiness for v94 is technically closed.** The
+[RC-002 closure](RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21) records the completed gates, PR-1 retirement and the
+scope of individual Owner post-promotion confirmation. The subsequent order is
+Facilitator Panel (EDITOR-001) → [NANO-001](#nano-001--nano-view--always-on-top-timer-view)
+→ [SW-001](#sw-001--stopwatch-with-time-marks). Each needs its own scoped GO.
 
 #### Package 08 — preserve existing phase disclosure states (acceptance criterion)
 
