@@ -1,5 +1,19 @@
 # easyTimer — Developer Briefing
 
+> **Current priority — Editor Freeze and Production Readiness (2026-12-21):** the
+> Owner defers further Editor and Library enhancements (Slice 05.3, Package 06,
+> responsive Editor, phase-detail/information-overlay refinements, final visual
+> polish, non-blocking mobile UX debt); all accepted concepts stay in the backlog.
+> Functional defects, data-integrity safeguards and production blockers are
+> excluded. Production Readiness precedes further feature development; Facilitator
+> Panel, NANO-001 and SW-001 remain the subsequent priorities. The
+> [backlog freeze record](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)
+> owns scope and order; the
+> [RC-002 preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
+> owns the gate register, the planning-write blocker retired by Owner decision (2026-12-21)
+> and the superseded fallback scope (history only). Earlier
+> dated blocks below that sequence Slice 05.3 or Package 06 are historical.
+
 > **Release policy supersession (2026-12-04):** Owner-approved D-001–D-003 and
 > subsequent decisions are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md).
 > It owns the risk-based process, two release GOs, disposable-by-default Staging
@@ -11,7 +25,7 @@
 > owns deployed identity, fresh verification, live/cache checks and documentation
 > closure. Owner Staging acceptance is CONFIRMED; Slices 05.1/05.2 and
 > release-process simplification are closed. Production NO-GO;
-> unresolved incompatible Planning-write and recovery gates remain binding.
+> recovery gates remain binding (the Planning-write blocker was retired 2026-12-21).
 
 > **Accepted Library development state (2026-12-04):**
 > [Package 05](PACKAGE_05_LIBRARY_UX.md#status-and-authority) owns accepted Slices
@@ -59,12 +73,14 @@
 > owns current evidence and limits. The
 > [final live verification](RC-002_PRODUCTION_DEPLOYMENT.md#final-live-verification--2026-12-08)
 > completes original-profile offline usability and remaining live smoke. PWA-F001
-> is **CLOSED**; Staging v94 is **technically verified**, with Owner acceptance
-> pending. v93 remains historically **NOT accepted**.
+> is **CLOSED**; Staging v94 is **technically verified** and, since 2026-12-21,
+> **Owner-accepted**. v93 remains historically **NOT accepted**.
 > [Final technical release review](RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)
-> is **ACCEPTED, 2026-12-09**, with zero findings.
-> Owner interactive UX, own sample compatibility,
-> actual physical-device portability acceptance and package closure remain open.
+> is **ACCEPTED, 2026-12-09**, with zero findings. The Owner's
+> [acceptance](RC-002_PRODUCTION_DEPLOYMENT.md#owner-staging-acceptance--2026-12-21)
+> of five named areas closes Import/Export Evolution
+> ([record](IMPORT_EXPORT_EVOLUTION.md#owner-acceptance-and-package-closure--2026-12-21));
+> it is separate from automated verification and infers nothing beyond those areas.
 > Production remains NO-GO; no subsequent implementation is authorized.
 
 > **Historical UX-021 v92 preparation (2026-12-03):** accepted implementation
@@ -185,8 +201,8 @@ operational confirmations, bounded staging-only profile-backup waivers, transpor
 and harness observations, artifact identity and full execution evidence.
 The exact [reserved v89](PACKAGE_03_RECOVERY_V89.md) and accepted evidence remain
 preserved outside temporary storage. Prior staging waivers never carry forward.
-All historical unresolved observations, mandatory production safeguard and
-complete compatible-reader/operational recovery requirements remain open. No
+All historical unresolved observations and complete compatible-reader/operational
+recovery requirements remain open; the mandatory planning-write safeguard was retired 2026-12-21. No
 production approval, automatic v89 deployment, main merge or Package 04.
 
 ## Collaboration contract and definition of done
@@ -389,6 +405,9 @@ startup graph or package. There is no historical user Rundown data that requires
 migration. Do not add V1-to-V2 conversion, compatibility import, a second public
 library/Editor or a migration wizard unless the Product Owner explicitly changes
 this decision. This implementation is not a deployment authorization.
+**Owner confirmation (2026-12-21):** existing Production V1 Rundowns are the Owner's own
+dispensable records; no migration or legacy-compatibility feature is required, and legacy
+data must never be actively deleted or rewritten (it simply stays unread in `localStorage`).
 
 **Approved native development-data boundary:** A native Execution with an Attempt
 must carry the strictly validated `phaseOutcomes` contract described in

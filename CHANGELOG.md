@@ -6,6 +6,40 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **Production Readiness focused verification (2026-12-21):** the Owner confirms that existing
+  Production V1 Rundowns are dispensable (no migration, no deletion) and that personal Firefox and
+  installed-iPhone PWA acceptance was required (granted later the same day, below). Real historical reader code shows only Staging
+  v86/02.3a rejects the three incompatible planning forms; Production v67 has no native reader, so
+  the planning-write blocker (PR-1) was **retired by Owner decision (2026-12-21)**; PR-2 is moot, no
+  safeguard is implemented, and the compatible-reader requirement stays binding. The
+  v94 artifact is deterministic (inventory `1cba7de4…`) and is the proposed compatible recovery
+  artifact under stated conditions; v67 is no rollback target once native data exists. A real-browser
+  v67 → candidate harness was corrected after independent review (non-zero exit codes, awaited file
+  operations, real Runtime continuity and countdown progression, isolated disposable profiles) but still
+  could not start Chrome in the sandbox (exit 2). The Owner's local run 1 passed the real v67 install,
+  the v67 → v94 cache transition (byte-identical) and document freshness; its three failures were harness
+  defects (corrected). **Run 2 passed 35/35** (full upgrade, ownership, offline, restart, rollback boundary
+  and recovery drill with Runtime continuity), closing PR-3 and PR-4 within the verified scope. The Owner
+  accepted Staging v94 on Firefox and the installed iPhone PWA (PR-8/PR-9 closed); non-blocking findings
+  recorded: UX-021 (Chrome on iPhone does not focus the new phase's title) and final visual polish
+  (event-level information versus phases). Node 20 packaging stays a mandatory fail-closed release gate,
+  analysed statically only. [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
+  owns evidence, gates and Owner acceptance instructions. Documentation only; Production v67 remains NO-GO.
+
+- **Staging v94 Owner acceptance, Import/Export Evolution closed, Editor Freeze and
+  Production Readiness preflight (2026-12-21):** the Owner confirms acceptance of
+  Staging v94 for import preview/return to Library, export with filenames and copy,
+  compatibility with personal sample files, actual cross-device continuation of a
+  suspended Event and the unchanged source Event; no other scenario is inferred and
+  automated evidence is unchanged. Further Editor/Library enhancements (Slice 05.3,
+  Package 06, responsive Editor, phase-detail/overlay refinements, final polish,
+  non-blocking mobile debt) are deferred with all accepted requirements retained;
+  functional defects, data-integrity safeguards and production blockers are
+  excluded. A read-only [RC-002 preflight](docs/RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
+  classifies the remaining Production gates and proposes the smallest safeguard
+  package. Documentation only: no product, version, deployment or release change;
+  Production v67 remains NO-GO.
+
 - **v94 final technical release review accepted (2026-12-09):** zero findings;
   PWA-F001 is CLOSED and deployed Staging v94 is technically verified. The
   [RC-002 acceptance checkpoint](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)

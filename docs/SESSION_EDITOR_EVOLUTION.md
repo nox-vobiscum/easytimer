@@ -48,8 +48,10 @@
 > reserved failed v93 live profile. The
 > [RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
 > owns current delivery/recovery evidence and limits; v93 remains historically
-> deployed but **NOT accepted**. Owner interactive UX, own sample compatibility,
-> actual physical-device portability acceptance and package closure remain open.
+> deployed but **NOT accepted**. The Owner accepted Staging v94 on 2026-12-21 and
+> [Import/Export Evolution is closed](IMPORT_EXPORT_EVOLUTION.md#owner-acceptance-and-package-closure--2026-12-21).
+> Editor/Library enhancements are frozen and Production Readiness comes first
+> ([priority](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)).
 > Production remains NO-GO; no subsequent implementation is authorized.
 
 > **Terminology and Home follow-up (2026-11-24):** The later [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) is authoritative for user-facing names: Event Template, Event, Rundown, Phase, Event Editor/Timer, and symmetric Information/Notes. Internal Template/Execution/Run, schemas, prepared versus occurrence-specific information, archive and lifecycle contracts stay unchanged.

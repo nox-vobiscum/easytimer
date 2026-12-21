@@ -26,7 +26,7 @@ local `develop` `3479aa32b6245caedc5101fba7792a814d2a59d2`, remote `develop`
 `81d86305a6ad84230675290c7d0ad35042d48177`; Staging v91, prepared v92,
 Production v67. Independent focused re-review is **ACCEPTED**, release-process
 **F-001 closed**. One Owner GO covers acceptance commits, publication, Staging
-delivery and documentation closure. **Production remains NO-GO**, including the unresolved
+delivery and documentation closure. **Production remains NO-GO**, including the then-unresolved (retired 2026-12-21)
 [incompatible Planning-write safeguard](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md#rollback-boundaries-and-remaining-release-gates).
 
 ## v94 corrective Staging rollout — 2026-12-08
@@ -40,9 +40,10 @@ Production release, subsequent package or Import/Export package closure.
 **Current technical verdict:** PWA-F001 is **CLOSED** and Staging v94 is
 **technically verified** after the [final live verification](#final-live-verification--2026-12-08).
 Independent [final technical release review](#final-technical-release-acceptance--2026-12-09)
-is **ACCEPTED, 2026-12-09**, with zero findings.
-Owner acceptance remains pending; historical v93 remains NOT accepted. Earlier
-failed observations below retain their original evidence and causes.
+is **ACCEPTED, 2026-12-09**, with zero findings. **Owner Staging acceptance is
+CONFIRMED (2026-12-21)**; see [Owner Staging acceptance](#owner-staging-acceptance--2026-12-21).
+Historical v93 remains NOT accepted. Earlier failed observations below retain their
+original evidence and causes; their dated “pending” wording is historical.
 
 **Preflight and risk:** clean `develop` matches the accepted baseline and remote;
 main remains `f430c78a2e1e762d01178b8b31894643ab97f0b7`. No deployment is active.
@@ -335,6 +336,21 @@ remain pending. Production v67 remains **NO-GO**, including the incompatible
 Planning-write safeguard. No product, test, workflow, packaging or version change,
 deployment, rollback, subsequent package, Playbook change or cross-repository audit.
 STOP after the confirmed remote documentation checkpoint.
+
+### Owner Staging acceptance — 2026-12-21
+
+The Owner explicitly confirms **successful acceptance of deployed Staging v94**
+(`fe9a82505947e683f67df090e6b1ec2a6ce5c698`, run 48046897823) for: Import preview
+and return to the Library; Export, filenames and explanatory copy; compatibility
+with the Owner's existing personal sample files; actual cross-device continuation
+of a suspended Event; and unchanged state of the original Event on the source
+device. This is Owner-reported manual acceptance, separate from the automated,
+live and independent technical verification above, which it neither repeats nor
+extends. No device, browser, Firefox, installed-PWA or other scenario beyond those
+five areas is inferred. No deployment, version change or test run belongs to this
+record. The [Import/Export record](IMPORT_EXPORT_EVOLUTION.md#owner-acceptance-and-package-closure--2026-12-21)
+owns the package closure. Historical v93 stays NOT accepted; Production v67 stays
+**NO-GO**.
 
 ## v93 integrated Import/Export Staging rollout — 2026-12-08
 
@@ -684,6 +700,259 @@ waived through this override.
    not automatically prove Staging acceptance or inventory equality; the release
    operator must perform and record that check. No automatic Production trigger
    is added by publishing, merging or registering Staging dispatch.
+
+## Production Readiness preflight — 2026-12-21
+
+**Status:** read-only preflight plus focused verification. It authorizes no implementation,
+commit, version change, deployment, merge or Production GO. The Owner's decisions below and the
+[Editor Freeze](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21) apply.
+
+**Baseline.** `develop` = `origin/develop` = `d6b0c94f11fb6816460352e95e0bc51de6dba7b8` (fetched
+2026-12-21); `origin/main` = `f430c78` (Production v67 product tree identical to release commit
+`72b2d28`; one workflow-only commit not on `develop`). Node suite at HEAD **711/711 PASS** (v22.22.1).
+Deployment state is taken from the dated records above, not re-verified live (`easytimer.at` is
+outside the verification host's network allowlist).
+
+### Owner decisions — 2026-12-21
+
+- Existing Production V1 Rundowns are the Owner's own dispensable records. **No V1 migration or
+  legacy-compatibility feature**; legacy data is never actively deleted or rewritten
+  ([BRIEFING](BRIEFING.md#architecture-and-data-model) owns the data decision).
+- Focused personal **Firefox** and **installed iPhone PWA** acceptance was required; the Owner granted it on
+  Staging v94 later the same day ([below](#owner-acceptance-of-staging-v94--firefox-and-installed-iphone-pwa-2026-12-21)).
+- **PR-1 is retired (Owner decision, 2026-12-21).** The Owner explicitly approved retiring the
+  incompatible planning-write safeguard as a mandatory Production blocker. No safeguard is implemented;
+  PR-2 is moot. The historical evidence and rationale below stay as the record; the compatible-reader
+  requirement and release-specific compatibility analysis stay binding (standing rule below).
+
+### Planning-write safeguard reassessment (PR-1)
+
+Executed: every historical native reader's real `validateEditorStoreRecord` against the three
+incompatible forms (zero phases, unspecified timebox, blank title) in Template and PLANNED plans.
+
+| Reader | Three forms accepted? | Where it ever ran |
+| --- | --- | --- |
+| Production v67 | No native reader at all: no file of `origin/main` `src/` or `tools/` references `easyTimerEditor`; the Store key is never read or written | Production |
+| v86 (`ebb0039`) and 02.3a | **Rejects** all three (`phasesRequired`, `duration`, `phaseTitle`) | Staging only |
+| v87, v88, v90, v91, v94 | Accept all three; executable, Attempt and archive validation stay strict | Staging only |
+
+v67 is the current and highest deployed Production generation: its highest cache generation on `main`
+is v67, and the Production workflow deploys only SHAs that are ancestors of `main`. No incompatible
+native reader was deployed to Production (repository record; the live host was not re-fetched). The
+tested compatible reader is part of the accepted v94 bytes that Production would receive at the next
+promotion.
+
+- **Concrete Production upgrade or recovery risk:** none identified. At the first promotion no
+  deployed reader can reject the forms; every admissible recovery artifact (v87 or later, including
+  v94) accepts them, and v67 is excluded as a recovery target for native data (below).
+- **Historical Staging-only incompatibility:** v86/02.3a. Real, reproduced, and not a Production cohort.
+- **Hypothetical future schema changes:** undefined; no speculative protection is proposed.
+
+**Decision: PR-1 retired as an implementation blocker (Owner, 2026-12-21; accepted, not merely waived).**
+It is replaced by a **standing release rule** backed by existing tests: no Production build or
+recovery artifact may drop the zero-phase, unspecified-timebox and blank-title readers
+([domain](../tests/editor-domain.test.mjs), [Store](../tests/editor-storage.test.mjs),
+[import](../tests/editor-native-import.test.mjs), [draft recovery](../tests/editor-draft-recovery.test.mjs)),
+and any future data-contract or planning-shape change must come with its own release-specific
+compatibility analysis. **Superseded fallback scope (historical record from the first checkpoint; moot after the retirement, never authorized).**
+Paths that can introduce incompatible planning, all through the single `editorWriter`
+([app.js](../src/js/app.js); `createEditorStore` is used only by that writer and no other source or tool writes
+`easyTimerEditor.v1`): Template create/update ([template-integration](../src/js/editor-template-integration.mjs)),
+first and later PLANNED Event Save ([planner-service](../src/js/editor-planner-service.mjs)), Template and inactive-Event
+import ([template-import](../src/js/editor-template-import.mjs), [native-import](../src/js/editor-native-import.mjs); PLANNED
+copies only, other lifecycles are strict). Direct launch requires an eligible plan; “Plan Event” copies a plan already in
+the Store; Prepared-information, Workshop-note, delete and Runtime Bridge writes cannot create a new form. Design: a pure
+predicate in `editor-storage.mjs` (`target` has any form and `current` has none); `createEditorStoreWriter` accepts
+`ownsActiveRuntime` and, after the transform and before `save`, inside the existing lock, rejects with the definitive
+`planningDeferredActiveRuntime` when `current.activeRuntime !== null`, ownership is not proven and the predicate holds;
+`app.js` creates `editorActiveLock` first and passes `() => editorActiveLock.held` (never `locks.query()`);
+planner-service and template-import map a non-uncertain `deferred` outcome; `editor-workspace.mjs` adds DE/EN copy stating
+the concrete effect. By source reading Event Save's pre-write checkpoint is resolved by the existing `resolveEventAbsent`
+path and Template Save checkpoints only on an uncertain write; both need test proof. Tests: writer matrix (no active, own,
+foreign; each form and path; removal and compatible edits allowed; Runtime actions allowed on an already incompatible Store;
+exact bytes, revision and lock release; both activation/planning interleavings), predicate, service outcome and draft
+retention, Workspace checkpoint clearing, a two-context browser scenario. Acceptance: zero writes and unchanged bytes on
+rejection, draft editable, owner Pause/Resume unaffected, no `uncertain` state, full regression, packaging and warm-upgrade
+gates. Excluded: owner-version detection, reader-first release, forced refresh, new persistence. Residual: an old or offline
+client without an active record can still meet incompatible content; an ownerless active record defers incomplete planning
+until adoption. It would have protected no identified Production cohort, which is why it was retired.
+
+### Production upgrade verification — v67 → candidate
+
+**Executed (isolated, Node 22.22.1):** v67 artifact rebuilt with `main`'s own packager (24 files,
+inventory SHA-256 `a805e149…5788`, `--verify` and its packaging tests pass on `main`'s tree); candidate
+artifact built twice, byte-identical, inventory `1cba7de48775cfb619f84ea5378b439be117bf5a12e4b0a4c17baf579d4b585f`,
+equal to the recorded v94 release inventory, and its `ftp/` tree equals the deployed `fe9a825`. The
+package diff of tools/tests since v67 adds no Node API. Static comparison of the two workers: every
+shell URL that exists in both generations and changed bytes is a document (network-first); all changed
+modules use new `?v=` URLs, `recovery.mjs` differs only by the added `discard` and shares unchanged
+`recovery.mjs` storage/lock names with v67, and the candidate never touches `easyTimerTemplates` or
+`easyTimerRuntime.v1.*` except through that shared recovery path.
+
+**Independent-review corrections to the temporary harness (not product changes).** Failed or incomplete
+verification now exits non-zero (0 = complete and all checks pass, 1 = a check failed, 2 = incomplete or
+harness error); the synthetic-generation preparation awaits every file operation; the checks read the
+persisted Runtime record with its real fields and require the same timer (same run, attempt and absolute
+deadline) with a strictly progressing countdown, at baseline, after the synthetic next generation, after
+recovery to the accepted bytes and offline, instead of testing record existence; each run uses an isolated,
+disposable browser profile with stale-lock cleanup, bounded shutdown and SIGKILL fallback, removed on exit.
+Harness defects and product defects are reported separately; any browser-run failure is classified before it
+is called a defect.
+
+**Browser execution — actual results (2026-12-21).** In the Claude Code sandbox Chrome cannot start
+(`socket() failed: Operation not permitted`, AF_UNIX denied; harness exit code 2, no profile left behind; no
+workaround used). The Owner then ran the harness locally with real Chrome (**run 1**): 9 checks, **6 PASS, 3 FAIL,
+`complete=false`** (evidence preserved unchanged in the review package, `evidence/run1-owner/`).
+
+| Step | Observation | Class |
+| --- | --- | --- |
+| S1 | Real v67 installs; exactly one cache `easytimer-shell-v67`, 24 responses byte-identical to the v67 artifact; no exceptions | PASS (product) |
+| S2 | v67 itself lists both legacy Rundowns | PASS (product) |
+| S3 | Quick Timer stayed `READY`, `durationMs 0` | **Harness defect**: Start was pressed without choosing a duration (v67 presets apply only in `READY`; Start with no duration is a no-op) |
+| S4 | V1 Session runs (60 → 59 s), durable record `RUNNING` with absolute deadline | PASS (product) |
+| S5 | Open v67 tab not running; three distinct legacy records present | **Harness defect** (same cause as S3); record count was fine |
+| S6 | v67 → v94 transition leaves exactly `easytimer-shell-v94`, 45 responses byte-identical; plain navigation served the v94 document (`app.js?v=94`) | PASS (product) |
+| S6 | Timeout waiting for “candidate Home” | **Harness defect**: with unresolved legacy recovery records the candidate correctly starts in Quick mode with the recovery panel, not Home (`app.js`: `unresolvedRecovery`); the first candidate navigation reported `mode=quick`, no exceptions |
+
+No product defect was observed in run 1. The harness was corrected (harness only: choose a duration before
+Start; accept Home *or* Quick-with-recovery as a valid start). Run 1 is kept as history.
+
+**Run 2 (Owner, local Chrome, corrected harness, 2026-12-21): 35 checks, 35 PASS, 0 FAIL, `complete=true`,
+exit 0.** The complete `evidence.json`, `legacy-before.json`, the four screenshots and the console output are
+preserved in the review package (`evidence/run2-owner/`; the Owner's original output directory is kept
+unmodified in `review-packages/run2-owner-evidence.*`). Verified by reading the file: 35 checks (S1 2, S2 1, S3 1,
+S4 1, S5 1, S6 3, S7 8, S8 1, S9 4, S10 3, S11 2, S12 2, S11b 6), none failed, both completion steps (S11b,
+S12) present. Verified product behavior, with the exact v94 candidate artifact and the real v67 build:
+
+- **Upgrade (S1–S7):** real v67 installs one cache of 24 byte-identical responses; v94 replaces it with exactly
+  `easytimer-shell-v94` (45 responses byte-identical) and a plain navigation serves the v94 document under
+  heuristic HTTP caching; legacy Rundowns, language/theme and both closed-context records stay byte-identical;
+  no native Store is created by merely starting v94; the open v67 tab keeps running with its deadline; the
+  candidate offers the three v67 records and **refuses to take over the live v67 owner**; the restored Quick
+  Timer is the same timer (same absolute deadline; the harness tolerates ±3 s between the displayed remaining
+  time and deadline − now, and the **observed** difference was 1 s: 883 s shown, 882 s expected); the V1 Session is
+  never resumed or converted (explicit legacy dialog, Keep retains it).
+- **Native coexistence, offline, restart (S8–S9):** native Store and Library coexist with legacy keys; offline
+  reload and a full browser restart with the server stopped start v94 from the cache with all data intact.
+- **Rollback boundary (S10):** v67 with native data leaves the Store byte-identical and cannot read it;
+  roll-forward to v94 restores access and the native Library lists the Template.
+- **Recovery drill (S11, S11b):** with a synthetic next generation (cache name and `?v=` only, used solely
+  here) redeploying the accepted v94 bytes restores exactly the v94 cache; a native Event started through the
+  real Runtime Bridge keeps the **same Run, Attempt and absolute deadline, status RUNNING and a progressing
+  countdown** at v94 baseline, synthetic v95, recovered v94 and recovered v94 offline.
+
+**Verified scope and limits.** Chrome desktop on one profile, a local Apache-like static host, the real v67
+bytes (rebuilt with `main`'s packager) and the exact v94 artifact. Not covered: the real Production host and
+its HTTP headers, Firefox or Safari upgrade paths, other v67 histories, a partially transferred deployment, and
+a recovery from any build other than the accepted v94 bytes. Screenshot note: three of the four screenshots
+(`s7-candidate-home-after-upgrade`, `s7-recovery-choices`, `s9-offline-cold-start`) are byte-identical; they show
+the recovery panel and are not independent visual evidence. This is a harness screenshot limitation (every check
+reads the DOM and storage, not the images) and affects no verdict.
+
+**Not executed — other environment limits:**
+- **Node 20 execution** (no binary reachable: `nodejs.org` and the npm registry are blocked). Static
+  result: the Production workflow pins Node 20 and runs the packaging safeguards and `--verify` before any
+  FTP step, so a Node-20 failure aborts before transfer. The tools and tests added since v67 use no
+  Node-22-only API. This remains a **mandatory fail-closed release gate (PR-6)**, never waived.
+- **Live Production bytes** (host blocked): the 24 v67 files were last verified live at the v94 rollout.
+
+### Compatible recovery strategy
+
+Roll-forward first. The accepted v94 artifact (inventory `1cba7de4…`, includes the PWA-F001
+`cache: 'reload'` precache correction and the three-form reader) is a suitable compatible recovery
+artifact **only if all hold**: the data was written by v94 or a reader-compatible build and no newer
+data contract is in use; the failed generation has a *different* cache name (a redeploy of v94 over a
+failed v94 is the same worker and changes nothing); the transfer completed (a partial transfer before
+activation needs a separately reviewed distinct cache generation, per the v88 negative control);
+clients return online to fetch fresh documents; and browser data is never cleared nor a backup imported
+as a restore. **Never v67** once native data exists: it ignores the native Store (data preserved but
+inaccessible) and has no native Library or Runtime. Before any native data exists a first-promotion
+failure may fall back to v67, which then still shows the retained legacy data. Reserved v89 stays
+unauthorized and pre-dates Packages 04/05 and Import/Export. No new recovery architecture, forced
+reload or destructive cleanup. The practical drill (S11/S11b) **passed in run 2** within the scope stated
+above; earlier v87–v89 drills remain generation-specific history.
+
+### Consolidated gate register
+
+| ID | Finding | Class |
+| --- | --- | --- |
+| PR-1 | Planning-write safeguard: no applicable Production scenario (above) | **RETIRED — Owner decision 2026-12-21** (no longer a blocker; standing release rule applies) |
+| PR-2 | Safeguard verification matrix | **Moot** (PR-1 retired; superseded fallback kept as history only) |
+| PR-3 | Recovery artifact and policy | **CLOSED within the verified scope** — practical drill passed in run 2 (S11, S11b); v94 under the stated conditions, roll-forward first; never v67 once native data exists |
+| PR-4 | Real v67 → candidate browser upgrade, legacy retention, heuristic-cache document freshness, open v67 tab, offline, restart | **CLOSED within the verified scope** — run 2: 35/35 PASS (S1–S12, S11b); run 1 failures were harness defects. Real Production host/headers remain a post-promotion check |
+| PR-5 | V1 Rundowns in Production | **Resolved by Owner decision** (dispensable; no migration; no deletion) |
+| PR-6 | Node 20 packaging | **Mandatory fail-closed release gate** (Production workflow, Node 20, before any FTP step); not executable here, never waived |
+| PR-7 | `develop` → `main` integration with byte-identical package, ancestry, separate Production GO | Required release step |
+| PR-8 | Installed iPhone PWA acceptance | **CLOSED — Owner acceptance of Staging v94, 2026-12-21** (all agreed iPhone checks PASS; scope below) |
+| PR-9 | Firefox acceptance incl. BUG-002 | **CLOSED — Owner acceptance of Staging v94, 2026-12-21** (all agreed Firefox checks PASS; scope below) |
+| PR-10, PR-11 | Intermittent legacy-recovery refresh interruption; undiagnosed v88 reload probe | Covered by PR-4 on the real surface; reproduction becomes a defect |
+| PR-12–14 | Non-deterministic Slice 1 observations, remaining DEVENV-001, UX-021/Package 08/polish | Non-blocking deferred debt |
+| PR-15–17 | Compatible reader in source (now also matrix-verified), single write choke point, SW/PWA-F001/Import-Export/isolation evidence | Already resolved with sufficient evidence |
+
+### Owner acceptance of Staging v94 — Firefox and installed iPhone PWA (2026-12-21)
+
+The Owner executed the agreed acceptance on Staging v94 (`https://et.rbsnet.at/`) and reports **all ten
+Owner-approved device checks PASS: five on Firefox and five on the installed iPhone PWA**. The individual
+scenarios behind those ten checks are held in the Owner's acceptance record and are **not itemized or
+reconstructed here**; the longer proposed checklist below was the earlier proposal and **no scenario beyond the
+ten approved checks is claimed as tested**. This closes PR-8 and PR-9 **for those ten checks and for the exact
+v94 bytes only**: it is not an acceptance of any other build, of Production hosting or of the reserved
+post-promotion Production checks. Two non-blocking Owner findings
+were recorded and deferred: [UX-021 addendum](backlog.md#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)
+(Chrome on iPhone does not focus the new phase's title field) and the final-visual-polish note in the
+[Editor Freeze deferred list](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)
+(event-level information versus phases).
+
+### Proposed Owner acceptance checklist (Staging v94, `https://et.rbsnet.at/`) — earlier proposal, not the confirmed record
+
+This is the earlier, more extensive proposal (six Firefox and six iPhone items). The confirmed record is the
+ten Owner-approved checks above; do not read this list as a statement of what was executed.
+Production would receive these exact bytes, so Staging v94 acceptance is candidate-byte acceptance.
+Use a dedicated profile. Report PASS/FAIL per line, device, OS and browser version; anything unexpected
+(banner “Timer recovery … can no longer be changed safely”, blank screen, lost Event) is FAIL.
+
+**Firefox (desktop):** (1) Home loads in DE and EN. (2) Quick Timer: start, pause, reload, it resumes.
+(3) Open or create an Event Template with at least two phases, plan and start the Event, press
+**Next Phase**, Pause, Resume: no recovery-lockout banner (BUG-002). (4) Reload and also close and reopen
+the tab during a running Event: Recovery offers the same Event and resumes it. (5) File → Work Offline,
+reload: the app starts; Library lists your Events. (6) Import and export one file once.
+
+**Installed iPhone PWA:** (1) Safari → Add to Home Screen; open from the icon. (2) Quick Timer and an
+Event with Next Phase, Pause, Resume. (3) Background the app 30 s and return: time is correct. (4) Start an
+Event, swipe the app away, reopen: Recovery restores it. (5) Airplane mode, force-quit, reopen from the
+icon: it starts and the Library is available. (6) Keyboard in the Editor (already accepted on v90) only if
+visibly changed.
+
+**Reserved for the final candidate (after promotion, minutes on Production):** open the installed
+v67 PWA and a Firefox profile that has used easytimer.at online, wait for the update, relaunch once:
+new Home, offline cold start works, a running v67 Quick Timer is offered for recovery, legacy Rundowns are
+not listed (expected, not deleted).
+
+### Remaining genuine blockers and smallest scope
+
+No product implementation is required; PR-1 is retired, PR-2 moot, PR-3/PR-4 closed within the verified scope and
+PR-8/PR-9 closed by the Owner's Staging v94 acceptance. The Production candidate is the **accepted v94 bytes
+without a version change** — see the identity record below. Each remaining gate is individually identifiable; they
+apply at different times, in this order:
+
+1. **Pre-release (before the release run):**
+   - **PR-7** `develop` → `main` integration with a byte-identical package and trusted-`main` ancestry.
+   - **The separate Production GO**, which nothing above implies.
+2. **Release run (inside the Production workflow, before any FTP transfer):**
+   - **PR-6** Node 20 packaging and `--verify` as a mandatory, fail-closed step (not executable in the
+     verification environment; never waived).
+3. **Post-promotion (on the real Production host, after deployment):**
+   - The reserved Production checks listed above.
+
+Non-blocking deferred debt: PR-10–14 as listed, UX-021 including the iPhone Chrome phase-title focus finding,
+and the final visual polish finding. The Editor Freeze and every deferred requirement are unchanged.
+
+**Candidate identity (verified 2026-12-21).** Commit `d6b0c94f11fb6816460352e95e0bc51de6dba7b8` (`develop` =
+`origin/develop` at the last successful fetch; a later fetch was blocked by the network allowlist). `src/` tree
+`c9e98c449db13cc683830646568bec4b7d59981f` is identical to the deployed Staging release commit `fe9a825`, and
+`git diff fe9a825 HEAD` touches only documentation. A fresh `package.mjs` build from `HEAD` passes `--verify`,
+has inventory SHA-256 `1cba7de48775cfb619f84ea5378b439be117bf5a12e4b0a4c17baf579d4b585f` (43 files, cache
+`easytimer-shell-v94`) and is byte-identical to the artifact used in run 2. No version change.
 
 ## Workflow and hosting changes
 

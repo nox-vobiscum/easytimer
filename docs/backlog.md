@@ -1,5 +1,13 @@
 # easyTimer — Future Backlog
 
+> **Editor Freeze and Production Readiness priority (2026-12-21):** the Owner defers
+> further Editor/Library enhancements and puts Production Readiness before feature
+> development; accepted requirements are retained. Import/Export Evolution is closed
+> after Owner acceptance of Staging v94. See the
+> [freeze record](#editor-freeze-and-production-readiness-priority--2026-12-21) and the
+> [RC-002 preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21).
+> Production v67 remains NO-GO.
+
 > **Release process accepted and Staging v92 deployed (2026-12-04):** Owner decisions D-001–D-003 and
 > subsequent refinements are consolidated in [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md),
 > the single authority for release GOs, risk-based precautions, disposable Staging
@@ -67,7 +75,7 @@
 
 > **Terminology and Home follow-up:** Package 01 passed independent review and automated browser regression. The Product Owner accepted Package 01 and reported a positive iPhone 15 Safari DE/Dark initial Home fit. Package 01 was accepted on Staging PWA v86. Production release remains unauthorized. See the [handover](PACKAGE_01_HANDOVER.md), [terminology checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) and [terminology mapping](TERMINOLOGY_MAPPING.md). B2, Facilitator Panel, NANO-001 and Stopwatch scheduling remain in place.
 
-> **Package 02 planning and Start:** Independent review and desktop Owner acceptance are complete on Staging v87. Pending iPhone verification does not block Package 03. The incompatible-planning-write safeguard is a mandatory production release blocker and requires separate analysis, implementation and review approval. Rollback builds must retain the complete Package 02-compatible planning and recovery reader. See the [Package 02 checkpoint](PACKAGE_02_PLANNING_AND_START.md).
+> **Package 02 planning and Start:** Independent review and desktop Owner acceptance are complete on Staging v87. Pending iPhone verification does not block Package 03. The incompatible-planning-write safeguard was a mandatory production release blocker; **retired by Owner decision on 2026-12-21** (see [retirement record](PACKAGE_02_PLANNING_AND_START.md#retirement-of-the-planning-write-safeguard--2026-12-21)). Rollback builds must retain the complete Package 02-compatible planning and recovery reader. See the [Package 02 checkpoint](PACKAGE_02_PLANNING_AND_START.md).
 
 > **Deferred Home polish:** Reduce claim-line size contrast, tighten line spacing
 > and balance vertical spacing while preserving readable text, touch targets
@@ -109,8 +117,8 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | PLAN-001 | Insert a new phase directly at a chosen position | Released in PWA v63 | Compact Session Planner finalized |
 | PLAN-002 | Friendlier planned-total formatting | Released in PWA v65 | Presentation-only refinement |
 | PLAN-003 | Optional target total duration for Rundowns | Later / Future idea | Planning aid only; no automatic duration allocation |
-| EDITOR-001 | Session Editor Evolution & Facilitator Panel | High / Near-term — public Schema-2 cutover on staging; Package 01 accepted by the Product Owner | Package 01 production release remains unauthorized; Facilitator Panel remains open |
-| NANO-001 | Nano-View – Always-on-Top Timer View | Next feature after EDITOR-001 is complete, accepted and production-released; before SW-001 | Secondary Document Picture-in-Picture view of the authoritative active timer; separate approval required |
+| EDITOR-001 | Session Editor Evolution & Facilitator Panel | High / Near-term — public Schema-2 cutover on staging; Package 01 accepted by the Product Owner; Editor/Library enhancements frozen 2026-12-21 | Production Readiness first; Package 01 production release remains unauthorized; Facilitator Panel remains the next EDITOR-001 priority |
+| NANO-001 | Nano-View – Always-on-Top Timer View | Next feature after EDITOR-001 is complete, accepted and production-released; before SW-001; follows Production Readiness | Secondary Document Picture-in-Picture view of the authoritative active timer; separate approval required |
 | EDITOR-002 | Restore unsaved Workshop-Notizen after reload/crash | Someday / Spike — „für lange Winternächte“ | Explicitly deferred; at most a tiny feasibility spike if a safe, simple approach appears |
 | SYNC-001 | Optional Google Drive template sync | Immutable snapshot PoC validated; production NO-GO | DATA-001; isolated SYNC-002C real Drive acceptance; iOS/PWA and production gates open |
 | SYNC-002C | Isolated storage/snapshot/Drive integration | Isolated integration PoC validated with real Google Drive | [Owner acceptance and open gates](archive/investigations/SYNC-002C_ISOLATED_INTEGRATION.md); no production integration |
@@ -188,8 +196,8 @@ functional Package 03 acceptance PASS on deployed v90 `8a45cb3`. All 41 live
 files and 43 cache entries match; staging workflow 46535906517 succeeded.
 No broader device/variant/scenario testing is inferred. Historical CDP handoff,
 legacy refresh, v88 reload and DEVENV-001/sync observations remain unresolved;
-mandatory production safeguard and compatible-reader/operational recovery gates
-remain open. Exact reserved v89 is unchanged. No production or Package 04.
+compatible-reader/operational recovery requirements remain; the planning-write
+safeguard was retired on 2026-12-21. Exact reserved v89 is unchanged. No production or Package 04.
 See [acceptance and limits](PACKAGE_03_SAVE_AND_DRAFT_LIFECYCLE.md#owner-staging-acceptance-and-closure--2026-12-01)
 and [execution evidence](archive/implementation/IOS-001_V90_STAGING_ROLLOUT.md).
 
@@ -279,12 +287,42 @@ completes original-profile offline usability and remaining live smoke: PWA-F001 
 **CLOSED**, Staging v94 **technically verified**, Owner acceptance pending.
 [Final technical release review](RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)
 is **ACCEPTED, 2026-12-09**, with zero findings.
-v93 remains historically **NOT accepted**. Owner interactive
-UX, own sample compatibility, actual
-physical-device portability acceptance and package closure remain open.
-No subsequent implementation or Production deployment is authorized.
-Accepted Packages 01–04 and Slices
+v93 remains historically **NOT accepted**. **Owner acceptance of Staging v94
+is CONFIRMED and Import/Export Evolution is CLOSED (2026-12-21)**; see the
+[acceptance and closure record](IMPORT_EXPORT_EVOLUTION.md#owner-acceptance-and-package-closure--2026-12-21)
+for the five accepted areas and what is not inferred. No subsequent implementation
+or Production deployment is authorized. Accepted Packages 01–04 and Slices
 05.1/05.2 remain closed.
+
+#### Editor Freeze and Production Readiness priority — 2026-12-21
+
+**Confirmed Owner decision.** Further Editor and Library enhancements are
+**deferred**. Every accepted requirement stays in this backlog; nothing is removed
+or rejected, and no item is scheduled until the Owner lifts the freeze:
+
+- Slice 05.3 and Package 06 ([Package 05](PACKAGE_05_LIBRARY_UX.md) owns their designs).
+- Responsive Editor enhancements (B2, three Library layouts, adaptive two-column
+  Editor; [design record §§10–14](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#10-responsive-library-and-session-editor--confirmed-design)).
+- Phase-detail and information-overlay refinements, including the
+  [Package 08 criterion](#package-08--preserve-existing-phase-disclosure-states-acceptance-criterion).
+- Final visual polish (deferred Home polish, final cross-surface pass, Import placement).
+  Owner finding on Staging v94 (2026-12-21, non-blocking): improve the visual distinction
+  between event-level information and the phases. A slight indentation of the phases is an
+  optional idea only, not a prescribed design; any change needs its own design review.
+- Non-blocking mobile UX debt ([UX-021](#ux-021--mobile-editor-focus-visibility-and-ios-auto-zoom)).
+
+This supersedes earlier implementation priorities for those items, not their
+accepted concepts, and replaces the order “Import/Export → Slice 05.3 → Package 06”.
+**Excluded from the freeze:** functional defects, data-integrity safeguards and
+production blockers.
+
+**New priority: Production Readiness before further feature development.** The
+[RC-002 preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
+owns the evidence-based gate register, the planning-write safeguard blocker retired by
+Owner decision (2026-12-21) and the superseded fallback scope (history only).
+After it, development resumes with the preserved order: Facilitator Panel
+(EDITOR-001) → [NANO-001](#nano-001--nano-view--always-on-top-timer-view) →
+[SW-001](#sw-001--stopwatch-with-time-marks). Each still needs its own scoped GO.
 
 #### Package 08 — preserve existing phase disclosure states (acceptance criterion)
 
@@ -782,6 +820,12 @@ production release blockers**; overall production authorization is separate and
 remains **NO-GO**. The prepared v92 rollout now follows
 [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md); its earlier blanket gate below is
 explicitly superseded.
+
+**Additional Owner finding on Staging v94 — 2026-12-21 (non-blocking, deferred):** in Chrome on
+iPhone, adding a phase does not move focus into the newly added phase's title field. This is
+recorded under UX-021 with the other mobile focus debt; it is not a Production blocker, is not
+scheduled while the Editor Freeze applies, and needs separate authorization before any
+investigation or implementation.
 
 **Physical iPhone findings and Owner risk acceptance — 2026-12-03:**
 

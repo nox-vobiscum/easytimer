@@ -73,9 +73,11 @@ live profile. The
 [RC-002 v94 checkpoint](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08)
 owns current delivery/recovery status and historical v93 evidence. Earlier capability
 tables
-describe the historical v92 baseline. Owner interactive UX, own sample-file
-compatibility, actual physical-device portability acceptance and package closure
-remain pending. No subsequent package or Production deployment is authorized.
+describe the historical v92 baseline. **Owner acceptance of Staging v94 is
+CONFIRMED and the package is CLOSED (2026-12-21)**; see
+[Owner acceptance and package closure](#owner-acceptance-and-package-closure--2026-12-21).
+Earlier dated “pending” wording below is historical. No subsequent package or
+Production deployment is authorized.
 
 ## Existing verified capabilities
 
@@ -316,7 +318,7 @@ Sample Library is in scope. This Concept Closure adds or modifies no fixtures.
 | D-008 direct main-menu complete-data export | Superseded for this increment by D-010: internal serialization retained, public exposure withheld until corresponding import exists. |
 | Earlier reusable Staging sample intention | D-016 defines individually importable representative files using regular Import; count, location, versioning and compatibility remain open. |
 | Concept-only statements leaving feasibility, technical decisions and sequencing open | The reviewed preflight, T-001–T-003 and approved four-slice plan below supersede that status on 2026-12-07. D-001–D-016 and historical acceptance remain intact. |
-| Previously undecided order of Import/Export Evolution, Slice 05.3 and Package 06 | Owner confirms Import/Export Evolution and integrated acceptance → Slice 05.3 → Package 06. Their accepted designs and unrelated priorities remain unchanged. |
+| Previously undecided order of Import/Export Evolution, Slice 05.3 and Package 06 | Owner confirms Import/Export Evolution and integrated acceptance → Slice 05.3 → Package 06. Their accepted designs and unrelated priorities remain unchanged. **Further superseded on 2026-12-21:** Import/Export Evolution is closed; the Owner's [Editor Freeze](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21) defers Slice 05.3 and Package 06 without removing their accepted concepts. |
 
 Accepted Packages 01–04 and Slices 05.1/05.2, their historical evidence and actual
 verification limits remain intact. Existing Library Cards, navigation,
@@ -1043,3 +1045,44 @@ all implementation decisions, technical acceptances and limits remain unchanged.
 Owner interactive UX, own sample compatibility, actual physical-device portability
 acceptance and package closure remain open. No further implementation or
 subsequent package is authorized; Production **NO-GO**.
+
+## Owner acceptance and package closure — 2026-12-21
+
+On 2026-12-21 the Owner explicitly confirmed **successful Staging v94 acceptance**
+of five areas:
+
+1. Import preview and return to the Library.
+2. Export, filenames and explanatory copy.
+3. Compatibility with the Owner's existing personal sample files.
+4. Actual cross-device continuation of a suspended Event.
+5. Unchanged state of the original Event on the source device.
+
+**Import/Export Evolution is CLOSED** on deployed Staging v94
+(`fe9a82505947e683f67df090e6b1ec2a6ce5c698`). D-001–D-016, T-001–T-003, all four
+slice acceptances and their recorded limits are unchanged. This closes the
+previously pending Owner interactive UX, own-sample compatibility and actual
+cross-device portability items.
+
+**Kind of evidence.** This is Owner-reported manual acceptance, recorded as
+reported; the confirmation is the Owner's statement in the 2026-12-21 checkpoint
+instruction and no separate evidence archive exists. It is distinct from the
+automated and independent technical verification above (v94 candidate suites,
+live verification dated 2026-12-08 and the independent final technical release
+review of 2026-12-09), which are unchanged and are not extended by this
+acceptance. No test was run for this closure.
+
+**Not inferred.** No specific device, operating system or browser version, Firefox,
+installed-PWA or iPhone variant, further sample file beyond the Owner's personal
+set, or scenario outside the five named areas is claimed. Historical v93 remains
+NOT accepted. The earlier unresolved non-deterministic browser observations and
+the documented memory-only handling of unfinished imports (no durable
+unfinished-import Recovery) are unchanged. The temporary follow-up Import
+placement stays as deployed; any later placement or copy refinement belongs to the
+frozen final-visual-polish intention
+([Editor Freeze](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)).
+
+Production v67 remains **NO-GO** until the remaining release gates close (the
+incompatible Planning-write safeguard was retired on 2026-12-21); the
+[Production Readiness preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21)
+owns the current gate register. No implementation, version change, deployment or
+subsequent package is authorized by this closure.

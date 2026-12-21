@@ -643,7 +643,7 @@ readers can also reject new pending tickets while leaving their bytes intact.
 | --- | --- |
 | Controlled staging update | Recommended for staging. Account for all participating tabs and installed app windows sharing the staging origin and browser profile. Resolve pending operations using Recheck, finish or safely suspend any live workshop, then explicitly close the old documents. Reopen online, verify the document and worker versions, then verify offline startup. This is reliable for a coordinated cohort only. |
 | Compatibility reader first | A first build could read all three incomplete forms and compatible recovery tickets while continuing to write only old-compatible new content. The resulting rollback target and updated cohort would be safe. A later writer release still cannot prove that long-lived or offline tabs installed or loaded that reader. A second release adds work without closing the race on its own. |
-| Narrow write safeguard | Recommended for production as a separately approved design. At the authoritative Store transformation, reject planning writes that would introduce incompatible content while an active Runtime is persisted and this document cannot prove it holds ownership using the compatible code. Treat another or unknown owner conservatively. Keep compatible planning, removal of incompatible content, read-only reconciliation and Runtime actions available. This can temporarily defer incomplete planning in a second compatible tab or when an active record has no live owner. |
+| Narrow write safeguard | *(Retired 2026-12-21; original assessment.)* Recommended for production as a separately approved design. At the authoritative Store transformation, reject planning writes that would introduce incompatible content while an active Runtime is persisted and this document cannot prove it holds ownership using the compatible code. Treat another or unknown owner conservatively. Keep compatible planning, removal of incompatible content, read-only reconciliation and Runtime actions available. This can temporarily defer incomplete planning in a second compatible tab or when an active record has no live owner. |
 | Accept the residual risk | Reasonable only for the controlled cohort, with explicit Owner acceptance elsewhere. Recovery instructions shorten an interruption but cannot protect a running workshop. If affected, keep site data, close the old owning window, open the compatible build online, recover the same Event and recheck any pending operation before attempting it again. Avoid clearing storage, discarding the Event or using a backup import as a full restore. |
 
 For production, prefer the Store predicate above to owner-version detection
@@ -704,14 +704,19 @@ commit, workflow, live version and observed cache transition. Staging v87
 requires separate Owner acceptance. The previously accepted regression
 evidence remains in the Package 02 checkpoints and review archives.
 
-The narrowly scoped incompatible-planning-write safeguard is a mandatory
+**RETIRED 2026-12-21 (Owner decision).** The paragraph below is the original
+decision, preserved as historical rationale; it no longer blocks Production. See
+[Retirement of the planning-write safeguard](#retirement-of-the-planning-write-safeguard--2026-12-21).
+
+The narrowly scoped incompatible-planning-write safeguard was a mandatory
 production release blocker. Its analysis, implementation and review each
-require separate approval. It must protect an older or unknown-version
+required separate approval. It must protect an older or unknown-version
 active Runtime owner, preserve drafts when a write is rejected and enforce
 the authoritative decision under existing Store write and revision boundaries.
 All rollback builds must retain the complete Package 02-compatible planning
 and recovery reader. Forced reload, destructive cleanup and new persistence
-architecture are excluded. The safeguard remains open for production.
+architecture are excluded. (Original wording; the blocker was retired on 2026-12-21, see
+the retirement section at the end of this document.)
 
 ### Staging v87 candidate evidence
 
@@ -761,10 +766,37 @@ source Template was edited.
 Package 02 is closed for desktop Staging. iPhone verification, including
 the actual transition on the unavailable device, remains pending and does
 not block Package 03. Production remains unauthorized. The incompatible
-planning-write safeguard remains a mandatory production release blocker,
-and every rollback build must retain the complete compatible planning and
-recovery reader.
+planning-write safeguard was a mandatory production release blocker at this
+checkpoint (retired 2026-12-21, below); every rollback build must still retain
+the complete compatible planning and recovery reader.
 
 Package 03 owns Save and Save & Back, draft lifecycle and associated
 navigation. The later library, responsive and Facilitator Panel work follows
 the existing approval and scheduling boundaries.
+
+## Retirement of the planning-write safeguard — 2026-12-21
+
+**Owner decision (2026-12-21): the incompatible-planning-write safeguard is retired as a mandatory
+production release blocker. It is not implemented, and its verification matrix is moot.** The
+analysis, the options table and the release-verification list above remain as historical rationale.
+
+**Evidence.** The risk was an older native reader holding a live Event while a newer build writes
+zero-phase, unspecified-timebox or blank-title planning. Running each historical build's real
+`validateEditorStoreRecord` shows that only Staging v86 and 02.3a reject those forms; v87, v88, v90,
+v91 and v94 accept all three and keep executable, Attempt and archive validation strict. Production
+v67 has no native reader at all (no `easyTimerEditor` reference in any `src/` or `tools/` file of
+`main`). v67 is the current and highest deployed Production generation and no incompatible native
+reader was ever deployed to Production (repository record; the live host was not re-fetched), so no
+Production cohort can meet the forms. The
+full matrix, the Production-history argument and the preserved fallback design are in the
+[RC-002 preflight](RC-002_PRODUCTION_DEPLOYMENT.md#production-readiness-preflight--2026-12-21).
+
+**What remains binding (replaces the blocker).**
+- Every Production build and every recovery artifact must retain the readers for zero phases,
+  unspecified timeboxes and blank titles and their recovery tickets, with strict executable and
+  archive validation. The existing domain, Store, import and draft-recovery tests guard this.
+- Any future planning or data-contract change needs its own release-specific compatibility analysis
+  (older readers, mixed-version tabs, offline clients, rollback/roll-forward) before release.
+- Rollback and recovery follow the [RC-002 recovery strategy](RC-002_PRODUCTION_DEPLOYMENT.md#compatible-recovery-strategy):
+  roll forward first; no clearing of site data, no backup import as restore.
+- No speculative protection against an undefined future incompatibility is to be implemented.

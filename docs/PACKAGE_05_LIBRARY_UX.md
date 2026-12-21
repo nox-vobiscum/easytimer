@@ -2,6 +2,11 @@
 
 ## Status and authority
 
+> **Editor Freeze (2026-12-21):** Slice 05.3 and Package 06 are deferred by Owner
+> decision behind Production Readiness. Their designs and every accepted requirement
+> below are retained unchanged; see the
+> [freeze record](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21).
+
 **Staging acceptance and closure (2026-12-04):** the Owner confirms acceptance
 of the deployed Library presentation and Context Actions. Slices **05.1/05.2**
 and the release-process simplification are **closed**; Staging **v92 is technically
@@ -396,8 +401,8 @@ limits and the completed scoped acceptance commit/publication at `4dd03214`.
 The separate corrective v94 Staging rollout GO is recorded in
 [RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#v94-corrective-staging-rollout--2026-12-08),
 which owns actual delivery/recovery status and historical unaccepted v93 evidence.
-Owner interactive UX, own sample compatibility,
-actual physical-device portability acceptance and package closure remain pending.
+Import/Export Evolution was Owner-accepted and closed on 2026-12-21
+([record](IMPORT_EXPORT_EVOLUTION.md#owner-acceptance-and-package-closure--2026-12-21)).
 
 No premature layout selector or placeholder controls in 05.1/05.2. Each slice
 requires separate implementation authorization and review; this documentation

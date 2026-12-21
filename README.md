@@ -27,20 +27,22 @@ This overview describes the development version. See the
   [Slice 3 Import UX](docs/IMPORT_EXPORT_EVOLUTION.md#slice-3--import-ux-implementation-checkpoint)
   adds shared import/preview/confirmation for Event Templates and all inactive
   Events. Independent technical and screenshot-based UX review is accepted;
-  Owner visual/interactive and integrated portability acceptance remain pending.
   The [Slice 4 integration](docs/IMPORT_EXPORT_EVOLUTION.md#slice-4--export-ux--portability-integration-checkpoint)
   completes matching individual exports, including both suspended variants with
   continuation information, JSON labels and readable filenames. Complete-data
   export is internal only. Independent technical, screenshot-based UX and integrated
-  portability evidence review is accepted on 2026-12-08. Owner visual/interactive
-  and actual physical-device portability acceptance, own sample-file compatibility
-  and package closure remain pending. Corrective Staging v94 is technically
-  verified, including original-profile offline usability and remaining live smoke;
-  PWA-F001 is CLOSED. Owner acceptance remains pending; v93 remains historically
-  NOT accepted. [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-live-verification--2026-12-08)
+  portability evidence review is accepted on 2026-12-08. Corrective Staging v94 is
+  technically verified, including original-profile offline usability and remaining
+  live smoke; PWA-F001 is CLOSED. The Owner confirmed Staging v94 acceptance on
+  2026-12-21 (import preview, export, own sample files, actual cross-device
+  continuation of a suspended Event, unchanged source Event) and Import/Export
+  Evolution is closed ([record](docs/IMPORT_EXPORT_EVOLUTION.md#owner-acceptance-and-package-closure--2026-12-21));
+  v93 remains historically NOT accepted. [RC-002](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-live-verification--2026-12-08)
   owns candidate, delivery, preserved harness failures and final live evidence.
   [Final technical release review](docs/RC-002_PRODUCTION_DEPLOYMENT.md#final-technical-release-acceptance--2026-12-09)
-  is accepted on 2026-12-09; Owner acceptance and package closure remain pending.
+  is accepted on 2026-12-09. Further Editor/Library enhancements are frozen and
+  Production Readiness comes first
+  ([priority](docs/backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21)).
   Accepted
   [Slices 05.1/05.2](docs/PACKAGE_05_LIBRARY_UX.md#status-and-authority) add shared
   Library Cards, lifecycle context actions and completed-Event individual JSON
@@ -60,7 +62,8 @@ This overview describes the development version. See the
   [Package 08 must preserve those states](docs/backlog.md#package-08--preserve-existing-phase-disclosure-states-acceptance-criterion).
   Reserved v89 remains exact and does not contain the keyboard correction; its
   [runbook](docs/PACKAGE_03_RECOVERY_V89.md) remains binding. Historical unresolved
-  observations and the mandatory production safeguard remain open. Production
+  observations remain open; the production planning-write safeguard was retired on
+  2026-12-21 ([record](docs/PACKAGE_02_PLANNING_AND_START.md#retirement-of-the-planning-write-safeguard--2026-12-21)). Production
   is NO-GO. Slice 04.1 is accepted after independent re-review: accessible Event
   Templates / Events tabs, welcoming empty states, independent lifecycle
   disclosures and a shared task-oriented draft Recovery area. Templates sort
@@ -110,8 +113,8 @@ inactive Event at a time as an independent copy after explicit review. Current
 exports cover the same individual variants, including both suspended states and
 completed archives. ACTIVE Events and complete-data snapshots have no public
 import/export path. Full backup restore is not yet
-supported. The last Owner-accepted Staging is v92; v93 was deployed but NOT accepted.
-The linked RC-002 checkpoint owns corrective v94 status. See the public
+supported. The last Owner-accepted Staging is v94 (2026-12-21); v93 was deployed but
+NOT accepted. The linked RC-002 checkpoint owns corrective v94 status. See the public
 [privacy information](https://easytimer.at/privacy.html) for the released
 application disclosure.
 

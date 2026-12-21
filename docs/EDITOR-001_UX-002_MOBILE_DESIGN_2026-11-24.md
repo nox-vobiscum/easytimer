@@ -1,5 +1,10 @@
 # EDITOR-001 — Session Editor UX evolution: mobile design checkpoint, 2026-11-24
 
+> **Editor Freeze (2026-12-21):** implementation of the responsive Editor/Library,
+> phase-detail and overlay refinements and final visual polish described here is
+> deferred behind Production Readiness. All decisions below stay accepted; see the
+> [freeze record](backlog.md#editor-freeze-and-production-readiness-priority--2026-12-21).
+
 > **Package 05 scope baseline (2026-12-03):** The later
 > [authoritative Package 05 record](PACKAGE_05_LIBRARY_UX.md) explicitly supersedes
 > conflicting Library wording below: mandatory phase count, responsive title
