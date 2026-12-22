@@ -1,14 +1,14 @@
 // Consolidated Owner verification before Staging: the accepted v94 Production artifact upgrading to the
-// current v95 candidate, plus native Nano View with the Quick Timer. Headed Chrome/Edge only (native
+// current candidate, plus native Nano View with the Quick Timer. Headed Chrome/Edge only (native
 // Document Picture-in-Picture); no viewport emulation and no --window-size.
 //
 //   EASYTIMER_BROWSER=/usr/bin/google-chrome \
 //   EASYTIMER_EVIDENCE_DIR=review-packages/<dir>/final-owner-run node tests/release-transition-browser.mjs
 //
-// Part A  v94 -> v95 on one origin and one profile: the v94 files are taken from the release commit and
-//         must match the accepted inventory byte for byte; v95 is the packaged candidate. A running native
+// Part A  v94 -> candidate on one origin and one profile: the v94 files are taken from the release commit and
+//         must match the accepted inventory byte for byte; candidate is the packaged candidate. A running native
 //         Event with saved notes is created by the v94 modules, survives the deployment, its notes appear in
-//         the v95 Panel, a new Panel note is saved, then the browser is closed, the server stopped and the
+//         the candidate Panel, a new Panel note is saved, then the browser is closed, the server stopped and the
 //         app cold-started from the service worker with the HTTP cache cleared and disabled.
 // Part B  Quick Timer driven from the native Nano window: Start, countdown, Pause, close/reopen, Resume,
 //         overtime, close/reopen, with the one runtime record as the only timer state.
@@ -183,16 +183,22 @@ try {
     const candidate = await packageProduction({ source: process.env.EASYTIMER_WEB_ROOT });
     await verifyArtifact(candidate.directory);
     const candidateInventory = await readFile(join(candidate.directory, 'inventory.json'));
-    const v95Files = new Map(await Promise.all(candidate.inventory.files.map(async file => [file.path.slice(4), await readFile(join(candidate.directory, 'ftp', file.path))])));
-    assert.equal(candidate.inventory.pwaVersion, 95);
+    const candidateFiles = new Map(await Promise.all(candidate.inventory.files.map(async file => [file.path.slice(4), await readFile(join(candidate.directory, 'ftp', file.path))])));
+    // The target generation comes from the verified package metadata; the shipped files and, later, the
+    // loaded asset URLs and cache names are checked against it.
+    const V = candidate.inventory.pwaVersion;
+    assert.ok(Number.isInteger(V) && V > 94, 'candidate metadata carries a PWA version newer than the accepted v94');
+    const cacheName = `easytimer-shell-v${V}`;
+    assert.match(candidateFiles.get('service-worker.js').toString(), new RegExp(`CACHE_NAME = '${cacheName}'`), 'candidate worker names the metadata cache');
+    for (const page of ['index.html', 'about.html']) assert.match(candidateFiles.get(page).toString(), new RegExp(`js/(?:app|info)\\.js\\?v=${V}"`), `${page} loads the metadata asset version`);
     transition.v94 = { files: v94Files.size, inventorySha256: ACCEPTED_INVENTORY_SHA256 };
-    transition.v95 = { files: v95Files.size, inventorySha256: sha256(candidateInventory), artifact: candidate.directory };
-    pass(`v95 candidate packaged and verified: ${v95Files.size} files, inventory SHA-256 ${transition.v95.inventorySha256}`);
+    transition.candidate = { files: candidateFiles.size, inventorySha256: sha256(candidateInventory), artifact: candidate.directory };
+    pass(`candidate packaged and verified: ${candidateFiles.size} files, inventory SHA-256 ${transition.candidate.inventorySha256}`);
 
-    // ================= Part A: v94 -> v95 =================
+    // ================= Part A: v94 -> candidate =================
     const generations = {
         v94: { files: v94Files, lastModified: new Date(Date.now() - 6 * 3600e3).toUTCString() },
-        v95: { files: v95Files, lastModified: null },
+        candidate: { files: candidateFiles, lastModified: null },
     };
     const state = { generation: 'v94' };
     stage = 'v94-install';
@@ -207,7 +213,7 @@ try {
     const raw = () => evaluate(`localStorage.getItem(${JSON.stringify(STORE_KEY)})`);
     const status = () => evaluate(`document.querySelector('#status').textContent`);
     const activeSession = `document.body?.dataset.mode==='session'&&Boolean(document.querySelector('#primary')?.title)&&document.querySelector('#status').textContent==='Running'`;
-    const v95Session = `${activeSession}&&Boolean(document.querySelector('#facilitator-tab'))&&!document.querySelector('#facilitator-tab').hidden`;
+    const candidateSession = `${activeSession}&&Boolean(document.querySelector('#facilitator-tab'))&&!document.querySelector('#facilitator-tab').hidden`;
     const swSettled = name => `(async()=>{const keys=await caches.keys();const r=await navigator.serviceWorker.getRegistration();
         return keys.length===1&&keys[0]===${JSON.stringify(name)}&&Boolean(navigator.serviceWorker.controller)&&r?.active?.state==='activated'&&!r.installing&&!r.waiting;})()`;
     const swState = () => evaluate(`(async()=>({caches:await caches.keys(),controller:Boolean(navigator.serviceWorker.controller),appScript:document.querySelector('script[src*="app.js"]')?.getAttribute('src')??null}))()`);
@@ -264,55 +270,55 @@ try {
     pass('v94 runs the native Event (RUNNING, phase 1) with an Event note and a Phase Note saved by the v94 storage module');
     await browser.screenshot('A1-v94-running');
 
-    // ---- Deployment: the same origin now serves v95 ----
-    state.generation = 'v95'; stage = 'first-load-after-deployment';
-    generations.v95.lastModified = new Date().toUTCString();
+    // ---- Deployment: the same origin now serves candidate ----
+    state.generation = 'candidate'; stage = 'first-load-after-deployment';
+    generations.candidate.lastModified = new Date().toUTCString();
     await browser.reload();
     await browser.wait(activeSession, 'first load after deployment starts with the Event RUNNING', 15000);
     // Navigation is network-first, modules cache-first: report which generation served each module.
     const firstResponses = transition.pageResponses.filter(entry => entry.stage === 'first-load-after-deployment');
     const origin_ = response => response?.cacheName ?? (response?.fromServiceWorker ? `service worker (${response.source})` : response?.fromDiskCache ? 'HTTP cache' : response ? 'network' : 'not observed');
-    const firstLoad = { ...(await swState()), document: await evaluate(`document.querySelector('#facilitator-tab')?'v95':'v94'`), responses: firstResponses };
+    const firstLoad = { ...(await swState()), document: await evaluate(`document.querySelector('#facilitator-tab')?'candidate':'v94'`), responses: firstResponses };
     firstLoad.workspaceModule = origin_(firstResponses.find(entry => entry.url === '/js/editor-workspace.mjs'));
     firstLoad.appModule = origin_(firstResponses.find(entry => entry.url.startsWith('/js/app.js')));
     transition.firstLoadAfterDeployment = firstLoad;
     note(`first load after deployment: ${firstLoad.document} document, ${firstLoad.appScript} from ${firstLoad.appModule}, editor-workspace.mjs from ${firstLoad.workspaceModule}; caches now ${JSON.stringify(firstLoad.caches)}`);
     await assertContinuity('first-load-after-deployment');
     assert.equal(await raw(), rawV94, 'first load after deployment writes nothing');
-    stage = 'v95-activation';
-    await browser.wait(swSettled('easytimer-shell-v95'), 'v95 service worker replaces v94 (one cache, controller, activated)', 30000);
-    stage = 'v95-reload';
+    stage = 'candidate-activation';
+    await browser.wait(swSettled(cacheName), 'candidate service worker replaces v94 (one cache, controller, activated)', 30000);
+    stage = 'candidate-reload';
     await browser.reload();
-    await browser.wait(v95Session, 'v95 document with the Event RUNNING and the Panel tab', 15000);
-    assert.match((await swState()).appScript, /app\.js\?v=95$/);
-    const v95Entries = await inspectCache(browser, 'easytimer-shell-v95', v95Files, 'v95-activated');
+    await browser.wait(candidateSession, 'candidate document with the Event RUNNING and the Panel tab', 15000);
+    assert.match((await swState()).appScript, new RegExp(`app\\.js\\?v=${V}$`));
+    const candidateEntries = await inspectCache(browser, cacheName, candidateFiles, 'candidate-activated');
     assert.equal(await raw(), rawV94, 'the upgrade leaves the Store byte-identical');
-    await assertContinuity('v95-running');
+    await assertContinuity('candidate-running');
     assert.deepEqual(exceptions, [], 'no page exceptions during the upgrade');
-    pass(`Upgrade v94 -> v95: one v95 cache with all ${v95Entries} entries byte-identical to the candidate, v94 cache removed; the Event stays RUNNING with the same identity and wall-clock countdown; Store byte-identical`);
+    pass(`Upgrade v94 -> candidate: one candidate cache with all ${candidateEntries} entries byte-identical to the candidate, v94 cache removed; the Event stays RUNNING with the same identity and wall-clock countdown; Store byte-identical`);
 
     await evaluate(`document.querySelector('#facilitator-tab').click()`);
     await browser.wait(`!document.querySelector('#facilitator-panel').hidden`, 'Panel opens');
     assert.deepEqual(await panelNotes(), { event: 'Event note saved in v94.', phases: { opening: 'Phase note saved in v94.\nSecond line.', closing: null } });
     assert.equal(await raw(), rawV94, 'opening the Panel writes nothing');
-    pass('Notes saved under v94 are shown in the v95 Facilitator Panel (Event note and Phase Note, line breaks kept) without a write');
-    await browser.screenshot('A2-v95-panel-v94-notes');
+    pass('Notes saved under v94 are shown in the candidate Facilitator Panel (Event note and Phase Note, line breaks kept) without a write');
+    await browser.screenshot('A2-candidate-panel-v94-notes');
 
     const runtimeBefore = JSON.stringify(JSON.parse(rawV94).activeRuntime);
     const closing = inner => `.facilitator-phase[data-phase-id="closing"] ${inner}`;
     await evaluate(`document.querySelector(${JSON.stringify(closing('.facilitator-phase-toggle'))}).click()`);
     await evaluate(`document.querySelector(${JSON.stringify(closing('.facilitator-note-add'))}).click()`);
-    await evaluate(`(()=>{const f=document.querySelector(${JSON.stringify(closing('textarea'))});f.focus();f.value='Phase note saved in v95.';f.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    await evaluate(`(()=>{const f=document.querySelector(${JSON.stringify(closing('textarea'))});f.focus();f.value='Phase note saved in candidate.';f.dispatchEvent(new Event('input',{bubbles:true}));})()`);
     await evaluate(`document.querySelector(${JSON.stringify(closing('[data-note-action="save"]'))}).click()`);
-    await browser.wait(`Boolean(document.querySelector(${JSON.stringify(closing('.facilitator-note-text'))}))`, 'v95 Phase Note saved');
+    await browser.wait(`Boolean(document.querySelector(${JSON.stringify(closing('.facilitator-note-text'))}))`, 'candidate Phase Note saved');
     const rawSaved = await raw();
     const savedRecord = JSON.parse(rawSaved);
     assert.deepEqual(savedRecord.executions[0].execution.workshopNotes, { rundown: 'Event note saved in v94.', phases: [
-        { phaseId: 'opening', text: 'Phase note saved in v94.\nSecond line.' }, { phaseId: 'closing', text: 'Phase note saved in v95.' }] });
+        { phaseId: 'opening', text: 'Phase note saved in v94.\nSecond line.' }, { phaseId: 'closing', text: 'Phase note saved in candidate.' }] });
     assert.equal(JSON.stringify(savedRecord.activeRuntime), runtimeBefore, 'the note write leaves the runtime untouched');
     assert.equal(await status(), 'Running');
-    pass('A Phase Note saved in the v95 Panel is added to the v94 notes in one write; the runtime is untouched and the Event keeps RUNNING');
-    await browser.screenshot('A3-v95-panel-note-saved');
+    pass('A Phase Note saved in the candidate Panel is added to the v94 notes in one write; the runtime is untouched and the Event keeps RUNNING');
+    await browser.screenshot('A3-candidate-panel-note-saved');
 
     // ---- Offline cold start: browser closed, server stopped, HTTP cache cleared and disabled ----
     stage = 'offline-cold-start';
@@ -323,22 +329,22 @@ try {
     await browser.cdp('Network.clearBrowserCache');
     await browser.cdp('Network.setCacheDisabled', { cacheDisabled: true });
     await browser.cdp('Page.navigate', { url: origin + '/' });
-    await browser.wait(v95Session, 'offline cold start reaches the RUNNING Event in v95', 20000);
-    assert.match((await swState()).appScript, /app\.js\?v=95$/);
-    assert.deepEqual((await swState()).caches, ['easytimer-shell-v95']);
+    await browser.wait(candidateSession, 'offline cold start reaches the RUNNING Event in candidate', 20000);
+    assert.match((await swState()).appScript, new RegExp(`app\\.js\\?v=${V}$`));
+    assert.deepEqual((await swState()).caches, [cacheName]);
     assert.equal(await raw(), rawSaved, 'cold start leaves the Store byte-identical');
     await assertContinuity('offline-cold-start');
     await evaluate(`document.querySelector('#facilitator-tab').click()`);
     await browser.wait(`!document.querySelector('#facilitator-panel').hidden`, 'Panel opens offline');
-    assert.deepEqual(await panelNotes(), { event: 'Event note saved in v94.', phases: { opening: 'Phase note saved in v94.\nSecond line.', closing: 'Phase note saved in v95.' } });
+    assert.deepEqual(await panelNotes(), { event: 'Event note saved in v94.', phases: { opening: 'Phase note saved in v94.\nSecond line.', closing: 'Phase note saved in candidate.' } });
     assert.equal(await raw(), rawSaved, 'opening the Panel offline writes nothing');
     assert.deepEqual(exceptions, [], 'no page exceptions offline');
-    pass('Offline cold start (browser restarted, server stopped, HTTP cache cleared and disabled): v95 starts from the service worker, the Event is still RUNNING on the wall-clock countdown, all saved notes are recovered, Store byte-identical');
+    pass('Offline cold start (browser restarted, server stopped, HTTP cache cleared and disabled): candidate starts from the service worker, the Event is still RUNNING on the wall-clock countdown, all saved notes are recovered, Store byte-identical');
     await browser.screenshot('A4-offline-cold-start-panel');
     await browser.close();
 
     // ================= Part B: Nano View with the Quick Timer =================
-    const quickState = { generation: 'v95' };
+    const quickState = { generation: 'candidate' };
     stage = 'nano-quick';
     server = await serve(generations, quickState);
     const quickOrigin = `http://127.0.0.1:${server.address().port}`;
