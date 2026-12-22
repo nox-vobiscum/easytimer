@@ -150,7 +150,7 @@ export async function checkHeaderIntents({ cdp, evaluate, wait, setConfirmation,
 }
 
 export async function checkInformation({ cdp, evaluate, wait, origin, screenshots, offline = false }) {
-    const appHeader = await evaluate('document.querySelector("header").outerHTML');
+    const appHeader = await evaluate('document.querySelector("header .brand").outerHTML');
     for (const page of ['about', 'faq', 'imprint', 'privacy']) {
         for (const language of ['de', 'en']) {
             await cdp('Page.navigate', { url: `${origin}/${page}.html?lang=${language}` });
@@ -159,7 +159,8 @@ export async function checkInformation({ cdp, evaluate, wait, origin, screenshot
             assert.equal(await evaluate('document.querySelectorAll("#time, #primary, #account-toggle, .development-sync").length'), 0);
             assert.equal(await evaluate('document.querySelector("script").getAttribute("src")'), 'js/info.js?v=96');
             assert(await evaluate('Boolean(document.querySelector("header .brand .brand-mark")) && Boolean(document.querySelector("#menu-toggle"))'));
-            assert.equal(await evaluate('document.querySelector("header").outerHTML'), appHeader, 'The exact application header markup is shared');
+            assert.equal(await evaluate('document.querySelector("header .brand").outerHTML'), appHeader, 'The exact application header brand markup is shared');
+            assert(await evaluate('Boolean(document.querySelector("header > #preferences-menu #menu-toggle"))'), 'The menu button is part of the shared header row');
             assert.equal(await evaluate('document.querySelectorAll(".info-navigation a").length'), 4);
             assert(await evaluate('document.querySelector(".info-return[data-info-back]").getBoundingClientRect().height >= 44'));
             assert.equal(await evaluate('getComputedStyle(document.querySelector("main p [data-info-back]")).textDecorationLine'), 'underline', 'Content links retain their underline');

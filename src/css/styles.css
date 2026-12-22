@@ -37,6 +37,8 @@ button:hover:not(:disabled) { border-color:var(--accent); background:var(--selec
 button:disabled { opacity:.55; cursor:default; }
 :focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
 header {
+  --header-pad:24px;
+  --header-max:1120px;
   box-sizing:border-box;
   height:64px;
   display:flex;
@@ -44,8 +46,8 @@ header {
   justify-content:space-between;
   gap:1rem;
   padding-block:0;
-  padding-right:max(24px,env(safe-area-inset-right));
-  padding-left:max(24px,env(safe-area-inset-left));
+  padding-right:max(var(--header-pad),calc((100% - var(--header-max)) / 2),env(safe-area-inset-right));
+  padding-left:max(var(--header-pad),calc((100% - var(--header-max)) / 2),env(safe-area-inset-left));
   border-bottom:1px solid var(--border);
 }
 .brand { display:flex; align-items:center; gap:8px; font-size:1.8rem; font-weight:700; letter-spacing:-.035em; }
@@ -58,7 +60,7 @@ header {
   :root[data-theme="system"] .brand-logo-standard { display:none; }
   :root[data-theme="system"] .brand-logo-dark { display:block; }
 }
-.preferences-menu { position:absolute; z-index:4; top:10px; right:max(24px,env(safe-area-inset-right)); }
+.preferences-menu { position:relative; z-index:4; flex:none; }
 .menu-toggle { display:grid; place-items:center; width:44px; height:44px; padding:0; border-color:transparent; background:transparent; }
 .account-control { position:absolute; right:52px; top:0; }
 .account-control[hidden], .account-control [hidden] { display:none !important; }
@@ -315,7 +317,10 @@ body.presentation { height:100dvh; min-height:100dvh; overflow-y:auto; }
 }
 .presentation-brand-mark { display:grid; width:22px; height:22px; flex:none; }
 .presentation-brand-logo { grid-area:1 / 1; display:block; width:22px; height:22px; object-fit:contain; }
-.presentation header, .presentation footer { display: none; }
+/* The menu lives in the header: Presentation drops the bar but keeps the fixed menu button. */
+.presentation header { display:contents; }
+.presentation header .brand { display:none; }
+.presentation footer { display: none; }
 .presentation .controls-region { margin:0; }
 .presentation .duration-config { margin:0 auto; }
 .presentation .duration-config h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
@@ -360,8 +365,7 @@ body.presentation { height:100dvh; min-height:100dvh; overflow-y:auto; }
   .fullscreen-button { top:-.65rem; right:0; padding:0; }
 }
 @media(max-width:768px) {
-  header { padding-right:max(16px,env(safe-area-inset-right)); padding-left:max(16px,env(safe-area-inset-left)); }
-  .preferences-menu { right:max(16px,env(safe-area-inset-right)); }
+  header { --header-pad:16px; }
 }
 @media(max-width:440px) {
   .switch { gap:3px; }
@@ -811,7 +815,9 @@ body.clock-only.presentation main { padding-top:env(safe-area-inset-top); paddin
 :root { --facilitator-narrow:clamp(18rem,32vw,28rem); --facilitator-wide:min(56vw,calc(100vw - 20rem)); }
 body[data-facilitator="side"] { --facilitator-offset:var(--facilitator-narrow); padding-right:var(--facilitator-offset); }
 body[data-facilitator="side"][data-facilitator-width="wide"] { --facilitator-offset:var(--facilitator-wide); }
-body[data-facilitator="side"] .preferences-menu,
+/* With the side Panel open the header row ends 24px before the Panel edge instead of being centered. */
+body[data-facilitator="side"] header { padding-right:max(var(--header-pad),env(safe-area-inset-right)); }
+body[data-facilitator="side"].presentation .preferences-menu,
 body[data-facilitator="side"].presentation .fullscreen-button,
 body[data-facilitator="side"].presentation .nano-view-button { margin-right:var(--facilitator-offset); }
 body[data-facilitator="overlay"] { overflow:hidden; }

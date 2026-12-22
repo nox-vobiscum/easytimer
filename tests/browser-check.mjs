@@ -656,11 +656,13 @@ try {
                 await evaluate(`window.stageNow+=3665000;document.dispatchEvent(new Event('visibilitychange'))`);
             }
             const expectedPresentation=phone&&width>height;
-            const stage=await evaluate(`(()=>{const r=document.querySelector('#time').getBoundingClientRect();const s=document.querySelector('.timer-stage').getBoundingClientRect();return {device:document.body.dataset.device,presentation:document.body.classList.contains('presentation'),brand:getComputedStyle(document.querySelector('.presentation-brand')).display!=='none',header:getComputedStyle(document.querySelector('header')).display!=='none',toggle:document.querySelector('#fullscreen').getClientRects().length>0,presets:document.querySelector('.duration-config').getClientRects().length>0,font:parseFloat(getComputedStyle(document.querySelector('#time')).fontSize),fits:r.left>=0&&r.right<=innerWidth&&r.top>=s.top-1&&r.bottom<=s.bottom+1,centered:Math.abs((r.left+r.right)/2-(s.left+s.right)/2)<1,overflow:document.documentElement.scrollWidth>innerWidth}})()`);
+            const stage=await evaluate(`(()=>{const r=document.querySelector('#time').getBoundingClientRect();const s=document.querySelector('.timer-stage').getBoundingClientRect();return {device:document.body.dataset.device,presentation:document.body.classList.contains('presentation'),brand:getComputedStyle(document.querySelector('.presentation-brand')).display!=='none',header:document.querySelector('header').getClientRects().length>0,menu:(()=>{const m=document.querySelector('#menu-toggle'),b=m.getBoundingClientRect();return b.width>=44&&b.height>=44&&getComputedStyle(m).visibility==='visible'&&m.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))})(),toggle:document.querySelector('#fullscreen').getClientRects().length>0,presets:document.querySelector('.duration-config').getClientRects().length>0,font:parseFloat(getComputedStyle(document.querySelector('#time')).fontSize),fits:r.left>=0&&r.right<=innerWidth&&r.top>=s.top-1&&r.bottom<=s.bottom+1,centered:Math.abs((r.left+r.right)/2-(s.left+s.right)/2)<1,overflow:document.documentElement.scrollWidth>innerWidth}})()`);
             assert.equal(stage.device,phone?'smartphone':'desktop-tablet');
             assert.equal(stage.presentation,expectedPresentation,JSON.stringify(profile));
             assert.equal(stage.brand,expectedPresentation);
+            // The header bar owns a layout box only outside Presentation; the menu button inside it stays visible and hittable.
             assert.equal(stage.header,!expectedPresentation);
+            assert.equal(stage.menu,true,'The menu button is visible and hittable in every view, including Presentation');
             assert.equal(stage.toggle,!phone,'Only desktop/tablet exposes Presentation');
             assert.equal(stage.presets,state==='READY');
             assert.ok(stage.fits&&stage.centered&&!stage.overflow&&stage.font>=32,JSON.stringify({profile,state,stage}));
@@ -679,6 +681,7 @@ try {
                     await click('#fullscreen');
                     assert.equal(await evaluate('document.body.classList.contains("presentation")'),true);
                     assert.equal(await evaluate(`(()=>{const e=document.querySelector('#fullscreen').getBoundingClientRect();const m=document.querySelector('#menu-toggle').getBoundingClientRect();return e.width>=44&&e.right<=m.left})()`),true,'Desktop/tablet exit remains left of hamburger');
+                    assert.equal(await evaluate(`document.querySelector('header').getClientRects().length`),0,'Expanded Presentation: the header bar has no layout box while its menu button stays');
                     await checkMenu('PAUSED');
                     await click('#fullscreen');
                     assert.equal(await evaluate('document.body.classList.contains("presentation")'),false);
