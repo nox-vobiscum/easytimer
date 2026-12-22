@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=96';
+import { mountApplicationHeader } from './header.mjs?v=97';
 // Information pages do not initialize timers, recovery or development services.
 const applicationHeader = mountApplicationHeader();
 const labels = {
