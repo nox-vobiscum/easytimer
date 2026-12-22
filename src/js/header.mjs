@@ -58,7 +58,6 @@ const headerMarkup = `
       </span>
       easyTimer
     </div>
-  </header>
   <div id="preferences-menu" class="preferences-menu">
     <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="preferences" aria-label="Open preferences" title="Open preferences">
       <svg class="menu-icon menu-icon-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -128,4 +127,5 @@ const headerMarkup = `
       </nav>
     </div>
   </div>
+  </header>
 `;
