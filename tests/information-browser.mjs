@@ -154,7 +154,7 @@ export async function checkInformation({ cdp, evaluate, wait, origin, screenshot
     for (const page of ['about', 'faq', 'imprint', 'privacy']) {
         for (const language of ['de', 'en']) {
             await cdp('Page.navigate', { url: `${origin}/${page}.html?lang=${language}` });
-            await wait(`document.querySelector('[data-info-language="${language}"]:not([hidden])') && document.documentElement.lang === '${language}'`);
+            await wait(`document.querySelector('[data-info-language="${language}"]:not([hidden])') && document.documentElement?.lang === '${language}'`);
             assert.equal(await evaluate('document.querySelectorAll("article:not([hidden])").length'), 1);
             assert.equal(await evaluate('document.querySelectorAll("#time, #primary, #account-toggle, .development-sync").length'), 0);
             assert.equal(await evaluate('document.querySelector("script").getAttribute("src")'), 'js/info.js?v=97');
@@ -228,13 +228,14 @@ export async function checkInformation({ cdp, evaluate, wait, origin, screenshot
     // URL language wins; an invalid value falls back to the existing preference.
     await evaluate('localStorage.setItem("easyTimerLanguage","de")');
     await cdp('Page.navigate', { url: origin + '/faq.html?lang=invalid' });
-    await wait('document.documentElement.lang === "de" && Boolean(document.querySelector("#menu-toggle"))');
+    // Wait for the navigated document itself: while it loads, documentElement can be null and the previous page may still match.
+    await wait('location.pathname === "/faq.html" && location.search === "?lang=invalid" && document.readyState !== "loading" && document.documentElement?.lang === "de" && Boolean(document.querySelector("#menu-toggle"))');
     const runtime = await evaluate('JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith("easyTimerRuntime")))');
     await evaluate('document.querySelector("#menu-toggle").click();document.querySelector("[data-language=en]").focus()');
     await cdp('Page.bringToFront');
     await cdp('Input.dispatchKeyEvent', { type:'keyDown', key:' ', code:'Space', windowsVirtualKeyCode:32 });
     await cdp('Input.dispatchKeyEvent', { type:'keyUp', key:' ', code:'Space', windowsVirtualKeyCode:32 });
-    await wait('document.documentElement.lang === "en"');
+    await wait('document.documentElement?.lang === "en"');
     assert.equal(await evaluate('document.activeElement.dataset.language'), 'en');
     assert.equal(await evaluate('getComputedStyle(document.activeElement).outlineStyle'), 'solid');
     assert.equal(await evaluate('JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith("easyTimerRuntime")))'), runtime);
@@ -251,10 +252,10 @@ export async function checkInformation({ cdp, evaluate, wait, origin, screenshot
     await cdp('Page.navigate', { url: origin + '/faq.html?lang=en' });
     await wait('location.pathname==="/faq.html" && Boolean(document.querySelector(".info-return"))');
     await evaluate('document.querySelector("[data-info-page=about]").click()');
-    await wait('location.pathname === "/about.html" && document.documentElement.lang === "en"');
+    await wait('location.pathname === "/about.html" && document.documentElement?.lang === "en"');
     const { currentIndex, entries } = await cdp('Page.getNavigationHistory');
     await cdp('Page.navigateToHistoryEntry', { entryId: entries[currentIndex - 1].id });
-    await wait('location.pathname === "/faq.html" && document.documentElement.lang === "en"');
+    await wait('location.pathname === "/faq.html" && document.documentElement?.lang === "en"');
     await cdp('Emulation.setDeviceMetricsOverride', { width:1280, height:800, deviceScaleFactor:1, mobile:false });
     await cdp('Page.navigate', { url: origin + '/' });
     await wait(appReady);
