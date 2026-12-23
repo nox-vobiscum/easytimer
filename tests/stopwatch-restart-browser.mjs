@@ -80,7 +80,7 @@ async function launch() {
 }
 
 const readout = page => page.evaluate("document.querySelector('#stopwatch-time').textContent");
-const laps = page => page.evaluate("[...document.querySelectorAll('#stopwatch-lap-list li')].map(li => li.textContent)");
+const laps = page => page.evaluate("[...document.querySelectorAll('#stopwatch-lap-list tr')].map(li => li.textContent)");
 const parseReadout = text => { const [minutes, rest] = text.split(':'); return Number(minutes) * 60 + Number(rest); };
 let current;
 try {
@@ -96,7 +96,7 @@ try {
     await current.evaluate("document.querySelector('#stopwatch-primary').click()");
     await delay(500);
     await current.evaluate("document.querySelector('#stopwatch-primary').click()");
-    await current.wait("document.querySelectorAll('#stopwatch-lap-list li').length===2");
+    await current.wait("document.querySelectorAll('#stopwatch-lap-list tr').length===2");
     const firstSessionLaps = await laps(current);
     const savedAtQuit = JSON.parse(await current.evaluate(`localStorage.getItem(${JSON.stringify(KEY)})`));
     assert.equal(savedAtQuit.status, 'RUNNING');
@@ -125,7 +125,7 @@ try {
     await delay(700);
     assert.ok(parseReadout(await readout(current)) > elapsed, 'The restored stopwatch keeps counting');
     await current.evaluate("document.querySelector('#stopwatch-primary').click()");
-    await current.wait("document.querySelectorAll('#stopwatch-lap-list li').length===3");
+    await current.wait("document.querySelectorAll('#stopwatch-lap-list tr').length===3");
     await current.evaluate("document.querySelector('#stopwatch-stop').click()");
     await current.wait("document.querySelector('#stopwatch-primary').dataset.action==='start'");
     const frozen = await readout(current);

@@ -7,16 +7,15 @@ import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { packageProduction, verifyArtifact } from '../tools/release/package.mjs';
-import { configureQuickTimebox } from './quick-timebox.mjs';
 
 // Upgrade of a previously released artifact (rebuilt from its source commit) to the current candidate on one origin and one browser
 // profile. The baseline artifact is packaged from its own commit with its own release tooling (a newer
 // allowlist would not describe it), then served first; the candidate replaces it, and the candidate is
-// finally cold-started offline. Default baseline: the PWA v97 source that was pushed to Staging.
+// finally cold-started offline. Default baseline: the PWA v98 source that is on Staging.
 //
 //   EASYTIMER_BROWSER=/usr/bin/google-chrome node tests/release-upgrade-browser.mjs
 //   EASYTIMER_BASELINE_REF=<commit> overrides the baseline; the baseline version must be older than the candidate.
-const baselineRef = process.env.EASYTIMER_BASELINE_REF || 'b704871';
+const baselineRef = process.env.EASYTIMER_BASELINE_REF || 'acd3094';
 assert.match(baselineRef, /^[0-9a-f]{7,40}$/, 'EASYTIMER_BASELINE_REF must be a commit hash');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
@@ -129,20 +128,28 @@ try {
     assert.deepEqual(cache.bad, [], 'baseline cache entries are byte-identical to the baseline artifact');
     pass(`v${OLD} installed from the artifact packaged at ${baselineRef}: service worker active, ${cache.entries} precache entries byte-identical`);
 
-    // --- State written by the old version: a running Quick Timer, language and theme. -----------------------------------------
+    // --- State written by the old version: language, theme and a stopped stopwatch with three saved laps. ---------------------
     await evaluate("localStorage.setItem('easyTimerLanguage','de');localStorage.setItem('easyTimerTheme','dark')");
     await load();
-    await evaluate("document.querySelector('#home-quick').click()");
-    await wait("document.body.dataset.mode==='quick'&&!document.querySelector('#timer-view').hidden");
-    await configureQuickTimebox(evaluate, 600_000);
-    await evaluate("document.querySelector('#primary').click()");
-    await wait("document.querySelector('#primary').dataset.action!=='start'");
-    const runtimeKey = "'easyTimerRuntime.v1.'+sessionStorage.getItem('easyTimerRuntimeContext.v1')";
-    const oldRecord = JSON.parse(await evaluate(`localStorage.getItem(${runtimeKey})`));
-    assert.equal(oldRecord.clock.status, 'RUNNING');
+    await evaluate("document.querySelector('#menu-toggle').click();document.querySelector('#open-stopwatch').click()");
+    await wait("!document.querySelector('#stopwatch-view').hidden", `v${OLD} stopwatch opens`);
+    await evaluate("document.querySelector('#stopwatch-primary').click()");
+    await wait("document.querySelector('#stopwatch-primary').dataset.action==='lap'");
+    for (let lap = 1; lap <= 3; lap++) {
+        await delay(350);
+        await evaluate("document.querySelector('#stopwatch-primary').click()");
+        await wait(`document.querySelectorAll('#stopwatch-lap-list > *').length===${lap}`);
+    }
+    await evaluate("document.querySelector('#stopwatch-stop').click()");
+    await wait("document.querySelector('#stopwatch-primary').dataset.action==='start'");
+    const savedKey = 'easyTimerStopwatch.v1';
+    const oldRaw = await evaluate(`localStorage.getItem('${savedKey}')`);
+    const oldRecord = JSON.parse(oldRaw);
+    assert.equal(oldRecord.status, 'STOPPED');
+    assert.equal(oldRecord.laps.length, 3);
     assert.equal(await evaluate("document.querySelector('script[type=module]').getAttribute('src')"), `js/app.js?v=${OLD}`);
-    assert.equal(await evaluate("document.querySelector('#open-stopwatch')"), null, 'The baseline has no stopwatch menu entry');
-    pass(`v${OLD} runs a Quick Timer (10 min, RUNNING) in German/dark; its runtime record is the state that must survive`);
+    assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel')"), null, `v${OLD} has no lap panel (plain list)`);
+    pass(`v${OLD} holds a stopped stopwatch with 3 saved laps in German/dark; that record is the state that must survive`);
 
     // --- Deployment of the candidate. ------------------------------------------------------------------------------------------
     generation = 'new';
@@ -151,30 +158,34 @@ try {
     cache = await inspectCache(`easytimer-shell-v${NEW}`, candidateFiles);
     assert.deepEqual(cache.bad, [], 'candidate cache entries are byte-identical to the candidate artifact');
     pass(`service worker upgraded: only easytimer-shell-v${NEW} remains, ${cache.entries} precache entries byte-identical to the candidate`);
+    await evaluate("sessionStorage.removeItem('easyTimerStopwatchLaps.v1')");
     await load();
     assert.equal(await evaluate("document.querySelector('script[type=module]').getAttribute('src')"), `js/app.js?v=${NEW}`);
     assert.equal(await evaluate("document.querySelector('link[rel=stylesheet]').getAttribute('href')"), `css/styles.css?v=${NEW}`);
     assert.equal(await evaluate("localStorage.getItem('easyTimerLanguage')+'/'+localStorage.getItem('easyTimerTheme')"), 'de/dark', 'Preferences survive');
-    await wait(`document.body.dataset.mode==='quick'`, 'running Quick Timer restored after the upgrade');
-    const upgraded = JSON.parse(await evaluate(`localStorage.getItem(${runtimeKey})`));
-    assert.equal(upgraded.clock.status, 'RUNNING');
-    assert.equal(upgraded.clock.deadlineMs, oldRecord.clock.deadlineMs, 'The running timer keeps its original deadline');
-    assert.equal(await evaluate("document.querySelector('#open-stopwatch')!==null"), true, 'The candidate has the stopwatch menu entry');
-    pass(`candidate v${NEW} loaded (app.js?v=${NEW}); the running Quick Timer, its deadline and the preferences survived the upgrade untouched`);
+    await wait("!document.querySelector('#stopwatch-view').hidden", 'stopwatch view restored after the upgrade');
+    const format = ms => { const tenths = Math.floor(ms / 100), t = Math.floor(tenths / 10);
+        return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}.${tenths % 10}`; };
+    const expectedRows = oldRecord.laps.map((lap, index) => `${index + 1}|${format(lap.elapsedMs)}|${format(lap.elapsedMs - (index ? oldRecord.laps[index - 1].elapsedMs : 0))}`).reverse();
+    const rows = () => evaluate("[...document.querySelectorAll('#stopwatch-lap-list tr')].map(row => [...row.children].map(cell => cell.textContent).join('|'))");
+    assert.deepEqual(await rows(), expectedRows, 'saved v98 laps are shown with derived Total and Delta');
+    assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'true', 'the lap panel shows the restored laps');
+    assert.equal(await evaluate("document.querySelector('#stopwatch-col-total').textContent"), 'Gesamt', 'German column header');
+    assert.equal(await evaluate(`localStorage.getItem('${savedKey}')`), oldRaw, 'The saved v98 record is byte-identical after the upgrade');
+    pass(`candidate v${NEW} loaded (app.js?v=${NEW}); the saved stopwatch with 3 laps is shown as Lap/Total/Delta, its record is byte-identical, preferences survived`);
 
-    // --- The stopwatch on the upgraded profile, next to the existing timer. --------------------------------------------------
-    await evaluate('window.confirm=()=>true');
-    await evaluate("document.querySelector('#menu-toggle').click();document.querySelector('#open-stopwatch').click()");
-    await wait("!document.querySelector('#stopwatch-view').hidden", 'stopwatch opens (declined Quick Timer was confirmed away)');
+    // --- The stopwatch continues on the upgraded profile. -----------------------------------------------------------------------
     await evaluate("document.querySelector('#stopwatch-primary').click()");
     await wait("document.querySelector('#stopwatch-primary').dataset.action==='lap'");
     await delay(600);
     await evaluate("document.querySelector('#stopwatch-primary').click()");
-    await wait("document.querySelectorAll('#stopwatch-lap-list li').length===1");
+    await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===4");
     await evaluate("document.querySelector('#stopwatch-stop').click()");
     await wait("document.querySelector('#stopwatch-primary').dataset.action==='start'");
     const frozen = await evaluate("document.querySelector('#stopwatch-time').textContent");
-    pass(`stopwatch works on the upgraded profile: Start, Lap, Stop (${frozen}, 1 lap)`);
+    const frozenRows = await rows();
+    assert.deepEqual(frozenRows.slice(1), expectedRows, 'the earlier laps are unchanged below the new lap');
+    pass(`stopwatch continues on the upgraded profile: Start, Lap, Stop (${frozen}, 4 laps)`);
 
     // --- Offline cold start of the candidate: server gone, HTTP cache disabled. ------------------------------------------------
     await cdp('Network.setCacheDisabled', { cacheDisabled: true });
@@ -183,10 +194,10 @@ try {
     await load();
     await wait("!document.querySelector('#stopwatch-view').hidden", 'offline: stopwatch view restored');
     assert.equal(await evaluate("document.querySelector('#stopwatch-time').textContent"), frozen, 'offline start shows the saved stopwatch');
-    assert.equal(await evaluate("document.querySelectorAll('#stopwatch-lap-list li').length"), 1);
+    assert.deepEqual(await rows(), frozenRows, 'offline start shows all four saved laps');
     assert.equal(await evaluate("document.querySelector('script[type=module]').getAttribute('src')"), `js/app.js?v=${NEW}`);
     assert.notEqual(await evaluate("fetch('/offline-probe-' + Date.now(), { cache: 'no-store' }).then(response => response.status, () => 'failed')"), 200, 'the origin server is really gone');
-    pass(`candidate cold-started offline from the service worker: stopwatch, saved lap and v${NEW} assets available`);
+    pass(`candidate cold-started offline from the service worker: stopwatch, saved laps and v${NEW} assets available`);
     assert.deepEqual(exceptions, [], 'no uncaught page exceptions');
     pass('No uncaught page exceptions');
     console.log(JSON.stringify({ baseline: { ref: baselineRef, version: OLD, files: baselineFiles.size, inventory: baseline.files.length }, candidate: { version: NEW, files: candidateFiles.size, inventorySha256: sha256(await readFile(join(candidate.directory, 'inventory.json'))) } }));

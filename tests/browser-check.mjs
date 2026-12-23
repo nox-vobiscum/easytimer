@@ -17,7 +17,7 @@ import { checkZeroPhasePlanning } from './editor-planning-browser.mjs';
 import { checkUnspecifiedTimeboxes } from './editor-duration-browser.mjs';
 import { checkPublicEditorCutover } from './public-editor-cutover-browser.mjs';
 import { checkSubtraction } from './subtraction-browser.mjs';
-import { checkStopwatch } from './stopwatch-browser.mjs';
+import { checkStopwatch, checkStopwatchLapPanel } from './stopwatch-browser.mjs';
 import { configureQuickTimebox } from './quick-timebox.mjs';
 import { parseTimeTravelOptions, runTimeTravel, timeTravelHelp } from './time-travel.mjs';
 
@@ -525,6 +525,7 @@ try {
         assert.equal(errors.length,0,JSON.stringify(errors));
     } else if (process.env.EASYTIMER_STOPWATCH_ONLY === '1') {
         await checkStopwatch({ evaluate, cdp });
+        await checkStopwatchLapPanel({ evaluate, cdp });
         assert.equal(errors.length,0,JSON.stringify(errors));
     } else if (process.env.EASYTIMER_OFFLINE_FIRST_START_ONLY === '1') {
         await checkOfflineFirstStart();
@@ -550,8 +551,8 @@ try {
     assert.equal((await text('footer')).replace(/\uFE0E/g,''),'Crafted with ♥ by Roland B. Seper | rbsnet.at © 2026');
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('footer a')).map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))`),[{href:'https://rolandseper.at',target:'_blank',rel:'noopener noreferrer'},{href:'https://rbsnet.at',target:'_blank',rel:'noopener noreferrer'}]);
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.footer-heart')).color===getComputedStyle(document.querySelector('footer')).color&&document.querySelector('.footer-heart').textContent.includes('\uFE0E')`),true,'Monochrome Unicode heart follows the footer text color');
-    assert.equal(await evaluate(`(()=>{const css=document.querySelector('link[rel="stylesheet"]').getAttribute('href');const js=document.querySelector('script[type="module"]').getAttribute('src');return css==='css/styles.css?v=98'&&js==='js/app.js?v=98'})()`),true,'New HTML bypasses stale unversioned app resources');
-    assert.equal(await evaluate(`fetch('service-worker.js').then(r=>r.text()).then(source=>Object.entries({'styles.css':'98','app.js':'98','info.js':'98','header.mjs':'98','recovery.mjs':'55','templates.mjs':'37','timer.mjs':'54','session.mjs':'54','time-visuals.mjs':'54'}).every(([file,version])=>source.includes(file+'?v='+version))&&['editor-workspace.mjs','editor-launch-service.mjs','editor-planner-service.mjs','editor-portability.mjs','editor-phase-drag.mjs','editor-phase-dndkit-vendor.mjs','editor-draft-recovery.mjs','editor-template-draft-recovery-service.mjs'].every(file=>source.includes(file))&&!source.includes('planner-v1.mjs')&&!source.includes('planner.js?v='))`),true,'Worker precaches matching native Editor resources, information pages, recovery, the engine, Session and shared visual helper without V1 public Editor dependencies');
+    assert.equal(await evaluate(`(()=>{const css=document.querySelector('link[rel="stylesheet"]').getAttribute('href');const js=document.querySelector('script[type="module"]').getAttribute('src');return css==='css/styles.css?v=99'&&js==='js/app.js?v=99'})()`),true,'New HTML bypasses stale unversioned app resources');
+    assert.equal(await evaluate(`fetch('service-worker.js').then(r=>r.text()).then(source=>Object.entries({'styles.css':'99','app.js':'99','info.js':'99','header.mjs':'99','recovery.mjs':'55','templates.mjs':'37','timer.mjs':'54','session.mjs':'54','time-visuals.mjs':'54'}).every(([file,version])=>source.includes(file+'?v='+version))&&['editor-workspace.mjs','editor-launch-service.mjs','editor-planner-service.mjs','editor-portability.mjs','editor-phase-drag.mjs','editor-phase-dndkit-vendor.mjs','editor-draft-recovery.mjs','editor-template-draft-recovery-service.mjs'].every(file=>source.includes(file))&&!source.includes('planner-v1.mjs')&&!source.includes('planner.js?v='))`),true,'Worker precaches matching native Editor resources, information pages, recovery, the engine, Session and shared visual helper without V1 public Editor dependencies');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.presentation-brand')).display`), 'none');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('#menu-toggle')).display`), 'grid');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('#preferences')).display`), 'none');
@@ -559,6 +560,7 @@ try {
     await checkWorkspaceBack();
     await checkMenuPolish({evaluate,click,text,cdp});
     await checkStopwatch({ evaluate, cdp });
+    await checkStopwatchLapPanel({ evaluate, cdp });
     assert.equal(await evaluate(`Array.from(document.querySelectorAll('.brand-logo')).every(image => image.complete && image.naturalWidth === 96)`), true);
     assert.equal(await evaluate(`document.querySelector('link[rel="icon"]').getAttribute('href')`), 'assets/branding/favicon.ico');
     assert.equal(await evaluate(`document.querySelector('link[rel="manifest"]').getAttribute('href')`), 'manifest.webmanifest');

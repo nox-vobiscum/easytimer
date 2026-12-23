@@ -6,6 +6,17 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **PWA v99 — Stopwatch lap panel (SW-001 follow-up, 2026-12-23), release candidate: local commit only, not pushed, not on Staging or Production:**
+  - **Lap table:** laps appear newest first with the columns Lap, Total (the stopwatch reading when the lap was
+    recorded) and Delta (time since the previous lap, or since Start for lap 1), to tenths. Both values are derived
+    from the stored lap readings; the v98 storage format and saved measurements are unchanged.
+  - **Lap panel:** on screens of 760 px and wider the laps sit in a right-hand side panel with an edge tab (like the
+    Facilitator Panel); on narrow screens in a height-bounded panel below the controls where only the list scrolls.
+    The first lap opens the panel without moving keyboard focus; it can be collapsed and reopened, and a collapsed
+    panel stays collapsed when more laps arrive (per tab, reset by Reset). Clock and controls never move when the
+    panel opens, closes or grows; on wide screens the clock column therefore permanently reserves the panel width.
+  - Verified: lap panel browser test at 1280 and 320 px (before lap 1, after auto-open, after 30 laps), the full
+    browser regression set, packaging, offline cold start and the v98-to-v99 upgrade with saved laps.
 - **PWA v98 — Stopwatch MVP (SW-001, 2026-12-23), release candidate: local commit only, not pushed, not on Staging or Production:**
   - **Stopwatch:** the former disabled Home tile and a new menu entry open a dedicated view with a large
     elapsed-time readout in tenths of a second. Start, Stop and Reset; while running, Start becomes Lap.

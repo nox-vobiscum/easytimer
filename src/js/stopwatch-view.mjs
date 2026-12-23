@@ -9,7 +9,10 @@ export function createStopwatchView({ store, getCopy, root, now = () => Date.now
     const part = id => root.querySelector(`#stopwatch-${id}`);
     const time = part('time'), status = part('status'), notice = part('notice');
     const primary = part('primary'), stop = part('stop'), reset = part('reset');
-    const list = part('lap-list'), empty = part('no-laps');
+    const list = part('lap-list');
+    const panel = part('laps-panel'), tab = part('laps-tab'), toggle = part('laps-toggle');
+    // Wide layouts show the panel as a fixed side panel with an edge tab; narrow ones put it below the controls.
+    const wide = matchMedia('(min-width: 760px)');
     let state = store.load();
     let visible = false;
     let timer = null;
@@ -17,25 +20,52 @@ export function createStopwatchView({ store, getCopy, root, now = () => Date.now
     let busy = false;
 
     function copy() { return getCopy(); }
+    // Panel preference lives in this tab only. 'auto' opens the panel with the first lap; once the user
+    // collapses it, new laps never reopen it until the stopwatch is reset to zero.
+    const PANEL_KEY = 'easyTimerStopwatchLaps.v1';
+    function panelPreference() {
+        try { const value = sessionStorage.getItem(PANEL_KEY); return value === 'collapsed' || value === 'open' ? value : 'auto'; }
+        catch { return memoryPreference; }
+    }
+    let memoryPreference = 'auto';
+    function setPanelPreference(value) {
+        memoryPreference = value;
+        try { if (value === 'auto') sessionStorage.removeItem(PANEL_KEY); else sessionStorage.setItem(PANEL_KEY, value); } catch { /* In-memory preference only. */ }
+    }
+    const setText = (element, value) => { if (element.textContent !== value) element.textContent = value; };
     function paintLaps() {
+        const t = copy();
         const durations = lapDurations(state);
-        const label = copy().swLapLabel;
-        const signature = `${label}|${state.laps.map(lap => lap.elapsedMs).join()}`;
-        empty.hidden = state.laps.length > 0;
-        list.hidden = state.laps.length === 0;
+        const hasLaps = state.laps.length > 0;
+        if (!hasLaps) setPanelPreference('auto');
+        const open = hasLaps && panelPreference() !== 'collapsed';
+        panel.hidden = !hasLaps;
+        panel.dataset.open = String(open);
+        tab.hidden = !hasLaps || open;
+        const title = `${t.swLaps} (${state.laps.length})`;
+        setText(part('laps-heading'), t.swLaps);
+        const label = open ? t.swHideLaps : t.swShowLaps;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', label); toggle.title = label;
+        tab.setAttribute('aria-label', `${t.swShowLaps} (${state.laps.length})`); tab.title = t.swShowLaps;
+        setText(tab.querySelector('.stopwatch-laps-tab-label'), title);
+        setText(part('col-lap'), t.swLapLabel); setText(part('col-total'), t.swColumnTotal); setText(part('col-delta'), t.swColumnDelta);
+        const signature = `${t.swLapLabel}|${state.laps.map(lap => lap.elapsedMs).join()}`;
         if (signature === lapSignature) return;
         lapSignature = signature;
-        // Newest lap first keeps the latest result next to the clock.
+        // Newest lap first. Total is the reading when the lap was recorded (the stored value); Delta is derived
+        // from the stored values, so the persisted format is unchanged.
         list.replaceChildren(...durations.map((duration, index) => {
-            const item = document.createElement('li');
-            const name = document.createElement('span');
-            const value = document.createElement('span');
-            name.className = 'stopwatch-lap-name';
-            value.className = 'stopwatch-lap-time';
-            name.textContent = `${label} ${index + 1}`;
-            value.textContent = formatStopwatch(duration);
-            item.append(name, value);
-            return item;
+            const row = document.createElement('tr');
+            const number = document.createElement('th');
+            number.scope = 'row';
+            number.textContent = String(index + 1);
+            const total = document.createElement('td');
+            total.textContent = formatStopwatch(state.laps[index].elapsedMs);
+            const delta = document.createElement('td');
+            delta.textContent = formatStopwatch(duration);
+            row.append(number, total, delta);
+            return row;
         }).reverse());
     }
     function paint() {
@@ -57,8 +87,6 @@ export function createStopwatchView({ store, getCopy, root, now = () => Date.now
         // Never imply that a change was stored when it was not.
         notice.textContent = store.unreadable ? t.swUnreadable : store.saved ? '' : t.swUnsaved;
         notice.hidden = !notice.textContent;
-        part('laps-heading').textContent = t.swLaps;
-        empty.textContent = t.swNoLaps;
         time.dataset.state = state.status;
         paintLaps();
     }
@@ -88,6 +116,21 @@ export function createStopwatchView({ store, getCopy, root, now = () => Date.now
     primary.addEventListener('click', () => act(primary.dataset.action === 'lap' ? 'LAP' : 'START'));
     stop.addEventListener('click', () => act('STOP'));
     reset.addEventListener('click', () => act('RESET'));
+    // Manual open and close. Opening moves focus to the panel heading, closing returns it to the control that
+    // is still visible; automatic opening (first lap) never moves focus.
+    function setPanelOpen(open) {
+        setPanelPreference(open ? 'open' : 'collapsed');
+        paintLaps();
+        if (open) part('laps-heading').focus({ preventScroll: true });
+        else (wide.matches ? tab : toggle).focus({ preventScroll: true });
+    }
+    tab.addEventListener('click', () => setPanelOpen(true));
+    toggle.addEventListener('click', () => setPanelOpen(panel.dataset.open !== 'true'));
+    panel.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || panel.dataset.open !== 'true') return;
+        event.preventDefault(); event.stopPropagation();
+        setPanelOpen(false);
+    });
 
     // Another tab of the same profile changed the measurement.
     window.addEventListener('storage', event => { if (event.key === null || event.key === STOPWATCH_STORAGE_KEY) reload(); });

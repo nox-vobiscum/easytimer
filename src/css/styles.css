@@ -196,14 +196,48 @@ main { flex:1; display:flex; padding:clamp(1rem,3vh,2rem) 1rem; }
 .stopwatch-actions #stopwatch-primary[data-action="start"]:hover:not(:disabled) { background:var(--action-start-bg); border-color:var(--action-start-border); filter:brightness(.95); }
 .stopwatch-actions #stopwatch-stop { background:var(--action-stop-bg); color:var(--action-stop-text); border-color:var(--action-stop-border); }
 .stopwatch-actions #stopwatch-stop:hover:not(:disabled) { background:var(--action-stop-bg); color:var(--action-stop-text); border-color:var(--action-stop-border); filter:brightness(.95); }
-.stopwatch-laps { width:100%; text-align:start; }
-.stopwatch-laps h2 { margin:0 0 .5rem; font-size:1rem; }
-.stopwatch-laps p { margin:0; color:var(--muted); font-size:.875rem; }
-.stopwatch-laps ol { list-style:none; margin:0; padding:0; border:1px solid var(--border); border-radius:.5rem; background:var(--surface); overflow:hidden; }
-.stopwatch-laps ol[hidden] { display:none; }
-.stopwatch-laps li { display:flex; justify-content:space-between; gap:1rem; padding:.6rem 1rem; font-variant-numeric:tabular-nums; }
-.stopwatch-laps li + li { border-top:1px solid var(--border); }
-.stopwatch-lap-name { color:var(--muted); }
+/* Lap panel. Wide layouts: a fixed right-side panel with an edge tab, like the Facilitator Panel, but it never
+   shifts the page: the clock column permanently reserves the panel's width, so clock and controls keep their
+   position whether the panel is closed, opens or gains entries. Narrow layouts: the panel sits below the controls
+   and only its list scrolls. */
+:root { --stopwatch-panel:clamp(19rem,28vw,24rem); }
+.stopwatch-icon { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.stopwatch-laps-panel[hidden], .stopwatch-laps-tab[hidden] { display:none; }
+.stopwatch-laps-panel { display:flex; flex-direction:column; min-height:0; width:100%; border:1px solid var(--border); border-radius:.5rem; background:var(--surface); color:var(--text); text-align:start; }
+.stopwatch-laps-toolbar { flex:none; display:flex; align-items:center; gap:.25rem; padding:.25rem .25rem .25rem 1rem; }
+.stopwatch-laps-toolbar h2 { flex:1; min-width:0; margin:0; font-size:1rem; font-weight:650; }
+.stopwatch-laps-toggle { display:grid; place-items:center; width:44px; min-width:44px; height:44px; padding:0; border-color:transparent; background:transparent; color:var(--muted); }
+.stopwatch-laps-toggle:hover:not(:disabled) { color:var(--text); }
+.stopwatch-laps-toggle .stopwatch-icon { transition:transform .15s ease; }
+.stopwatch-laps-panel[data-open="false"] .stopwatch-laps-toggle .stopwatch-icon { transform:rotate(180deg); }
+.stopwatch-laps-scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; border-top:1px solid var(--border); }
+.stopwatch-laps-panel[data-open="false"] .stopwatch-laps-scroll { display:none; }
+.stopwatch-lap-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.stopwatch-lap-table th, .stopwatch-lap-table td { padding:.5rem .5rem; text-align:end; font-weight:400; white-space:nowrap; }
+.stopwatch-lap-table td { font-size:.9375rem; }
+.stopwatch-lap-table thead th { position:sticky; top:0; z-index:1; background:var(--surface); color:var(--muted); font-size:.7rem; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+.stopwatch-lap-table th:first-child, .stopwatch-lap-table td:first-child { text-align:start; padding-inline-start:.75rem; }
+.stopwatch-lap-table th:last-child, .stopwatch-lap-table td:last-child { padding-inline-end:.75rem; }
+.stopwatch-lap-table tbody th { color:var(--muted); }
+.stopwatch-lap-table tbody tr + tr > * { border-top:1px solid var(--border); }
+/* Narrow: below the controls, top-aligned so that growing content never moves the clock; only the list scrolls. */
+@media(max-width:759.98px) {
+  .stopwatch { align-self:flex-start; margin:0 auto; }
+  .stopwatch-laps-tab { display:none; }
+  .stopwatch-laps-scroll { max-height:min(24rem,max(7rem,calc(100svh - 31rem))); }
+}
+@media(min-width:760px) {
+  main:has(#stopwatch-view:not([hidden])) { padding-right:calc(1rem + var(--stopwatch-panel)); }
+  body:has(#stopwatch-view:not([hidden])) footer { padding-right:calc(12px + var(--stopwatch-panel)); }
+  .stopwatch-laps-panel { position:fixed; z-index:3; top:64px; right:0; bottom:0; width:var(--stopwatch-panel); padding-right:env(safe-area-inset-right); padding-bottom:env(safe-area-inset-bottom); border-width:0 0 0 1px; border-radius:0; box-shadow:-8px 0 24px color-mix(in srgb,var(--text) 10%,transparent); }
+  .stopwatch-laps-panel[data-open="false"] { display:none; }
+  .stopwatch-laps-toggle .stopwatch-icon { transform:rotate(-90deg); }
+  .stopwatch-laps-panel[data-open="false"] .stopwatch-laps-toggle .stopwatch-icon { transform:rotate(-90deg); }
+  .stopwatch-laps-scroll { flex:1; }
+  .stopwatch-laps-tab { position:fixed; z-index:3; top:50%; right:env(safe-area-inset-right); transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:.5rem; width:44px; min-width:44px; padding:.85rem 0; border-right:0; border-radius:.65rem 0 0 .65rem; background:var(--surface); color:var(--muted); box-shadow:0 2px 10px color-mix(in srgb,var(--text) 14%,transparent); }
+  .stopwatch-laps-tab:hover:not(:disabled) { color:var(--text); }
+  .stopwatch-laps-tab-label { writing-mode:vertical-rl; font-size:.8rem; font-weight:600; letter-spacing:.02em; }
+}
 @media(max-width:720px) { .home-actions { grid-template-columns:repeat(2,minmax(0,1fr)); } .home-action { min-height:7rem; } }
 @media(max-width:360px) { .home-actions { grid-template-columns:1fr; } .home-action { min-height:5.5rem; flex-direction:row; } }
 .timer[hidden] { display:none; }
@@ -886,7 +920,7 @@ body[data-facilitator="overlay"] .facilitator-readout { flex:none; display:flex;
 .facilitator-kicker { display:flex; flex-wrap:wrap; gap:.5rem; color:var(--muted); font-size:.75rem; font-weight:500; font-variant-numeric:tabular-nums; }
 .facilitator-current-badge { color:var(--accent); font-weight:700; }
 .facilitator-section-body { padding:.1rem .5rem 1rem; }
-.facilitator-label { margin:.75rem 0 .3rem; color:var(--muted); font-size:.75rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+.facilitator-label { margin:.75rem 0 .3rem; color:var(--muted); font-size:.7rem; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
 .facilitator-prepared, .facilitator-note-text { margin:0; font-size:.9375rem; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
 .facilitator-resources { margin:0; padding-left:1.1rem; line-height:1.55; }
 .facilitator-resources li + li { margin-top:.25rem; }

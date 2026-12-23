@@ -21,7 +21,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
     const shown = () => evaluate("!document.querySelector('#stopwatch-view').hidden");
     const readout = () => q('#stopwatch-time');
     const clockIs = async (expected, label) => { await wait(`document.querySelector('#stopwatch-time').textContent===${JSON.stringify(expected)}`, label); };
-    const laps = () => evaluate("[...document.querySelectorAll('#stopwatch-lap-list li')].map(li => li.textContent)");
+    const laps = () => evaluate("[...document.querySelectorAll('#stopwatch-lap-list tr')].map(row => [...row.children].map(cell => cell.textContent).join('|'))");
     const controls = () => evaluate(`(() => { const d = id => document.querySelector('#stopwatch-' + id);
         return { primary: d('primary').querySelector('.action-label').textContent, action: d('primary').dataset.action,
             primaryDisabled: d('primary').disabled, stopDisabled: d('stop').disabled, resetDisabled: d('reset').disabled }; })()`);
@@ -51,7 +51,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         assert.equal(await evaluate("document.activeElement.id"), 'stopwatch-heading', 'Opening moves focus to the heading');
         assert.equal(await readout(), '00:00.0');
         assert.deepEqual(await controls(), { primary: 'Start', action: 'start', primaryDisabled: false, stopDisabled: true, resetDisabled: true }, 'At zero Stop and Reset are disabled');
-        assert.equal(await evaluate("document.querySelector('#stopwatch-no-laps').hidden"), false);
+        assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').hidden"), true, 'No lap panel before the first lap');
         assert.equal(await evaluate("document.querySelector('#open-stopwatch').getAttribute('aria-pressed')"), 'true');
         assert.equal(await evaluate("document.querySelector('#open-home').hasAttribute('aria-current')"), false);
 
@@ -70,12 +70,12 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await advance(12_340);
         await clockIs('00:12.3', 'elapsed 12.3');
         await press('primary');
-        await wait("document.querySelectorAll('#stopwatch-lap-list li').length===1");
-        assert.deepEqual(await laps(), ['Lap 100:12.3']);
+        await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===1");
+        assert.deepEqual(await laps(), ['1|00:12.3|00:12.3']);
         await advance(7_700);
         await press('primary');
-        await wait("document.querySelectorAll('#stopwatch-lap-list li').length===2");
-        assert.deepEqual(await laps(), ['Lap 200:07.7', 'Lap 100:12.3'], 'Newest first, each duration since the previous lap');
+        await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===2");
+        assert.deepEqual(await laps(), ['2|00:20.0|00:07.7', '1|00:12.3|00:12.3'], 'Newest first: lap, total reading, delta since the previous lap');
         assert.match(await q('#stopwatch-status'), /^Lap 2: 00:07\.7$/, 'The lap is announced');
         await press('stop');
         await wait("document.querySelector('#stopwatch-primary').dataset.action==='start'");
@@ -89,8 +89,8 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await advance(2_000);
         await clockIs('00:22.0', 'resume excludes stopped time');
         await press('primary');
-        await wait("document.querySelectorAll('#stopwatch-lap-list li').length===3");
-        assert.deepEqual(await laps(), ['Lap 300:02.0', 'Lap 200:07.7', 'Lap 100:12.3'], 'The first lap after resuming measures only running time');
+        await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===3");
+        assert.deepEqual(await laps(), ['3|00:22.0|00:02.0', '2|00:20.0|00:07.7', '1|00:12.3|00:12.3'], 'The first lap after resuming measures only running time');
         assert.equal(await evaluate("document.querySelector('#stopwatch-time').getAttribute('role')"), 'timer');
         assert.equal(await evaluate("document.querySelector('#stopwatch-time').getAttribute('aria-live')"), 'off');
 
@@ -108,7 +108,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await wait("!document.querySelector('#stopwatch-view').hidden");
         await clockIs('00:27.0', 'stopped measurement is frozen across reload');
         assert.equal((await controls()).action, 'start');
-        assert.deepEqual(await laps(), ['Lap 300:02.0', 'Lap 200:07.7', 'Lap 100:12.3']);
+        assert.deepEqual(await laps(), ['3|00:22.0|00:02.0', '2|00:20.0|00:07.7', '1|00:12.3|00:12.3']);
 
         // --- New tab of the same profile: handoff, then live synchronization ----------------------------------------
         await press('primary');
@@ -121,11 +121,11 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await evaluate("swSecond.document.querySelector('#home-stopwatch').click()");
         await wait("!swSecond.document.querySelector('#stopwatch-view').hidden");
         await wait("swSecond.document.querySelector('#stopwatch-time').textContent==='00:28.0'", 'second tab continues the measurement');
-        assert.equal(await evaluate("swSecond.document.querySelectorAll('#stopwatch-lap-list li').length"), 3);
+        assert.equal(await evaluate("swSecond.document.querySelectorAll('#stopwatch-lap-list tr').length"), 3);
         await advance(4_000);
         await evaluate("swSecond.document.querySelector('#stopwatch-primary').click()");
-        await wait("document.querySelectorAll('#stopwatch-lap-list li').length===4", 'lap recorded in the second tab reaches the first tab');
-        assert.equal((await laps())[0], 'Lap 400:10.0');
+        await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===4", 'lap recorded in the second tab reaches the first tab');
+        assert.equal((await laps())[0], '4|00:32.0|00:10.0');
         await evaluate("swSecond.document.querySelector('#stopwatch-stop').click()");
         await wait("document.querySelector('#stopwatch-primary').dataset.action==='start'", 'stop in the second tab reaches the first tab');
         await clockIs('00:32.0');
@@ -140,7 +140,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         assert.equal(await q('#stopwatch-notice', 'hidden'), true, 'No warning while saving works');
         await evaluate(`window.swSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key===${JSON.stringify(KEY)})throw new DOMException('The quota has been exceeded.','QuotaExceededError');return window.swSetItem.call(this,key,value)}`);
         await press('primary'); // Lap, but the write fails
-        await wait(`document.querySelectorAll('#stopwatch-lap-list li').length===${lapsBefore + 1}`, 'the unsaved lap is shown');
+        await wait(`document.querySelectorAll('#stopwatch-lap-list tr').length===${lapsBefore + 1}`, 'the unsaved lap is shown');
         assert.equal(await q('#stopwatch-notice', 'hidden'), false, 'The unsaved lap is announced as not saved');
         assert.match(await q('#stopwatch-notice'), /could not be saved/);
         assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(KEY)})`), recordBefore, 'Previously saved laps are untouched');
@@ -151,7 +151,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await evaluate('Storage.prototype.setItem=window.swSetItem');
         await advance(500);
         await press('primary'); // the next successful write persists the pending lap too
-        await wait(`document.querySelectorAll('#stopwatch-lap-list li').length===${lapsBefore + 2}`);
+        await wait(`document.querySelectorAll('#stopwatch-lap-list tr').length===${lapsBefore + 2}`);
         await wait("document.querySelector('#stopwatch-notice').hidden", 'warning clears after a successful write');
         assert.equal((await stored()).laps.length, lapsBefore + 2, 'Pending and new lap are both stored now');
         await press('stop');
@@ -162,7 +162,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await clockIs('00:00.0');
         assert.deepEqual(await controls(), { primary: 'Start', action: 'start', primaryDisabled: false, stopDisabled: true, resetDisabled: true });
         assert.deepEqual(await laps(), []);
-        assert.equal(await evaluate("document.querySelector('#stopwatch-no-laps').hidden"), false);
+        assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').hidden"), true, 'Reset hides the lap panel');
         assert.equal((await stored()).status, 'ZERO');
         assert.equal(await evaluate("document.activeElement.id"), 'stopwatch-primary', 'Focus moves to Start when Reset disables itself');
         await reload();
@@ -207,7 +207,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await evaluate("document.querySelector('#menu-toggle').click()");
         const menuOrigin = await evaluate('performance.timeOrigin');
         await evaluate("document.querySelector('[data-information=faq]').click()");
-        await wait(`performance.timeOrigin!==${menuOrigin}&&Boolean(document.querySelector('.info-return'))`);
+        await wait(`performance.timeOrigin!==${menuOrigin}&&Boolean(document.querySelector('.info-return'))&&Boolean(document.querySelector('#menu-toggle'))`);
         await evaluate("document.querySelector('#menu-toggle').click()");
         const faqOrigin = await evaluate('performance.timeOrigin');
         await evaluate("document.querySelector('#open-stopwatch').click()");
@@ -218,7 +218,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         // --- Languages and a narrow viewport ---------------------------------------------------------------------------
         await cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 1, mobile: true });
         await press('primary');
-        for (let lap = 0; lap < 4; lap++) { await advance(1_000 + lap); await press('primary'); await wait(`document.querySelectorAll('#stopwatch-lap-list li').length===${lap + 1}`); }
+        for (let lap = 0; lap < 4; lap++) { await advance(1_000 + lap); await press('primary'); await wait(`document.querySelectorAll('#stopwatch-lap-list tr').length===${lap + 1}`); }
         await advance(3_600_000);
         await wait("document.querySelector('#stopwatch-time').dataset.long==='true'", 'hour format');
         const geometry = () => evaluate(`(() => {
@@ -230,14 +230,16 @@ export async function checkStopwatch({ evaluate, cdp }) {
             await menuClick(`[data-language="${language}"]`);
             await evaluate('if(!document.querySelector("#preferences").hidden)document.querySelector("#menu-toggle").click()');
             const copy = language === 'de'
-                ? { heading: 'Stoppuhr', lap: 'Runde', stop: 'Stoppen', reset: 'Zurücksetzen', laps: 'Runden', row: 'Runde 4', menu: 'Stoppuhr' }
-                : { heading: 'Stopwatch', lap: 'Lap', stop: 'Stop', reset: 'Reset', laps: 'Laps', row: 'Lap 4', menu: 'Stopwatch' };
+                ? { heading: 'Stoppuhr', lap: 'Runde', stop: 'Stoppen', reset: 'Zurücksetzen', laps: 'Runden', total: 'Gesamt', menu: 'Stoppuhr' }
+                : { heading: 'Stopwatch', lap: 'Lap', stop: 'Stop', reset: 'Reset', laps: 'Laps', total: 'Total', menu: 'Stopwatch' };
             await wait(`document.querySelector('#stopwatch-heading').textContent===${JSON.stringify(copy.heading)}`, `heading ${language}`);
             assert.equal(await q('#stopwatch-primary .action-label'), copy.lap);
             assert.equal(await q('#stopwatch-stop .action-label'), copy.stop);
             assert.equal(await q('#stopwatch-reset .action-label'), copy.reset);
             assert.equal(await q('#stopwatch-laps-heading'), copy.laps);
-            assert.equal((await laps())[0].startsWith(copy.row), true, `lap rows are localized (${language})`);
+            assert.equal(await q('#stopwatch-col-lap'), copy.lap, `lap column header is localized (${language})`);
+            assert.equal(await q('#stopwatch-col-total'), copy.total, `total column header is localized (${language})`);
+            assert.equal((await laps())[0].startsWith('4|'), true, 'the newest of four laps is first');
             assert.equal(await evaluate("document.querySelector('#open-stopwatch [data-copy=stopwatch]').textContent"), copy.menu);
             assert.deepEqual(await geometry(), { overflow: 0, inside: true, tall: true }, `320 px layout (${language}, hour readout, four laps)`);
         }
@@ -252,5 +254,190 @@ export async function checkStopwatch({ evaluate, cdp }) {
     } finally {
         if (boot) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: boot }).catch(() => {});
         await evaluate(`localStorage.removeItem(${JSON.stringify(KEY)});delete window.confirm;if(window.swReal){Date.now=window.swReal}`).catch(() => {});
+    }
+}
+
+// SW-001 lap display: three-column lap table and the lap panel (wide: fixed side panel with edge tab, narrow:
+// below the controls). The panel must never move the clock or the controls, never take keyboard focus when it
+// opens by itself, and only its list may scroll. All storage and clock changes belong to the disposable harness.
+export async function checkStopwatchLapPanel({ evaluate, cdp }) {
+    const wait = async (expression, label = expression) => {
+        for (let attempt = 0; attempt < 120; attempt++) { if (await evaluate(expression)) return; await delay(50); }
+        assert.fail(`Lap panel timeout: ${label}`);
+    };
+    const advance = ms => evaluate(`window.swNow+=${ms};document.dispatchEvent(new Event('visibilitychange'))`);
+    const menuClick = async selector => {
+        await evaluate('if(document.querySelector("#preferences").hidden)document.querySelector("#menu-toggle").click()');
+        await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    };
+    const key = async (name, code, windowsVirtualKeyCode, text) => {
+        await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode, ...(text ? { text } : {}) });
+        await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode });
+    };
+    const pressEnterOnLap = async () => {
+        await evaluate("document.querySelector('#stopwatch-primary').focus()");
+        await key('Enter', 'Enter', 13, '\r');
+    };
+    const rows = () => evaluate("[...document.querySelectorAll('#stopwatch-lap-list tr')].map(row => [...row.children].map(cell => cell.textContent).join('|'))");
+    const active = () => evaluate('document.activeElement?.id || document.activeElement?.tagName');
+    // Positions of everything that must stay put, rounded to a quarter pixel.
+    const layout = () => evaluate(`(() => {
+        const r = selector => { const b = document.querySelector(selector).getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(v => Math.round(v * 4) / 4); };
+        const time = document.querySelector('#stopwatch-time').getBoundingClientRect();
+        return { clock: [Math.round((time.left + time.width / 2) * 4) / 4, Math.round(time.top * 4) / 4, Math.round(time.height * 4) / 4],
+            primary: r('#stopwatch-primary'), stop: r('#stopwatch-stop'), reset: r('#stopwatch-reset'), heading: r('#stopwatch-heading') };
+    })()`);
+    const format = ms => { const tenths = Math.floor(ms / 100), s = Math.floor(tenths / 10);
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}.${tenths % 10}`; };
+    const KEY = 'easyTimerStopwatch.v1', PREF = 'easyTimerStopwatchLaps.v1';
+    let boot;
+    const reload = async () => {
+        const now = await evaluate('swNow');
+        if (boot) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: boot });
+        boot = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.swReal=Date.now;window.swNow=${now};Date.now=()=>window.swNow;window.confirm=()=>true;` })).identifier;
+        const before = await evaluate('performance.timeOrigin');
+        await cdp('Page.reload');
+        await wait(`performance.timeOrigin!==${before}&&document.body?.dataset.mode&&document.querySelector('main:not([aria-busy])')`);
+    };
+
+    await evaluate(`window.swReal=Date.now;window.swNow=Date.now();Date.now=()=>window.swNow;window.confirm=()=>true;localStorage.removeItem(${JSON.stringify(KEY)});sessionStorage.removeItem(${JSON.stringify(PREF)})`);
+    try {
+        for (const view of [{ width: 1280, height: 720, wide: true }, { width: 320, height: 640, wide: false }]) {
+            const name = `${view.width}px`;
+            await cdp('Emulation.setDeviceMetricsOverride', { width: view.width, height: view.height, deviceScaleFactor: 1, mobile: !view.wide });
+            await evaluate(`localStorage.removeItem(${JSON.stringify(KEY)});sessionStorage.removeItem(${JSON.stringify(PREF)})`);
+            await reload();
+            await menuClick('#open-stopwatch');
+            await wait("!document.querySelector('#stopwatch-view').hidden");
+            assert.equal(await evaluate('matchMedia("(min-width: 760px)").matches'), view.wide, `${name}: layout mode`);
+
+            // --- Before lap 1 -------------------------------------------------------------------------------------------
+            await evaluate("document.querySelector('#stopwatch-primary').click()");
+            await wait("document.querySelector('#stopwatch-primary').dataset.action==='lap'");
+            await advance(2_500);
+            await wait("document.querySelector('#stopwatch-time').textContent==='00:02.5'");
+            const before = await layout();
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').hidden&&document.querySelector('#stopwatch-laps-tab').hidden"), true, `${name}: no panel or tab before lap 1`);
+
+            // --- Lap 1 by keyboard: the panel opens by itself and focus stays on the Lap button ------------------------------
+            await pressEnterOnLap();
+            await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===1");
+            assert.equal(await active(), 'stopwatch-primary', `${name}: focus stays on Lap after the panel opened`);
+            assert.equal(await evaluate("!document.querySelector('#stopwatch-laps-panel').hidden&&document.querySelector('#stopwatch-laps-panel').dataset.open"), 'true', `${name}: panel opened automatically`);
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-toggle').getAttribute('aria-expanded')"), 'true');
+            assert.deepEqual(await rows(), ['1|00:02.5|00:02.5'], `${name}: first lap total and delta`);
+            assert.deepEqual(await layout(), before, `${name}: clock and controls did not move when the panel opened`);
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-tab').hidden"), true, `${name}: no edge tab while open`);
+            assert.equal(await evaluate("(() => { const panel = document.querySelector('#stopwatch-laps-panel').getBoundingClientRect(); const names = [...document.querySelectorAll('#stopwatch-lap-list tr')].length; return panel.width > 0 && names === 1; })()"), true);
+
+            // --- 30 laps with different spacing; every Total and Delta is checked ------------------------------------------------
+            let total = 2_500;
+            const expected = [`1|${format(total)}|${format(total)}`];
+            for (let lap = 2; lap <= 30; lap++) {
+                const delta = 700 + (lap * 137) % 4_000;
+                await advance(delta);
+                await pressEnterOnLap();
+                await wait(`document.querySelectorAll('#stopwatch-lap-list tr').length===${lap}`);
+                total += delta;
+                expected.unshift(`${lap}|${format(total)}|${format(delta)}`);
+            }
+            assert.deepEqual(await rows(), expected, `${name}: Total is the reading at the lap, Delta the time since the previous lap, newest first`);
+            assert.deepEqual(await layout(), before, `${name}: clock and controls unchanged after 30 laps`);
+            assert.equal(await active(), 'stopwatch-primary', `${name}: focus still on Lap after 30 laps`);
+            const scroll = await evaluate(`(() => { const box = document.querySelector('#stopwatch-laps-scroll');
+                const clock = document.querySelector('#stopwatch-time').getBoundingClientRect().top;
+                box.scrollTop = 120; const scrolled = box.scrollTop;
+                return { overflowing: box.scrollHeight > box.clientHeight, scrolled, clockTop: document.querySelector('#stopwatch-time').getBoundingClientRect().top, clockBefore: clock,
+                    page: document.documentElement.scrollHeight - innerHeight, pageX: document.documentElement.scrollWidth - innerWidth }; })()`);
+            assert.equal(scroll.overflowing, true, `${name}: the list scrolls internally`);
+            assert.ok(scroll.scrolled > 0, `${name}: the list can be scrolled`);
+            assert.equal(scroll.clockTop, scroll.clockBefore, `${name}: scrolling the list does not move the clock`);
+            assert.ok(scroll.page <= 0, `${name}: the page itself does not scroll (${scroll.page})`);
+            assert.ok(scroll.pageX <= 0, `${name}: no horizontal page overflow`);
+            const geometry = await evaluate(`(() => { const p = document.querySelector('#stopwatch-laps-panel').getBoundingClientRect();
+                const c = document.querySelector('#stopwatch-time').getBoundingClientRect(); const a = document.querySelector('#stopwatch-actions, .stopwatch-actions').getBoundingClientRect();
+                const t = document.querySelector('#stopwatch-lap-list').getBoundingClientRect();
+                return { panelLeft: p.left, panelTop: p.top, panelBottom: p.bottom, panelRight: p.right, clockRight: c.right, actionsBottom: a.bottom, innerWidth, innerHeight, tableRight: t.right }; })()`);
+            if (view.wide) {
+                assert.ok(geometry.clockRight <= geometry.panelLeft, `${name}: the panel does not cover the clock`);
+                assert.equal(geometry.panelTop, 64, `${name}: the panel starts below the header`);
+                assert.equal(geometry.panelRight, geometry.innerWidth, `${name}: the panel sits at the right edge`);
+                await evaluate('document.querySelector("#menu-toggle").click()');
+                assert.equal(await evaluate(`(() => { const b = document.querySelector('#open-home').getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return Boolean(hit?.closest('#preferences')); })()`), true, `${name}: the menu stays above the panel`);
+                await evaluate('document.querySelector("#menu-toggle").click()');
+            } else {
+                assert.ok(geometry.panelTop >= geometry.actionsBottom, `${name}: the panel is below the controls`);
+                assert.ok(geometry.panelBottom <= geometry.innerHeight, `${name}: the panel fits the viewport`);
+                assert.ok(geometry.tableRight <= geometry.innerWidth, `${name}: the table fits the width`);
+            }
+
+            // --- Manual collapse; later laps must not reopen it ------------------------------------------------------------------
+            await evaluate(`document.querySelector('#stopwatch-laps-toggle').click()`);
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'false');
+            assert.equal(await active(), view.wide ? 'stopwatch-laps-tab' : 'stopwatch-laps-toggle', `${name}: focus returns to the visible control`);
+            assert.equal(await evaluate("getComputedStyle(document.querySelector('#stopwatch-laps-scroll')).display==='none'||getComputedStyle(document.querySelector('#stopwatch-laps-panel')).display==='none'"), true, `${name}: list hidden while collapsed`);
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-tab').hidden"), false, `${name}: edge tab available after collapse`);
+            assert.deepEqual(await layout(), before, `${name}: clock and controls unchanged after collapse`);
+            await advance(1_000);
+            await evaluate("document.querySelector('#stopwatch-primary').click()");
+            await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===31");
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'false', `${name}: a new lap does not reopen a collapsed panel`);
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-tab').getAttribute('aria-label')"), 'Show laps (31)', `${name}: the tab reports the count`);
+            assert.deepEqual(await layout(), before, `${name}: clock and controls unchanged while collapsed`);
+
+            // --- Reopen manually, focus goes to the panel heading; Escape collapses again -----------------------------------------------
+            await evaluate(`document.querySelector(${JSON.stringify(view.wide ? '#stopwatch-laps-tab' : '#stopwatch-laps-toggle')}).click()`);
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'true', `${name}: reopened`);
+            assert.equal(await active(), 'stopwatch-laps-heading', `${name}: a manual reopen focuses the panel`);
+            assert.equal((await rows()).length, 31);
+            assert.deepEqual(await layout(), before, `${name}: clock and controls unchanged after reopening`);
+            await key('Escape', 'Escape', 27);
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'false', `${name}: Escape collapses the panel`);
+            await evaluate(`document.querySelector(${JSON.stringify(view.wide ? '#stopwatch-laps-tab' : '#stopwatch-laps-toggle')}).click()`);
+
+            // --- Restored v98 laps: a record in the stored v98 format is shown with derived Total and Delta -------------------------
+            await evaluate("document.querySelector('#stopwatch-stop').click()");
+            await wait("document.querySelector('#stopwatch-primary').dataset.action==='start'");
+            const v98 = { version: 1, status: 'STOPPED', baseMs: 61_234, startedAtMs: null, revision: 9, laps: [{ elapsedMs: 10_000 }, { elapsedMs: 25_500 }, { elapsedMs: 61_234 }] };
+            await evaluate(`localStorage.setItem(${JSON.stringify(KEY)},${JSON.stringify(JSON.stringify(v98))});sessionStorage.removeItem(${JSON.stringify(PREF)})`);
+            await reload();
+            await wait("!document.querySelector('#stopwatch-view').hidden", 'stopwatch view restored');
+            assert.deepEqual(await rows(), ['3|01:01.2|00:35.7', '2|00:25.5|00:15.5', '1|00:10.0|00:10.0'], `${name}: restored v98 laps with derived Total and Delta`);
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'true', `${name}: restored laps show the panel`);
+            assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(KEY)})`), JSON.stringify(v98), `${name}: the stored v98 record is unchanged`);
+            // Collapsed state survives a reload of the same tab, and Reset starts over with auto-open.
+            await evaluate("document.querySelector('#stopwatch-laps-toggle').click()");
+            await reload();
+            await wait("!document.querySelector('#stopwatch-view').hidden");
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'false', `${name}: collapsed state survives a reload`);
+            await evaluate("document.querySelector('#stopwatch-reset').click()");
+            await wait("document.querySelector('#stopwatch-laps-panel').hidden");
+            await evaluate("document.querySelector('#stopwatch-primary').click()");
+            await wait("document.querySelector('#stopwatch-primary').dataset.action==='lap'");
+            await advance(1_000);
+            await evaluate("document.querySelector('#stopwatch-primary').click()");
+            await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===1");
+            assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'true', `${name}: after Reset the first lap opens the panel again`);
+            await evaluate("document.querySelector('#stopwatch-reset').click()");
+        }
+        // Between phone and desktop widths the panel must not cover the clock either.
+        await cdp('Emulation.setDeviceMetricsOverride', { width: 800, height: 700, deviceScaleFactor: 1, mobile: false });
+        await evaluate("document.querySelector('#stopwatch-primary').click()");
+        await wait("document.querySelector('#stopwatch-primary').dataset.action==='lap'");
+        await advance(1_000);
+        await evaluate("document.querySelector('#stopwatch-primary').click()");
+        await wait("document.querySelectorAll('#stopwatch-lap-list tr').length===1");
+        assert.equal(await evaluate("document.querySelector('#stopwatch-time').getBoundingClientRect().right<=document.querySelector('#stopwatch-laps-panel').getBoundingClientRect().left"), true, '800px: the panel does not cover the clock');
+        await evaluate("document.querySelector('#stopwatch-reset').click()");
+        await cdp('Emulation.clearDeviceMetricsOverride');
+        await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+        await menuClick('#open-quick');
+        await wait("document.body.dataset.mode==='quick'&&!document.querySelector('#timer-view').hidden");
+        console.log('PASS: Stopwatch lap panel: Total/Delta columns, auto-open without focus change, stable clock and controls (1280 and 320 px, 30 laps), internal list scroll, collapse/reopen, restored v98 laps.');
+    } finally {
+        if (boot) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: boot }).catch(() => {});
+        await evaluate(`localStorage.removeItem(${JSON.stringify(KEY)});sessionStorage.removeItem(${JSON.stringify(PREF)});delete window.confirm;if(window.swReal){Date.now=window.swReal}`).catch(() => {});
+        await cdp('Emulation.clearDeviceMetricsOverride').catch(() => {});
+        await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }).catch(() => {});
     }
 }

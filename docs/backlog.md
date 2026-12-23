@@ -1094,7 +1094,18 @@ truncated), and Start / Lap, Stop, Reset.
 - At zero, Stop and Reset are disabled. Running: Start becomes Lap, Stop and Reset are enabled.
   Stopped: Start (resumes the same measurement, excluding stopped time), Reset enabled, Stop disabled.
 - Reset returns to zero, stops and clears all laps. Stop never creates a lap.
-- Laps form a plain numbered list below the clock, newest first. There is no lap limit. Persisted data is
+- Laps are shown newest first in a three-column table: **Lap**, **Total** (the stopwatch reading when the lap
+  was recorded) and **Delta** (time since the previous lap, or since Start for lap 1), both to tenths. Both
+  columns derive from the stored cumulative lap values; the v98 storage format is unchanged. The table sits
+  in a lap panel (display slice, 2026-12-23, PWA v99 release candidate, local commit only): on wide screens (>= 760 px) a
+  fixed right-hand panel with an edge tab, modelled on the Facilitator Panel; on narrow screens a panel below
+  the controls with a bounded height where only the list scrolls. The first lap opens the panel without
+  moving keyboard focus; after a manual collapse later laps do not reopen it. The open/collapsed preference
+  lives in `sessionStorage` (`easyTimerStopwatchLaps.v1`, per tab) and resets with Reset. On wide screens the
+  clock column permanently reserves the panel width, so the clock and controls never move when the panel
+  opens, closes or grows (trade-off: the clock sits left of the page centre, also while collapsed).
+  Export, lap names, lap deletion, Fullscreen and Nano-View remain follow-ups.
+- There is no lap limit. Persisted data is
   still validated strictly on read (schema, integer timestamps, monotonic lap values). A realistic stopwatch
   session stays far below the `localStorage` quota (about 15 bytes per lap), so no cap is needed; if
   measured rendering or storage limits ever require one, that is a product decision to be raised first.
