@@ -143,11 +143,11 @@ test('central styles isolate hidden primary views and the app shell advances tog
     ]);
     assert.match(css, /\.native-editor-workspace/);
     assert.match(css, /\.timer\[hidden\]\s*{\s*display:\s*none;/);
-    assert.match(html, /css\/styles\.css\?v=97/);
-    assert.match(html, /js\/app\.js\?v=97/);
-    assert.match(worker, /easytimer-shell-v97/);
-    assert.match(worker, /css\/styles\.css\?v=97/);
-    assert.match(worker, /js\/app\.js\?v=97/);
+    assert.match(html, /css\/styles\.css\?v=98/);
+    assert.match(html, /js\/app\.js\?v=98/);
+    assert.match(worker, /easytimer-shell-v98/);
+    assert.match(worker, /css\/styles\.css\?v=98/);
+    assert.match(worker, /js\/app\.js\?v=98/);
     assert.match(worker, /js\/editor-workspace\.mjs/);
     assert.match(worker, /js\/editor-draft-recovery\.mjs/);
     assert.match(worker, /js\/editor-template-draft-recovery-service\.mjs/);
@@ -171,11 +171,19 @@ test('Home is a presentation-only entry with guarded native lifecycle returns', 
     assert.match(app, /if \(plannerOpen && !closePublicWorkspace\(\)\) return/);
     assert.match(app, /recovery\.pending \|\| recovery\.error/);
     assert.match(html, /id="home-view"/);
-    assert.match(html, /id="home-stopwatch"[\s\S]*?disabled/);
+    // The stopwatch shares Home's guards; it never bypasses an Event run or unresolved recovery.
+    const stopwatchEntry = app.match(/async function openStopwatch\(\) \{[\s\S]*?\n\}\n/)[0];
+    assert.match(stopwatchEntry, /nativeExit \|\| nativeRuntime \|\| legacyCurrentRecovery \|\| pickerBusy \|\| pickerPending\s*\|\| recovery\.pending \|\| recovery\.error/);
+    assert.match(stopwatchEntry, /hasCurrentTimerProgress\(\) && !window\.confirm\(copy\[language\]\.switchConfirm\)/);
+    assert.match(stopwatchEntry, /installHomeState\(\)/);
+    assert.match(app, /\$\('open-stopwatch'\)\.disabled = Boolean\(nativeRuntime \|\| nativeExit/);
+    // SW-001 activated the former placeholder: it is an ordinary, enabled Home action.
+    assert.doesNotMatch(html.match(/<button id="home-stopwatch"[^>]*>/)[0], /disabled/);
+    assert.match(html, /id="stopwatch-view"/);
     assert.equal((html.match(/class="home-action"/g) ?? []).length, 4);
     assert.match(workspace, /result\.status === 'home'/);
     assert.match(workspace, /onClose\(\{ focus \}\)/);
-    assert.match(info, /\['home', 'quick', 'session', 'editor'\]/);
+    assert.match(info, /\['home', 'quick', 'session', 'editor', 'stopwatch'\]/);
 });
 
 

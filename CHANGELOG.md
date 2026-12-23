@@ -6,6 +6,27 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **PWA v98 — Stopwatch MVP (SW-001, 2026-12-23), release candidate: local commit only, not pushed, not on Staging or Production:**
+  - **Stopwatch:** the former disabled Home tile and a new menu entry open a dedicated view with a large
+    elapsed-time readout in tenths of a second. Start, Stop and Reset; while running, Start becomes Lap.
+    Stop freezes the time and Start resumes the same measurement without the stopped interval. Reset
+    returns to zero and clears all laps. Laps are a plain, numbered list (newest first) showing the
+    duration since the previous lap, or since Start for the first lap. Stop never creates a lap.
+  - **Continuity:** elapsed time derives from wall-clock timestamps, so background tabs and delayed rendering
+    cause no drift. The running or stopped state and all laps survive reload, browser or PWA restart, and
+    a second tab of the same browser profile continues the same measurement and follows changes live.
+    Quick Timer and Event runs are neither read nor written; entering the stopwatch uses Home's existing
+    guards and confirmation. Event runs and unresolved recovery still block it.
+  - **Storage failures:** there is no lap limit. If a write fails (for example, quota exceeded), earlier saved
+    laps stay intact, the new state is shown with a notice that it is not saved, and the next successful
+    write stores it.
+  - **Not included:** lap names, lap deletion, export, rankings, Fullscreen/Nano-View support and
+    cross-browser or cross-device synchronization (recorded as follow-ups under SW-001).
+  - **Verification:** see the SW-001 record in the [backlog](docs/backlog.md#sw-001--stopwatch-with-time-marks).
+    Node suite 737/737, full browser regression 71 PASS, packaged-offline and PWA upgrade checks, and an
+    upgrade of the PWA v97 artifact (rebuilt from `b704871`, the source pushed to Staging) to this candidate.
+  - **Inventory:** 48 files (v97: 46, plus `stopwatch.mjs` and `stopwatch-view.mjs`), `inventory.json`
+    SHA-256 `3676526371da5be59221c08316f68a2c608c1df9e795ea800eff2781e14e8cfa`.
 - **PWA v95 (2026-12-22, Staging release candidate, not in Production):**
   - **Facilitator Panel (Infos & Notizen):** for the active Event, a right-edge tab opens the
     prepared Event and Phase Information read-only, with safe new-tab resource links and a

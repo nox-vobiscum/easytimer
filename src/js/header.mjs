@@ -1,7 +1,7 @@
 // One presentation-only header shared by the app and standalone information pages.
 const labels = {
-    en: { home:'Home', mode:'Mode', quick:'Quick Timer', session:'Event Timer', planner:'Event Editor', editorSubtitle:'Manage events and Event Templates', exportRundown:'Export Rundown', language:'Language', theme:'Appearance', de:'German', en:'English', light:'Light', dark:'Dark', system:'System', about:'About', faq:'FAQ', imprint:'Imprint', privacy:'Privacy', information:'Information', openMenu:'Open preferences', closeMenu:'Close preferences' },
-    de: { home:'Startseite', mode:'Modus', quick:'Quick-Timer', session:'Event-Timer', planner:'Event-Editor', editorSubtitle:'Events und Event-Templates verwalten', exportRundown:'Rundown exportieren', language:'Sprache', theme:'Darstellung', de:'Deutsch', en:'Englisch', light:'Hell', dark:'Dunkel', system:'System', about:'Über easyTimer', faq:'FAQ', imprint:'Impressum', privacy:'Datenschutz', information:'Informationen', openMenu:'Einstellungen öffnen', closeMenu:'Einstellungen schließen' },
+    en: { home:'Home', mode:'Mode', quick:'Quick Timer', session:'Event Timer', stopwatch:'Stopwatch', planner:'Event Editor', editorSubtitle:'Manage events and Event Templates', exportRundown:'Export Rundown', language:'Language', theme:'Appearance', de:'German', en:'English', light:'Light', dark:'Dark', system:'System', about:'About', faq:'FAQ', imprint:'Imprint', privacy:'Privacy', information:'Information', openMenu:'Open preferences', closeMenu:'Close preferences' },
+    de: { home:'Startseite', mode:'Modus', quick:'Quick-Timer', session:'Event-Timer', stopwatch:'Stoppuhr', planner:'Event-Editor', editorSubtitle:'Events und Event-Templates verwalten', exportRundown:'Rundown exportieren', language:'Sprache', theme:'Darstellung', de:'Deutsch', en:'Englisch', light:'Hell', dark:'Dunkel', system:'System', about:'Über easyTimer', faq:'FAQ', imprint:'Impressum', privacy:'Datenschutz', information:'Informationen', openMenu:'Einstellungen öffnen', closeMenu:'Einstellungen schließen' },
 };
 let instance;
 export function mountApplicationHeader() {
@@ -82,6 +82,10 @@ const headerMarkup = `
             <circle class="stopwatch-face" cx="9" cy="16" r="8"/><path d="M9 8V4m-2-1h4m4 6 1.5-1.5M9 12v4"/>
           </svg>
           <span data-copy="session">Event Timer</span>
+        </button>
+        <button id="open-stopwatch" class="mode-choice mode-choice-wide" type="button" aria-pressed="false">
+          <svg class="navigation-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="14" r="8"/><path d="M12 6V3m-3-1h6m3 5 2-2m-8 5v4"/></svg>
+          <span data-copy="stopwatch">Stopwatch</span>
         </button>
       </div>
       <div class="planner-navigation">

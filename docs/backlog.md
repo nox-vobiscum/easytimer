@@ -132,7 +132,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | UX-017 | Recovery Candidate Management | Future UX refinement | Explicit management of obsolete runtime candidates; protect meaningful Runs and active ownership |
 | UX-020 | Startup & Timer Recovery UX | Deferred — design and implementation | Functional recovery eligibility and UX; exclude unstarted Quick Timers safely; no Package 04 acceptance blocker |
 | UX-021 | Mobile Editor focus visibility and iOS auto-zoom | Owner-accepted non-blocking residual UX debt after physical iPhone follow-up; bounded corrections retained | Neither issue fully resolved; further work deferred; not a production release blocker; rollout follows RC-002 |
-| SW-001 | Stopwatch with Time Marks | Candidate / Design Review | Optional third mode; elapsed-time semantics and mark presentation require approval |
+| SW-001 | Stopwatch with Time Marks | MVP implemented; PWA v98 release candidate (local commit 2026-12-23), not published or deployed | Elapsed time with laps; time marks with names, rankings, export and sync remain out of scope |
 | ST-004 | Hybrid countdown and unlimited Session phases | Later / Future idea | Evaluate alongside or after SW-001; one authoritative Session timer |
 | ST-003 | Live Session editing and workshop statistics | Later | ST-002 runtime, stable phase IDs |
 | ADHOC-002 | Minimal Ad-hoc Timer Overlay | After EDITOR-001 including the Facilitator Panel | Ephemeral independent overlay; separate scope and explicit approval required |
@@ -1073,11 +1073,118 @@ Delivered Session Timer, Session Editor, recovery and navigation increments are 
 
 ### SW-001 — Stopwatch with Time Marks
 
-**Priority:** Candidate / Design Review. **Status:** Future optional mode; no implementation authorized.
+**Priority:** Candidate / Design Review. **Status:** MVP approved by the Owner and implemented locally
+on 2026-12-23 (see the record below) and accepted locally by the Owner as PWA v98 release candidate
+(local commit; not pushed, not on Staging or Production). Everything beyond the
+MVP scope below stays unauthorized.
 
-Add an optional third timer mode that counts elapsed time upward until explicitly stopped. While it is running, users can record time marks. Marks may optionally receive names, but entering or editing a name must never pause or otherwise interrupt the stopwatch.
+**Original description:** add an optional third timer mode that counts elapsed time upward until explicitly stopped. While it is running, users can record time marks. Marks may optionally receive names, but entering or editing a name must never pause or otherwise interrupt the stopwatch.
 
 Whether marks display absolute elapsed timestamps, intervals between marks, or both remains an open product decision. Interaction design, persistence and recovery behavior also require a separately approved design review. Preserve all existing Quick Timer and Session Timer functionality, and do not introduce this mode by changing their timing semantics.
+
+#### SW-001 MVP — approved scope and local implementation record (2026-12-23)
+
+**Decisions (Owner):** the MVP shows laps as the duration since the previous lap, or since Start for the
+first lap, to tenths of a second. Marks are called laps; there are no names, rankings or exports.
+
+**Behavior.** Entry points: the former disabled Home tile and a `Stopwatch` menu entry (also in the
+information-page menu). The view shows elapsed time with tenths (`MM:SS.t`, `H:MM:SS.t` from one hour,
+truncated), and Start / Lap, Stop, Reset.
+
+- At zero, Stop and Reset are disabled. Running: Start becomes Lap, Stop and Reset are enabled.
+  Stopped: Start (resumes the same measurement, excluding stopped time), Reset enabled, Stop disabled.
+- Reset returns to zero, stops and clears all laps. Stop never creates a lap.
+- Laps form a plain numbered list below the clock, newest first. There is no lap limit. Persisted data is
+  still validated strictly on read (schema, integer timestamps, monotonic lap values). A realistic stopwatch
+  session stays far below the `localStorage` quota (about 15 bytes per lap), so no cap is needed; if
+  measured rendering or storage limits ever require one, that is a product decision to be raised first.
+  Each lap announces itself through a polite live region; the clock is `role="timer"` with
+  `aria-live="off"`, like the countdown.
+- Elapsed time is derived from `Date.now()` timestamps (`baseMs` + running segment). A clock that moves
+  backwards never produces negative or shrinking time and cannot invalidate stored laps.
+
+**Continuity baseline and result.** The existing timer keeps one record per tab in `localStorage`
+(`easyTimerRuntime.v1.*`) plus a tab context in `sessionStorage`. A reload in the same tab restores it
+automatically; a new tab or a restarted browser or PWA offers a chooser, and a record in use elsewhere is
+marked as such. The stopwatch intentionally behaves more simply: **one measurement per browser profile**
+(`easyTimerStopwatch.v1`, schema version 1, validated strictly on read).
+
+- Same-tab reload: the stopwatch view and the running or stopped measurement with its laps are restored.
+- New tab, browser or PWA restart on the same profile: Home shows a short status on the tile
+  (Running / Stopped); opening the stopwatch continues the measurement. Other tabs follow changes live
+  through the `storage` event; every action re-reads the stored record under an exclusive Web Lock
+  (`easytimer-stopwatch.v1`), so two tabs cannot overwrite each other with stale state.
+- Switching browsers or profiles: `localStorage` is per origin and per browser profile, so another
+  browser or profile starts at zero. The same holds for the Quick Timer and Event runs, which have no
+  cross-browser synchronization either. **Gap reported, nothing added** (no sync, accounts or backend).
+  A PWA window that does not share storage with the browser tab (for example iOS Home-Screen apps
+  versus Safari) is the same gap; this was not testable here.
+- **Write failure** (quota exceeded, storage blocked, or a write that does not read back): a rejected write
+  leaves the stored record byte-identical, so every previously saved lap survives a reload. The new state
+  stays visible in the current page only, and a status message says that the latest change was not
+  saved and will be lost on reload; it never reports the lap as saved. The next successful write
+  stores the complete state, including the changes that were pending. A record written by another tab in
+  the meantime supersedes the pending state. If storage is unavailable altogether, the stopwatch works for
+  the current page with the same warning.
+- Unreadable stored data is shown as zero with a notice and replaced only by the next explicit action.
+
+**Ownership and recovery rules preserved.** The stopwatch reads and writes only its own key. Entering it
+reuses Home's guards: an active Event run, a pending or failed recovery, an exit in progress or a picker
+operation block it. Leaving a started Quick Timer asks the existing confirmation and then discards it,
+exactly as navigating to Home does today; a declined confirmation leaves the timer untouched.
+
+**Files.** New: `src/js/stopwatch.mjs`, `src/js/stopwatch-view.mjs`, `tests/stopwatch.test.mjs`,
+`tests/stopwatch-browser.mjs` (run through `tests/browser-check.mjs`, alone with
+`EASYTIMER_STOPWATCH_ONLY=1`) and `tests/stopwatch-restart-browser.mjs` (full browser restart). Changed: `src/index.html`, `src/js/app.js`, `src/js/header.mjs`,
+`src/js/info.js`, `src/css/styles.css`, `src/service-worker.js` (precache list),
+`tools/release/package.mjs` (allowlist) and the affected tests.
+
+**Verification (local, headless Chromium, Linux sandbox, 2026-12-23, after the final correction):** Node suite
+737/737 (721 baseline plus 16 stopwatch tests, including the packaging test with 48 inventory files and
+`pwaVersion` 98); `git diff --check` clean. `tests/stopwatch-browser.mjs` was run explicitly
+through `EASYTIMER_STOPWATCH_ONLY=1 node tests/browser-check.mjs` (exit 0) and again as part of the full
+`tests/browser-check.mjs` (exit 0, 71 PASS). It covers both entry points, tenths and lap timing, stop/resume,
+reset, reload while running and stopped, a second tab of the same profile, Quick Timer ownership and the
+discard confirmation, a real `QuotaExceededError` on the stopwatch key, the information-page routes, and
+320 px in DE/EN. `tests/stopwatch-restart-browser.mjs` quits the whole browser and restarts it on the
+same profile three times (running with laps, then stopped with laps): exit 0. Also exit 0:
+`tests/pwa-upgrade-browser.mjs`, `tools/app-sync/browser-check.mjs`, `tests/artifact-offline-browser.mjs`;
+`tests/release-transition-browser.mjs` 14 PASS; `tests/facilitator-nano-browser.mjs` 23 PASS, 0 FAIL,
+1 WARN (the known headless Nano window size). `tests/release-upgrade-browser.mjs` (new) packages the PWA v97
+source `b704871` with its own tooling, installs it, runs a Quick Timer, replaces it with the v98 candidate
+on the same origin and profile (only `easytimer-shell-v98` remains, 50 precache entries byte-identical,
+running timer and preferences untouched), uses the stopwatch and cold-starts offline: exit 0.
+Candidate inventory: 48 files, `inventory.json` SHA-256
+`3676526371da5be59221c08316f68a2c608c1df9e795ea800eff2781e14e8cfa`.
+Existing tests adapted for the activated tile and the new menu entry: Home Tab order, the Stopwatch tile
+assertion, the menu Tab order and the packaged file count.
+**Unverified:** headed Chrome with native Document Picture-in-Picture; a physical iPhone and Safari;
+an installed PWA window (including whether its storage is shared with the browser tab); a crash or kill
+of the browser (the restart test quits gracefully, so unflushed writes are not covered); Staging and
+Production.
+
+#### SW-001 follow-ups (Owner, 2026-12-23) — approved for backlog recording only
+
+None of these is authorized for implementation. Each needs its own scoped GO and must keep one
+stopwatch measurement per browser profile and the existing Quick Timer, Event and recovery guards.
+
+1. **Export after Stop.** Show an Export button while the stopwatch is stopped. Offer JSON, CSV, or both;
+   the format choice stays open. The export contains the total elapsed time and the lap data, plus the
+   saved lap names once naming exists. Deleted laps are omitted (see 4).
+2. **Fullscreen and Nano-View.** Check each existing presentation (Fullscreen, expanded view, clock-only
+   view, Presentation on phones and Nano-View) independently for stopwatch support. Add the usual entry
+   button in a follow-up wherever that view can share the active stopwatch state and controls, without a
+   second state or engine. Nano-View stays conditional on browser support (Document Picture-in-Picture).
+3. **Lap names.** Selecting a lap opens a simple field with Save, Delete and Cancel. Save updates the name,
+   Delete clears the name and Cancel discards the edit. The list shows the name and exports include it.
+   Entering or editing a name must never interrupt or pause the running stopwatch.
+4. **Lap deletion.** A trash button next to each lap, available while running and while stopped. Deleted
+   laps are omitted from exports. The recorded durations of the remaining laps are preserved: deleting a
+   lap does not merge its time into a neighbour. Lap numbering and the stored lap model (currently
+   cumulative elapsed values, with durations derived) need a design decision before this is built.
+
+**Other items outside the MVP:** rankings, cross-browser or cross-device synchronization, keyboard
+shortcuts, absolute lap timestamps next to durations.
 
 ### Early manual phase advance in automatic transition mode
 

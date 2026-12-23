@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=97';
+import { mountApplicationHeader } from './header.mjs?v=98';
 // Information pages do not initialize timers, recovery or development services.
 const applicationHeader = mountApplicationHeader();
 const labels = {
@@ -18,7 +18,7 @@ let returnToOrigin = false;
 let originatingView;
 try {
     const origin = JSON.parse(sessionStorage.getItem('easyTimerInformationOrigin.v1'));
-    returnToOrigin = ['home', 'quick', 'session', 'editor'].includes(origin?.view);
+    returnToOrigin = ['home', 'quick', 'session', 'editor', 'stopwatch'].includes(origin?.view);
     if (returnToOrigin) originatingView = origin.view;
 } catch { /* Direct visits and unavailable storage use the normal app entry. */ }
 function render() {
@@ -59,7 +59,7 @@ applicationHeader.bindPreferences(next => {
     try { localStorage.setItem('easyTimerTheme', theme); } catch { /* Keep this page usable without storage. */ }
     render();
 });
-for (const [id, view] of [['open-home', 'home'], ['open-quick', 'quick'], ['open-session', 'session'], ['open-planner', 'editor']]) {
+for (const [id, view] of [['open-home', 'home'], ['open-quick', 'quick'], ['open-session', 'session'], ['open-stopwatch', 'stopwatch'], ['open-planner', 'editor']]) {
     document.getElementById(id).addEventListener('click', () => {
         // Only a navigation request; protected application actions run after recovery.
         location.assign(`./?from=information&open=${view}`);
