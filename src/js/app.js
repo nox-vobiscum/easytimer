@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=99';
+import { mountApplicationHeader } from './header.mjs?v=100';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -63,7 +63,7 @@ const copy = {
         countdown: 'Countdown', light: 'Light', dark: 'Dark', system: 'System', theme: 'Appearance', language: 'Language',
         de: 'German', en: 'English', duration: 'Timebox', resetTimebox: 'Reset timebox to 00:00',
         start: 'Start', pause: 'Pause', resume: 'Resume', stop: 'Stop',
-        swStart: 'Start', swLap: 'Lap', swStop: 'Stop', swReset: 'Reset', swLaps: 'Laps', swLapLabel: 'Lap', swColumnTotal: 'Total', swColumnDelta: 'Delta', swShowLaps: 'Show laps', swHideLaps: 'Hide laps',
+        swStart: 'Start', swLap: 'Lap', swStop: 'Stop', swReset: 'Reset', swLaps: 'Laps', swColumnNumber: 'Lap number', swColumnLapTime: 'Lap time', swColumnTotal: 'Total time', swNoLaps: 'No lap times yet.', swShowLaps: 'Show laps', swHideLaps: 'Hide laps',
         swAnnounceLap: 'Lap {n}: {time}', swNoteRunning: 'Running', swNoteStopped: 'Stopped',
         swUnreadable: 'The saved stopwatch data could not be read. The stopwatch starts again from zero.',
         swUnsaved: 'The latest change could not be saved on this device. It is shown here but will be lost on reload. Earlier saved laps are kept.',
@@ -110,7 +110,7 @@ const copy = {
         countdown: 'Countdown', light: 'Hell', dark: 'Dunkel', system: 'System', theme: 'Darstellung', language: 'Sprache',
         de: 'Deutsch', en: 'Englisch', duration: 'Timebox', resetTimebox: 'Timebox auf 00:00 zurücksetzen',
         start: 'Starten', pause: 'Pausieren', resume: 'Fortsetzen', stop: 'Stoppen',
-        swStart: 'Starten', swLap: 'Runde', swStop: 'Stoppen', swReset: 'Zurücksetzen', swLaps: 'Runden', swLapLabel: 'Runde', swColumnTotal: 'Gesamt', swColumnDelta: 'Delta', swShowLaps: 'Runden anzeigen', swHideLaps: 'Runden ausblenden',
+        swStart: 'Starten', swLap: 'Runde', swStop: 'Stoppen', swReset: 'Zurücksetzen', swLaps: 'Runden', swColumnNumber: 'Runden\u00ADnummer', swColumnLapTime: 'Rundenzeit', swColumnTotal: 'Gesamtzeit', swNoLaps: 'Noch keine Rundenzeiten.', swShowLaps: 'Runden anzeigen', swHideLaps: 'Runden ausblenden',
         swAnnounceLap: 'Runde {n}: {time}', swNoteRunning: 'Läuft', swNoteStopped: 'Gestoppt',
         swUnreadable: 'Die gespeicherten Stoppuhr-Daten konnten nicht gelesen werden. Die Stoppuhr beginnt wieder bei null.',
         swUnsaved: 'Die letzte Änderung konnte auf diesem Gerät nicht gespeichert werden. Sie wird hier angezeigt, geht aber beim Neuladen verloren. Früher gespeicherte Runden bleiben erhalten.',

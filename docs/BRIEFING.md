@@ -10,8 +10,9 @@
 > owns the deferred scope. Earlier dated release and priority checkpoints below
 > retain their historical scope.
 
-> **Stopwatch (SW-001, 2026-12-23):** MVP on Staging as PWA v98; the lap panel (Lap/Total/Delta) is the PWA v99
-> release candidate, verified locally in one local commit; not pushed, not on Staging or Production.
+> **Stopwatch (SW-001, 2026-12-23):** MVP (v98) and the first lap panel (v99) are on Staging; the corrected lap panel (lap number,
+> lap time, total time; open by default on desktop) is the PWA v100 release candidate, verified locally in one local commit;
+> not pushed, not on Staging or Production.
 > Scope, continuity model and the reported cross-browser gap: [SW-001](backlog.md#sw-001--stopwatch-with-time-marks).
 > Commit, push, Staging and Production each need their own GO.
 

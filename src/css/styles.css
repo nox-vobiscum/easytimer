@@ -200,7 +200,7 @@ main { flex:1; display:flex; padding:clamp(1rem,3vh,2rem) 1rem; }
    shifts the page: the clock column permanently reserves the panel's width, so clock and controls keep their
    position whether the panel is closed, opens or gains entries. Narrow layouts: the panel sits below the controls
    and only its list scrolls. */
-:root { --stopwatch-panel:clamp(19rem,28vw,24rem); }
+:root { --stopwatch-panel:clamp(20rem,28vw,24rem); }
 .stopwatch-icon { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .stopwatch-laps-panel[hidden], .stopwatch-laps-tab[hidden] { display:none; }
 .stopwatch-laps-panel { display:flex; flex-direction:column; min-height:0; width:100%; border:1px solid var(--border); border-radius:.5rem; background:var(--surface); color:var(--text); text-align:start; }
@@ -213,9 +213,11 @@ main { flex:1; display:flex; padding:clamp(1rem,3vh,2rem) 1rem; }
 .stopwatch-laps-scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; border-top:1px solid var(--border); }
 .stopwatch-laps-panel[data-open="false"] .stopwatch-laps-scroll { display:none; }
 .stopwatch-lap-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-.stopwatch-lap-table th, .stopwatch-lap-table td { padding:.5rem .5rem; text-align:end; font-weight:400; white-space:nowrap; }
-.stopwatch-lap-table td { font-size:.9375rem; }
-.stopwatch-lap-table thead th { position:sticky; top:0; z-index:1; background:var(--surface); color:var(--muted); font-size:.7rem; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+.stopwatch-no-laps { margin:0; padding:1rem; color:var(--muted); font-size:.9375rem; }
+.stopwatch-no-laps[hidden], .stopwatch-lap-table[hidden] { display:none; }
+.stopwatch-lap-table th, .stopwatch-lap-table td { padding:.5rem .4rem; text-align:end; font-weight:400; white-space:nowrap; }
+.stopwatch-lap-table td { font-size:.9rem; }
+.stopwatch-lap-table thead th { position:sticky; top:0; z-index:1; background:var(--surface); color:var(--muted); font-size:.72rem; font-weight:600; white-space:normal; line-height:1.2; vertical-align:bottom; }
 .stopwatch-lap-table th:first-child, .stopwatch-lap-table td:first-child { text-align:start; padding-inline-start:.75rem; }
 .stopwatch-lap-table th:last-child, .stopwatch-lap-table td:last-child { padding-inline-end:.75rem; }
 .stopwatch-lap-table tbody th { color:var(--muted); }
@@ -227,8 +229,10 @@ main { flex:1; display:flex; padding:clamp(1rem,3vh,2rem) 1rem; }
   .stopwatch-laps-scroll { max-height:min(24rem,max(7rem,calc(100svh - 31rem))); }
 }
 @media(min-width:760px) {
-  main:has(#stopwatch-view:not([hidden])) { padding-right:calc(1rem + var(--stopwatch-panel)); }
-  body:has(#stopwatch-view:not([hidden])) footer { padding-right:calc(12px + var(--stopwatch-panel)); }
+  /* An open panel reserves its width, so the clock and controls are centred in the remaining space; a collapsed
+     panel releases it and they are centred across the full view. Opening or collapsing is the only move. */
+  main:has(#stopwatch-view:not([hidden]) .stopwatch-laps-panel[data-open="true"]:not([hidden])) { padding-right:calc(1rem + var(--stopwatch-panel)); }
+  body:has(#stopwatch-view:not([hidden]) .stopwatch-laps-panel[data-open="true"]:not([hidden])) footer { padding-right:calc(12px + var(--stopwatch-panel)); }
   .stopwatch-laps-panel { position:fixed; z-index:3; top:64px; right:0; bottom:0; width:var(--stopwatch-panel); padding-right:env(safe-area-inset-right); padding-bottom:env(safe-area-inset-bottom); border-width:0 0 0 1px; border-radius:0; box-shadow:-8px 0 24px color-mix(in srgb,var(--text) 10%,transparent); }
   .stopwatch-laps-panel[data-open="false"] { display:none; }
   .stopwatch-laps-toggle .stopwatch-icon { transform:rotate(-90deg); }
@@ -920,7 +924,7 @@ body[data-facilitator="overlay"] .facilitator-readout { flex:none; display:flex;
 .facilitator-kicker { display:flex; flex-wrap:wrap; gap:.5rem; color:var(--muted); font-size:.75rem; font-weight:500; font-variant-numeric:tabular-nums; }
 .facilitator-current-badge { color:var(--accent); font-weight:700; }
 .facilitator-section-body { padding:.1rem .5rem 1rem; }
-.facilitator-label { margin:.75rem 0 .3rem; color:var(--muted); font-size:.7rem; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+.facilitator-label { margin:.75rem 0 .3rem; color:var(--muted); font-size:.72rem; font-weight:600; white-space:normal; line-height:1.2; vertical-align:bottom; }
 .facilitator-prepared, .facilitator-note-text { margin:0; font-size:.9375rem; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
 .facilitator-resources { margin:0; padding-left:1.1rem; line-height:1.55; }
 .facilitator-resources li + li { margin-top:.25rem; }

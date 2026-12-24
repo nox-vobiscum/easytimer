@@ -11,11 +11,11 @@ import { packageProduction, verifyArtifact } from '../tools/release/package.mjs'
 // Upgrade of a previously released artifact (rebuilt from its source commit) to the current candidate on one origin and one browser
 // profile. The baseline artifact is packaged from its own commit with its own release tooling (a newer
 // allowlist would not describe it), then served first; the candidate replaces it, and the candidate is
-// finally cold-started offline. Default baseline: the PWA v98 source that is on Staging.
+// finally cold-started offline. Default baseline: the PWA v99 source that is on Staging.
 //
 //   EASYTIMER_BROWSER=/usr/bin/google-chrome node tests/release-upgrade-browser.mjs
 //   EASYTIMER_BASELINE_REF=<commit> overrides the baseline; the baseline version must be older than the candidate.
-const baselineRef = process.env.EASYTIMER_BASELINE_REF || 'acd3094';
+const baselineRef = process.env.EASYTIMER_BASELINE_REF || 'ed54082';
 assert.match(baselineRef, /^[0-9a-f]{7,40}$/, 'EASYTIMER_BASELINE_REF must be a commit hash');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
@@ -148,7 +148,10 @@ try {
     assert.equal(oldRecord.status, 'STOPPED');
     assert.equal(oldRecord.laps.length, 3);
     assert.equal(await evaluate("document.querySelector('script[type=module]').getAttribute('src')"), `js/app.js?v=${OLD}`);
-    assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel')"), null, `v${OLD} has no lap panel (plain list)`);
+    const rows = () => evaluate("[...document.querySelectorAll('#stopwatch-lap-list tr')].map(row => [...row.children].map(cell => cell.textContent).join('|'))");
+    assert.equal(await evaluate("document.querySelector('#stopwatch-col-delta')?.textContent"), 'Delta', `v${OLD} shows the old Lap/Total/Delta columns`);
+    const oldRows = await rows();
+    assert.equal(oldRows.length, 3);
     pass(`v${OLD} holds a stopped stopwatch with 3 saved laps in German/dark; that record is the state that must survive`);
 
     // --- Deployment of the candidate. ------------------------------------------------------------------------------------------
@@ -166,13 +169,15 @@ try {
     await wait("!document.querySelector('#stopwatch-view').hidden", 'stopwatch view restored after the upgrade');
     const format = ms => { const tenths = Math.floor(ms / 100), t = Math.floor(tenths / 10);
         return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}.${tenths % 10}`; };
-    const expectedRows = oldRecord.laps.map((lap, index) => `${index + 1}|${format(lap.elapsedMs)}|${format(lap.elapsedMs - (index ? oldRecord.laps[index - 1].elapsedMs : 0))}`).reverse();
-    const rows = () => evaluate("[...document.querySelectorAll('#stopwatch-lap-list tr')].map(row => [...row.children].map(cell => cell.textContent).join('|'))");
-    assert.deepEqual(await rows(), expectedRows, 'saved v98 laps are shown with derived Total and Delta');
+    const expectedRows = oldRecord.laps.map((lap, index) => `${index + 1}|${format(lap.elapsedMs - (index ? oldRecord.laps[index - 1].elapsedMs : 0))}|${format(lap.elapsedMs)}`).reverse();
+    assert.deepEqual(await rows(), expectedRows, 'saved v99 laps are shown with derived lap time and total time');
     assert.equal(await evaluate("document.querySelector('#stopwatch-laps-panel').dataset.open"), 'true', 'the lap panel shows the restored laps');
-    assert.equal(await evaluate("document.querySelector('#stopwatch-col-total').textContent"), 'Gesamt', 'German column header');
-    assert.equal(await evaluate(`localStorage.getItem('${savedKey}')`), oldRaw, 'The saved v98 record is byte-identical after the upgrade');
-    pass(`candidate v${NEW} loaded (app.js?v=${NEW}); the saved stopwatch with 3 laps is shown as Lap/Total/Delta, its record is byte-identical, preferences survived`);
+    // The same laps, reordered: v99 rows were number|total|lap time, the candidate shows number|lap time|total time.
+    assert.deepEqual(oldRows.map(row => { const [n, total, lapTime] = row.split('|'); return `${n}|${lapTime}|${total}`; }), await rows(), 'the candidate shows the v99 values with lap time before total time');
+    assert.equal(await evaluate("document.querySelector('#stopwatch-col-delta')"), null, 'no Delta column in the candidate');
+    assert.equal(await evaluate("document.querySelector('#stopwatch-col-total').textContent"), 'Gesamtzeit', 'German column header');
+    assert.equal(await evaluate(`localStorage.getItem('${savedKey}')`), oldRaw, 'The saved v99 record is byte-identical after the upgrade');
+    pass(`candidate v${NEW} loaded (app.js?v=${NEW}); the saved stopwatch with 3 laps is shown as Lap number/Lap time/Total time, its record is byte-identical, preferences survived`);
 
     // --- The stopwatch continues on the upgraded profile. -----------------------------------------------------------------------
     await evaluate("document.querySelector('#stopwatch-primary').click()");

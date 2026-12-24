@@ -6,7 +6,17 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **PWA v99 — Stopwatch lap panel (SW-001 follow-up, 2026-12-23), release candidate: local commit only, not pushed, not on Staging or Production:**
+- **PWA v100 — Stopwatch lap panel layout and label corrections (SW-001, 2026-12-24), release candidate: local commit only, not pushed, not on Staging or Production:**
+  - **Columns:** Rundennummer | Rundenzeit | Gesamtzeit (EN: Lap number | Lap time | Total time). Lap time is the duration
+    since the previous mark (since Start for lap 1); total time is the stopwatch reading at the mark. Values move with
+    their headers; stored laps are unchanged.
+  - **Desktop:** the panel is open by default, also before the first lap, with the empty state "Noch keine Rundenzeiten." /
+    "No lap times yet.". While open, clock and controls are centred in the space left of the panel; after a manual collapse
+    the reserved width is released and they are centred across the full view. The per-tab collapse preference is honoured
+    and now also survives Reset.
+  - **Narrow screens:** unchanged structure (panel below the controls, opens with the first lap, only the list scrolls); the
+    longer headers and hour-long values fit at 320 px in both languages without horizontal scrolling.
+- **PWA v99 — Stopwatch lap panel (SW-001 follow-up, 2026-12-23), deployed to Staging (workflow 112), superseded by v100 in this branch:**
   - **Lap table:** laps appear newest first with the columns Lap, Total (the stopwatch reading when the lap was
     recorded) and Delta (time since the previous lap, or since Start for lap 1), to tenths. Both values are derived
     from the stored lap readings; the v98 storage format and saved measurements are unchanged.

@@ -94,8 +94,8 @@ See the [changelog](CHANGELOG.md) for verified production releases and their dev
   is registered with required expected-SHA validation. Current release precautions
   follow the risk-based policy.
 - Home describes each mode, links to Quick Timer, Event Timer and Event Editor,
-  and offers an optional introduction. Stopwatch (elapsed time in tenths with a Lap/Total/Delta lap panel) is available
-  in the unreleased PWA v99 candidate (SW-001).
+  and offers an optional introduction. Stopwatch (elapsed time in tenths with a lap panel with lap and total times) is available
+  in the unreleased PWA v100 candidate (SW-001).
 - Responsive DE/EN interface with Light, Dark and System themes.
 - Installable, offline-capable PWA with no mandatory account or backend.
 
