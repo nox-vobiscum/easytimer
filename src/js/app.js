@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=97';
+import { mountApplicationHeader } from './header.mjs?v=100';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -25,6 +25,8 @@ import { createEditorDraftRecoveryStore } from './editor-draft-recovery.mjs';
 import { createNativeTemplateDraftRecoveryService, createNativeEventDraftRecoveryService } from './editor-template-draft-recovery-service.mjs';
 import { createFacilitatorPanel } from './facilitator-panel.mjs';
 import { createNanoView } from './nano-view.mjs';
+import { createStopwatchStore, STOPWATCH_STORAGE_KEY } from './stopwatch.mjs';
+import { createStopwatchView } from './stopwatch-view.mjs';
 
 const applicationHeader = mountApplicationHeader();
 const copy = {
@@ -61,6 +63,10 @@ const copy = {
         countdown: 'Countdown', light: 'Light', dark: 'Dark', system: 'System', theme: 'Appearance', language: 'Language',
         de: 'German', en: 'English', duration: 'Timebox', resetTimebox: 'Reset timebox to 00:00',
         start: 'Start', pause: 'Pause', resume: 'Resume', stop: 'Stop',
+        swStart: 'Start', swLap: 'Lap', swStop: 'Stop', swReset: 'Reset', swLaps: 'Laps', swColumnNumber: 'Lap number', swColumnLapTime: 'Lap time', swColumnTotal: 'Total time', swNoLaps: 'No lap times yet.', swShowLaps: 'Show laps', swHideLaps: 'Hide laps',
+        swAnnounceLap: 'Lap {n}: {time}', swNoteRunning: 'Running', swNoteStopped: 'Stopped',
+        swUnreadable: 'The saved stopwatch data could not be read. The stopwatch starts again from zero.',
+        swUnsaved: 'The latest change could not be saved on this device. It is shown here but will be lost on reload. Earlier saved laps are kept.',
         READY: 'Ready', RUNNING: 'Running', PAUSED: 'Paused', FINISHED: "Time’s up", newRun: 'Start again', overtime: 'Overtime',
         openMenu: 'Open preferences', closeMenu: 'Close preferences',
         preset: minutes => `Add ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`,
@@ -104,6 +110,10 @@ const copy = {
         countdown: 'Countdown', light: 'Hell', dark: 'Dunkel', system: 'System', theme: 'Darstellung', language: 'Sprache',
         de: 'Deutsch', en: 'Englisch', duration: 'Timebox', resetTimebox: 'Timebox auf 00:00 zurücksetzen',
         start: 'Starten', pause: 'Pausieren', resume: 'Fortsetzen', stop: 'Stoppen',
+        swStart: 'Starten', swLap: 'Runde', swStop: 'Stoppen', swReset: 'Zurücksetzen', swLaps: 'Runden', swColumnNumber: 'Runden\u00ADnummer', swColumnLapTime: 'Rundenzeit', swColumnTotal: 'Gesamtzeit', swNoLaps: 'Noch keine Rundenzeiten.', swShowLaps: 'Runden anzeigen', swHideLaps: 'Runden ausblenden',
+        swAnnounceLap: 'Runde {n}: {time}', swNoteRunning: 'Läuft', swNoteStopped: 'Gestoppt',
+        swUnreadable: 'Die gespeicherten Stoppuhr-Daten konnten nicht gelesen werden. Die Stoppuhr beginnt wieder bei null.',
+        swUnsaved: 'Die letzte Änderung konnte auf diesem Gerät nicht gespeichert werden. Sie wird hier angezeigt, geht aber beim Neuladen verloren. Früher gespeicherte Runden bleiben erhalten.',
         READY: 'Bereit', RUNNING: 'Läuft', PAUSED: 'Pausiert', FINISHED: 'Zeit abgelaufen', newRun: 'Erneut starten', overtime: 'Überzeit',
         openMenu: 'Einstellungen öffnen', closeMenu: 'Einstellungen schließen',
         preset: minutes => `${minutes} ${minutes === 1 ? 'Minute' : 'Minuten'} hinzufügen`,
@@ -131,7 +141,7 @@ document.querySelectorAll('[data-information]').forEach(link => link.addEventLis
     link.href = `${link.dataset.information}.html?lang=${language}`;
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     // Only navigation metadata: runtime identity and ownership remain in recovery.
-    try { sessionStorage.setItem(INFORMATION_ORIGIN_KEY, JSON.stringify({ view: plannerOpen ? 'editor' : homeOpen ? 'home' : mode })); }
+    try { sessionStorage.setItem(INFORMATION_ORIGIN_KEY, JSON.stringify({ view: plannerOpen ? 'editor' : homeOpen ? (stopwatchOpen ? 'stopwatch' : 'home') : mode })); }
     catch { /* Returning can still use ordinary view/runtime recovery. */ }
 }));
 let theme = readPreference('easyTimerTheme', 'system', ['light', 'dark', 'system']);
@@ -139,6 +149,8 @@ const DEFAULT_QUICK_DURATION = 0;
 let timer = createTimer(DEFAULT_QUICK_DURATION);
 let mode = 'quick';
 let homeOpen = false;
+// The stopwatch is a Home-level destination: it shares Home's guards and never owns a Quick Timer or Event run.
+let stopwatchOpen = false;
 let run = null;
 let quickDurationMs = timer.durationMs;
 let pickerOpen = false;
@@ -171,6 +183,25 @@ const workshopNotesService = createNativeExecutionWorkshopNotesService({ writer:
 // Companion views are display/input surfaces of this one runtime; they own no timer state.
 let facilitatorPanel = null;
 let nanoView = null;
+// Independent of Quick Timer and Event runtime records: one measurement per browser profile.
+const stopwatchView = createStopwatchView({
+    store: createStopwatchStore({
+        storage: { getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) },
+        locks: navigator.locks,
+    }),
+    getCopy: () => copy[language],
+    root: document.getElementById('stopwatch-view'),
+});
+function renderStopwatchTile() {
+    const note = document.getElementById('home-stopwatch-note');
+    const status = stopwatchView.summary();
+    note.hidden = status === 'ZERO';
+    note.textContent = status === 'RUNNING' ? copy[language].swNoteRunning : status === 'STOPPED' ? copy[language].swNoteStopped : '';
+}
+// Another tab changed the measurement while Home is showing its status.
+window.addEventListener('storage', event => {
+    if ((event.key === null || event.key === STOPWATCH_STORAGE_KEY) && homeOpen && !stopwatchOpen) renderStopwatchTile();
+});
 const editorEventDraftRecovery = createNativeEventDraftRecoveryService({
     store: createEditorDraftRecoveryStore(localStorage),
 });
@@ -240,7 +271,7 @@ let restoringView = true;
 let lastView;
 function rememberView() {
     if (restoringView) return;
-    const view = plannerOpen ? 'editor' : homeOpen ? 'home' : mode;
+    const view = plannerOpen ? 'editor' : homeOpen ? (stopwatchOpen ? 'stopwatch' : 'home') : mode;
     if (view === lastView) return;
     lastView = view;
     try { sessionStorage.setItem(VIEW_KEY, view); }
@@ -443,7 +474,7 @@ function installHomeState() {
     if (mode === 'quick' && timer) quickDurationMs = timer.durationMs;
     recovery.save(null);
     mode = 'quick'; run = null; timer = createTimer(quickDurationMs); pickerOpen = false;
-    homeOpen = true; limitExceeded = false;
+    homeOpen = true; stopwatchOpen = false; limitExceeded = false;
     setMenuOpen(false);
 }
 function hasCurrentTimerProgress() {
@@ -465,6 +496,27 @@ async function openHome() {
     if (exiting) await exiting;
     updatePresentation();
     $('home-heading').focus({ preventScroll: true });
+}
+// Same guards and confirmation as Home: an Event run or an unresolved recovery blocks navigation, and
+// leaving a started Quick Timer needs the usual confirmation. Nothing is written to the timer records
+// beyond what leaving to Home already does.
+async function openStopwatch() {
+    if (nativeExit || nativeRuntime || legacyCurrentRecovery || pickerBusy || pickerPending
+        || recovery.pending || recovery.error) {
+        render();
+        (pickerPending ? $('picker-recheck') : $('recovery-feedback')).focus({ preventScroll: true });
+        return;
+    }
+    dispatch({ type: 'TICK' });
+    if (hasCurrentTimerProgress() && !window.confirm(copy[language].switchConfirm)) return;
+    if (plannerOpen && !closePublicWorkspace()) return;
+    navigationRevision += 1;
+    installHomeState();
+    stopwatchOpen = true;
+    const exiting = exitPresentationForWorkspace();
+    if (exiting) await exiting;
+    updatePresentation();
+    stopwatchView.focusHeading();
 }
 const landscape = matchMedia('(orientation: landscape)');
 const coarsePointer = matchMedia('(any-pointer: coarse)');
@@ -1277,13 +1329,20 @@ function renderMain() {
     document.body.dataset.mode = homeOpen ? 'home' : mode;
     document.body.classList.toggle('home-open', homeOpen);
     document.body.classList.toggle('picker-open', pickerOpen);
-    $('home-view').hidden = !homeOpen || plannerOpen;
+    if (!homeOpen) stopwatchOpen = false;
+    $('home-view').hidden = !homeOpen || plannerOpen || stopwatchOpen;
+    $('stopwatch-view').hidden = !homeOpen || plannerOpen || !stopwatchOpen;
+    if (homeOpen && stopwatchOpen && !plannerOpen) stopwatchView.show(); else stopwatchView.hide();
+    renderStopwatchTile();
     $('timer-view').hidden = homeOpen;
     $('session-picker').hidden = !pickerOpen || plannerOpen;
-    if (homeOpen) $('open-home').setAttribute('aria-current', 'page');
+    if (homeOpen && !stopwatchOpen) $('open-home').setAttribute('aria-current', 'page');
     else $('open-home').removeAttribute('aria-current');
     $('open-quick').setAttribute('aria-pressed', String(!homeOpen && mode === 'quick'));
     $('open-session').setAttribute('aria-pressed', String(!homeOpen && mode === 'session'));
+    $('open-stopwatch').setAttribute('aria-pressed', String(homeOpen && stopwatchOpen));
+    $('open-stopwatch').disabled = Boolean(nativeRuntime || nativeExit || legacyCurrentRecovery || pickerBusy || pickerPending || recovery.pending || recovery.error);
+    $('home-stopwatch').disabled = $('open-stopwatch').disabled;
     $('open-home').disabled = Boolean(nativeRuntime || nativeExit || legacyCurrentRecovery || pickerBusy || pickerPending || recovery.pending || recovery.error);
     $('open-quick').disabled = Boolean(nativeRuntime || nativeExit || legacyCurrentRecovery || pickerBusy || pickerPending);
     $('open-session').disabled = Boolean(nativeExit || legacyCurrentRecovery || (nativeStartupFeedback && !nativeRuntime));
@@ -1542,6 +1601,8 @@ $('open-quick').addEventListener('click', () => switchMode('quick'));
 $('home-quick').addEventListener('click', () => switchMode('quick'));
 $('home-session').addEventListener('click', () => switchMode('session'));
 $('home-editor').addEventListener('click', () => openEditor());
+$('home-stopwatch').addEventListener('click', () => openStopwatch());
+$('open-stopwatch').addEventListener('click', () => openStopwatch());
 $('picker-back').addEventListener('click', () => switchMode('quick'));
 $('reload-templates').addEventListener('click', () => {
     if (!pickerOpen || plannerOpen || pickerBusy || pickerPending) return;
@@ -1684,12 +1745,12 @@ let informationIntent = null;
 let returningToInformationEditor = false;
 if (returnURL.searchParams.get('from') === 'information') {
     const intent = returnURL.searchParams.get('open');
-    if (['home', 'quick', 'session', 'editor'].includes(intent)) informationIntent = intent;
+    if (['home', 'quick', 'session', 'editor', 'stopwatch'].includes(intent)) informationIntent = intent;
     // Consume before any asynchronous view restoration or confirmation can run.
     returnURL.searchParams.delete('open');
     try {
         const origin = JSON.parse(sessionStorage.getItem(INFORMATION_ORIGIN_KEY));
-        if (['home', 'quick', 'session', 'editor'].includes(origin?.view)) savedView = origin.view;
+        if (['home', 'quick', 'session', 'editor', 'stopwatch'].includes(origin?.view)) savedView = origin.view;
         returningToInformationEditor = origin?.view === 'editor' && informationIntent === null;
     } catch { /* Invalid/missing navigation metadata does not affect recovery. */ }
     returnURL.searchParams.delete('from');
@@ -1698,8 +1759,9 @@ if (returnURL.searchParams.get('from') === 'information') {
 try { sessionStorage.removeItem(INFORMATION_ORIGIN_KEY); } catch { /* Optional navigation metadata. */ }
 const unresolvedRecovery = legacyCurrentRecovery || Boolean(nativeStartupFeedback)
     || (mode === 'quick' && recovery.pending) || (!recovery.restored && recovery.error);
-if (!unresolvedRecovery && !nativeRuntime && savedView === 'home' && !recovery.restored) {
+if (!unresolvedRecovery && !nativeRuntime && (savedView === 'home' || savedView === 'stopwatch') && !recovery.restored) {
     homeOpen = true;
+    stopwatchOpen = savedView === 'stopwatch';
 } else if (!unresolvedRecovery && savedView === 'editor' && (!nativeRuntime || returningToInformationEditor)) {
     await openEditor();
 } else if (!unresolvedRecovery && !nativeRuntime && savedView === 'session' && mode !== 'session' && !recovery.restored) {
@@ -1714,6 +1776,7 @@ updatePresentation();
 if (legacyCurrentRecovery) openLegacyRecoveryDialog();
 if (!unresolvedRecovery && informationIntent) {
     if (informationIntent === 'home') await openHome();
+    else if (informationIntent === 'stopwatch') await openStopwatch();
     else if (informationIntent === 'editor') await openEditor();
     else await switchMode(informationIntent);
 }

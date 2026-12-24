@@ -31,7 +31,7 @@ records the product decisions and their rationale.
 | Quick-Timer | Quick Timer | `mode: 'quick'` in `app.js`. `timer.mjs` owns countdown state and deadlines. |
 | Event-Timer | Event Timer | `mode: 'session'` and the native Picker in `app.js`. `session.mjs` advances the Run and delegates clock transitions to `timer.mjs`. `execution-runtime.mjs` projects READY, validates checkpoints and records outcomes. |
 | Event-Editor | Event Editor | `editor-workspace.mjs` renders the public library and editor in `#planner`. `editor-planner-service.mjs` coordinates draft loading, validated saves and reconciliation. |
-| Stoppuhr | Stopwatch | `#home-stopwatch` is a disabled Home tile. There is no stopwatch timer engine in this package. |
+| Stoppuhr | Stopwatch | `#home-stopwatch` is an active Home tile (SW-001 MVP, unreleased); the menu has a matching `#open-stopwatch` entry. The stopwatch has its own small state machine (`src/js/stopwatch.mjs`) and no relation to the countdown engine. Laps are "Lap" / "Runde". |
 
 An **Attempt** is the persisted timing attempt of an Execution. It starts as
 `null`. The first actual timer Start records `id`, `startedAt`,

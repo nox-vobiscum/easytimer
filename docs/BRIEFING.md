@@ -10,6 +10,12 @@
 > owns the deferred scope. Earlier dated release and priority checkpoints below
 > retain their historical scope.
 
+> **Stopwatch (SW-001, 2026-12-23):** MVP (v98) and the first lap panel (v99) are on Staging; the corrected lap panel (lap number,
+> lap time, total time; open by default on desktop) is the PWA v100 release candidate, verified locally in one local commit;
+> not pushed, not on Staging or Production.
+> Scope, continuity model and the reported cross-browser gap: [SW-001](backlog.md#sw-001--stopwatch-with-time-marks).
+> Commit, push, Staging and Production each need their own GO.
+
 > **Facilitator Panel + Nano-View candidate (2026-12-21):** both features are implemented as an
 > **PWA v95** (46-file artifact, Staging release authorized 2026-12-22) under a combined Owner GO.
 > Headed-browser runs and native Document Picture-in-Picture passed; physical-device Owner acceptance is pending. Status and
