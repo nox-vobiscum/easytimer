@@ -101,10 +101,13 @@ const headerMarkup = `
       </button>
       <p id="export-feedback" class="menu-export-note" role="status" hidden></p>
       <div class="menu-settings">
+      <div class="menu-setting"><div class="menu-label" data-copy="language">Language</div>
       <div class="switch" role="group" data-label="language">
         <button type="button" data-language="de">DE</button>
         <button type="button" data-language="en">EN</button>
       </div>
+      </div>
+      <div class="menu-setting"><div class="menu-label" data-copy="theme">Theme</div>
       <div class="switch" role="group" data-label="theme">
         <button type="button" data-theme="light" aria-label="Light" title="Light">
           <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -123,6 +126,8 @@ const headerMarkup = `
         </button>
       </div>
       </div>
+      </div>
+      <div class="menu-label" data-copy="information">Information</div>
       <nav class="menu-information" aria-label="Information" data-label="information">
         <a href="about.html" data-information="about" data-copy="about">About</a>
         <a href="faq.html" data-information="faq" data-copy="faq">FAQ</a>
