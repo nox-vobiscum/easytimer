@@ -127,7 +127,6 @@ header {
 .menu-setting { min-width:0; }
 .menu-settings .switch button[aria-pressed="true"] { background:var(--selected); color:var(--accent); }
 @media(max-width:300px) { .menu-settings { grid-template-columns:1fr; } }
-.preference-heading { color:var(--muted); font-size:.75rem; padding:2px 4px 0; }
 .menu-icon { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
 .menu-icon-close { display:none; }
 .menu-toggle[aria-expanded="true"] .menu-icon-open { display:none; }

@@ -69,7 +69,7 @@ const headerMarkup = `
     </button>
     <div id="preferences" class="preferences" hidden>
       <button id="open-home" class="menu-home" type="button" data-copy="home">Home</button>
-      <span id="mode-heading" class="preference-heading" data-copy="mode">Mode</span>
+      <div id="mode-heading" class="menu-label" data-copy="mode">Mode</div>
       <div class="mode-choices" role="group" aria-labelledby="mode-heading">
         <button id="open-quick" class="mode-choice" type="button" aria-pressed="true">
           <svg class="navigation-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="14" r="8"/><path d="M12 6V3m-3-1h6m3 5 2-2m-8 5v4"/></svg>
