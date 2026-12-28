@@ -56,7 +56,7 @@ const headerMarkup = `
         <img class="brand-logo brand-logo-standard" src="assets/branding/stopwatch-header-standard-96.png" width="32" height="32" alt="">
         <img class="brand-logo brand-logo-dark" src="assets/branding/stopwatch-header-dark-96.png" width="32" height="32" alt="">
       </span>
-      easyTimer
+      <span class="brand-name">easyTimer<span class="brand-dot">.</span></span>
     </div>
   <div id="preferences-menu" class="preferences-menu">
     <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="preferences" aria-label="Open preferences" title="Open preferences">
