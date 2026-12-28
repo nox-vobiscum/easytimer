@@ -18,7 +18,14 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Current Production baseline:** [v102 production release](#v102-production-release--2026-12-25).
+**Current Production baseline:** [v105 production release](#v105-production-release--2026-12-28).
+
+## v105 Production release — 2026-12-28
+
+- Production commit `acdeea6c3dea6107b5324044002e13d8e560eea6` (PR #6) shipped via the manual production workflow. [Staging run #52399782617](https://github.com/nox-vobiscum/easytimer/actions/runs/52399782617) passed for the v105 merge (PR #5).
+- The release script saw the v105 cache name in the live service worker. The Product Owner confirmed the release live and checked it on an iPhone.
+- The previous Production release was v104 at `0022ec8` ([run #52385552553](https://github.com/nox-vobiscum/easytimer/actions/runs/52385552553)).
+- Test limit: the library presentation geometry check in `tests/browser-check.mjs` fails with and without these changes and was skipped locally; the other checks passed.
 
 **Historical preparation baseline, 2026-12-04:** the reviewed documentation and
 minimal Staging workflow, including release-process F-001 expected-SHA validation,
