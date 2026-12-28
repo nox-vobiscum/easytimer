@@ -382,6 +382,8 @@ try {
         await click(`[data-language="${language}"]`);
         assert.equal(await text('#home-heading'), 'Timing is everything.');
         assert.equal(await text('.home-introduction > p'), 'Apparently.');
+        assert.equal(await evaluate("document.querySelector('.home-introduction').lang"), 'en',
+            'Screen readers read the English claim and punchline as English');
         assert.equal(await evaluate(`(() => {
             const heading = document.querySelector('#home-heading');
             const suffix = document.querySelector('.home-introduction > p');
@@ -389,6 +391,11 @@ try {
             return style.fontWeight === '400' && parseFloat(style.fontSize) < parseFloat(getComputedStyle(heading).fontSize)
                 && suffix.getBoundingClientRect().top >= heading.getBoundingClientRect().bottom;
         })()`), true, 'The fixed suffix is smaller, regular weight, and on a separate line');
+        assert.equal(await text('.home-explanation'), language === 'de'
+            ? 'Timeboxes und Events direkt im Browser. Ohne Anmeldung.'
+            : 'Timeboxes and events, right in your browser. No sign-up.');
+        assert.equal(await evaluate("document.querySelector('.home-explanation').nextElementSibling.matches('.home-actions')"), true,
+            'The explanation line sits directly above the mode tiles');
     }
     assert.equal(await evaluate("document.querySelector('.home-actions').nextElementSibling.matches('.home-about')"), true,
         'No redundant copy appears between the mode tiles and the disclosure');
@@ -553,8 +560,8 @@ try {
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('footer a[target]')).map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))`),[{href:'https://noxpoll.at/',target:'_blank',rel:'noopener noreferrer'},{href:'https://planning-poker.at/',target:'_blank',rel:'noopener noreferrer'},{href:'https://rolandseper.at',target:'_blank',rel:'noopener noreferrer'},{href:'https://rbsnet.at',target:'_blank',rel:'noopener noreferrer'}]);
     assert.equal(await evaluate(`Array.from(document.querySelectorAll('footer img')).every(img=>img.complete&&img.naturalWidth>0)`),true,'Toolbox icons load');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.footer-heart')).color===getComputedStyle(document.querySelector('footer')).color&&document.querySelector('.footer-heart').textContent.includes('\uFE0E')`),true,'Monochrome Unicode heart follows the footer text color');
-    assert.equal(await evaluate(`(()=>{const css=document.querySelector('link[rel="stylesheet"]').getAttribute('href');const js=document.querySelector('script[type="module"]').getAttribute('src');return css==='css/styles.css?v=104'&&js==='js/app.js?v=104'})()`),true,'New HTML bypasses stale unversioned app resources');
-    assert.equal(await evaluate(`fetch('service-worker.js').then(r=>r.text()).then(source=>Object.entries({'styles.css':'104','app.js':'104','info.js':'104','header.mjs':'104','recovery.mjs':'55','templates.mjs':'37','timer.mjs':'54','session.mjs':'54','time-visuals.mjs':'54'}).every(([file,version])=>source.includes(file+'?v='+version))&&['editor-workspace.mjs','editor-launch-service.mjs','editor-planner-service.mjs','editor-portability.mjs','editor-phase-drag.mjs','editor-phase-dndkit-vendor.mjs','editor-draft-recovery.mjs','editor-template-draft-recovery-service.mjs'].every(file=>source.includes(file))&&!source.includes('planner-v1.mjs')&&!source.includes('planner.js?v='))`),true,'Worker precaches matching native Editor resources, information pages, recovery, the engine, Session and shared visual helper without V1 public Editor dependencies');
+    assert.equal(await evaluate(`(()=>{const css=document.querySelector('link[rel="stylesheet"]').getAttribute('href');const js=document.querySelector('script[type="module"]').getAttribute('src');return css==='css/styles.css?v=105'&&js==='js/app.js?v=105'})()`),true,'New HTML bypasses stale unversioned app resources');
+    assert.equal(await evaluate(`fetch('service-worker.js').then(r=>r.text()).then(source=>Object.entries({'styles.css':'105','app.js':'105','info.js':'105','header.mjs':'105','recovery.mjs':'55','templates.mjs':'37','timer.mjs':'54','session.mjs':'54','time-visuals.mjs':'54'}).every(([file,version])=>source.includes(file+'?v='+version))&&['editor-workspace.mjs','editor-launch-service.mjs','editor-planner-service.mjs','editor-portability.mjs','editor-phase-drag.mjs','editor-phase-dndkit-vendor.mjs','editor-draft-recovery.mjs','editor-template-draft-recovery-service.mjs'].every(file=>source.includes(file))&&!source.includes('planner-v1.mjs')&&!source.includes('planner.js?v='))`),true,'Worker precaches matching native Editor resources, information pages, recovery, the engine, Session and shared visual helper without V1 public Editor dependencies');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.presentation-brand')).display`), 'none');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('#menu-toggle')).display`), 'grid');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('#preferences')).display`), 'none');
