@@ -6,6 +6,8 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **PWA v104:** The other Toolbox apps and the external credit links open in new tabs. Internal footer links stay in the current tab.
+
 - **PWA v103:** Shared Toolbox footer for Home, Quick Timer, Stopwatch and the information pages. The running Event Timer keeps the footer hidden. The production package adds the NoxPoll and Planning Poker icons.
 
 ## PWA v102 — 2026-12-25
