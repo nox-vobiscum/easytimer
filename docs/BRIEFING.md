@@ -1,8 +1,8 @@
 # easyTimer — Developer Briefing
 
-> **Current delivery (2026-12-25):** Staging and Production serve PWA v102.
-> The release includes the Stopwatch lap panel and the shared menu settings.
-> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v102-production-release--2026-12-25).
+> **Current delivery (2026-12-28):** Staging and Production serve PWA v105.
+> It adds the shared Toolbox footer and the shared landing page top.
+> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v105-production-release--2026-12-28).
 
 > **Production v94 and Editor Freeze (2026-12-21):** Production v94 was deployed
 > and technically verified (50/50 live checks, 43 files). The
