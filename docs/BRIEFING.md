@@ -1,5 +1,9 @@
 # easyTimer — Developer Briefing
 
+> **Current delivery (2026-12-25):** Staging and Production serve PWA v102.
+> The release includes the Stopwatch lap panel and the shared menu settings.
+> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v102-production-release--2026-12-25).
+
 > **Production v94 and Editor Freeze (2026-12-21):** Production v94 was deployed
 > and technically verified (50/50 live checks, 43 files). The
 > [RC-002 closure](RC-002_PRODUCTION_DEPLOYMENT.md#v94-production-release-closure--2026-12-21) records completed gates, the limits of individual Owner
@@ -10,9 +14,9 @@
 > owns the deferred scope. Earlier dated release and priority checkpoints below
 > retain their historical scope.
 
-> **Stopwatch (SW-001, 2026-12-23):** MVP (v98) and the first lap panel (v99) are on Staging; the corrected lap panel (lap number,
-> lap time, total time; open by default on desktop) is the PWA v100 release candidate, verified locally in one local commit;
-> not pushed, not on Staging or Production.
+> **Stopwatch (SW-001):** The MVP (v98) and first lap panel (v99) were staged.
+> The corrected lap panel shipped to Production in v100 and is part of v102.
+> It opens by default on desktop and shows lap number, lap time and total time.
 > Scope, continuity model and the reported cross-browser gap: [SW-001](backlog.md#sw-001--stopwatch-with-time-marks).
 > Commit, push, Staging and Production each need their own GO.
 

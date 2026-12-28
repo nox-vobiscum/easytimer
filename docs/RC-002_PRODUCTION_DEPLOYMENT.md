@@ -18,7 +18,7 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Current Production baseline:** [v94 release closure](#v94-production-release-closure--2026-12-21).
+**Current Production baseline:** [v102 production release](#v102-production-release--2026-12-25).
 
 **Historical preparation baseline, 2026-12-04:** the reviewed documentation and
 minimal Staging workflow, including release-process F-001 expected-SHA validation,
@@ -30,6 +30,12 @@ Production v67. Independent focused re-review is **ACCEPTED**, release-process
 **F-001 closed**. One Owner GO covers acceptance commits, publication, Staging
 delivery and documentation closure. **Production remains NO-GO**, including the then-unresolved (retired 2026-12-21)
 [incompatible Planning-write safeguard](archive/implementation/EDITOR-001_PACKAGE_03_V88_RELEASE_CANDIDATE.md#rollback-boundaries-and-remaining-release-gates).
+
+## v102 Production release — 2026-12-25
+
+- Production commit `ada16571f4b3d06909e7b6e8565db7c43dd40e92` shipped via [workflow #51688299582](https://github.com/nox-vobiscum/easytimer/actions/runs/51688299582). The [Staging run #51687734310](https://github.com/nox-vobiscum/easytimer/actions/runs/51687734310) passed for `ca80eef`.
+- The live service workers on Staging and Production match the v102 service worker on `main`. A desktop Chromium check confirmed that the production menu opens and that the final information link is present.
+- The previous Production release was v101 at `379d6b9` ([run #51680620401](https://github.com/nox-vobiscum/easytimer/actions/runs/51680620401)). The Stopwatch lap-panel corrections first shipped in v100 at `0c44aa5` ([run #51596942478](https://github.com/nox-vobiscum/easytimer/actions/runs/51596942478)).
 
 ## v94 Production release closure — 2026-12-21
 
@@ -1030,13 +1036,30 @@ The rollout checkpoint above records the actual registered `develop` run, exact
 SHA and live checks. Do not dispatch Production or deploy merely to test setup.
 Revalidate affected environment/account boundaries when changing infrastructure.
 
-Recorded target mapping: the Staging account root is
-`/noxvobiscum/wordpress/projects/et/`, DocumentRoot
-`/noxvobiscum/wordpress/projects/et/src/`; Production account root `/easytimer/`,
-DocumentRoot `/easytimer/src/`. Uploading `ftp/` to account-relative `/` preserves
-`src/`; `/` alone does not prove isolation. Dedicated Environment secrets must
-select the correct nonoverlapping roots. Required Reviewers remain intentionally
-disabled for Production; no independent second-person approval is claimed.
+**Staging hosting checkpoint (2026-12-22).** `et.rbsnet.at` moved to the
+separate **EasyTimer Staging** All-Inkl account. The FTPS root is `/` and the
+DocumentRoot is `/src/`. All 46 v95 package paths were verified. The
+`staging` environment credentials were updated to target the new account.
+[Run #107](https://github.com/nox-vobiscum/easytimer/actions/runs/51044691550)
+failed with an FTPS data-socket reset on the initial sync. The Owner then
+seeded the previously absent `/.ftp-deploy-sync-state.json` with a zero-byte
+file. [Run #108](https://github.com/nox-vobiscum/easytimer/actions/runs/51046456915)
+succeeded at `a21e16bd4950516bbd9da70ca7a675187e40df3e`; the sync file in the
+new account was verified at 10,637 bytes. HTTPS, the v95 home page and selected
+runtime files passed. The bootstrap is an observed workaround.
+
+The Owner confirmed removal of the obsolete nested `/noxvobiscum/` tree
+**inside the new Staging account** and reported pruning old subdomains.
+`et.rbsnet.at` returned HTTP 200 after cleanup. Final removal of the old
+`et-ftp-deployment worker`, the legacy Staging tree at
+`/noxvobiscum/wordpress/projects/et/` in the main account, and the
+`et.noxvobiscum.at` redirect was not independently verified.
+
+Production remains on account root `/easytimer/`, DocumentRoot
+`/easytimer/src/`. Uploading `ftp/` to account-relative `/` preserves
+`src/`. Dedicated Environment secrets must select the correct nonoverlapping
+roots. Required Reviewers remain intentionally disabled for Production; no
+independent second-person approval is claimed.
 
 References: [manual dispatch registration](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow),
 [skip instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs),
