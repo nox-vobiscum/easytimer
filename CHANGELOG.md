@@ -6,6 +6,9 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+## PWA v103 to v105 — 2026-12-28
+
+- Production: v104 at `0022ec8` ([run #52385552553](https://github.com/nox-vobiscum/easytimer/actions/runs/52385552553)), v105 at `acdeea6`. The Product Owner confirmed v105 live and checked it on an iPhone. The small footer links are harder to tap there; accepted.
 - **PWA v105:** Landing page top shared with the other Toolbox apps: larger claim and punchline at the top of Home, an accent-coloured dot after the wordmark, a wider header and a short explanation line above the mode tiles.
 
 - **PWA v104:** The other Toolbox apps and the external credit links open in new tabs. Internal footer links stay in the current tab.
