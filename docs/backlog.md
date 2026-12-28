@@ -1097,7 +1097,7 @@ truncated), and Start / Lap, Stop, Reset.
 - Laps are shown newest first in a three-column table: **Rundennummer | Rundenzeit | Gesamtzeit** (EN: Lap number |
   Lap time | Total time), to tenths. Lap time is the duration since the previous mark (since Start for lap 1); total time
   is the stopwatch reading at the mark. Both derive from the stored cumulative lap values; the v98 storage format is
-  unchanged. The table sits in a lap panel (introduced in PWA v99 on Staging, corrected in the PWA v100 release candidate, local commit only): on wide screens
+  unchanged. The table sits in a lap panel (introduced in PWA v99 on Staging, corrected and released to Production in PWA v100): on wide screens
   (>= 760 px) a fixed right-hand panel with an edge tab, modelled on the Facilitator Panel, **open by default even before
   the first lap** (empty state "Noch keine Rundenzeiten." / "No lap times yet."); on narrow screens a panel below the
   controls with a bounded height where only the list scrolls, which appears and opens with the first lap. Opening by

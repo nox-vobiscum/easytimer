@@ -6,7 +6,18 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **PWA v100 — Stopwatch lap panel layout and label corrections (SW-001, 2026-12-24), release candidate: local commit only, not pushed, not on Staging or Production:**
+- **PWA v104:** The other Toolbox apps and the external credit links open in new tabs. Internal footer links stay in the current tab.
+
+- **PWA v103:** Shared Toolbox footer for Home, Quick Timer, Stopwatch and the information pages. The running Event Timer keeps the footer hidden. The production package adds the NoxPoll and Planning Poker icons.
+
+## PWA v102 — 2026-12-25
+
+- The application menu uses shared Facilitator Toolbox section labels, including Mode. The shared menu settings shipped in v101.
+- Production commit `ada1657`. [Staging #51687734310](https://github.com/nox-vobiscum/easytimer/actions/runs/51687734310) and [production #51688299582](https://github.com/nox-vobiscum/easytimer/actions/runs/51688299582) passed. Both live service workers matched the v102 file on `main`. On production, the desktop menu opened and its final information link was present.
+
+## Stopwatch releases — 2026-12-23 to 2026-12-24
+
+- **PWA v100 — Stopwatch lap panel layout and label corrections (SW-001, 2026-12-24), deployed to Staging and Production:**
   - **Columns:** Rundennummer | Rundenzeit | Gesamtzeit (EN: Lap number | Lap time | Total time). Lap time is the duration
     since the previous mark (since Start for lap 1); total time is the stopwatch reading at the mark. Values move with
     their headers; stored laps are unchanged.
@@ -16,7 +27,7 @@ commit, staging and production deployment are distinct events.
     and now also survives Reset.
   - **Narrow screens:** unchanged structure (panel below the controls, opens with the first lap, only the list scrolls); the
     longer headers and hour-long values fit at 320 px in both languages without horizontal scrolling.
-- **PWA v99 — Stopwatch lap panel (SW-001 follow-up, 2026-12-23), deployed to Staging (workflow 112), superseded by v100 in this branch:**
+- **PWA v99 — Stopwatch lap panel (SW-001 follow-up, 2026-12-23), deployed to Staging (workflow 112), superseded by v100:**
   - **Lap table:** laps appear newest first with the columns Lap, Total (the stopwatch reading when the lap was
     recorded) and Delta (time since the previous lap, or since Start for lap 1), to tenths. Both values are derived
     from the stored lap readings; the v98 storage format and saved measurements are unchanged.
@@ -27,7 +38,7 @@ commit, staging and production deployment are distinct events.
     panel opens, closes or grows; on wide screens the clock column therefore permanently reserves the panel width.
   - Verified: lap panel browser test at 1280 and 320 px (before lap 1, after auto-open, after 30 laps), the full
     browser regression set, packaging, offline cold start and the v98-to-v99 upgrade with saved laps.
-- **PWA v98 — Stopwatch MVP (SW-001, 2026-12-23), release candidate: local commit only, not pushed, not on Staging or Production:**
+- **PWA v98 — Stopwatch MVP (SW-001, 2026-12-23), deployed to Staging and superseded by v100 in Production:**
   - **Stopwatch:** the former disabled Home tile and a new menu entry open a dedicated view with a large
     elapsed-time readout in tenths of a second. Start, Stop and Reset; while running, Start becomes Lap.
     Stop freezes the time and Start resumes the same measurement without the stopped interval. Reset
@@ -48,7 +59,9 @@ commit, staging and production deployment are distinct events.
     upgrade of the PWA v97 artifact (rebuilt from `b704871`, the source pushed to Staging) to this candidate.
   - **Inventory:** 48 files (v97: 46, plus `stopwatch.mjs` and `stopwatch-view.mjs`), `inventory.json`
     SHA-256 `3676526371da5be59221c08316f68a2c608c1df9e795ea800eff2781e14e8cfa`.
-- **PWA v95 (2026-12-22, Staging release candidate, not in Production):**
+## PWA v95 — 2026-12-22
+
+- **Facilitator Panel and Nano-View release, subsequently superseded:**
   - **Facilitator Panel (Infos & Notizen):** for the active Event, a right-edge tab opens the
     prepared Event and Phase Information read-only, with safe new-tab resource links and a
     current-phase marker plus jump. It also offers editable Event and Phase Notes: Save, Discard,
