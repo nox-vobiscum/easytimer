@@ -1,4 +1,4 @@
-const CACHE_NAME = 'easytimer-shell-v102';
+const CACHE_NAME = 'easytimer-shell-v103';
 const APP_SHELL = [
     './',
     './index.html',
@@ -6,10 +6,10 @@ const APP_SHELL = [
     './faq.html',
     './imprint.html',
     './privacy.html',
-    './js/info.js?v=102',
-    './js/header.mjs?v=102',
-    './css/styles.css?v=102',
-    './js/app.js?v=102',
+    './js/info.js?v=103',
+    './js/header.mjs?v=103',
+    './css/styles.css?v=103',
+    './js/app.js?v=103',
     './js/editor-active-lock.mjs',
     './js/editor-domain.mjs',
     './js/editor-draft-recovery.mjs',
@@ -49,7 +49,9 @@ const APP_SHELL = [
     './assets/branding/android-chrome-192x192.png',
     './assets/branding/android-chrome-512x512.png',
     './assets/branding/stopwatch-header-standard-96.png',
-    './assets/branding/stopwatch-header-dark-96.png'
+    './assets/branding/stopwatch-header-dark-96.png',
+    './assets/toolbox/noxpoll.svg',
+    './assets/toolbox/planning-poker.png'
 ];
 
 self.addEventListener('install', event => {

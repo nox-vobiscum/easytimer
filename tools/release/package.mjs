@@ -21,6 +21,7 @@ export const productionFiles = Object.freeze([
     'assets/branding/apple-touch-icon.png', 'assets/branding/android-chrome-192x192.png',
     'assets/branding/android-chrome-512x512.png', 'assets/branding/stopwatch-header-standard-96.png',
     'assets/branding/stopwatch-header-dark-96.png',
+    'assets/toolbox/noxpoll.svg', 'assets/toolbox/planning-poker.png',
 ].sort());
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const check = (condition, reason) => { if (!condition) throw Error(reason); };
