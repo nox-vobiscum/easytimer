@@ -24,7 +24,7 @@ async function checkOffline(negativeControl) {
             // Serve only the generated artifact, never the repository or tools.
             assert(artifact.inventory.files.some(file => file.path === 'src/' + relative));
             const path = resolve(artifact.webRoot, relative), body = await readFile(path);
-            res.writeHead(200, { 'Content-Type': ({ '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webmanifest':'application/manifest+json', '.png':'image/png', '.ico':'image/x-icon', '.txt':'text/plain' })[extname(path)] });
+            res.writeHead(200, { 'Content-Type': ({ '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webmanifest':'application/manifest+json', '.png':'image/png', '.svg':'image/svg+xml', '.ico':'image/x-icon', '.txt':'text/plain' })[extname(path)] });
             res.end(body);
         } catch { res.writeHead(404); res.end(); }
     });

@@ -4,6 +4,10 @@ This file records meaningful user-visible changes and verified production
 releases. It follows a lightweight Keep a Changelog structure. Implementation,
 commit, staging and production deployment are distinct events.
 
+## Unreleased
+
+- **PWA v103:** Shared Toolbox footer for Home, Quick Timer, Stopwatch and the information pages. The running Event Timer keeps the footer hidden. The production package adds the NoxPoll and Planning Poker icons.
+
 ## PWA v102 — 2026-12-25
 
 - The application menu uses shared Facilitator Toolbox section labels, including Mode. The shared menu settings shipped in v101.
