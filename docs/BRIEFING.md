@@ -587,6 +587,7 @@ node --test tests/*.test.mjs tools/*/*.test.mjs
 
 # Full application/PWA browser regression
 node tests/browser-check.mjs
+# Only recovery and the timer status in the Home tiles: set EASYTIMER_HOME_TIMERS_ONLY=1
 
 # Warm-profile upgrade: HTTP cache + old shell, mixed-cache recovery and offline reload
 node tests/pwa-upgrade-browser.mjs

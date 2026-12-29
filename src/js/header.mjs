@@ -25,6 +25,7 @@ export function mountApplicationHeader() {
     const menu = document.getElementById('preferences');
     const trigger = document.getElementById('menu-toggle');
     const container = document.getElementById('preferences-menu');
+    const brand = document.querySelector('header .brand');
     let open = false, language = 'en';
     const setOpen = (next, restoreFocus = false) => {
         const focusWasInside = menu.contains(document.activeElement);
@@ -43,6 +44,18 @@ export function mountApplicationHeader() {
     });
     instance = {
         get open() { return open; }, setOpen,
+        // The logo leads Home like the menu entry. Opening it in a new tab stays with the browser.
+        bindBrand(onHome) {
+            brand.addEventListener('click', event => {
+                if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                if (brand.hasAttribute('href')) onHome();
+            });
+        },
+        // Without a target it is plain text: no pointer, no focus stop, no announced link.
+        setBrandActive(active) {
+            if (active) brand.setAttribute('href', './'); else brand.removeAttribute('href');
+        },
         bindPreferences(onLanguage, onTheme) {
             menu.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => onLanguage(button.dataset.language)));
             menu.querySelectorAll('[data-theme]').forEach(button => button.addEventListener('click', () => onTheme(button.dataset.theme)));
@@ -50,6 +63,7 @@ export function mountApplicationHeader() {
         renderPreferences(nextLanguage, theme) {
             language = nextLanguage;
             const copy = labels[language];
+            brand.setAttribute('aria-label', `easyTimer – ${copy.home}`);
             menu.querySelectorAll('[data-copy]').forEach(el => { el.textContent = copy[el.dataset.copy]; });
             menu.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label', copy[el.dataset.label]));
             for (const kind of ['language', 'theme']) menu.querySelectorAll(`[data-${kind}]`).forEach(button => {
@@ -65,13 +79,13 @@ export function mountApplicationHeader() {
 }
 const headerMarkup = `
   <header>
-    <div class="brand">
+    <a class="brand" href="./">
       <span class="brand-mark" aria-hidden="true">
         <img class="brand-logo brand-logo-standard" src="assets/branding/stopwatch-header-standard-96.png" width="32" height="32" alt="">
         <img class="brand-logo brand-logo-dark" src="assets/branding/stopwatch-header-dark-96.png" width="32" height="32" alt="">
       </span>
       <span class="brand-name">easyTimer<span class="brand-dot">.</span></span>
-    </div>
+    </a>
   <div id="preferences-menu" class="preferences-menu">
     <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="preferences" aria-label="Open preferences" title="Open preferences">
       <svg class="menu-icon menu-icon-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false">

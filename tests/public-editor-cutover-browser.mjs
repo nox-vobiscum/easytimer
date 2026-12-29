@@ -52,7 +52,7 @@ const legacySession = {
     contextId: 'legacy-cutover-session',
     savedAt: 1000,
     mode: 'session',
-    clock: { status: 'READY', durationMs: 60000, adjustmentMs: 0, remainingMs: 60000, deadlineMs: null, overtimeMs: 0, policy: 'session' },
+    clock: { status: 'PAUSED', durationMs: 60000, adjustmentMs: 0, remainingMs: 30000, deadlineMs: null, overtimeMs: 0, policy: 'session' },
     run: {
         runId: 'legacy-cutover-run',
         sourceTemplateId: 'legacy-cutover-template',
@@ -69,7 +69,7 @@ const legacySession = {
 const unrelatedQuick = {
     schemaVersion: 1,
     contextId: 'unrelated-cutover-quick',
-    savedAt: 1000,
+    savedAt: Date.now(), // Quick Timers older than 72 hours are cleaned up
     mode: 'quick',
     clock: { status: 'PAUSED', durationMs: 120000, adjustmentMs: 0, remainingMs: 90000, deadlineMs: null, overtimeMs: 0 },
 };
@@ -362,19 +362,22 @@ export async function checkPublicEditorCutover({ evaluate, click, text, cdp }) {
             sessionStorage.setItem('easyTimerRuntimeContext.v1','legacy-cutover-session');
             sessionStorage.removeItem('easyTimerView.v1');
         })()`);
-        await reload('quick');
+        await reload('home');
+        assert.deepEqual(await evaluate(`[document.querySelector('#legacy-recovery-dialog').open,document.querySelector('#home-session-note').textContent,document.querySelector('#home-session-open').textContent]`),
+            [false, 'Altes Format', 'Details'], 'An old Event record is announced in its tile and explained on request');
+        await click('#home-session-open');
         assert.equal(await evaluate(`document.querySelector('#legacy-recovery-dialog').open`), true);
         assert.match(await text('#legacy-recovery-message'), /in einem älteren Format gespeichert und kann nicht fortgesetzt werden/);
         await click('#legacy-recovery-keep');
         await wait(`!document.querySelector('#legacy-recovery-dialog').open`);
         assert.notEqual(await evaluate(`localStorage.getItem('easyTimerRuntime.v1.legacy-cutover-session')`), null,
             'Keeping legacy recovery does not discard or convert it');
-        assert.equal(await evaluate(`document.querySelector('#open-session').disabled`), true);
-        await click('#legacy-recovery-open');
+        assert.equal(await evaluate(`document.querySelector('#open-session').disabled`), false, 'An old record does not block new events');
+        await click('#home-session-open');
         await wait(`document.querySelector('#legacy-recovery-dialog').open`);
         await click('#legacy-recovery-discard');
         try {
-            await wait(`!document.querySelector('#legacy-recovery-dialog').open&&!document.querySelector('#open-session').disabled`);
+            await wait(`!document.querySelector('#legacy-recovery-dialog').open&&document.querySelector('#home-session-strip').hidden`);
         } catch (error) {
             const state = await evaluate(`({
                 dialogOpen: document.querySelector('#legacy-recovery-dialog').open,

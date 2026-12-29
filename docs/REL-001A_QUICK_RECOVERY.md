@@ -6,6 +6,22 @@
 > current deployment status. Real-device iOS/PWA and screen-reader coverage
 > remain separate quality checks.
 
+> **Superseded in PWA v107 (2026-12-29):** The recovery chooser and its "Use current
+> timer" decision no longer exist. A new tab always opens Home, and the mode tiles
+> announce started timers of other contexts (`saved-timers.mjs`, `app.js`).
+> `recoveryPending` is still accepted in stored records but has no effect.
+> Quick records are now cleaned up: 72 hours after the later of `savedAt` and
+> `deadlineMs`. The owning tab renews `savedAt` when it is hidden or left and once an
+> hour, so the period starts when the tab was last open and a reload never exposes a
+> long pause. A document that saw another tab hold a record leaves it alone for 72 hours
+> from then on. This is kept in memory only: a tab still running v106 with a pause over
+> 72 hours old is not protected from other tabs that never saw it open. An expired record is hidden at once, but removed only after it stayed
+> unchanged and unowned for 10 more seconds, under its exclusive Web Lock and after a
+> fresh read. Discard removes only the exact state the visitor saw and confirmed.
+> Event data and unreadable records are never removed automatically. A tab adopts an
+> active event on reload only if it showed that event (`easyTimerEventTab.v1` in
+> sessionStorage). Lock ownership, validation and clock rules below still apply.
+
 Locally functionally and visually accepted by the product owner in desktop browsers.
 Real iOS/installed-PWA and screen-reader acceptance remain outstanding. Production
 remains NO-GO; this acceptance does not authorize staging, commit or release.

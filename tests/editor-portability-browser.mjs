@@ -223,7 +223,7 @@ async function browser(label) {
     await cdp('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
     await cdp('Page.navigate',{url:origin+'/'});await wait('document.body?.dataset.mode==="home" && Boolean(document.querySelector("#home-quick:enabled"))');
     const install=async(record,now)=>{
-        const script=await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.clear();sessionStorage.clear();localStorage.setItem('easyTimerLanguage','en');localStorage.setItem('${key}',${JSON.stringify(JSON.stringify(record))});window.portabilityNow=${now};`});
+        const script=await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.clear();sessionStorage.clear();sessionStorage.setItem('easyTimerEventTab.v1','1');localStorage.setItem('easyTimerLanguage','en');localStorage.setItem('${key}',${JSON.stringify(JSON.stringify(record))});window.portabilityNow=${now};`});
         const old=await evaluate('performance.timeOrigin');await cdp('Page.reload');
         await wait(`performance.timeOrigin!==${old} && Boolean(document.querySelector('main:not([aria-busy]) #home-quick:enabled')) && Boolean(document.querySelector('#primary')?.title || document.body.dataset.mode==='home')`);
         await cdp('Page.removeScriptToEvaluateOnNewDocument',{identifier:script.identifier});

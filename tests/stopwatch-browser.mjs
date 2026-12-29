@@ -47,7 +47,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await menuClick('#open-home');
         await wait("document.body.dataset.mode==='home'&&!document.querySelector('#home-view').hidden");
         assert.equal(await q('#home-stopwatch', 'disabled'), false, 'Home tile is active');
-        assert.equal(await q('#home-stopwatch-note', 'hidden'), true, 'An unused stopwatch shows no status note');
+        assert.equal(await q('#home-stopwatch-strip', 'hidden'), true, 'An unused stopwatch shows no status note');
         await evaluate("document.querySelector('#home-stopwatch').click()");
         await wait("!document.querySelector('#stopwatch-view').hidden");
         assert.equal(await evaluate("document.querySelector('#home-view').hidden&&document.querySelector('#timer-view').hidden"), true, 'Only the stopwatch is visible');
@@ -119,7 +119,7 @@ export async function checkStopwatch({ evaluate, cdp }) {
         await evaluate("Boolean(window.swSecond=window.open('/','stopwatch-second'))");
         await wait("Boolean(swSecond.document.querySelector('#home-stopwatch'))&&swSecond.document.querySelector('main:not([aria-busy])')!==null", 'second tab loads');
         await evaluate("swSecond.Date.now=()=>window.swNow;swSecond.confirm=()=>true");
-        assert.equal(await evaluate("swSecond.document.querySelector('#home-stopwatch-note').hidden"), false, 'Home shows that a measurement exists');
+        assert.equal(await evaluate("swSecond.document.querySelector('#home-stopwatch-strip').hidden"), false, 'Home shows that a measurement exists');
         assert.equal(await evaluate("swSecond.document.querySelector('#home-stopwatch-note').textContent"), 'Running');
         await evaluate("swSecond.document.querySelector('#home-stopwatch').click()");
         await wait("!swSecond.document.querySelector('#stopwatch-view').hidden");

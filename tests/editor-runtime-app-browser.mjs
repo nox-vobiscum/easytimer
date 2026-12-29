@@ -136,6 +136,7 @@ export async function checkEditorRuntimeApp({ evaluate, click, text, cdp, accept
         // The Picker deliberately has no timer and never initializes its primary button.
         const rendered = expectedView === 'picker'
             ? "Boolean(document.querySelector('main:not([aria-busy]) #session-picker:not([hidden])'))"
+            : expectedView === 'home' ? "Boolean(document.querySelector('main:not([aria-busy]) #home-view:not([hidden])'))"
             : "Boolean(document.querySelector('#primary')?.title)";
         await wait(`performance.timeOrigin!==${origin}&&document.body?.dataset.mode===${JSON.stringify(expectedMode)}&&${rendered}`);
     };
@@ -148,6 +149,8 @@ export async function checkEditorRuntimeApp({ evaluate, click, text, cdp, accept
         for(const key of Object.keys(localStorage)) if(key.startsWith('easyTimerRuntime.v1.')) localStorage.removeItem(key);
         sessionStorage.removeItem('easyTimerRuntimeContext.v1');
         sessionStorage.removeItem('easyTimerView.v1');
+        // This tab showed the Event before the reload; a new tab would start on Home.
+        sessionStorage.setItem('easyTimerEventTab.v1','1');
         localStorage.setItem('easyTimerLanguage','en');
         localStorage.setItem(${JSON.stringify(EDITOR_STORAGE_KEY)},${JSON.stringify(JSON.stringify(record))});
     })()`);
@@ -479,16 +482,17 @@ export async function checkEditorRuntimeApp({ evaluate, click, text, cdp, accept
         assert.match(await text('#recovery-feedback'), /can no longer be changed safely/);
 
         await evaluate(`localStorage.setItem(${JSON.stringify(EDITOR_STORAGE_KEY)},'{broken')`);
-        await reload('quick', 6000);
+        await reload('home', 6000, 'home');
         assert.equal(await raw(), '{broken', 'Corrupt native storage is never reset');
-        assert.equal(await evaluate(`!document.querySelector('#runtime-recovery').hidden&&document.querySelector('#open-session').disabled`), true);
+        assert.deepEqual(await evaluate(`[document.querySelector('#runtime-recovery').hidden,document.querySelector('#home-session-strip').dataset.tone,document.querySelector('#home-session-open').textContent]`),
+            [true, 'warning', 'Details'], 'Corrupt native storage is explained in the Event tile');
 
         await install(ready);
         await evaluate(`Boolean(window.nativeOwner=window.open('/','native-runtime-owner'))`);
         await wait(`window.nativeOwner?.document?.body?.dataset.mode==='session'`);
-        await reload('quick', 7000);
+        await reload('home', 7000, 'home');
         assert.equal(await raw(), JSON.stringify(ready), 'Foreign ownership prevents native adoption without a write');
-        assert.equal(await evaluate(`!document.querySelector('#runtime-recovery').hidden`), true);
+        assert.equal(await evaluate(`document.querySelector('#runtime-recovery').hidden`), true);
         await evaluate(`Boolean(window.open('','native-runtime-owner').close())`);
 
         // Exercise the real module instance loaded by index.html, not a second App.

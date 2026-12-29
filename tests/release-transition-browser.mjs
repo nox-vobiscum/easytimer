@@ -329,7 +329,11 @@ try {
     await browser.cdp('Network.clearBrowserCache');
     await browser.cdp('Network.setCacheDisabled', { cacheDisabled: true });
     await browser.cdp('Page.navigate', { url: origin + '/' });
-    await browser.wait(candidateSession, 'offline cold start reaches the RUNNING Event in candidate', 20000);
+    // A restarted browser opens a new tab: Home announces the running Event, one click opens it.
+    await browser.wait(`document.querySelector('#home-session-note')?.textContent==='Running'&&!document.querySelector('#home-session-open').hidden`, 'offline cold start announces the RUNNING Event on Home', 20000);
+    assert.equal(await raw(), rawSaved, 'announcing the Event writes nothing');
+    await evaluate(`document.querySelector('#home-session-open').click()`);
+    await browser.wait(candidateSession, 'the announced Event opens in candidate', 20000);
     assert.match((await swState()).appScript, new RegExp(`app\\.js\\?v=${V}$`));
     assert.deepEqual((await swState()).caches, [cacheName]);
     assert.equal(await raw(), rawSaved, 'cold start leaves the Store byte-identical');

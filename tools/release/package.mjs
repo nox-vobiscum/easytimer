@@ -16,7 +16,7 @@ export const productionFiles = Object.freeze([
     'js/editor-template-draft.mjs', 'js/editor-template-draft-recovery-service.mjs', 'js/editor-template-import.mjs',
     'js/editor-template-integration.mjs', 'js/editor-workspace.mjs', 'js/execution-runtime.mjs',
     'js/facilitator-panel-model.mjs', 'js/facilitator-panel.mjs', 'js/nano-view.mjs', 'js/stopwatch.mjs', 'js/stopwatch-view.mjs',
-    'js/recovery.mjs', 'js/session.mjs', 'js/templates.mjs', 'js/time-visuals.mjs', 'js/timer.mjs',
+    'js/recovery.mjs', 'js/saved-timers.mjs', 'js/session.mjs', 'js/templates.mjs', 'js/time-visuals.mjs', 'js/timer.mjs',
     'service-worker.js', 'manifest.webmanifest', 'assets/branding/favicon.ico',
     'assets/branding/apple-touch-icon.png', 'assets/branding/android-chrome-192x192.png',
     'assets/branding/android-chrome-512x512.png', 'assets/branding/stopwatch-header-standard-96.png',

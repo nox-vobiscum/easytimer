@@ -1,5 +1,7 @@
 # easyTimer — Product, UX and MVP Concept v2
 
+> **Started timers on Home (2026-12-29, PWA v107):** Every new tab or window opens Home with its four tiles; there is no recovery screen. A status strip attached to the tile shows a started timer (Running, Paused, Time is up, or a count) with one action, Open. Timers in another open tab get the hint only. An event waiting between two activities counts as paused; stopped timers and events that were never started are not shown. A reload stays on the current page. Quick Timers are removed 72 hours after their tab was last open (a countdown: after its expiry), events never automatically. This replaces decisions 25, 29 and 54 below as far as they describe a recovery prompt on return.
+
 > **Terminology and Home follow-up (2026-11-24):** The [Event terminology and Home usability checkpoint](EDITOR-001_TERMINOLOGY_AND_HOME_2026-11-24.md) records accepted product vocabulary and the narrow Home improvements, including novice orientation and FAQ explanation. Existing technical terms in this historical document are not instructions for visible labels. No new entity hierarchy, feature or architecture.
 
 > **Responsive design closure (2026-11-24):** The 24 November §§10–14 close the EDITOR-001 design round, preserving existing Light/Dark/System palette, adding responsive presentation and phase disclosure controls only. No product implementation or release approval. [Decision record §§10–14](EDITOR-001_UX-002_MOBILE_DESIGN_2026-11-24.md#10-responsive-library-and-session-editor--confirmed-design).
