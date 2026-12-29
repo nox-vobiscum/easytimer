@@ -47,13 +47,12 @@ export async function checkMenuPolish({evaluate,click,text,cdp}) {
     assert.equal(await evaluate(`getComputedStyle(document.activeElement).outlineStyle`),'solid');
     await capture('mode-keyboard-focus','Keyboard focus on Session Timer');await click('#menu-toggle');
     await menu('#open-session');
-    for(const theme of ['light','dark'])for(const size of [24,28,32]) {
+    for(const theme of ['light','dark']) {
         await click(`[data-theme="${theme}"]`);
         if(await evaluate(`document.querySelector('#preferences').hidden`))await click('#menu-toggle');
-        await evaluate(`(()=>{const icon=document.querySelector('.session-stopwatch');icon.style.width='${size}px';icon.style.height='${size}px';})()`);
-        assert.equal(await evaluate(`(()=>{const icon=document.querySelector('.session-stopwatch'),near=getComputedStyle(icon.querySelector('.stopwatch-echo-near')),far=getComputedStyle(icon.querySelector('.stopwatch-echo-far'));return icon.querySelectorAll('circle').length===3&&icon.querySelectorAll('.stopwatch-echo').length===2&&Number(near.opacity)>Number(far.opacity)&&Number(near.opacity)<.7&&getComputedStyle(icon.querySelector('.stopwatch-face')).fill===getComputedStyle(document.querySelector('#open-session')).backgroundColor;})()`),true,'Selected stopwatch dominates two theme-aware rear echoes without transparent foreground overlap');
-        await capture('stopwatch-echo-'+theme+'-'+size,'Selected Stopwatch + Echo | '+theme+' | '+size+'px | actual menu');
-        await evaluate(`document.querySelector('.session-stopwatch').removeAttribute('style')`);
+        assert.equal(await evaluate(`[...document.querySelectorAll('[data-mode-icon]')].every(icon=>icon.hasAttribute('viewBox')&&icon.childElementCount>0)`),true,'Every mode icon placeholder is drawn');
+        assert.equal(await evaluate(`new Set([...document.querySelectorAll('#preferences [data-mode-icon]')].map(icon=>icon.innerHTML)).size`),4,'Menu modes and Editor are visually distinct');
+        await capture('mode-icons-'+theme,'Mode icons | '+theme+' | actual menu');
     }
     await click('#menu-toggle');
     if(process.env.EASYTIMER_MENU_BEFORE) {
