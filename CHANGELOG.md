@@ -4,9 +4,11 @@ This file records meaningful user-visible changes and verified production
 releases. It follows a lightweight Keep a Changelog structure. Implementation,
 commit, staging and production deployment are distinct events.
 
-## Unreleased
+## PWA v106 — 2026-12-29
 
 - **PWA v106:** New icon family for Quick Timer, Event Timer, Stopwatch and Event Editor, built on the redrawn outline of the easyTimer stopwatch. Quick Timer and Stopwatch are now distinct; the Event Timer shows three ordered phases. The brand logo and favicon are unchanged.
+
+- Production commit `cd54655`. Staging and Production checks verified the v106 worker and the icons on Home, in the menu and in the Event picker. [Staging run #52486112932](https://github.com/nox-vobiscum/easytimer/actions/runs/52486112932) and [Production run #52486537574](https://github.com/nox-vobiscum/easytimer/actions/runs/52486537574) passed.
 
 ## PWA v103 to v105 — 2026-12-28
 

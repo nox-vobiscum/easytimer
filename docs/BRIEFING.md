@@ -1,8 +1,8 @@
 # easyTimer — Developer Briefing
 
-> **Current delivery (2026-12-28):** Staging and Production serve PWA v105.
-> It adds the shared Toolbox footer and the shared landing page top.
-> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v105-production-release--2026-12-28).
+> **Current delivery (2026-12-29):** Staging and Production serve PWA v106.
+> The shared mode icon family appears on Home, in the menu and in the Event picker.
+> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v106-production-release--2026-12-29).
 
 > **Production v94 and Editor Freeze (2026-12-21):** Production v94 was deployed
 > and technically verified (50/50 live checks, 43 files). The
