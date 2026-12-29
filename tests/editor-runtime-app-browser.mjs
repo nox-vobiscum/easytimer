@@ -26,7 +26,7 @@ const template = {
     },
 };
 
-const automaticTemplate = {
+const defaultAutomaticTemplate = {
     ...template,
     id: 'browser-automatic-template',
     plan: {
@@ -38,6 +38,14 @@ const automaticTemplate = {
             { id: 'automatic-second', title: 'Automatic second', durationSeconds: 60, category: 'uncategorized', notes: '', resources: [] },
         ],
     },
+};
+
+const threePhaseAutomaticTemplate = {
+    ...defaultAutomaticTemplate,
+    plan: { ...defaultAutomaticTemplate.plan, phases: [
+        ...defaultAutomaticTemplate.plan.phases,
+        { id: 'automatic-third', title: 'Automatic third', durationSeconds: 60, category: 'uncategorized', notes: '', resources: [] },
+    ] },
 };
 
 function readyRecord(savedAt = 1000) {
@@ -82,7 +90,7 @@ function pausedRecord() {
     });
 }
 
-function startedAutomaticRecord() {
+function startedAutomaticRecord(automaticTemplate = defaultAutomaticTemplate) {
     let record = { schemaVersion: 1, revision: 0, templates: [], executions: [], activeRuntime: null };
     record = insertTemplateInRecord(record, { template: automaticTemplate, expectedAggregateRevision: 0 });
     record = planExecutionFromTemplateInRecord(record, {
@@ -470,6 +478,65 @@ export async function checkEditorRuntimeApp({ evaluate, click, text, cdp, accept
         await reload('session', 100_000);
         assert.equal(await text('#current-phase'), 'Automatic second');
         assert.equal(await text('#status'), 'Paused');
+
+        // Early manual advance in an automatic Event: started at 2 s, 60 s per phase.
+        const early = startedAutomaticRecord(threePhaseAutomaticTemplate);
+        const stored = async () => JSON.parse(await raw());
+        const setNow = now => evaluate(`Date.now=()=>${now};document.dispatchEvent(new Event('visibilitychange'))`);
+        const next = () => evaluate(`(()=>{const n=document.querySelector('#next');return {offered:!n.hidden&&!n.disabled,ends:!document.querySelector('#automatic-preview').hidden};})()`);
+        await install(early);
+        await reload('session', 22_000);
+        assert.deepEqual(await next(), { offered: true, ends: false });
+        assert.equal(await text('#next-phase'), 'Automatic second');
+        await click('#facilitator-tab');
+        await click('.facilitator-phase[data-phase-id="automatic-first"] .facilitator-note-add');
+        await evaluate(`(()=>{const f=document.querySelector('.facilitator-phase[data-phase-id="automatic-first"] textarea');f.value='Open draft';f.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+        await click('#next');
+        await wait(`document.querySelector('#current-phase').textContent==='Automatic second'&&!document.querySelector('#next').disabled`);
+        assert.equal(await text('#status'), 'Running');
+        assert.equal(await text('#time'), '01:00');
+        assert.equal(await evaluate(`document.querySelector('.facilitator-phase[data-phase-id="automatic-first"] textarea').value`), 'Open draft');
+        let advanced = await stored();
+        assert.equal(advanced.activeRuntime.run.transitionMode, 'automatic');
+        assert.deepEqual(advanced.executions[0].execution.phaseOutcomes[0], { phaseId: 'automatic-first', conducted: true, activeMs: 20_000, overtimeMs: 0 });
+        await click('#next');
+        assert.equal((await stored()).revision, advanced.revision, 'A second click within the first second is ignored');
+        // The click is handled at the deadline while the second phase is still displayed.
+        await evaluate(`Date.now=()=>82_000;document.querySelector('#next').click()`);
+        await wait(`document.querySelector('#current-phase').textContent==='Automatic third'`);
+        assert.equal(await text('#status'), 'Running');
+        assert.deepEqual(await next(), { offered: false, ends: true }, 'The last phase ends automatically');
+        assert.equal((await stored()).revision, advanced.revision, 'The deadline alone advanced the phase');
+        assert.equal(await evaluate(`document.querySelector('#runtime-recovery').hidden`), true);
+        await evaluate(`document.querySelector('.facilitator-phase[data-phase-id="automatic-first"] [data-note-action="discard"]').click();document.querySelector('.facilitator-close').click()`);
+        await setNow(145_000);
+        assert.equal(await text('#status'), 'Rundown finished');
+        assert.equal(await text('#time'), '+00:03');
+
+        await install(early);
+        await reload('session', 22_000);
+        await click('#primary');
+        await wait(`document.querySelector('#status').textContent==='Paused'&&!document.querySelector('#next').disabled`);
+        await click('#next');
+        await wait(`document.querySelector('#current-phase').textContent==='Automatic second'`);
+        assert.equal(await text('#status'), 'Ready', 'Leaving a paused phase does not start the next one');
+
+        // Nano offers and runs the same command.
+        await install(early);
+        await reload('session', 22_000);
+        if (await evaluate(`typeof globalThis.documentPictureInPicture?.requestWindow==='function'`)) {
+            await click('#nano-view');
+            const nano = `documentPictureInPicture.window?.document.querySelector('.nano-next')`;
+            await wait(`Boolean(${nano})&&!${nano}.hidden`);
+            await evaluate(`${nano}.click()`);
+            await wait(`document.querySelector('#current-phase').textContent==='Automatic second'&&!document.querySelector('#next').disabled`);
+            assert.equal(await text('#status'), 'Running');
+            await evaluate(`Date.now=()=>82_000;${nano}.click()`);
+            await wait(`document.querySelector('#current-phase').textContent==='Automatic third'`);
+            assert.equal(await evaluate(`${nano}.hidden`), true, 'Nano has no Next in the last automatic phase');
+            await evaluate(`documentPictureInPicture.window.close()`);
+            console.log('PASS: Nano Next leaves an automatic phase early and never advances twice at its deadline');
+        } else console.log('INFO: Document Picture-in-Picture unavailable; Nano Next in automatic mode not verified here');
 
         await install(ready);
         await reload('session', 5000);

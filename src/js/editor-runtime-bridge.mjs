@@ -144,7 +144,7 @@ export function createEditorRuntimeBridge({ writer, activeLock }) {
                     clock: current.clock,
                     ...(persisted.attemptId === null ? {} : { phaseOutcomes: recordExecutionPhaseOutcomes(
                         record.executions.find(entry => entry.execution.id === persisted.executionId).execution,
-                        current.run, current.clock,
+                        current.run, current.clock, persisted.run,
                     ).phaseOutcomes }),
                 }),
             };

@@ -663,7 +663,6 @@ body.presentation { height:100dvh; min-height:100dvh; overflow-y:auto; }
 .next-phase:active:not(:disabled) { background:var(--surface); }
 .automatic-preview { display:flex; flex-direction:column; gap:.15rem; width:min(50%,24rem); min-width:0; color:var(--muted); font-size:.8rem; text-align:left; }
 .automatic-preview[hidden] { display:none; }
-#automatic-next-phase { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
 .next-phase-copy { display:flex; flex-direction:column; min-width:0; gap:.15rem; }
 #next-phase { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
 @media(max-width:480px) {
