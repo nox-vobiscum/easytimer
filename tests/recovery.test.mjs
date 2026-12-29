@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTimer, transition, timeBudget } from '../src/js/timer.mjs';
-import { createRecovery, validateRuntime, restoreRuntime, isExpiredQuick, isLegacyEventRecord, QUICK_RETENTION_MS } from '../src/js/recovery.mjs';
+import { createRecovery as createRealRecovery, validateRuntime, restoreRuntime, isExpiredQuick, isLegacyEventRecord, CLEANUP_GRACE_MS, QUICK_RETENTION_MS } from '../src/js/recovery.mjs';
 import { prepareSession, transitionSession, sessionRemaining } from '../src/js/session.mjs';
 
+const createRecovery = options => createRealRecovery({ wait: async () => {}, ...options });
 const prefix = 'easyTimerRuntime.v1.';
 const contextKey = 'easyTimerRuntimeContext.v1';
 function memory() {
@@ -228,7 +229,7 @@ test('explicit candidate discard removes only the validated legacy Session and p
     assert.equal(current.candidates.length, 1);
     assert.equal(current.candidates[0].mode, 'session');
 
-    assert.equal(await current.discard('legacy-session', saved => saved.mode === 'session'), true);
+    assert.equal(await current.discard('legacy-session'), true);
     assert.equal(storage.getItem(prefix + 'legacy-session'), null);
     assert.equal(storage.getItem(prefix + 'current-quick'), currentRaw);
     assert.equal(quickTabs.getItem(contextKey), 'current-quick');
@@ -344,7 +345,7 @@ test('records written before the Home markers stay readable, including an unansw
 
 const oldEvent = () => sessionRecord(sessionAct(prepareSession(sessionTemplate(), 'old-run'), 'START', 10000), 10000);
 const foreign = (contextId, clock, savedAt) => ({ schemaVersion: 1, contextId, savedAt, mode: 'quick', clock });
-test('the 72-hour rule counts from expiry for countdowns, from the last change otherwise, and never covers Events', () => {
+test('the 72-hour rule counts from expiry for countdowns, from the last use otherwise, and never covers Events', () => {
     const running = act(createTimer(3600000), 'START', 10000);
     const expiry = 10000 + 3600000;
     assert.equal(isExpiredQuick(foreign('a', running, 10000), expiry + QUICK_RETENTION_MS), false);
@@ -369,11 +370,17 @@ test('cleanup removes only expired Quick Timers that no open tab owns', async ()
     const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
     assert.ok(storage.getItem(prefix + 'closed-old'), 'Exactly 72 hours is still kept');
     now += 1; await viewer.refresh();
-    assert.equal(storage.getItem(prefix + 'closed-old'), null);
+    assert.ok(storage.getItem(prefix + 'closed-old'), 'The grace period starts with the first sighting');
+    assert.equal(viewer.cleanupPending, true);
+    assert.equal(viewer.candidates.some(item => item.contextId === 'closed-old'), false, 'An expired timer is no longer offered');
+    now += CLEANUP_GRACE_MS - 1; await viewer.refresh(); assert.ok(storage.getItem(prefix + 'closed-old'));
+    now += 1; await viewer.refresh();
+    assert.equal(storage.getItem(prefix + 'closed-old'), null); assert.equal(viewer.cleanupPending, false);
     for (const kept of ['live-old', 'event-old', 'damaged', 'closed-new']) assert.ok(storage.getItem(prefix + kept), kept);
     assert.deepEqual(viewer.candidates.map(item => item.contextId).sort(), ['closed-new', 'event-old', 'live-old']);
     live.close(); await Promise.resolve(); await viewer.refresh();
-    assert.equal(storage.getItem(prefix + 'live-old'), null, 'Closing the owner releases the expired record');
+    now += CLEANUP_GRACE_MS; await viewer.refresh();
+    assert.equal(storage.getItem(prefix + 'live-old'), null, 'An owner that ended without a note releases the expired record');
     viewer.close();
 });
 
@@ -382,16 +389,87 @@ test('cleanup re-reads a record under its lock and keeps one that changed meanwh
     const key = prefix + 'reused';
     storage.setItem(key, JSON.stringify(foreign('reused', act(act(createTimer(60000), 'START'), 'PAUSE'), 10000)));
     const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
-    now += QUICK_RETENTION_MS + 1;
+    now += QUICK_RETENTION_MS + 1; await viewer.refresh(); now += CLEANUP_GRACE_MS;
+    let raced = false;
     const request = locks.request;
     locks.request = (name, options, callback) => {
+        if (name === key) raced = true;
         if (name === key) storage.setItem(key, JSON.stringify(foreign('reused', act(act(createTimer(90000), 'START', now), 'PAUSE', now), now)));
         return request.call(locks, name, options, callback);
     };
     await viewer.refresh();
+    assert.equal(raced, true);
     assert.equal(JSON.parse(storage.getItem(key)).clock.durationMs, 90000);
     assert.equal(viewer.candidates.length, 1);
     viewer.close();
+});
+
+test('a long pause survives the reload of its tab while another tab cleans up', async () => {
+    for (const noted of [true, false]) {
+        const storage = memory(), locks = lockManager(), tabs = memory(); let now = 10000;
+        const options = { storage, locks, tabs, now: () => now, uuid: () => 'reloading' };
+        let owner = await createRecovery(options);
+        const pause = act(act(createTimer(60000), 'START'), 'PAUSE');
+        owner.save(pause, 'PAUSE');
+        now += QUICK_RETENTION_MS + 3600000;
+        const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
+        now += CLEANUP_GRACE_MS * 2; await viewer.refresh();
+        assert.equal(viewer.candidates[0]?.contextId, 'reloading', 'A timer in an open tab stays announced');
+        // The old document releases its lock; the new one has not claimed it yet.
+        if (noted) owner.touch();
+        owner.close(); await Promise.resolve(); await viewer.refresh();
+        const other = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'other' });
+        // With the note even a very slow reload is safe; without it the grace period still covers a normal one.
+        now += noted ? CLEANUP_GRACE_MS * 60 : CLEANUP_GRACE_MS - 1;
+        await viewer.refresh(); await other.refresh();
+        assert.ok(storage.getItem(prefix + 'reloading'), `noted: ${noted}`);
+        owner = await createRecovery(options);
+        assert.deepEqual(owner.restored, pause);
+        for (const runtime of [owner, viewer, other]) runtime.close();
+    }
+});
+
+test('noting an open tab changes neither the timer nor records it does not own', async () => {
+    const storage = memory(), tabs = memory(); let now = 10000;
+    const runtime = await createRecovery({ storage, tabs, locks: lockManager(), now: () => now, uuid: () => 'open' });
+    runtime.touch(); assert.equal(storage.length, 0, 'Without a stored timer nothing is written');
+    runtime.save(createTimer(60000));
+    let clock = act(createTimer(60000), 'START', now); runtime.save(clock, 'START');
+    now += 90000; runtime.touch();
+    let saved = JSON.parse(storage.getItem(prefix + 'open'));
+    assert.equal(saved.savedAt, now); assert.equal(saved.startedAt, 10000); assert.deepEqual(saved.clock, act(clock, 'TICK', now));
+    now -= 1000; const raw = storage.getItem(prefix + 'open'); runtime.touch();
+    assert.equal(storage.getItem(prefix + 'open'), raw, 'A clock set back never rewrites the record');
+    now += 1000; runtime.save(null); runtime.touch(); assert.equal(storage.getItem(prefix + 'open'), null, 'An ended timer does not return');
+    runtime.close();
+});
+
+test('discard removes only the confirmed state; a timer used meanwhile stays', async () => {
+    const storage = memory(), locks = lockManager(); let now = 10000;
+    storage.setItem(prefix + 'shared', JSON.stringify(foreign('shared', act(act(createTimer(60000), 'START'), 'PAUSE'), 10000)));
+    const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
+    const [shown] = viewer.candidates;
+    now += 5000;
+    const user = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'user' });
+    const extended = act(await user.recover('shared'), 'ADJUST', now, { amountMs: 30000 });
+    user.save(extended, 'ADJUST'); user.close(); await Promise.resolve();
+    await assert.rejects(viewer.discard('shared'), /RECORD_CHANGED/);
+    await viewer.refresh();
+    await assert.rejects(viewer.discard('shared', shown), /RECORD_CHANGED/, 'A refreshed list does not renew an old confirmation');
+    assert.equal(JSON.parse(storage.getItem(prefix + 'shared')).clock.adjustmentMs, 30000);
+    assert.equal(await viewer.discard('shared', viewer.candidates[0]), true);
+    assert.equal(storage.getItem(prefix + 'shared'), null);
+    viewer.close();
+});
+
+test('a reload claims its timer although the lock is released slightly late', async () => {
+    const storage = memory(), locks = lockManager(), tabs = memory();
+    const options = { storage, locks, tabs, now: () => 10000, uuid: () => 'late' };
+    const owner = await createRecovery(options); owner.save(act(createTimer(60000), 'START'), 'START');
+    let waits = 0;
+    const reloaded = await createRecovery({ ...options, wait: async () => { if (++waits === 2) { owner.close(); await Promise.resolve(); } } });
+    assert.equal(reloaded.duplicate, false); assert.equal(reloaded.restored.status, 'RUNNING');
+    reloaded.close();
 });
 
 test('unreadable records are reported apart from usable ones and removed only on request', async () => {

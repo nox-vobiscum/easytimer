@@ -10,9 +10,12 @@
 > timer" decision no longer exist. A new tab always opens Home, and the mode tiles
 > announce started timers of other contexts (`saved-timers.mjs`, `app.js`).
 > `recoveryPending` is still accepted in stored records but has no effect.
-> Quick records are now cleaned up: 72 hours after `savedAt`, or after `deadlineMs`
-> for a running or expired countdown. Removal needs the record's exclusive Web Lock
-> and a fresh read under that lock, so a timer in an open tab is never removed.
+> Quick records are now cleaned up: 72 hours after the later of `savedAt` and
+> `deadlineMs`. The owning tab renews `savedAt` when it is hidden or left and once an
+> hour, so the period starts when the tab was last open and a reload never exposes a
+> long pause. An expired record is hidden at once, but removed only after it stayed
+> unchanged and unowned for 10 more seconds, under its exclusive Web Lock and after a
+> fresh read. Discard removes only the exact state the visitor saw and confirmed.
 > Event data and unreadable records are never removed automatically. A tab adopts an
 > active event on reload only if it showed that event (`easyTimerEventTab.v1` in
 > sessionStorage). Lock ownership, validation and clock rules below still apply.

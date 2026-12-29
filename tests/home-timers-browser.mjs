@@ -32,7 +32,12 @@ const running = (contextId, startedAt, durationMs = 600000) => ({ schemaVersion:
 // The Home tiles announce started timers of other tabs and earlier visits. A new tab never opens anything else.
 export async function checkHomeTimers({ evaluate, click, text, cdp }) {
     const wait = async (expression, scope = 'window') => {
-        for (let i = 0; i < 100; i++) { if (await evaluate(`(w=>Boolean(${expression}))(${scope})`)) return; await delay(50); }
+        for (let i = 0; i < 100; i++) {
+            // A reload replaces the document while this polls; only that one error is expected.
+            try { if (await evaluate(`(w=>Boolean(${expression}))(${scope})`)) return; }
+            catch (error) { if (!/navigated or closed|context was destroyed/i.test(error.message)) throw error; }
+            await delay(50);
+        }
         assert.fail(`Home timer check timed out: ${expression} / ${JSON.stringify(await evaluate('({mode:document.body.dataset.mode,dialog:document.querySelector("#saved-timers-dialog").innerText})'))}`);
     };
     const ready = `w.document?.querySelector('main')&&!w.document.querySelector('main').hasAttribute('aria-busy')&&w.document.body.dataset.mode`;
@@ -91,11 +96,19 @@ export async function checkHomeTimers({ evaluate, click, text, cdp }) {
         await clear();
         await quick(paused('home-old', now - 73 * HOUR)); await quick(paused('home-kept', now - 71 * HOUR)); await store(PREFIX + 'home-damaged', '{');
         await newTab();
-        assert.equal(await stored(PREFIX + 'home-old'), null, 'Quick Timers are removed after 72 hours');
         assert.notEqual(await stored(PREFIX + 'home-kept'), null);
         assert.deepEqual((await strips())[0], ['idle', 'Paused', 'Open'], 'A usable timer is announced even next to damaged data');
         await click('#home-quick-open'); await wait(`w.document.querySelector('#saved-timers-dialog').open`);
         assert.match(await text('#saved-timers-message'), /cannot be read/);
+        assert.equal(await evaluate(`document.querySelectorAll('#saved-timers-list li').length`), 1, 'An expired timer is hidden at once');
+        for (let i = 0; i < 260 && await stored(PREFIX + 'home-old') !== null; i++) await delay(50);
+        assert.equal(await stored(PREFIX + 'home-old'), null, 'Quick Timers are removed after 72 hours and a short grace period');
+        // Another tab used the timer after this list was drawn: the old confirmation must not remove it.
+        await store(PREFIX + 'home-kept', paused('home-kept', now, 900000));
+        await click('[data-saved-id="home-kept"][data-saved-action="discard"]');
+        await wait(`w.document.querySelector('#saved-timers-message').textContent.includes('used in the meantime')`);
+        assert.equal(JSON.parse(await stored(PREFIX + 'home-kept')).clock.durationMs, 900000);
+        assert.match(await text('#saved-timers-list'), /Timebox 15:00/, 'The list shows the newer state');
         await click('[data-saved-id="home-kept"][data-saved-action="discard"]');
         await wait(`w.document.querySelector('#saved-timers-list').hidden`);
         await click('#saved-timers-close');
@@ -107,6 +120,25 @@ export async function checkHomeTimers({ evaluate, click, text, cdp }) {
         await quick(running('home-future', now + 24 * HOUR)); await newTab(); await onHome('A changed device clock never blocks Home');
         assert.deepEqual((await strips())[0], ['warning', 'Check recovery', 'Details']);
         assert.notEqual(await stored(PREFIX + 'home-future'), null);
+
+        // --- A long pause survives a slow reload while another tab cleans up
+        await clear(); await quick(paused('home-long', now)); await newTab(); await click('#home-quick-open');
+        await wait(`w.document.body.dataset.mode==='quick'`);
+        await store(PREFIX + 'home-long', paused('home-long', now - 73 * HOUR));
+        await evaluate(`Boolean(window.homeCopy=window.open('/','home-timer-copy'))`);
+        await wait(ready, 'window.homeCopy'); await wait(`w.document.querySelector('#home-quick-note').textContent==='Paused in another tab'`, 'window.homeCopy');
+        const gate = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{const request=navigator.locks.request.bind(navigator.locks);
+            const gate=new Promise(done=>window.releaseHomeGate=done);if(!window.opener)navigator.locks.request=(...args)=>gate.then(()=>request(...args))}` })).identifier;
+        const slow = await evaluate('performance.timeOrigin'); await cdp('Page.reload');
+        await wait(`performance.timeOrigin!==${slow}&&w.releaseHomeGate&&w.document.querySelector('main')`);
+        await evaluate(`(async()=>{const other=window.open('','home-timer-copy'),real=other.Date.now.bind(other.Date);
+            for(const later of [0,20000,40000]){other.Date.now=()=>real()+later;other.dispatchEvent(new other.Event('focus'));await new Promise(done=>setTimeout(done,150))}
+            other.Date.now=real})()`);
+        assert.notEqual(await stored(PREFIX + 'home-long'), null, 'The other tab keeps a timer whose tab is reloading');
+        await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: gate });
+        await evaluate('releaseHomeGate()'); await wait(ready);
+        assert.deepEqual([await text('#time'), await text('#status')], ['09:00', 'Paused']);
+        await evaluate(`window.open('','home-timer-copy').close()`);
 
         // --- Event: opened only, started, elsewhere, reload, copied tab
         await clear(); await store(EDITOR_STORAGE_KEY, openedEvent(now - 5000)); await newTab();
@@ -205,7 +237,7 @@ export async function checkHomeTimers({ evaluate, click, text, cdp }) {
             await click('#saved-timers-close');
         }
         failed = false;
-        console.log('PASS: new tabs always open Home; tiles announce started Quick/Event timers with state, count and other-tab ownership; chooser, 72-hour cleanup, damaged data, clock change, copied tab, confirmed event replacement, reload in every view, logo link, DE/EN/themes/320px.');
+        console.log('PASS: new tabs always open Home; tiles announce started Quick/Event timers with state, count and other-tab ownership; chooser, 72-hour cleanup with a safe reload, changed timers, damaged data, clock change, copied tab, confirmed event replacement, reload in every view, logo link, DE/EN/themes/320px.');
     } finally {
         const restore = async () => {
             await evaluate('window.homeCopy?.close()');

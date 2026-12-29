@@ -2,7 +2,7 @@ import { mountApplicationHeader } from './header.mjs?v=107';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
-import { createRecovery, isLegacyEventRecord } from './recovery.mjs?v=56';
+import { CLEANUP_GRACE_MS, createRecovery, isLegacyEventRecord } from './recovery.mjs?v=56';
 import { eventState, quickState, summarizeTimers } from './saved-timers.mjs';
 import { startEligibilityReason } from './editor-domain.mjs';
 import { createEditorActiveTimerLock, EDITOR_ACTIVE_TIMER_LOCK } from './editor-active-lock.mjs';
@@ -78,6 +78,7 @@ const copy = {
         savedDiscardConfirm: 'Discard this Quick Timer? This cannot be undone.', savedEmpty: 'There are no open Quick Timers left.',
         savedUnreadable: 'Some saved timer data cannot be read.', savedDiscardUnreadable: 'Discard unreadable data',
         savedDiscardUnreadableConfirm: 'Discard the unreadable timer data? This cannot be undone.',
+        savedChanged: 'This timer was used in the meantime and is still here. Check it again before you discard it.',
         savedClock: 'The device clock is earlier than a saved timer. Check the date and time, then try again. The saved timer is unchanged.',
         savedEventError: 'The saved event could not be opened safely. Stored data was not overwritten. Reload the page and try again.',
         replaceEventConfirm: name => `The event “${name}” is still open. It will be suspended with its progress, and you can resume it later. Continue?`,
@@ -138,6 +139,7 @@ const copy = {
         savedDiscardConfirm: 'Diesen Quick-Timer verwerfen? Das lässt sich nicht rückgängig machen.', savedEmpty: 'Es gibt keine offenen Quick-Timer mehr.',
         savedUnreadable: 'Einige gespeicherte Timerdaten sind nicht lesbar.', savedDiscardUnreadable: 'Nicht lesbare Daten verwerfen',
         savedDiscardUnreadableConfirm: 'Die nicht lesbaren Timerdaten verwerfen? Das lässt sich nicht rückgängig machen.',
+        savedChanged: 'Dieser Timer wurde inzwischen verwendet und ist noch da. Prüfe ihn noch einmal, bevor du ihn verwirfst.',
         savedClock: 'Die Gerätezeit liegt vor einem gespeicherten Timer. Datum und Uhrzeit prüfen und erneut versuchen. Der gespeicherte Timer bleibt unverändert.',
         savedEventError: 'Das gespeicherte Event konnte nicht sicher geöffnet werden. Gespeicherte Daten wurden nicht überschrieben. Lade die Seite neu und versuche es erneut.',
         replaceEventConfirm: name => `Das Event „${name}“ ist noch offen. Es wird mit seinem Fortschritt unterbrochen, und du kannst es später fortsetzen. Weiter?`,
@@ -284,7 +286,8 @@ if (savedEventTab === '1' || (savedEventTab === null && savedView === 'session')
     }
 }
 const inactiveRecovery = {
-    restored: null, error: null, candidates: [], unreadable: [], clockAnomaly: false, duplicate: false,
+    restored: null, error: null, candidates: [], unreadable: [], clockAnomaly: false, duplicate: false, cleanupPending: false,
+    touch() {},
     async refreshAvailability() {},
     save() { return true; },
     async recover() { throw new Error('RECOVERY_UNAVAILABLE'); },
@@ -394,6 +397,9 @@ let homeRefreshAgain = false;
 let savedTimerBusy = false;
 let savedDialog = null; // { kind: 'quick' | 'event', message }
 let savedDialogSignature = '';
+// Exactly what the open list shows. Discarding compares the stored timer with it.
+let shownTimers = new Map();
+let cleanupTimer = null;
 function homeVisible() { return homeOpen && !stopwatchOpen && !plannerOpen; }
 async function readSavedEvent() {
     let runtime;
@@ -408,6 +414,11 @@ async function readSavedEvent() {
     catch { /* Advisory only; opening claims the real lock. */ }
     return { run: runtime.run, clock: runtime.clock, elsewhere };
 }
+// Expired Quick Timers are hidden at once and removed after a short grace period.
+function scheduleCleanup() {
+    if (cleanupTimer !== null || !recovery.cleanupPending) return;
+    cleanupTimer = setTimeout(async () => { cleanupTimer = null; await recovery.refresh(); scheduleCleanup(); }, CLEANUP_GRACE_MS + 500);
+}
 function refreshHomeTimers() {
     if (homeRefresh) { homeRefreshAgain = true; return homeRefresh; }
     homeRefresh = (async () => {
@@ -416,7 +427,7 @@ function refreshHomeTimers() {
             const [event] = await Promise.all([readSavedEvent(), recovery.refresh()]);
             savedEvent = event;
         } while (homeRefreshAgain);
-    })().finally(() => { homeRefresh = null; renderHomeTimers(); });
+    })().finally(() => { homeRefresh = null; renderHomeTimers(); scheduleCleanup(); });
     return homeRefresh;
 }
 function quickEntries() {
@@ -497,6 +508,7 @@ function renderSavedTimersDialog() {
     const focused = list.contains(document.activeElement) ? { ...document.activeElement.dataset } : null;
     list.hidden = !entries.length;
     list.replaceChildren(...entries.map(savedTimerItem));
+    shownTimers = new Map(entries.map(entry => [entry.record.contextId, entry.record]));
     $('saved-timers-unreadable').hidden = !unreadable;
     $('saved-timers-unreadable').disabled = savedTimerBusy;
     $('saved-timers-unreadable').textContent = t.savedDiscardUnreadable;
@@ -568,13 +580,22 @@ $('home-session-open').addEventListener('click', () => {
 $('saved-timers-list').addEventListener('click', event => {
     const { savedAction: action, savedId: contextId } = event.target.closest('button')?.dataset ?? {};
     if (action === 'open') void openSavedQuick(contextId);
-    else if (action === 'discard' && window.confirm(copy[language].savedDiscardConfirm)) void withSavedTimer(async () => {
+    else if (action === 'discard') {
+        const shown = shownTimers.get(contextId);
+        if (window.confirm(copy[language].savedDiscardConfirm)) void discardSavedQuick(contextId, shown);
+    }
+});
+function discardSavedQuick(contextId, shown) {
+    return withSavedTimer(async () => {
         savedDialog.message = '';
-        try { await recovery.discard(contextId, saved => saved.mode === 'quick'); }
-        catch (cause) { if (savedDialog) savedDialog.message = cause.message === 'CONTEXT_ACTIVE' ? recoveryCopy[language].active : recoveryCopy[language].error; }
+        try { await recovery.discard(contextId, shown); }
+        catch (cause) {
+            if (savedDialog) savedDialog.message = cause.message === 'CONTEXT_ACTIVE' ? recoveryCopy[language].active
+                : cause.message === 'RECORD_CHANGED' ? copy[language].savedChanged : recoveryCopy[language].error;
+        }
         await refreshHomeTimers();
     });
-});
+}
 $('saved-timers-unreadable').addEventListener('click', () => {
     if (window.confirm(copy[language].savedDiscardUnreadableConfirm)) void withSavedTimer(async () => {
         savedDialog.message = '';
@@ -609,7 +630,7 @@ $('legacy-recovery-discard').addEventListener('click', async () => {
     const candidateId = legacyRecoveryCandidateId;
     $('legacy-recovery-discard').disabled = true;
     try {
-        await recovery.discard(candidateId, saved => saved.mode === 'session');
+        await recovery.discard(candidateId);
         $('legacy-recovery-dialog').close();
         await refreshHomeTimers();
         $('home-session').focus({ preventScroll: true });
@@ -1935,6 +1956,12 @@ window.addEventListener('beforeunload', event => {
 // Callbacks only refresh the display; the deadline remains authoritative.
 setInterval(tickRunning, 100);
 document.addEventListener('visibilitychange', () => dispatch({ type: 'TICK' }));
+// A tab keeps its Quick Timer as long as it is open. Leaving is noted at once; the hourly note covers a tab
+// that the browser ends without an event.
+window.addEventListener('pagehide', () => recovery.touch());
+document.addEventListener('visibilitychange', () => { if (document.hidden) recovery.touch(); });
+setInterval(() => recovery.touch(), 60 * 60 * 1000);
+scheduleCleanup();
 window.addEventListener('pageshow', () => dispatch({ type: 'TICK' }));
 $('fullscreen').addEventListener('click', toggleFullscreen);
 document.addEventListener('fullscreenchange', () => {

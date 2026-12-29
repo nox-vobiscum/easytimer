@@ -10,7 +10,7 @@ commit, staging and production deployment are distinct events.
   - Home tiles show started timers of closed tabs and earlier visits: Running, Paused, Time is up, or the number of open timers. Open returns to the timer; with several Quick Timers it opens a list where each one can be opened or discarded.
   - A timer in use in another tab is announced without an action. Events that were only opened, never started, are not announced.
   - A reload keeps the current page, including the Event Editor while an event is active.
-  - Quick Timers left behind by closed tabs are removed 72 hours after their last change; a running countdown counts from its expiry. Events are never removed automatically.
+  - Quick Timers are removed 72 hours after their tab was last open; a running countdown counts from its expiry. Events are never removed automatically.
   - Starting another event while one is open asks first, then suspends the open event with its progress.
   - Damaged data, a device clock set back and events in the old format are explained in the affected tile and no longer block Home.
   - The easyTimer logo in the header leads Home, on the information pages too. It follows the same rules as Home in the menu and is inactive while an event is open in the timer.
