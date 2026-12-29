@@ -6,6 +6,8 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+## PWA v107 — 2026-12-29
+
 - **PWA v107:** A new tab or window always opens Home. The separate timer recovery screen is gone.
   - Home tiles show started timers of closed tabs and earlier visits: Running, Paused, Time is up, or the number of open timers. Open returns to the timer; with several Quick Timers it opens a list where each one can be opened or discarded.
   - A timer in use in another tab is announced without an action. Events that were only opened, never started, are not announced.
@@ -15,6 +17,8 @@ commit, staging and production deployment are distinct events.
   - Damaged data, a device clock set back and events in the old format are explained in the affected tile and no longer block Home.
   - The easyTimer logo in the header leads Home, on the information pages too. It follows the same rules as Home in the menu and is inactive while an event is open in the timer.
 - Contact address on the imprint and privacy pages is now `kontakt@rbsnet.at`.
+
+- Production commit `fec49b3`. The Product Owner accepted v107 on Staging and confirmed it live; the release script saw the v107 worker on both hosts. [Staging run #52520700499](https://github.com/nox-vobiscum/easytimer/actions/runs/52520700499) and [Production run #52522386951](https://github.com/nox-vobiscum/easytimer/actions/runs/52522386951) passed.
 
 ## PWA v106 — 2026-12-29
 
