@@ -6,6 +6,11 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **PWA v109 (implemented locally on 2026-12-30, not released):** Events with automatic transitions offer "Next Phase", also in Nano-View. It ends the current phase early and starts the next one at once; later phases still change automatically. From a paused phase the next one waits for Start, as in manual mode. The last phase still ends by itself.
+  - A click that meets the end of a phase advances only once: Next has no effect in the first second of an automatically running phase.
+  - The archive keeps the actual duration of a phase that was ended early.
+  - Rollback limit: v108 and older reject stored Events in which an automatic phase was ended early. Roll forward instead.
+
 ## PWA v108 — 2026-12-29
 
 - About, FAQ, Imprint and Privacy have shorter, plainer texts in German and English and the layout shared with NoxPoll and Planning Poker. The FAQ is grouped and opens answer by answer.

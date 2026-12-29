@@ -1201,8 +1201,24 @@ shortcuts, absolute lap timestamps next to durations.
 
 ### Early manual phase advance in automatic transition mode
 
-**Status:** Accepted Owner requirement (2026-12-22); deferred, non-blocking for
-the already authorized v95 Production release. No implementation authorized.
+**Status:** Implemented locally on 2026-12-30 for PWA v109 by explicit Owner GO; not on
+Staging or Production. Accepted Owner requirement since 2026-12-22.
+
+**Implementation record (2026-12-30):**
+
+- One command path: the main control and Nano-View both call `activateNext()` in `src/js/app.js`;
+  `transitionSession()` applies `NEXT` in both modes. `COMPLETE` stays manual-only.
+- A running phase hands over to a running next phase. A paused or not yet started phase leaves the next one READY.
+- The last automatic phase shows "Rundown ends automatically" and no Next control.
+- Coinciding deadline: if reconciliation already changed the phase, `NEXT` does nothing. In addition, Next is
+  ignored during the first second of an automatically running phase (not in the first phase), because the display
+  can change just before a click lands. This also absorbs double-clicks.
+- Phase outcomes: `recordExecutionPhaseOutcomes()` receives the previously observed run. Only phases crossed at their
+  deadline since then get the planned duration; phases ended early keep their actual one.
+- Compatibility: v108 and older reject a stored Event with an early-ended automatic phase (`invalidPhaseOutcomes`).
+  Data is not changed, but a rollback below v109 would make the Event store unreadable until roll-forward.
+
+**Original requirement:**
 
 Automatic transitions are a convenience, not a restriction on facilitator
 authority. When an Event is configured for automatic transitions, the
@@ -1327,7 +1343,7 @@ Independent visual/audio preferences, with audio off by default, event-specific 
 >   context and control labels. It holds no clock, deadline, persistence or lifecycle. Its own interval
 >   only re-derives the display from the authoritative deadline, so it stays current while the main
 >   tab is in the background.
-> - **Controls:** primary (Start/Pause/Resume, or New run for Quick) and Next for manual Event phases.
+> - **Controls:** primary (Start/Pause/Resume, or New run for Quick) and Next for Event phases (automatic Events: since v109).
 >   Each command carries a token of the rendered state. It runs the main handler only if mode, Run,
 >   Event, navigation revision, primary action and phase are unchanged and the main control is
 >   enabled. Controls are hidden while the Editor or a main dialog is open.

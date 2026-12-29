@@ -18,17 +18,22 @@ const ACTIVE_RUNTIME_CONTEXT_ID = 'execution-active-runtime';
 const fail = code => { throw new Error(code); };
 
 // Observes reconciled engine state; it never advances a clock or accumulates
-// elapsed wall time. Manual outgoing phases must be observed before NEXT/COMPLETE.
-export function recordExecutionPhaseOutcomes(execution, run, clock) {
+// elapsed wall time. Outgoing phases must be observed before NEXT/COMPLETE.
+// observedRun is the run whose outcomes the execution already holds: phases settled
+// there keep their recorded facts, because an automatic phase may have been ended early.
+// Only automatic phases settled since then were crossed at their deadline.
+export function recordExecutionPhaseOutcomes(execution, run, clock, observedRun = null) {
     const valid = execution?.lifecycle === 'suspended'
         ? validateSuspendedStartedExecution(execution) : validateStartedExecution(execution);
     if (run.runId !== valid.attempt.runtimeRunId) fail('invalidAttemptBinding');
     const outcomes = new Map(valid.phaseOutcomes.map(outcome => [outcome.phaseId, outcome]));
+    const alreadySettled = observedRun === null ? 0
+        : observedRun.stage === 'COMPLETED' ? observedRun.phases.length : observedRun.currentIndex;
     for (const [index, phase] of run.phases.entries()) {
         const outcome = outcomes.get(phase.id);
         if (!outcome) fail('invalidPhaseOutcomes');
         const settled = index < run.currentIndex || run.stage === 'COMPLETED';
-        if (settled && run.transitionMode === 'automatic') {
+        if (settled && index >= alreadySettled && run.transitionMode === 'automatic') {
             // The authoritative engine STARTs every crossed phase and settles it
             // at its planned deadline; callback delay is never phase overtime.
             Object.assign(outcome, { conducted: true, activeMs: phase.durationSeconds * 1000, overtimeMs: 0 });
@@ -43,7 +48,7 @@ export function recordExecutionPhaseOutcomes(execution, run, clock) {
 }
 
 export function validateExecutionOutcomeRuntime(execution, run, clock) {
-    const recorded = recordExecutionPhaseOutcomes(execution, run, clock);
+    const recorded = recordExecutionPhaseOutcomes(execution, run, clock, run);
     const runIds = new Set(run.phases.map(phase => phase.id));
     const outcomes = new Map(recorded.phaseOutcomes.map(outcome => [outcome.phaseId, outcome]));
     if (recorded.phaseOutcomes.some(outcome => !runIds.has(outcome.phaseId))) fail('invalidPhaseOutcomes');
@@ -154,10 +159,10 @@ export function captureExecutionRuntimeCheckpoint(execution, run, clock, now) {
     }, started);
 }
 
-export function suspendStartedExecutionWithCheckpoint(execution, checkpoint) {
+export function suspendStartedExecutionWithCheckpoint(execution, checkpoint, observedRun = null) {
     const started = validateStartedExecution(execution);
     const frozen = validateExecutionRuntimeCheckpoint(checkpoint, started);
-    const observed = recordExecutionPhaseOutcomes(started, frozen.run, frozen.clock);
+    const observed = recordExecutionPhaseOutcomes(started, frozen.run, frozen.clock, observedRun);
     validateExecutionOutcomeRuntime(observed, frozen.run, frozen.clock);
     const suspended = suspendStartedExecution(observed);
     const rebound = validateExecutionRuntimeCheckpoint({

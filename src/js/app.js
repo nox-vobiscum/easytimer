@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=108';
+import { mountApplicationHeader } from './header.mjs?v=109';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -1064,6 +1064,11 @@ async function persistNativeAction(action, occurredAt) {
             if (execution.attempt === null) throw new Error('invalidAttempt');
             const current = transitionSession(run, timer, { type: 'TICK' }, occurredAt);
             let actionType = action.type;
+            if (actionType === 'NEXT' && current.run.currentIndex !== run.currentIndex) {
+                // The deadline passed before this click was handled and already ended the displayed phase.
+                run = current.run; timer = current.clock;
+                return;
+            }
             if (actionType === 'PRIMARY') {
                 actionType = current.clock.status === 'READY' ? 'START'
                     : ['RUNNING', 'FINISHED'].includes(current.clock.status) ? 'PAUSE' : 'RESUME';
@@ -1709,20 +1714,23 @@ function renderMain() {
     $('stop').setAttribute('aria-label', stopLabel);
     $('stop').title = stopLabel;
     const automatic = session && run.transitionMode === 'automatic';
-    $('next').hidden = !session || automatic || run.stage === 'COMPLETED';
-    $('next').disabled = !session || automatic || run.stage === 'COMPLETED' || nativeUnavailable
-        || Boolean(nativeRuntime && activeNativeExecution()?.attempt === null);
     const upcoming = session && run.stage === 'PHASE' ? run.phases[run.currentIndex + 1] : null;
+    // Automatic Events offer Next to leave a phase early; their last phase still ends by itself.
+    const endsAutomatically = automatic && !upcoming;
+    const nextHidden = !session || endsAutomatically || run.stage === 'COMPLETED';
+    // An automatic change can remove the focused button; keep keyboard focus in the controls.
+    if (nextHidden && session && document.activeElement === $('next')) $('primary').focus({ preventScroll: true });
+    $('next').hidden = nextHidden;
+    $('next').disabled = !session || endsAutomatically || run.stage === 'COMPLETED' || nativeUnavailable
+        || Boolean(nativeRuntime && activeNativeExecution()?.attempt === null);
     const nextLabel = upcoming ? `${t.upNext}: ${upcoming.title}` : t.complete;
     $('next-label').textContent = upcoming ? t.upNext : t.complete;
     $('next-phase').textContent = upcoming ? upcoming.title : '';
     $('next-phase').hidden = !upcoming;
     $('next').setAttribute('aria-label', nextLabel); $('next').title = nextLabel;
     $('next-icon').setAttribute('d', upcoming ? 'M4 12h16m-6-6 6 6-6 6' : 'm4 12 5 5L20 6');
-    $('automatic-preview').hidden = !automatic || run.stage === 'COMPLETED';
-    $('automatic-next-label').textContent = upcoming ? t.upNext : t.endsAutomatically;
-    $('automatic-next-phase').textContent = upcoming ? upcoming.title : '';
-    $('automatic-next-phase').hidden = !upcoming;
+    $('automatic-preview').hidden = !endsAutomatically || run.stage === 'COMPLETED';
+    $('automatic-next-label').textContent = t.endsAutomatically;
     $('stop-overtime').hidden = !session || run.stage !== 'COMPLETED' || timer.status === 'OVERTIME_STOPPED';
     $('stop-overtime').disabled = nativeUnavailable;
     $('stop-overtime').setAttribute('aria-label', t.stopOvertime); $('stop-overtime').title = t.stopOvertime;
@@ -1903,9 +1911,21 @@ $('picker-recheck').addEventListener('click', async () => {
         if (result.status !== 'entered') { await loadNativeWorkspace(); pickerMessage = ''; }
     } finally { pickerBusy = false; if (pickerOpen) render(); }
 });
+// A click aimed at a phase that is just expiring can arrive after the automatic change.
+const AUTOMATIC_NEXT_GUARD_MS = 1000;
 function activateNext(restoreFocus) {
-    if (mode !== 'session' || !run || run.stage !== 'PHASE' || run.transitionMode !== 'manual') return;
-    dispatch({ type: run.currentIndex === run.phases.length - 1 ? 'COMPLETE' : 'NEXT' });
+    if (mode !== 'session' || !run || run.stage !== 'PHASE') return;
+    const last = run.currentIndex === run.phases.length - 1;
+    if (run.transitionMode === 'automatic') {
+        if (last) return;
+        const current = transitionSession(run, timer, { type: 'TICK' }, Date.now());
+        if (current.run.currentIndex > 0 && current.clock.status === 'RUNNING'
+            && current.clock.durationMs - current.clock.remainingMs < AUTOMATIC_NEXT_GUARD_MS) {
+            dispatch({ type: 'TICK' });
+            return;
+        }
+    }
+    dispatch({ type: last ? 'COMPLETE' : 'NEXT' });
     if (restoreFocus) $('primary').focus({ preventScroll: true });
 }
 $('next').addEventListener('click', () => activateNext(true));
