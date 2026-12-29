@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=106';
+import { mountApplicationHeader } from './header.mjs?v=107';
 // Information pages do not initialize timers, recovery or development services.
 const applicationHeader = mountApplicationHeader();
 const labels = {
@@ -65,5 +65,6 @@ for (const [id, view] of [['open-home', 'home'], ['open-quick', 'quick'], ['open
         location.assign(`./?from=information&open=${view}`);
     });
 }
+applicationHeader.bindBrand(() => location.assign('./?from=information&open=home'));
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(() => {});

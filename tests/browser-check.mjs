@@ -11,6 +11,7 @@ import { checkNativePhaseFields } from './editor-phase-fields-browser.mjs';
 import { checkNativeEditorWorkspace, checkNativeDraftReload } from './editor-workspace-browser.mjs';
 import { checkMenuPolish } from './menu-browser.mjs';
 import { checkRecovery, checkRecoveryCorrections } from './recovery-browser.mjs';
+import { checkHomeTimers } from './home-timers-browser.mjs';
 import { checkEditorRuntimeApp } from './editor-runtime-app-browser.mjs';
 import { checkEditorNavigation } from './editor-navigation-browser.mjs';
 import { checkZeroPhasePlanning } from './editor-planning-browser.mjs';
@@ -363,6 +364,7 @@ try {
         && process.env.EASYTIMER_UX011_ONLY !== '1' && process.env.EASYTIMER_WORKSPACE_BACK_ONLY !== '1'
         && process.env.EASYTIMER_OFFLINE_FIRST_START_ONLY !== '1' && process.env.EASYTIMER_EDITOR_NAVIGATION_ONLY !== '1'
         && process.env.EASYTIMER_EDITOR_KEYBOARD_ONLY !== '1' && process.env.EASYTIMER_LIBRARY_ONLY !== '1'
+        && process.env.EASYTIMER_HOME_TIMERS_ONLY !== '1'
         && process.env.EASYTIMER_ZERO_PHASE_PLANNING_ONLY !== '1' && process.env.EASYTIMER_UNSPECIFIED_DURATION_ONLY !== '1') {
         // Separate the fresh Draft Recovery scenario from the other tests' library and view state.
         draftReloadActive = true;
@@ -534,6 +536,11 @@ try {
         await checkStopwatch({ evaluate, cdp });
         await checkStopwatchLapPanel({ evaluate, cdp });
         assert.equal(errors.length,0,JSON.stringify(errors));
+    } else if (process.env.EASYTIMER_HOME_TIMERS_ONLY === '1') {
+        await checkRecovery({ evaluate, click, text, cdp, configure });
+        await checkRecoveryCorrections({ evaluate, click, text, cdp, configure });
+        await checkHomeTimers({ evaluate, click, text, cdp });
+        assert.equal(errors.length,0,JSON.stringify(errors));
     } else if (process.env.EASYTIMER_OFFLINE_FIRST_START_ONLY === '1') {
         await checkOfflineFirstStart();
         assert.equal(errors.length,0,JSON.stringify(errors));
@@ -551,6 +558,7 @@ try {
     await checkWorkspaceInDisposableDocument();
     await checkRecovery({ evaluate, click, text, cdp, configure });
     await checkRecoveryCorrections({ evaluate, click, text, cdp, configure });
+    await checkHomeTimers({ evaluate, click, text, cdp });
     await checkSubtraction({ evaluate, click, text, cdp, configure });
     await checkTitle('READY');
     assert.equal(await evaluate("document.getElementById('account-toggle')"), null, 'Normal application has no Google account control');
@@ -560,8 +568,8 @@ try {
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('footer a[target]')).map(a=>({href:a.getAttribute('href'),target:a.target,rel:a.rel}))`),[{href:'https://noxpoll.at/',target:'_blank',rel:'noopener noreferrer'},{href:'https://planning-poker.at/',target:'_blank',rel:'noopener noreferrer'},{href:'https://rolandseper.at',target:'_blank',rel:'noopener noreferrer'},{href:'https://rbsnet.at',target:'_blank',rel:'noopener noreferrer'}]);
     assert.equal(await evaluate(`Array.from(document.querySelectorAll('footer img')).every(img=>img.complete&&img.naturalWidth>0)`),true,'Toolbox icons load');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.footer-heart')).color===getComputedStyle(document.querySelector('footer')).color&&document.querySelector('.footer-heart').textContent.includes('\uFE0E')`),true,'Monochrome Unicode heart follows the footer text color');
-    assert.equal(await evaluate(`(()=>{const css=document.querySelector('link[rel="stylesheet"]').getAttribute('href');const js=document.querySelector('script[type="module"]').getAttribute('src');return css==='css/styles.css?v=106'&&js==='js/app.js?v=106'})()`),true,'New HTML bypasses stale unversioned app resources');
-    assert.equal(await evaluate(`fetch('service-worker.js').then(r=>r.text()).then(source=>Object.entries({'styles.css':'106','app.js':'106','info.js':'106','header.mjs':'106','recovery.mjs':'55','templates.mjs':'37','timer.mjs':'54','session.mjs':'54','time-visuals.mjs':'54'}).every(([file,version])=>source.includes(file+'?v='+version))&&['editor-workspace.mjs','editor-launch-service.mjs','editor-planner-service.mjs','editor-portability.mjs','editor-phase-drag.mjs','editor-phase-dndkit-vendor.mjs','editor-draft-recovery.mjs','editor-template-draft-recovery-service.mjs'].every(file=>source.includes(file))&&!source.includes('planner-v1.mjs')&&!source.includes('planner.js?v='))`),true,'Worker precaches matching native Editor resources, information pages, recovery, the engine, Session and shared visual helper without V1 public Editor dependencies');
+    assert.equal(await evaluate(`(()=>{const css=document.querySelector('link[rel="stylesheet"]').getAttribute('href');const js=document.querySelector('script[type="module"]').getAttribute('src');return css==='css/styles.css?v=107'&&js==='js/app.js?v=107'})()`),true,'New HTML bypasses stale unversioned app resources');
+    assert.equal(await evaluate(`fetch('service-worker.js').then(r=>r.text()).then(source=>Object.entries({'styles.css':'107','app.js':'107','info.js':'107','header.mjs':'107','recovery.mjs':'56','templates.mjs':'37','timer.mjs':'54','session.mjs':'54','time-visuals.mjs':'54'}).every(([file,version])=>source.includes(file+'?v='+version))&&['editor-workspace.mjs','editor-launch-service.mjs','editor-planner-service.mjs','editor-portability.mjs','editor-phase-drag.mjs','editor-phase-dndkit-vendor.mjs','editor-draft-recovery.mjs','editor-template-draft-recovery-service.mjs'].every(file=>source.includes(file))&&!source.includes('planner-v1.mjs')&&!source.includes('planner.js?v='))`),true,'Worker precaches matching native Editor resources, information pages, recovery, the engine, Session and shared visual helper without V1 public Editor dependencies');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.presentation-brand')).display`), 'none');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('#menu-toggle')).display`), 'grid');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('#preferences')).display`), 'none');

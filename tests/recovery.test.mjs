@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTimer, transition, timeBudget } from '../src/js/timer.mjs';
-import { createRecovery, validateRuntime, restoreRuntime } from '../src/js/recovery.mjs';
+import { createRecovery as createRealRecovery, validateRuntime, restoreRuntime, isExpiredQuick, isLegacyEventRecord, CLEANUP_GRACE_MS, QUICK_RETENTION_MS } from '../src/js/recovery.mjs';
 import { prepareSession, transitionSession, sessionRemaining } from '../src/js/session.mjs';
 
+const createRecovery = options => createRealRecovery({ wait: async () => {}, ...options });
 const prefix = 'easyTimerRuntime.v1.';
 const contextKey = 'easyTimerRuntimeContext.v1';
 function memory() {
@@ -228,11 +229,10 @@ test('explicit candidate discard removes only the validated legacy Session and p
     assert.equal(current.candidates.length, 1);
     assert.equal(current.candidates[0].mode, 'session');
 
-    assert.equal(await current.discard('legacy-session', saved => saved.mode === 'session'), true);
+    assert.equal(await current.discard('legacy-session'), true);
     assert.equal(storage.getItem(prefix + 'legacy-session'), null);
     assert.equal(storage.getItem(prefix + 'current-quick'), currentRaw);
     assert.equal(quickTabs.getItem(contextKey), 'current-quick');
-    assert.equal(current.pending, false);
     assert.equal(current.candidates.length, 0);
 
     const duplicateTabs = memory(); duplicateTabs.setItem(contextKey, 'current-quick');
@@ -293,55 +293,208 @@ const sessionAct = (state, type, now) => transitionSession(state.run, state.cloc
 const sessionRecord = (state, now) => ({ schemaVersion: 1, contextId: 'session-context', savedAt: now,
     mode: 'session', run: state.run, clock: state.clock, quickDurationMs: 90000, startedAt: null });
 
-for (const mode of ['quick', 'session']) test(`unresolved ${mode} recovery survives reload until explicit dismissal`, async () => {
+for (const mode of ['quick', 'session']) test(`a duplicated tab keeps announcing the ${mode} owner without taking it over`, async () => {
     const storage = memory(), locks = lockManager(), ownerTabs = memory(), tabs = memory();
-    const owner = await createRecovery({ storage, locks, tabs: ownerTabs, now: () => 10000, uuid: () => 'pending-owner' });
-    const running = mode === 'session' ? sessionAct(prepareSession(sessionTemplate(), 'pending-run'), 'START', 10000) : { clock: act(createTimer(60000), 'START') };
+    const owner = await createRecovery({ storage, locks, tabs: ownerTabs, now: () => 10000, uuid: () => 'live-owner' });
+    const running = mode === 'session' ? sessionAct(prepareSession(sessionTemplate(), 'live-run'), 'START', 10000) : { clock: act(createTimer(60000), 'START') };
     owner.save(running.clock, 'START', running.run);
-    const original = storage.getItem(prefix + 'pending-owner');
+    const original = storage.getItem(prefix + 'live-owner');
     tabs.setItem(contextKey, ownerTabs.getItem(contextKey));
-    const options = { storage, locks, tabs, now: () => 10000, uuid: () => 'pending-duplicate' };
-    let duplicate = await createRecovery(options);
-    assert.equal(duplicate.candidates.length, 1);
-    duplicate.save(createTimer()); duplicate.close(); await Promise.resolve();
-    duplicate = await createRecovery(options);
-    assert.equal(duplicate.candidates.length, 1, 'Reload must not resolve a decision through the automatically saved default clock');
-    await assert.rejects(duplicate.recover('pending-owner'), /CONTEXT_ACTIVE/);
-    assert.equal(storage.getItem(prefix + 'pending-owner'), original);
-    duplicate.dismiss(); duplicate.save(createTimer()); duplicate.close(); await Promise.resolve();
-    duplicate = await createRecovery(options);
-    assert.equal(duplicate.candidates.length, 0); assert.equal(duplicate.restored.status, 'READY');
-    duplicate.close(); owner.close();
+    const options = { storage, locks, tabs, now: () => 10000, uuid: () => 'copied-tab' };
+    let copied = await createRecovery(options);
+    assert.equal(copied.duplicate, true); assert.equal(copied.restored, null); assert.equal(copied.error, null);
+    assert.equal(copied.candidates.length, 1); assert.equal(copied.candidates[0].activeElsewhere, true);
+    copied.save(createTimer()); copied.close(); await Promise.resolve();
+    // The reload belongs to the copy's own context now and still announces the owner.
+    copied = await createRecovery(options);
+    assert.equal(copied.duplicate, false); assert.equal(copied.restored.status, 'READY');
+    assert.equal(copied.candidates.length, 1);
+    await assert.rejects(copied.recover('live-owner'), /CONTEXT_ACTIVE/);
+    await assert.rejects(copied.discard('live-owner'), /CONTEXT_ACTIVE/);
+    assert.equal(storage.getItem(prefix + 'live-owner'), original);
+    copied.close(); owner.close();
 });
 
-test('pending reload refreshes changed or missing candidates; successful recovery clears the decision', async () => {
-    const storage = memory(), locks = lockManager(), ownerTabs = memory(), tabs = memory();
-    const owner = await createRecovery({ storage, locks, tabs: ownerTabs, now: () => 10000, uuid: () => 'changing-owner' });
-    owner.save(createTimer(60000));
-    const options = { storage, locks, tabs, now: () => 10000, uuid: () => 'changing-chooser' };
-    let chooser = await createRecovery(options); chooser.save(createTimer()); chooser.close(); await Promise.resolve();
-    owner.save(createTimer(120000));
-    chooser = await createRecovery(options);
-    assert.equal(chooser.pending, true); assert.equal(chooser.candidates[0].clock.durationMs, 120000);
-    assert.equal(chooser.candidates[0].activeElsewhere, true);
-    chooser.close(); owner.close(); await Promise.resolve();
-    chooser = await createRecovery(options);
-    assert.equal(chooser.candidates[0].activeElsewhere, false);
-    const recovered = await chooser.recover('changing-owner');
-    assert.equal(chooser.pending, false); chooser.save(recovered); chooser.close(); await Promise.resolve();
-    chooser = await createRecovery(options);
-    assert.equal(chooser.pending, false); assert.equal(chooser.candidates.length, 0);
-    assert.equal(chooser.restored.durationMs, 120000); chooser.close();
+test('refresh follows changes, closing and removal of other tabs without touching the own record', async () => {
+    const storage = memory(), locks = lockManager(), tabs = memory();
+    const owner = await createRecovery({ storage, locks, tabs: memory(), now: () => 10000, uuid: () => 'changing-owner' });
+    const viewer = await createRecovery({ storage, locks, tabs, now: () => 10000, uuid: () => 'viewer' });
+    viewer.save(createTimer()); const own = storage.getItem(prefix + 'viewer');
+    assert.equal(viewer.candidates.length, 0);
+    owner.save(createTimer(120000)); await viewer.refresh();
+    assert.equal(viewer.candidates[0].clock.durationMs, 120000); assert.equal(viewer.candidates[0].activeElsewhere, true);
+    owner.close(); await Promise.resolve(); await viewer.refresh();
+    assert.equal(viewer.candidates[0].activeElsewhere, false);
+    const writes = storage.writes; await viewer.refresh(); assert.equal(storage.writes, writes, 'Refreshing only reads');
+    storage.data.delete(prefix + 'changing-owner'); await viewer.refresh();
+    assert.equal(viewer.candidates.length, 0); assert.equal(storage.getItem(prefix + 'viewer'), own);
+    viewer.close();
+});
 
-    const pendingRecord = { ...record(createTimer()), recoveryPending: true };
-    storage.data.clear(); storage.setItem(prefix + 'test-context', JSON.stringify(pendingRecord));
-    const emptyTabs = memory(); emptyTabs.setItem(contextKey, 'test-context');
-    const empty = await createRecovery({ ...options, tabs: emptyTabs });
-    assert.equal(empty.pending, true); assert.equal(empty.candidates.length, 0);
-    empty.dismiss(); empty.save(createTimer());
+test('records written before the Home markers stay readable, including an unanswered recovery decision', async () => {
+    const storage = memory(), tabs = memory(); tabs.setItem(contextKey, 'test-context');
+    const old = { ...record(createTimer()), recoveryPending: true };
+    storage.setItem(prefix + 'test-context', JSON.stringify(old));
+    const runtime = await createRecovery({ storage, tabs, locks: lockManager(), now: () => 10000, uuid: () => 'unused' });
+    assert.equal(runtime.error, null); assert.equal(runtime.restored.status, 'READY');
+    runtime.save(createTimer());
     assert.equal(Object.hasOwn(JSON.parse(storage.getItem(prefix + 'test-context')), 'recoveryPending'), false);
-    empty.close();
-    assert.throws(() => validateRuntime({ ...pendingRecord, recoveryPending: 'true' }), /INVALID_RECOVERY_DECISION/);
+    runtime.close();
+    assert.throws(() => validateRuntime({ ...old, recoveryPending: 'true' }), /INVALID_RECOVERY_DECISION/);
+});
+
+const oldEvent = () => sessionRecord(sessionAct(prepareSession(sessionTemplate(), 'old-run'), 'START', 10000), 10000);
+const foreign = (contextId, clock, savedAt) => ({ schemaVersion: 1, contextId, savedAt, mode: 'quick', clock });
+test('the 72-hour rule counts from expiry for countdowns, from the last use otherwise, and never covers Events', () => {
+    const running = act(createTimer(3600000), 'START', 10000);
+    const expiry = 10000 + 3600000;
+    assert.equal(isExpiredQuick(foreign('a', running, 10000), expiry + QUICK_RETENTION_MS), false);
+    assert.equal(isExpiredQuick(foreign('a', running, 10000), expiry + QUICK_RETENTION_MS + 1), true);
+    const paused = act(running, 'PAUSE', 20000);
+    assert.equal(isExpiredQuick(foreign('a', paused, 20000), 20000 + QUICK_RETENTION_MS), false);
+    assert.equal(isExpiredQuick(foreign('a', paused, 20000), 20000 + QUICK_RETENTION_MS + 1), true);
+    const event = oldEvent();
+    assert.equal(isExpiredQuick(event, 10000 + 100 * QUICK_RETENTION_MS), false);
+});
+
+test('cleanup removes only expired Quick Timers that no open tab owns', async () => {
+    const storage = memory(), locks = lockManager(); let now = 10000;
+    const live = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'live-old' });
+    live.save(act(act(createTimer(60000), 'START'), 'PAUSE'), 'PAUSE');
+    storage.setItem(prefix + 'closed-old', JSON.stringify(foreign('closed-old', act(act(createTimer(60000), 'START'), 'PAUSE'), 10000)));
+    const event = { ...oldEvent(), contextId: 'event-old' };
+    storage.setItem(prefix + 'event-old', JSON.stringify(event));
+    storage.setItem(prefix + 'damaged', '{');
+    now += QUICK_RETENTION_MS;
+    storage.setItem(prefix + 'closed-new', JSON.stringify(foreign('closed-new', act(act(createTimer(60000), 'START', now), 'PAUSE', now), now)));
+    const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
+    assert.ok(storage.getItem(prefix + 'closed-old'), 'Exactly 72 hours is still kept');
+    now += 1; await viewer.refresh();
+    assert.ok(storage.getItem(prefix + 'closed-old'), 'The grace period starts with the first sighting');
+    assert.equal(viewer.cleanupPending, true);
+    assert.equal(viewer.candidates.some(item => item.contextId === 'closed-old'), false, 'An expired timer is no longer offered');
+    now += CLEANUP_GRACE_MS - 1; await viewer.refresh(); assert.ok(storage.getItem(prefix + 'closed-old'));
+    now += 1; await viewer.refresh();
+    assert.equal(storage.getItem(prefix + 'closed-old'), null); assert.equal(viewer.cleanupPending, false);
+    for (const kept of ['live-old', 'event-old', 'damaged', 'closed-new']) assert.ok(storage.getItem(prefix + kept), kept);
+    assert.deepEqual(viewer.candidates.map(item => item.contextId).sort(), ['closed-new', 'event-old', 'live-old']);
+    live.close(); await Promise.resolve();
+    now += CLEANUP_GRACE_MS * 100; await viewer.refresh(); now += CLEANUP_GRACE_MS; await viewer.refresh();
+    assert.ok(storage.getItem(prefix + 'live-old'), 'Being seen open counts as use');
+    now += QUICK_RETENTION_MS; await viewer.refresh(); now += CLEANUP_GRACE_MS; await viewer.refresh();
+    assert.equal(storage.getItem(prefix + 'live-old'), null, 'An owner that ended without a note releases the expired record');
+    viewer.close();
+});
+
+test('cleanup re-reads a record under its lock and keeps one that changed meanwhile', async () => {
+    const storage = memory(), locks = lockManager(); let now = 10000;
+    const key = prefix + 'reused';
+    storage.setItem(key, JSON.stringify(foreign('reused', act(act(createTimer(60000), 'START'), 'PAUSE'), 10000)));
+    const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
+    now += QUICK_RETENTION_MS + 1; await viewer.refresh(); now += CLEANUP_GRACE_MS;
+    let raced = false;
+    const request = locks.request;
+    locks.request = (name, options, callback) => {
+        if (name === key) raced = true;
+        if (name === key) storage.setItem(key, JSON.stringify(foreign('reused', act(act(createTimer(90000), 'START', now), 'PAUSE', now), now)));
+        return request.call(locks, name, options, callback);
+    };
+    await viewer.refresh();
+    assert.equal(raced, true);
+    assert.equal(JSON.parse(storage.getItem(key)).clock.durationMs, 90000);
+    assert.equal(viewer.candidates.length, 1);
+    viewer.close();
+});
+
+test('a long pause survives the reload of its tab while another tab cleans up', async () => {
+    // The time since the other tab last looked must not matter.
+    for (const noted of [true, false]) for (const gap of [0, CLEANUP_GRACE_MS - 1, CLEANUP_GRACE_MS, 300000]) {
+        const storage = memory(), locks = lockManager(), tabs = memory(); let now = 10000;
+        const options = { storage, locks, tabs, now: () => now, uuid: () => 'reloading' };
+        let owner = await createRecovery(options);
+        const pause = act(act(createTimer(60000), 'START'), 'PAUSE');
+        owner.save(pause, 'PAUSE');
+        now += QUICK_RETENTION_MS + 3600000;
+        const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
+        now += CLEANUP_GRACE_MS * 2; await viewer.refresh();
+        assert.equal(viewer.candidates[0]?.contextId, 'reloading', 'A timer in an open tab stays announced');
+        now += gap;
+        // The old document releases its lock; the new one has not claimed it yet.
+        if (noted) owner.touch();
+        owner.close(); await Promise.resolve(); await viewer.refresh();
+        const other = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'other' });
+        // With the note even a very slow reload is safe; without it the grace period still covers a normal one.
+        now += noted ? CLEANUP_GRACE_MS * 60 : CLEANUP_GRACE_MS - 1;
+        await viewer.refresh(); await other.refresh();
+        assert.ok(storage.getItem(prefix + 'reloading'), `noted: ${noted}, gap: ${gap}`);
+        owner = await createRecovery(options);
+        assert.deepEqual(owner.restored, pause);
+        for (const runtime of [owner, viewer, other]) runtime.close();
+    }
+});
+
+test('noting an open tab changes neither the timer nor records it does not own', async () => {
+    const storage = memory(), tabs = memory(); let now = 10000;
+    const runtime = await createRecovery({ storage, tabs, locks: lockManager(), now: () => now, uuid: () => 'open' });
+    runtime.touch(); assert.equal(storage.length, 0, 'Without a stored timer nothing is written');
+    runtime.save(createTimer(60000));
+    let clock = act(createTimer(60000), 'START', now); runtime.save(clock, 'START');
+    now += 90000; runtime.touch();
+    let saved = JSON.parse(storage.getItem(prefix + 'open'));
+    assert.equal(saved.savedAt, now); assert.equal(saved.startedAt, 10000); assert.deepEqual(saved.clock, act(clock, 'TICK', now));
+    now -= 1000; const raw = storage.getItem(prefix + 'open'); runtime.touch();
+    assert.equal(storage.getItem(prefix + 'open'), raw, 'A clock set back never rewrites the record');
+    now += 1000; runtime.save(null); runtime.touch(); assert.equal(storage.getItem(prefix + 'open'), null, 'An ended timer does not return');
+    runtime.close();
+});
+
+test('discard removes only the confirmed state; a timer used meanwhile stays', async () => {
+    const storage = memory(), locks = lockManager(); let now = 10000;
+    storage.setItem(prefix + 'shared', JSON.stringify(foreign('shared', act(act(createTimer(60000), 'START'), 'PAUSE'), 10000)));
+    const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
+    const [shown] = viewer.candidates;
+    now += 5000;
+    const user = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'user' });
+    const extended = act(await user.recover('shared'), 'ADJUST', now, { amountMs: 30000 });
+    user.save(extended, 'ADJUST'); user.close(); await Promise.resolve();
+    await assert.rejects(viewer.discard('shared'), /RECORD_CHANGED/);
+    await viewer.refresh();
+    await assert.rejects(viewer.discard('shared', shown), /RECORD_CHANGED/, 'A refreshed list does not renew an old confirmation');
+    assert.equal(JSON.parse(storage.getItem(prefix + 'shared')).clock.adjustmentMs, 30000);
+    assert.equal(await viewer.discard('shared', viewer.candidates[0]), true);
+    assert.equal(storage.getItem(prefix + 'shared'), null);
+    viewer.close();
+});
+
+test('a reload claims its timer although the lock is released slightly late', async () => {
+    const storage = memory(), locks = lockManager(), tabs = memory();
+    const options = { storage, locks, tabs, now: () => 10000, uuid: () => 'late' };
+    const owner = await createRecovery(options); owner.save(act(createTimer(60000), 'START'), 'START');
+    let waits = 0;
+    const reloaded = await createRecovery({ ...options, wait: async () => { if (++waits === 2) { owner.close(); await Promise.resolve(); } } });
+    assert.equal(reloaded.duplicate, false); assert.equal(reloaded.restored.status, 'RUNNING');
+    reloaded.close();
+});
+
+test('unreadable records are reported apart from usable ones and removed only on request', async () => {
+    const storage = memory(), locks = lockManager();
+    storage.setItem(prefix + 'damaged', '{');
+    storage.setItem(prefix + 'good', JSON.stringify(foreign('good', act(createTimer(60000), 'START'), 10000)));
+    const future = act(createTimer(60000), 'START', 90000);
+    storage.setItem(prefix + 'future', JSON.stringify(foreign('future', future, 90000)));
+    const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => 10000, uuid: () => 'viewer' });
+    assert.equal(viewer.error, null); assert.deepEqual(viewer.unreadable, ['damaged']); assert.equal(viewer.clockAnomaly, true);
+    assert.deepEqual(viewer.candidates.map(item => item.contextId), ['good']);
+    await viewer.discardUnreadable();
+    assert.deepEqual(viewer.unreadable, []); assert.equal(storage.getItem(prefix + 'damaged'), null);
+    assert.ok(storage.getItem(prefix + 'future'), 'A clock change never deletes a timer'); assert.ok(storage.getItem(prefix + 'good'));
+    viewer.close();
+});
+
+test('only valid Event records of the old format are recognised as legacy', () => {
+    const event = oldEvent();
+    assert.equal(isLegacyEventRecord(JSON.stringify(event)), true);
+    for (const raw of [null, '{', JSON.stringify(record(createTimer()))]) assert.equal(isLegacyEventRecord(raw), false);
 });
 
 for (const mode of ['manual', 'automatic']) for (const status of ['READY', 'RUNNING', 'PAUSED']) {

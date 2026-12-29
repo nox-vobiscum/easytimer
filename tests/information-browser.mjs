@@ -133,16 +133,11 @@ export async function checkHeaderIntents({ cdp, evaluate, wait, setConfirmation,
         assert.equal(await evaluate('document.body.dataset.mode'), 'quick');
 
         await evaluate('const key="easyTimerRuntime.v1."+sessionStorage.getItem("easyTimerRuntimeContext.v1");const pending=JSON.parse(localStorage.getItem(key));pending.recoveryPending=true;localStorage.setItem(key,JSON.stringify(pending))');
-        await reload(); await wait('document.querySelector("#runtime-recovery").hidden===false');
-        const beforePending = confirmations(); await enter(); await request('session');
-        assert.equal(await evaluate('document.querySelector("#runtime-recovery").hidden'), false);
-        assert.equal(await evaluate('document.querySelector("#recovery-select").value'), '');
-        assert.equal(confirmations(), beforePending);
-        await click('#recovery-dismiss');
+        // Earlier versions stored an unanswered recovery decision. It no longer blocks the view or an intent.
         await reload();
-        assert.equal(await evaluate('document.body.dataset.mode'), 'quick', 'Discarded intent never executes after the recovery decision');
+        assert.equal(await evaluate('document.body.dataset.mode'), 'quick');
         assert.equal(await evaluate('document.querySelector("#runtime-recovery").hidden'), true);
-        console.log('PASS: shared menu handoff, same-mode Quick/Session identity, Editor return, accepted/cancelled replacement, one-time consumption and pending-recovery intent discard.');
+        console.log('PASS: shared menu handoff, same-mode Quick/Session identity, Editor return, accepted/cancelled replacement, one-time consumption and neutral old recovery decisions.');
     } finally {
         setConfirmation(true);
         await restoreInformationStore(evaluate, savedLibrary);
@@ -150,16 +145,16 @@ export async function checkHeaderIntents({ cdp, evaluate, wait, setConfirmation,
 }
 
 export async function checkInformation({ cdp, evaluate, wait, origin, screenshots, offline = false }) {
-    const appHeader = await evaluate('document.querySelector("header .brand").outerHTML');
+    const appHeader = await evaluate('document.querySelector("header .brand").innerHTML');
     for (const page of ['about', 'faq', 'imprint', 'privacy']) {
         for (const language of ['de', 'en']) {
             await cdp('Page.navigate', { url: `${origin}/${page}.html?lang=${language}` });
             await wait(`document.querySelector('[data-info-language="${language}"]:not([hidden])') && document.documentElement?.lang === '${language}'`);
             assert.equal(await evaluate('document.querySelectorAll("article:not([hidden])").length'), 1);
             assert.equal(await evaluate('document.querySelectorAll("#time, #primary, #account-toggle, .development-sync").length'), 0);
-            assert.equal(await evaluate('document.querySelector("script").getAttribute("src")'), 'js/info.js?v=106');
+            assert.equal(await evaluate('document.querySelector("script").getAttribute("src")'), 'js/info.js?v=107');
             assert(await evaluate('Boolean(document.querySelector("header .brand .brand-mark")) && Boolean(document.querySelector("#menu-toggle"))'));
-            assert.equal(await evaluate('document.querySelector("header .brand").outerHTML'), appHeader, 'The exact application header brand markup is shared');
+            assert.equal(await evaluate('document.querySelector("header .brand").innerHTML'), appHeader, 'The exact application header brand markup is shared');
             assert(await evaluate('Boolean(document.querySelector("header > #preferences-menu #menu-toggle"))'), 'The menu button is part of the shared header row');
             assert.equal(await evaluate('document.querySelectorAll(".info-navigation a").length'), 4);
             assert(await evaluate('document.querySelector(".info-return[data-info-back]").getBoundingClientRect().height >= 44'));
@@ -185,8 +180,8 @@ export async function checkInformation({ cdp, evaluate, wait, origin, screenshot
                 for (const question of questions) assert.ok(answered.includes(question), `${language} FAQ answers: ${question}`);
             }
             if (['imprint', 'privacy'].includes(page)) {
-                assert(await evaluate(`Array.from(document.querySelectorAll('article a[href^="mailto:"]')).every(a=>a.getAttribute('href')==='mailto:noxvobiscum@gmail.at')`));
-                assert.equal(await evaluate(`document.querySelectorAll('article a[href="mailto:noxvobiscum@gmail.at"]').length`), 2);
+                assert(await evaluate(`Array.from(document.querySelectorAll('article a[href^="mailto:"]')).every(a=>a.getAttribute('href')==='mailto:kontakt@rbsnet.at')`));
+                assert.equal(await evaluate(`document.querySelectorAll('article a[href="mailto:kontakt@rbsnet.at"]').length`), 2);
                 assert.equal(await evaluate('document.querySelector("main").textContent.includes("office@easytimer.at")'), false);
             }
             for (const theme of ['light', 'dark', 'system']) {
@@ -432,21 +427,12 @@ export async function checkInformationContinuity({ cdp, evaluate, wait }) {
         assert.deepEqual(await evaluate(`[document.body.dataset.mode,
             document.querySelector('#planner').hidden,
             document.body.classList.contains('planner-open'),
-            document.querySelector('#status').textContent]`), ['session', true, false, 'Paused'],
-        'Ordinary reload adopts a paused Session without opening an Editor from saved navigation metadata');
+            document.querySelector('#status').textContent]`), ['session', false, true, 'Paused'],
+        'Ordinary reload stays in the Editor and adopts the paused Session behind it');
         assert.deepEqual(await readSession(), editorReturn);
-        // A durable unresolved choice must win over any remembered return view.
+        await evaluate('document.querySelector("#planner .planner-back").click()');
+        await wait('document.querySelector("#planner").hidden');
         await discardInformationSession(evaluate, wait);
-        await evaluate('const k="easyTimerRuntime.v1."+sessionStorage.getItem("easyTimerRuntimeContext.v1");const r=JSON.parse(localStorage.getItem(k));r.recoveryPending=true;localStorage.setItem(k,JSON.stringify(r))');
-        await syncClock();
-        const before = await evaluate('performance.timeOrigin'); await cdp('Page.reload');
-        await wait(`performance.timeOrigin!==${before} && document.querySelector('#runtime-recovery')?.hidden===false`);
-        await excursion('quick', '10s', true, () => evaluate(`sessionStorage.setItem('${originKey}', JSON.stringify({view:'editor'}))`));
-        assert.equal(await evaluate('document.querySelector("#runtime-recovery").hidden'), false);
-        assert.equal(await evaluate('document.body.classList.contains("planner-open")'), false,
-            'Unresolved Quick Recovery takes precedence over an Editor return origin');
-        assert.equal(await evaluate('document.querySelector("#recovery-select").value'), '');
-        await evaluate('document.querySelector("#recovery-dismiss").click()');
         // With no known origin, even repeated direct visits use the normal entry.
         await syncClock();
         await cdp('Page.navigate', { url:(await evaluate('location.origin')) + '/imprint.html' });
@@ -455,7 +441,7 @@ export async function checkInformationContinuity({ cdp, evaluate, wait }) {
         await assertReturnLabels('direct');
         await navigate('.info-return', false);
         assert.equal(await evaluate('document.body.dataset.mode'), 'quick');
-        console.log('PASS: information origin survives chains/reload; real deadlines, Quick running/pause/overtime, same Session phase catch-up/pause, Editor and unresolved recovery survive explicit top return.');
+        console.log('PASS: information origin survives chains/reload; real deadlines, Quick running/pause/overtime, same Session phase catch-up/pause, and the Editor survive explicit top return.');
     } catch (error) {
         console.error('Information continuity failure:', error);
         throw error;

@@ -186,7 +186,7 @@ try {
     async function install(record) {
         await cdp('Page.navigate', { url: origin + '/' });
         await wait(`document.readyState==='complete'`);
-        await evaluate(`(()=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('easyTimerLanguage','en');localStorage.setItem(${JSON.stringify(EDITOR_STORAGE_KEY)},${JSON.stringify(JSON.stringify(record))});})()`);
+        await evaluate(`(()=>{localStorage.clear();sessionStorage.clear();sessionStorage.setItem('easyTimerEventTab.v1','1');localStorage.setItem('easyTimerLanguage','en');localStorage.setItem(${JSON.stringify(EDITOR_STORAGE_KEY)},${JSON.stringify(JSON.stringify(record))});})()`);
         dialogPolicy = true;
         await cdp('Page.reload');
         await wait(`document.body?.dataset.mode==='session'&&Boolean(document.querySelector('#primary')?.title)&&!document.querySelector('#facilitator-tab').hidden`, 'active Event adopted with Panel tab');
