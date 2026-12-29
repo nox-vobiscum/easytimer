@@ -1,5 +1,12 @@
 # RC-003 — Public information pages: local review draft
 
+> **Superseded in PWA v108 (2026-12-29):** Texts and layout of the four pages were
+> rewritten together with NoxPoll and Planning Poker. One link (`data-info-back`)
+> scrolls along; the second link below the text is gone. The privacy text describes
+> the code: changes to stored data or retention need a matching change in both
+> languages. Still to be confirmed by the owner: data-processing agreement and
+> backup retention at ALL-INKL.
+
 > **Current context (2026-10-30):** About, FAQ, Imprint and Privacy are released
 > in PWA v62. Navigation, shared header, DE/EN content, packaging and isolated
 > production behavior were verified. The local-draft/NO-GO wording below records
