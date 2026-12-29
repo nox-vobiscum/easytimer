@@ -3,11 +3,25 @@ const labels = {
     en: { home:'Home', mode:'Mode', quick:'Quick Timer', session:'Event Timer', stopwatch:'Stopwatch', planner:'Event Editor', editorSubtitle:'Manage events and Event Templates', exportRundown:'Export Rundown', language:'Language', theme:'Appearance', de:'German', en:'English', light:'Light', dark:'Dark', system:'System', about:'About', faq:'FAQ', imprint:'Imprint', privacy:'Privacy', information:'Information', openMenu:'Open preferences', closeMenu:'Close preferences' },
     de: { home:'Startseite', mode:'Modus', quick:'Quick-Timer', session:'Event-Timer', stopwatch:'Stoppuhr', planner:'Event-Editor', editorSubtitle:'Events und Event-Templates verwalten', exportRundown:'Rundown exportieren', language:'Sprache', theme:'Darstellung', de:'Deutsch', en:'Englisch', light:'Hell', dark:'Dunkel', system:'System', about:'Über easyTimer', faq:'FAQ', imprint:'Impressum', privacy:'Datenschutz', information:'Informationen', openMenu:'Einstellungen öffnen', closeMenu:'Einstellungen schließen' },
 };
+// Mode icons share the redrawn outer shape of the brand stopwatch. Defined once for Home, menu and picker.
+const clock = '<path d="M344.2 154.3A153.5 153.5 0 1 1 296.3 130.9" fill="none" stroke="currentColor" stroke-width="38" stroke-linecap="round"/><path d="M223 58h77a21 21 0 0 1 0 42h-15v20h-49v-20h-13a21 21 0 0 1 0-42Z" fill="currentColor" stroke="none"/>';
+// Three ordered phases (180, 112 and 68 degrees) with equally wide separators.
+const phases = '<g fill="currentColor" stroke="none"><path d="M261 166.7A112 112 0 0 1 261 390.3Z"/><path d="M247 283.2V390.3A112 112 0 0 1 147.7 243.1Z" fill-opacity=".62"/><path d="M247 268.1L153 230.1A112 112 0 0 1 247 166.7Z" fill-opacity=".34"/></g>';
+const modeIcons = {
+    quick: ['34 35 440 440', `${clock}<path d="M254 278.5V170.5A108 108 0 1 1 160.5 332.5Z" fill="currentColor" fill-opacity=".75" stroke="none"/>`],
+    session: ['34 35 440 440', `${clock}${phases}`],
+    stopwatch: ['34 35 440 440', `${clock}<path d="M273.8 258.7L324.7 207.8M234.2 298.3L214.4 318.1" fill="none" stroke="currentColor" stroke-width="32"/><circle cx="254" cy="278.5" r="24" fill="none" stroke="currentColor" stroke-width="24"/>`],
+    editor: ['24 40 470 470', `<g transform="translate(45.7 0) scale(.82)">${clock}${phases}</g><path d="M108 448H284" fill="none" stroke="currentColor" stroke-width="20"/><g fill="currentColor" stroke="none"><circle cx="108" cy="448" r="34"/><circle cx="196" cy="448" r="34"/><circle cx="284" cy="448" r="34"/></g><path d="M352 448h76M390 410v76" fill="none" stroke="currentColor" stroke-width="30"/>`],
+};
 let instance;
 export function mountApplicationHeader() {
     if (instance) return instance;
     const template = document.createElement('template'); template.innerHTML = headerMarkup;
     document.getElementById('application-header').replaceWith(template.content);
+    document.querySelectorAll('[data-mode-icon]').forEach(icon => {
+        const [viewBox, shape] = modeIcons[icon.dataset.modeIcon];
+        icon.setAttribute('viewBox', viewBox); icon.innerHTML = shape;
+    });
     const menu = document.getElementById('preferences');
     const trigger = document.getElementById('menu-toggle');
     const container = document.getElementById('preferences-menu');
@@ -72,25 +86,21 @@ const headerMarkup = `
       <div id="mode-heading" class="menu-label" data-copy="mode">Mode</div>
       <div class="mode-choices" role="group" aria-labelledby="mode-heading">
         <button id="open-quick" class="mode-choice" type="button" aria-pressed="true">
-          <svg class="navigation-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="14" r="8"/><path d="M12 6V3m-3-1h6m3 5 2-2m-8 5v4"/></svg>
+          <svg class="navigation-icon" data-mode-icon="quick" aria-hidden="true" focusable="false"></svg>
           <span data-copy="quick">Quick Timer</span>
         </button>
         <button id="open-session" class="mode-choice" type="button" aria-pressed="false">
-          <svg class="navigation-icon session-stopwatch" viewBox="0 0 32 26" aria-hidden="true" focusable="false">
-            <g class="stopwatch-echo stopwatch-echo-far"><circle cx="24" cy="16" r="6.5"/><path d="M24 9.5V7m-2-1h4m3 5 1.5-1.5"/></g>
-            <g class="stopwatch-echo stopwatch-echo-near"><circle cx="17" cy="16" r="7.25"/><path d="M17 8.75V6m-2-1h4m3 5 1.5-1.5"/></g>
-            <circle class="stopwatch-face" cx="9" cy="16" r="8"/><path d="M9 8V4m-2-1h4m4 6 1.5-1.5M9 12v4"/>
-          </svg>
+          <svg class="navigation-icon" data-mode-icon="session" aria-hidden="true" focusable="false"></svg>
           <span data-copy="session">Event Timer</span>
         </button>
         <button id="open-stopwatch" class="mode-choice mode-choice-wide" type="button" aria-pressed="false">
-          <svg class="navigation-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="14" r="8"/><path d="M12 6V3m-3-1h6m3 5 2-2m-8 5v4"/></svg>
+          <svg class="navigation-icon" data-mode-icon="stopwatch" aria-hidden="true" focusable="false"></svg>
           <span data-copy="stopwatch">Stopwatch</span>
         </button>
       </div>
       <div class="planner-navigation">
         <button id="open-planner" type="button">
-          <svg class="navigation-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h10M4 8h5M4 12v8h16v-5m-12 1 1-4L19 2l3 3-10 10-4 1Zm9-12 3 3"/></svg>
+          <svg class="navigation-icon" data-mode-icon="editor" aria-hidden="true" focusable="false"></svg>
           <span class="editor-copy"><span data-copy="planner">Event Editor</span><span class="editor-subtitle" data-copy="editorSubtitle">Manage events and Event Templates</span></span>
           <svg class="planner-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
         </button>
