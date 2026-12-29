@@ -18,7 +18,16 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Current Production baseline:** [v106 production release](#v106-production-release--2026-12-29).
+**Current Production baseline:** [v107 production release](#v107-production-release--2026-12-29).
+
+## v107 Production release — 2026-12-29
+
+- Staging merge `6556eed7a297867e57fa5d306973903b2b7165fd` passed [Staging run #52520700499](https://github.com/nox-vobiscum/easytimer/actions/runs/52520700499). The Product Owner accepted v107 on Staging.
+- Production merge `fec49b3649175950c59519cbce8c9c94317bc330` has the same tree as the Staging merge. [Production run #52522386951](https://github.com/nox-vobiscum/easytimer/actions/runs/52522386951) packaged and deployed that exact main SHA.
+- The release script saw the `easytimer-shell-v107` cache name in the live service worker on both hosts. The Product Owner confirmed v107 live on Production: Home announced two Quick Timers in other tabs. No automated browser check ran against the live sites.
+- Before the release, all 667 local Node tests passed, and so did the Chromium suite except `checkLibraryPresentation`, which was skipped because it also fails locally on the previous version. Two independent reviews covered the removal rule and tab ownership; their blocking findings were fixed.
+- Accepted limit: a tab still running v106 with a pause over 72 hours old is not protected from other tabs that never saw it open. Safari, Firefox and iPhone were not tested before the release.
+- Rollback target, subject to separate Owner authorization: v106 at `cd546556130972d0046586c288f130999718a252`.
 
 ## v106 Production release — 2026-12-29
 
