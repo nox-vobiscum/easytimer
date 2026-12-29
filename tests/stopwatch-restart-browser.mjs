@@ -87,7 +87,7 @@ try {
     // --- Session 1: start, record two laps, leave the stopwatch RUNNING and quit the browser. ----------------------------
     current = await launch();
     assert.equal(await current.evaluate("document.body.dataset.mode"), 'home', 'A fresh browser session opens Home');
-    assert.equal(await current.evaluate("document.querySelector('#home-stopwatch-note').hidden"), true, 'No measurement yet');
+    assert.equal(await current.evaluate("document.querySelector('#home-stopwatch-strip').hidden"), true, 'No measurement yet');
     await current.evaluate("document.querySelector('#home-stopwatch').click()");
     await current.wait("!document.querySelector('#stopwatch-view').hidden");
     await current.evaluate("document.querySelector('#stopwatch-primary').click()");
@@ -110,7 +110,7 @@ try {
     // --- Session 2: same profile, new browser process. The running measurement kept running. -----------------------------
     current = await launch();
     assert.equal(await current.evaluate("document.body.dataset.mode"), 'home', 'A restarted browser opens Home, not a stale view');
-    assert.equal(await current.evaluate("document.querySelector('#home-stopwatch-note').hidden"), false);
+    assert.equal(await current.evaluate("document.querySelector('#home-stopwatch-strip').hidden"), false);
     assert.equal(await current.evaluate("document.querySelector('#home-stopwatch-note').textContent"), 'Running');
     await current.evaluate("document.querySelector('#home-stopwatch').click()");
     await current.wait("!document.querySelector('#stopwatch-view').hidden");

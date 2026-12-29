@@ -6,6 +6,17 @@
 > current deployment status. Real-device iOS/PWA and screen-reader coverage
 > remain separate quality checks.
 
+> **Superseded in PWA v107 (2026-12-29):** The recovery chooser and its "Use current
+> timer" decision no longer exist. A new tab always opens Home, and the mode tiles
+> announce started timers of other contexts (`saved-timers.mjs`, `app.js`).
+> `recoveryPending` is still accepted in stored records but has no effect.
+> Quick records are now cleaned up: 72 hours after `savedAt`, or after `deadlineMs`
+> for a running or expired countdown. Removal needs the record's exclusive Web Lock
+> and a fresh read under that lock, so a timer in an open tab is never removed.
+> Event data and unreadable records are never removed automatically. A tab adopts an
+> active event on reload only if it showed that event (`easyTimerEventTab.v1` in
+> sessionStorage). Lock ownership, validation and clock rules below still apply.
+
 Locally functionally and visually accepted by the product owner in desktop browsers.
 Real iOS/installed-PWA and screen-reader acceptance remain outstanding. Production
 remains NO-GO; this acceptance does not authorize staging, commit or release.

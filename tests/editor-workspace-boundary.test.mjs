@@ -143,11 +143,11 @@ test('central styles isolate hidden primary views and the app shell advances tog
     ]);
     assert.match(css, /\.native-editor-workspace/);
     assert.match(css, /\.timer\[hidden\]\s*{\s*display:\s*none;/);
-    assert.match(html, /css\/styles\.css\?v=106/);
-    assert.match(html, /js\/app\.js\?v=106/);
-    assert.match(worker, /easytimer-shell-v106/);
-    assert.match(worker, /css\/styles\.css\?v=106/);
-    assert.match(worker, /js\/app\.js\?v=106/);
+    assert.match(html, /css\/styles\.css\?v=107/);
+    assert.match(html, /js\/app\.js\?v=107/);
+    assert.match(worker, /easytimer-shell-v107/);
+    assert.match(worker, /css\/styles\.css\?v=107/);
+    assert.match(worker, /js\/app\.js\?v=107/);
     assert.match(worker, /js\/editor-workspace\.mjs/);
     assert.match(worker, /js\/editor-draft-recovery\.mjs/);
     assert.match(worker, /js\/editor-template-draft-recovery-service\.mjs/);
@@ -159,7 +159,7 @@ test('Home is a presentation-only entry with guarded native lifecycle returns', 
         read('src/js/app.js'), read('src/index.html'), read('src/js/editor-workspace.mjs'), read('src/js/info.js'),
     ]);
     assert.match(app, /let homeOpen = false/);
-    assert.match(app, /!nativeRuntime && !recovery\.restored && !savedView/);
+    assert.match(app, /!nativeRuntime && !recovery\.restored && \(!savedView/);
     assert.match(app, /if \(!homeOpen && !nativeRuntime && !nativeExit/);
     assert.match(app, /homeOpen = true;[\s\S]{0,120}nativeExit = null|nativeExit = null;[\s\S]{0,120}homeOpen = true/);
     assert.match(app, /status: nativeRuntime \? 'success' : 'home'/);
@@ -169,11 +169,14 @@ test('Home is a presentation-only entry with guarded native lifecycle returns', 
         'Quick progress confirmation precedes every SUSPENDED lifecycle write');
     assert.match(lifecycle, /return \{ status: 'cancelled' \}/);
     assert.match(app, /if \(plannerOpen && !closePublicWorkspace\(\)\) return/);
-    assert.match(app, /recovery\.pending \|\| recovery\.error/);
+    // Timers of other tabs and visits are announced in the tiles; they never replace or block Home.
+    assert.doesNotMatch(app, /recovery\.pending|recovery-select|legacy-recovery-open/);
+    for (const tile of ['quick', 'session', 'stopwatch']) assert.match(html, new RegExp(`id="home-${tile}-strip" class="home-strip" hidden`));
+    assert.doesNotMatch(html, /home-editor-strip/);
     assert.match(html, /id="home-view"/);
-    // The stopwatch shares Home's guards; it never bypasses an Event run or unresolved recovery.
+    // The stopwatch shares Home's guards; it never bypasses an Event run.
     const stopwatchEntry = app.match(/async function openStopwatch\(\) \{[\s\S]*?\n\}\n/)[0];
-    assert.match(stopwatchEntry, /nativeExit \|\| nativeRuntime \|\| legacyCurrentRecovery \|\| pickerBusy \|\| pickerPending\s*\|\| recovery\.pending \|\| recovery\.error/);
+    assert.match(stopwatchEntry, /nativeExit \|\| nativeRuntime \|\| pickerBusy \|\| pickerPending/);
     assert.match(stopwatchEntry, /hasCurrentTimerProgress\(\) && !window\.confirm\(copy\[language\]\.switchConfirm\)/);
     assert.match(stopwatchEntry, /installHomeState\(\)/);
     assert.match(app, /\$\('open-stopwatch'\)\.disabled = Boolean\(nativeRuntime \|\| nativeExit/);

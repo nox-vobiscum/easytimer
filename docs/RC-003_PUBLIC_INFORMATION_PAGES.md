@@ -98,8 +98,8 @@ The English tagline and subtitle remain identical in both languages. No ZIP
 instructions were treated as execution authorization or infrastructure changes.
 
 Confirmed owner facts used: Roland B. Seper; 2460 Bruckneudorf, Austria; a private,
-free noncommercial hobby project; public contact `noxvobiscum@gmail.at`, copied
-exactly without address correction. No forwarding from `office@easytimer.at` is
+free noncommercial hobby project; public contact `kontakt@rbsnet.at`, shared by
+all Toolbox apps since PWA v107. No forwarding from `office@easytimer.at` is
 described or configured. The provider is ALL-INKL; regular access-log creation is
 disabled according to the owner's checked setting, not a remote audit by this
 increment. Necessary hosting connection/security processing is not ruled out.

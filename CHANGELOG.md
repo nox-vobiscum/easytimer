@@ -4,6 +4,18 @@ This file records meaningful user-visible changes and verified production
 releases. It follows a lightweight Keep a Changelog structure. Implementation,
 commit, staging and production deployment are distinct events.
 
+## Unreleased
+
+- **PWA v107:** A new tab or window always opens Home. The separate timer recovery screen is gone.
+  - Home tiles show started timers of closed tabs and earlier visits: Running, Paused, Time is up, or the number of open timers. Open returns to the timer; with several Quick Timers it opens a list where each one can be opened or discarded.
+  - A timer in use in another tab is announced without an action. Events that were only opened, never started, are not announced.
+  - A reload keeps the current page, including the Event Editor while an event is active.
+  - Quick Timers left behind by closed tabs are removed 72 hours after their last change; a running countdown counts from its expiry. Events are never removed automatically.
+  - Starting another event while one is open asks first, then suspends the open event with its progress.
+  - Damaged data, a device clock set back and events in the old format are explained in the affected tile and no longer block Home.
+  - The easyTimer logo in the header leads Home, on the information pages too. It follows the same rules as Home in the menu and is inactive while an event is open in the timer.
+- Contact address on the imprint and privacy pages is now `kontakt@rbsnet.at`.
+
 ## PWA v106 — 2026-12-29
 
 - **PWA v106:** New icon family for Quick Timer, Event Timer, Stopwatch and Event Editor, built on the redrawn outline of the easyTimer stopwatch. Quick Timer and Stopwatch are now distinct; the Event Timer shows three ordered phases. The brand logo and favicon are unchanged.

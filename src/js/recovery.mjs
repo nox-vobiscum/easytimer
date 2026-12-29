@@ -4,6 +4,8 @@ import { validateTemplate } from './templates.mjs?v=37';
 
 const PREFIX = 'easyTimerRuntime.v1.';
 const CONTEXT = 'easyTimerRuntimeContext.v1';
+// Unattended Quick Timers are removed 72 hours after their last change; a countdown counts from its expiry.
+export const QUICK_RETENTION_MS = 72 * 60 * 60 * 1000;
 const integer = value => Number.isSafeInteger(value) && value >= 0;
 const exact = (value, keys) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -79,6 +81,17 @@ export function restoreRuntime(record, now) {
         : transition(valid.clock, { type: 'TICK' }, now);
 }
 
+// Event records are never removed automatically, whatever their age.
+export function isExpiredQuick(record, now) {
+    if (record.mode !== 'quick') return false;
+    return now - (record.clock.deadlineMs ?? record.savedAt) > QUICK_RETENTION_MS;
+}
+
+// Used by Home and startup to recognise an old Event record without claiming it.
+export function isLegacyEventRecord(raw) {
+    try { return validateRuntime(JSON.parse(raw)).mode === 'session'; } catch { return false; }
+}
+
 // A live Web Lock is the ownership authority, not a racy localStorage lease.
 // Neither timestamps nor a copied sessionStorage ID can grant ownership.
 export async function createRecovery({ storage, tabs, locks, now = () => Date.now(), uuid = () => crypto.randomUUID() }) {
@@ -113,16 +126,52 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
     };
     let restored = null;
     let candidates = [];
-    let pending = false;
+    // Stored records of other contexts that cannot be offered: damaged ones, and ones from the future.
+    let unreadable = [];
+    let clockAnomaly = false;
+    // True when this tab copied the association of another tab that is still open.
+    let duplicate = false;
+    const scan = () => {
+        const found = [], damaged = [];
+        let anomaly = false;
+        for (let index = 0; index < storage.length; index++) {
+            const key = storage.key(index);
+            if (!key?.startsWith(PREFIX) || key === PREFIX + id) continue;
+            const contextId = key.slice(PREFIX.length);
+            try { found.push(read(contextId)); }
+            catch (cause) {
+                if (cause.message === 'CLOCK_ANOMALY') anomaly = true;
+                else damaged.push(contextId);
+            }
+        }
+        candidates = found; unreadable = damaged; clockAnomaly = anomaly;
+    };
+    // Removes a foreign record only while its lock proves that no open tab uses it, after a fresh check.
+    const removeUnowned = async (contextId, accept) => {
+        try {
+            await locks.request(`${PREFIX}${contextId}`, { ifAvailable: true }, lock => {
+                if (lock && storage.getItem(PREFIX + contextId) !== null && accept()) storage.removeItem(PREFIX + contextId);
+            });
+        } catch { /* The record stays listed; nothing else depends on its removal. */ }
+    };
+    const removeExpired = async () => {
+        const expired = candidates.filter(record => isExpiredQuick(record, now()));
+        for (const { contextId } of expired) await removeUnowned(contextId, () => {
+            try { return isExpiredQuick(read(contextId), now()); } catch { return false; }
+        });
+        if (expired.length) scan();
+    };
     try {
         if (!locks?.request) throw new Error('ISOLATION_UNAVAILABLE');
         const previous = tabs.getItem(CONTEXT);
-        if (previous && /^[a-zA-Z0-9-]{1,80}$/.test(previous) && await claim(previous)) {
+        const known = Boolean(previous && /^[a-zA-Z0-9-]{1,80}$/.test(previous));
+        const claimed = known && await claim(previous);
+        duplicate = known && !claimed;
+        if (claimed) {
             id = previous;
             if (storage.getItem(PREFIX + id) !== null) {
                 try {
                     const saved = read(id);
-                    pending = saved.recoveryPending === true;
                     restored = restoreRuntime(saved, now());
                     startedAt = saved.startedAt ?? null;
                     previousStatus = saved.clock.status;
@@ -135,15 +184,8 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
             if (!await claim(id)) throw new Error('ISOLATION_UNAVAILABLE');
         }
         tabs.setItem(CONTEXT, id);
-        // An unresolved choice survives restoring this tab's independent fallback clock.
-        for (let index = 0; index < storage.length; index++) {
-            if (restored && !pending) break;
-            const key = storage.key(index);
-            if (!key?.startsWith(PREFIX) || key === PREFIX + id) continue;
-            try { candidates.push(read(key.slice(PREFIX.length))); }
-            catch { error ||= 'INVALID_RUNTIME'; }
-        }
-        pending ||= candidates.length > 0;
+        scan();
+        await removeExpired();
     } catch (cause) { fail(cause.message); }
 
     const refreshAvailability = async () => {
@@ -152,6 +194,7 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
             if (!candidates.length || !locks?.query) return;
             const { held } = await locks.query();
             const names = new Set(held.map(lock => lock.name));
+            activity.clear();
             for (const candidate of candidates) activity.set(candidate.contextId, names.has(PREFIX + candidate.contextId));
         } catch { activity.clear(); }
     };
@@ -160,9 +203,17 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
     return {
         restored,
         get error() { return error; },
-        get pending() { return pending; },
+        get unreadable() { return [...unreadable]; },
+        get clockAnomaly() { return clockAnomaly; },
+        duplicate,
         get candidates() { return candidates.map(record => ({ ...structuredClone(record), activeElsewhere: activity.get(record.contextId) ?? null })); },
         refreshAvailability,
+        // Re-reads the records of other tabs. Never touches this tab's own record or ownership.
+        async refresh() {
+            if (!healthy || recovering) return;
+            try { scan(); await removeExpired(); await refreshAvailability(); }
+            catch { /* Keep the last known list; opening a timer checks everything again. */ }
+        },
         // Only semantic transitions write. Deadline-based ticks need no persistence.
         save(clock, action = null, run = null, quickDurationMs = 300000) {
             if (!healthy) return false;
@@ -188,7 +239,7 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
             lastObserved = observed;
             const semantic = clock ? JSON.stringify({ status: clock.status, durationMs: clock.durationMs,
                 adjustmentMs: clock.adjustmentMs, deadlineMs: clock.deadlineMs,
-                startedAt, recoveryPending: pending, run: runSemantic, ...(run ? { quickDurationMs } : {}),
+                startedAt, run: runSemantic, ...(run ? { quickDurationMs } : {}),
                 ...(['PAUSED', 'OVERTIME_PAUSED', 'OVERTIME_STOPPED'].includes(clock.status) ? { remainingMs: clock.remainingMs, overtimeMs: clock.overtimeMs } : {}) }) : 'none';
             if (semantic === lastSemantic) return true;
             try {
@@ -196,7 +247,6 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
                     const savedAt = now();
                     const current = run ? transitionSession(run, clock, { type: 'TICK' }, savedAt) : { clock: transition(clock, { type: 'TICK' }, savedAt) };
                     const record = validateRuntime({ schemaVersion: 1, contextId: id, savedAt, mode: run ? 'session' : 'quick', startedAt,
-                        ...(pending ? { recoveryPending: true } : {}),
                         clock: current.clock, ...(run ? { run: current.run, quickDurationMs } : {}) });
                     storage.setItem(PREFIX + id, JSON.stringify(record));
                 } else storage.removeItem(PREFIX + id);
@@ -227,7 +277,7 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
                 tabs.setItem(CONTEXT, candidateId);
                 startedAt = saved.startedAt ?? null;
                 previousStatus = saved.clock.status; previousRunId = saved.run?.runId ?? null;
-                oldRelease(); id = candidateId; lastSemantic = null; candidates = []; pending = false;
+                oldRelease(); id = candidateId; lastSemantic = null; candidates = candidates.filter(record => record.contextId !== candidateId);
                 return clock;
             } catch (cause) {
                 if (acquired) { release(); release = oldRelease; }
@@ -247,7 +297,6 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
                 if (!healthy || !accept(structuredClone(saved))) throw new Error('STALE_RECOVERY');
                 storage.removeItem(PREFIX + candidateId);
                 candidates = candidates.filter(record => record.contextId !== candidateId);
-                pending = candidates.length > 0;
                 lastSemantic = null;
                 release(); release = oldRelease; acquired = false;
                 return true;
@@ -257,7 +306,13 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
                 throw cause;
             } finally { recovering = false; }
         },
-        dismiss() { candidates = []; pending = false; },
+        async discardUnreadable() {
+            if (!healthy || recovering) throw new Error('RECOVERY_UNAVAILABLE');
+            for (const contextId of unreadable) await removeUnowned(contextId, () => {
+                try { read(contextId); return false; } catch (cause) { return cause.message !== 'CLOCK_ANOMALY'; }
+            });
+            scan();
+        },
         close() { release?.(); healthy = false; },
     };
 }
