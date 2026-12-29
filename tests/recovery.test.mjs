@@ -378,8 +378,10 @@ test('cleanup removes only expired Quick Timers that no open tab owns', async ()
     assert.equal(storage.getItem(prefix + 'closed-old'), null); assert.equal(viewer.cleanupPending, false);
     for (const kept of ['live-old', 'event-old', 'damaged', 'closed-new']) assert.ok(storage.getItem(prefix + kept), kept);
     assert.deepEqual(viewer.candidates.map(item => item.contextId).sort(), ['closed-new', 'event-old', 'live-old']);
-    live.close(); await Promise.resolve(); await viewer.refresh();
-    now += CLEANUP_GRACE_MS; await viewer.refresh();
+    live.close(); await Promise.resolve();
+    now += CLEANUP_GRACE_MS * 100; await viewer.refresh(); now += CLEANUP_GRACE_MS; await viewer.refresh();
+    assert.ok(storage.getItem(prefix + 'live-old'), 'Being seen open counts as use');
+    now += QUICK_RETENTION_MS; await viewer.refresh(); now += CLEANUP_GRACE_MS; await viewer.refresh();
     assert.equal(storage.getItem(prefix + 'live-old'), null, 'An owner that ended without a note releases the expired record');
     viewer.close();
 });
@@ -405,7 +407,8 @@ test('cleanup re-reads a record under its lock and keeps one that changed meanwh
 });
 
 test('a long pause survives the reload of its tab while another tab cleans up', async () => {
-    for (const noted of [true, false]) {
+    // The time since the other tab last looked must not matter.
+    for (const noted of [true, false]) for (const gap of [0, CLEANUP_GRACE_MS - 1, CLEANUP_GRACE_MS, 300000]) {
         const storage = memory(), locks = lockManager(), tabs = memory(); let now = 10000;
         const options = { storage, locks, tabs, now: () => now, uuid: () => 'reloading' };
         let owner = await createRecovery(options);
@@ -415,6 +418,7 @@ test('a long pause survives the reload of its tab while another tab cleans up', 
         const viewer = await createRecovery({ storage, locks, tabs: memory(), now: () => now, uuid: () => 'viewer' });
         now += CLEANUP_GRACE_MS * 2; await viewer.refresh();
         assert.equal(viewer.candidates[0]?.contextId, 'reloading', 'A timer in an open tab stays announced');
+        now += gap;
         // The old document releases its lock; the new one has not claimed it yet.
         if (noted) owner.touch();
         owner.close(); await Promise.resolve(); await viewer.refresh();
@@ -422,7 +426,7 @@ test('a long pause survives the reload of its tab while another tab cleans up', 
         // With the note even a very slow reload is safe; without it the grace period still covers a normal one.
         now += noted ? CLEANUP_GRACE_MS * 60 : CLEANUP_GRACE_MS - 1;
         await viewer.refresh(); await other.refresh();
-        assert.ok(storage.getItem(prefix + 'reloading'), `noted: ${noted}`);
+        assert.ok(storage.getItem(prefix + 'reloading'), `noted: ${noted}, gap: ${gap}`);
         owner = await createRecovery(options);
         assert.deepEqual(owner.restored, pause);
         for (const runtime of [owner, viewer, other]) runtime.close();

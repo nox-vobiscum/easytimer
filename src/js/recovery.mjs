@@ -152,6 +152,11 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
         candidates = found; unreadable = damaged; clockAnomaly = anomaly;
     };
     const expiredSince = new Map();
+    // When this document last saw another tab hold the record. That counts as use, even if the tab itself
+    // never noted it: tabs still running an older version, or tabs that ended without an event.
+    const seenOpen = new Map();
+    const isExpired = (record, at) => isExpiredQuick(record, at)
+        && !(at - seenOpen.get(record.contextId) <= QUICK_RETENTION_MS);
     // Removes a foreign record only while its lock proves that no open tab uses it, after a fresh check.
     const removeUnowned = async (contextId, accept) => {
         try {
@@ -162,12 +167,12 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
     };
     const removeExpired = async () => {
         const at = now(), due = [];
-        const expired = new Map(candidates.filter(record => isExpiredQuick(record, at))
+        const expired = new Map(candidates.filter(record => isExpired(record, at))
             .map(record => [record.contextId, storage.getItem(PREFIX + record.contextId)]));
         for (const contextId of [...expiredSince.keys()]) if (!expired.has(contextId)) expiredSince.delete(contextId);
         for (const [contextId, raw] of expired) {
             const seen = expiredSince.get(contextId);
-            // An open tab restarts the grace period, so it also covers the reload of that tab.
+            // The grace period starts at the first sighting without an owner; without an answer it starts over.
             if (seen?.raw !== raw || activity.get(contextId) !== false || at < seen.at) expiredSince.set(contextId, { raw, at });
             else if (at - seen.at >= CLEANUP_GRACE_MS) due.push([contextId, raw]);
         }
@@ -213,7 +218,10 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
             const { held } = await locks.query();
             const names = new Set(held.map(lock => lock.name));
             activity.clear();
-            for (const candidate of candidates) activity.set(candidate.contextId, names.has(PREFIX + candidate.contextId));
+            for (const { contextId } of candidates) {
+                activity.set(contextId, names.has(PREFIX + contextId));
+                if (activity.get(contextId)) seenOpen.set(contextId, now());
+            }
         } catch { activity.clear(); }
     };
     await refreshAvailability();
@@ -228,7 +236,7 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
         // True while an expired record waits for its removal: refresh again after CLEANUP_GRACE_MS.
         get cleanupPending() { return [...expiredSince.keys()].some(contextId => activity.get(contextId) !== true); },
         // An expired timer is announced only while another open tab still uses it.
-        get candidates() { return candidates.filter(record => activity.get(record.contextId) === true || !isExpiredQuick(record, now())).map(record => ({ ...structuredClone(record), activeElsewhere: activity.get(record.contextId) ?? null })); },
+        get candidates() { return candidates.filter(record => activity.get(record.contextId) === true || !isExpired(record, now())).map(record => ({ ...structuredClone(record), activeElsewhere: activity.get(record.contextId) ?? null })); },
         refreshAvailability,
         // Re-reads the records of other tabs. Never touches this tab's own record or ownership.
         async refresh() {
@@ -301,7 +309,7 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
             let acquired = false;
             try {
                 acquired = await claim(candidateId);
-                if (!acquired) { activity.set(candidateId, true); throw new Error('CONTEXT_ACTIVE'); }
+                if (!acquired) { activity.set(candidateId, true); seenOpen.set(candidateId, now()); throw new Error('CONTEXT_ACTIVE'); }
                 await wait(SETTLE_MS); // The previous owner's last write must have arrived here.
                 const saved = read(candidateId);
                 const clock = restoreRuntime(saved, now());
@@ -327,7 +335,7 @@ export async function createRecovery({ storage, tabs, locks, now = () => Date.no
             let acquired = false;
             try {
                 acquired = await claim(candidateId);
-                if (!acquired) { activity.set(candidateId, true); throw new Error('CONTEXT_ACTIVE'); }
+                if (!acquired) { activity.set(candidateId, true); seenOpen.set(candidateId, now()); throw new Error('CONTEXT_ACTIVE'); }
                 await wait(SETTLE_MS);
                 if (!healthy) throw new Error('STALE_RECOVERY');
                 if (JSON.stringify(read(candidateId)) !== JSON.stringify(confirmed)) throw new Error('RECORD_CHANGED');

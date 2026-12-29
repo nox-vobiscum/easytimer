@@ -122,9 +122,12 @@ export async function checkHomeTimers({ evaluate, click, text, cdp }) {
         assert.notEqual(await stored(PREFIX + 'home-future'), null);
 
         // --- A long pause survives a slow reload while another tab cleans up
+        // The second round is a tab that never notes its use, as every tab did before v107.
+        for (const noted of [true, false]) {
         await clear(); await quick(paused('home-long', now)); await newTab(); await click('#home-quick-open');
         await wait(`w.document.body.dataset.mode==='quick'`);
         await store(PREFIX + 'home-long', paused('home-long', now - 73 * HOUR));
+        if (!noted) await evaluate(`{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(!key.startsWith('${PREFIX}'))set.call(this,key,value)}}`);
         await evaluate(`Boolean(window.homeCopy=window.open('/','home-timer-copy'))`);
         await wait(ready, 'window.homeCopy'); await wait(`w.document.querySelector('#home-quick-note').textContent==='Paused in another tab'`, 'window.homeCopy');
         const gate = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `{const request=navigator.locks.request.bind(navigator.locks);
@@ -134,11 +137,14 @@ export async function checkHomeTimers({ evaluate, click, text, cdp }) {
         await evaluate(`(async()=>{const other=window.open('','home-timer-copy'),real=other.Date.now.bind(other.Date);
             for(const later of [0,20000,40000]){other.Date.now=()=>real()+later;other.dispatchEvent(new other.Event('focus'));await new Promise(done=>setTimeout(done,150))}
             other.Date.now=real})()`);
-        assert.notEqual(await stored(PREFIX + 'home-long'), null, 'The other tab keeps a timer whose tab is reloading');
+        const kept = JSON.parse(await stored(PREFIX + 'home-long'));
+        assert.notEqual(kept, null, 'The other tab keeps a timer whose tab is reloading');
+        assert.equal(kept.savedAt > now - HOUR, noted, `Only the noting tab renewed its record (noted: ${noted}, age: ${(now - kept.savedAt) / HOUR} h)`);
         await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: gate });
         await evaluate('releaseHomeGate()'); await wait(ready);
         assert.deepEqual([await text('#time'), await text('#status')], ['09:00', 'Paused']);
         await evaluate(`window.open('','home-timer-copy').close()`);
+        }
 
         // --- Event: opened only, started, elsewhere, reload, copied tab
         await clear(); await store(EDITOR_STORAGE_KEY, openedEvent(now - 5000)); await newTab();

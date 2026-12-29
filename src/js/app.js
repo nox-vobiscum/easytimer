@@ -370,7 +370,7 @@ const recoveryCopy = {
         active: 'Dieser Timer wird bereits in einem anderen Tab verwendet. Wechsle dorthin oder starte hier einen neuen Timer.' },
 };
 let recoverySignature = '';
-let legacyRecoveryCandidateId = null;
+let legacyRecoveryRecord = null;
 function renderRecovery() {
     // Warnings about the timer in use. Timers from other tabs and visits are announced on Home, never here.
     const visible = Boolean(recoveryFeedback || (recovery.error && !homeOpen));
@@ -575,7 +575,7 @@ $('home-quick-open').addEventListener('click', () => {
 $('home-session-open').addEventListener('click', () => {
     if (savedEvent?.warning) openSavedTimersDialog('event', copy[language][savedEvent.warning === 'clock' ? 'clockError' : 'savedEventError']);
     else if (savedEvent) void openSavedEvent();
-    else if (legacyEvents().length) openLegacyRecoveryDialog(legacyEvents()[0].contextId);
+    else if (legacyEvents().length) openLegacyRecoveryDialog(legacyEvents()[0]);
 });
 $('saved-timers-list').addEventListener('click', event => {
     const { savedAction: action, savedId: contextId } = event.target.closest('button')?.dataset ?? {};
@@ -616,8 +616,8 @@ for (const [target, type] of [[window, 'focus'], [window, 'pageshow'], [document
 // A running timer can expire while Home is open. Display only.
 setInterval(() => { if (!document.hidden) renderHomeTimers(); }, 1000);
 
-function openLegacyRecoveryDialog(candidateId) {
-    legacyRecoveryCandidateId = candidateId;
+function openLegacyRecoveryDialog(record) {
+    legacyRecoveryRecord = record;
     $('legacy-recovery-title').textContent = copy[language].legacyRecoveryHeading;
     $('legacy-recovery-message').textContent = copy[language].legacyRecoveryBody;
     $('legacy-recovery-keep').textContent = copy[language].legacyRecoveryKeep;
@@ -627,10 +627,10 @@ function openLegacyRecoveryDialog(candidateId) {
     $('legacy-recovery-keep').focus({ preventScroll: true });
 }
 $('legacy-recovery-discard').addEventListener('click', async () => {
-    const candidateId = legacyRecoveryCandidateId;
+    const record = legacyRecoveryRecord;
     $('legacy-recovery-discard').disabled = true;
     try {
-        await recovery.discard(candidateId);
+        await recovery.discard(record.contextId, record);
         $('legacy-recovery-dialog').close();
         await refreshHomeTimers();
         $('home-session').focus({ preventScroll: true });

@@ -13,7 +13,9 @@
 > Quick records are now cleaned up: 72 hours after the later of `savedAt` and
 > `deadlineMs`. The owning tab renews `savedAt` when it is hidden or left and once an
 > hour, so the period starts when the tab was last open and a reload never exposes a
-> long pause. An expired record is hidden at once, but removed only after it stayed
+> long pause. A document that saw another tab hold a record leaves it alone for 72 hours
+> from then on. This is kept in memory only: a tab still running v106 with a pause over
+> 72 hours old is not protected from other tabs that never saw it open. An expired record is hidden at once, but removed only after it stayed
 > unchanged and unowned for 10 more seconds, under its exclusive Web Lock and after a
 > fresh read. Discard removes only the exact state the visitor saw and confirmed.
 > Event data and unreadable records are never removed automatically. A tab adopts an
