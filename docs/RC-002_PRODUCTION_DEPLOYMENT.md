@@ -18,7 +18,15 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Current Production baseline:** [v105 production release](#v105-production-release--2026-12-28).
+**Current Production baseline:** [v106 production release](#v106-production-release--2026-12-29).
+
+## v106 Production release — 2026-12-29
+
+- Staging merge `5d2c75424c2d0d76db0b7b7bda9b7f77a5ebc43f` (PR #9) passed [Staging run #52486112932](https://github.com/nox-vobiscum/easytimer/actions/runs/52486112932).
+- Production merge `cd546556130972d0046586c288f130999718a252` (PR #10) has the same tree as the Staging merge. [Production run #52486537574](https://github.com/nox-vobiscum/easytimer/actions/runs/52486537574) packaged and deployed that exact main SHA.
+- Live checks on both hosts confirmed an active `easytimer-shell-v106` worker, matching JavaScript and CSS, and the mode icons on Home, in the menu and on Open Event Editor at 1366 and 390 px in Chromium. Real iPhone acceptance remains with the Owner.
+- All 737 local Node tests and the unmodified Chromium suite passed. The brand assets, favicon and installed-app icons were unchanged.
+- Rollback target, subject to separate Owner authorization: v105 at `acdeea6c3dea6107b5324044002e13d8e560eea6`.
 
 ## v105 Production release — 2026-12-28
 
