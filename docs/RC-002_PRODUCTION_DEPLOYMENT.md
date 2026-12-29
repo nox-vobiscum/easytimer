@@ -18,7 +18,15 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Current Production baseline:** [v107 production release](#v107-production-release--2026-12-29).
+**Current Production baseline:** [v108 production release](#v108-production-release--2026-12-29).
+
+## v108 Production release — 2026-12-29
+
+- `develop` was fast-forwarded to `1b4444dc644e6539779e4391ce1f945b62e0dc66` without a pull request. [Staging run #52610623311](https://github.com/nox-vobiscum/easytimer/actions/runs/52610623311) deployed that commit and passed.
+- Production merge `a5b6e2de7672262987c100a6f7f5729d1c398ec1` (PR #17) has the same tree as the Staging commit. [Production run #52613173618](https://github.com/nox-vobiscum/easytimer/actions/runs/52613173618) passed.
+- Both hosts served the `easytimer-shell-v108` cache name in the service worker when read from outside. The Product Owner ran the release and confirmed v108 live. No automated browser check ran against the live sites.
+- Before the release, all 667 local Node tests passed. Of the Chromium checks run locally, only `editor-portability-browser` did not finish cleanly: it ends with a timeout after all its checks pass, as it does on v107. Safari, Firefox and iPhone were not tested.
+- Rollback target, subject to separate Owner authorization: v107 at `fec49b3649175950c59519cbce8c9c94317bc330`.
 
 ## v107 Production release — 2026-12-29
 
