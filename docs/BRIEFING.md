@@ -1,8 +1,8 @@
 # easyTimer — Developer Briefing
 
-> **Current delivery (2026-12-29):** Staging and Production serve PWA v108.
-> About, FAQ, Imprint and Privacy have new texts and one back button that scrolls along.
-> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v108-production-release--2026-12-29).
+> **Current delivery (2026-12-30):** Staging and Production serve PWA v109.
+> Events with automatic transitions can leave a phase early with Next, also from Nano-View.
+> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v109-production-release--2026-12-30).
 
 > **Production v94 and Editor Freeze (2026-12-21):** Production v94 was deployed
 > and technically verified (50/50 live checks, 43 files). The

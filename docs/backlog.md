@@ -1201,8 +1201,8 @@ shortcuts, absolute lap timestamps next to durations.
 
 ### Early manual phase advance in automatic transition mode
 
-**Status:** Implemented locally on 2026-12-30 for PWA v109 by explicit Owner GO; not on
-Staging or Production. Accepted Owner requirement since 2026-12-22.
+**Status:** Released to Staging and Production in PWA v109 on 2026-12-30
+([release record](RC-002_PRODUCTION_DEPLOYMENT.md#v109-production-release--2026-12-30)). Accepted Owner requirement since 2026-12-22.
 
 **Implementation record (2026-12-30):**
 

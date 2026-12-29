@@ -6,10 +6,13 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **PWA v109 (implemented locally on 2026-12-30, not released):** Events with automatic transitions offer "Next Phase", also in Nano-View. It ends the current phase early and starts the next one at once; later phases still change automatically. From a paused phase the next one waits for Start, as in manual mode. The last phase still ends by itself.
+## PWA v109 — 2026-12-30
+
+- **PWA v109:** Events with automatic transitions offer "Next Phase", also in Nano-View. It ends the current phase early and starts the next one at once; later phases still change automatically. From a paused phase the next one waits for Start, as in manual mode. The last phase still ends by itself.
   - A click that meets the end of a phase advances only once: Next has no effect in the first second of an automatically running phase.
   - The archive keeps the actual duration of a phase that was ended early.
   - Rollback limit: v108 and older reject stored Events in which an automatic phase was ended early. Roll forward instead.
+- Production commit `bdd5903` (PR #21). The Product Owner accepted v109 on Staging and confirmed it live with the same imported automatic Rundown. [Staging run #52638577439](https://github.com/nox-vobiscum/easytimer/actions/runs/52638577439) and [Production run #52639002145](https://github.com/nox-vobiscum/easytimer/actions/runs/52639002145) passed.
 
 ## PWA v108 — 2026-12-29
 
