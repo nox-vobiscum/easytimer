@@ -4,8 +4,8 @@
 > rewritten together with NoxPoll and Planning Poker. One link (`data-info-back`)
 > scrolls along; the second link below the text is gone. The privacy text describes
 > the code: changes to stored data or retention need a matching change in both
-> languages. Still to be confirmed by the owner: data-processing agreement and
-> backup retention at ALL-INKL.
+> languages. The owner confirmed that a data-processing agreement with ALL-INKL is
+> in place. The pages were not reviewed by a lawyer.
 
 > **Current context (2026-10-30):** About, FAQ, Imprint and Privacy are released
 > in PWA v62. Navigation, shared header, DE/EN content, packaging and isolated
