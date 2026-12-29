@@ -686,6 +686,36 @@ test('automatic deadline transitions and multi-phase catch-up record actual engi
     assert.deepEqual(phaseResults(next), [outcome('phase-1', true, 60_000), outcome('phase-2', true, 3000)]);
 });
 
+test('an automatic phase ended early keeps its actual outcome through deadlines, suspend and archive', () => {
+    const currentPlan = structuredClone({ ...planned().currentPlan, transitionMode: 'automatic' });
+    currentPlan.phases.push({ ...currentPlan.phases[1], id: 'phase-3' });
+    const started = startedRecord({ currentPlan });
+    const early = advance(started, 'NEXT', 12_000);
+    assert.equal(early.activeRuntime.run.transitionMode, 'automatic');
+    assert.equal(early.activeRuntime.clock.status, 'RUNNING');
+    assert.equal(early.activeRuntime.clock.deadlineMs, 132_000);
+    assert.deepEqual(phaseResults(early), [outcome('phase-1', true, 10_000), outcome('phase-2', true), outcome('phase-3', false)]);
+    const paused = advance(early, 'PAUSE', 135_000);
+    const expected = [outcome('phase-1', true, 10_000), outcome('phase-2', true, 120_000), outcome('phase-3', true, 3000)];
+    assert.deepEqual(phaseResults(paused), expected);
+    const suspended = suspendActiveExecutionInRecord(early, suspendOptions(early, 135_000, { rundown: '', phases: [] }));
+    assert.deepEqual(phaseResults(suspended), expected);
+    const resumed = resumeSuspendedExecutionInRecord(suspended, resumeOptions(suspended, 1_000_000));
+    assert.deepEqual(phaseResults(resumed), expected);
+    const archived = completeExecutionInRecord(early, completionOptions(early, 260_000));
+    assert.deepEqual(phaseResults(archived), [outcome('phase-1', true, 10_000), outcome('phase-2', true, 120_000), outcome('phase-3', true, 120_000)]);
+    assert.equal(archived.executions[0].execution.completion.workshopOvertimeMs, 8000);
+});
+
+test('NEXT from a paused automatic phase leaves the next phase READY and keeps the paused duration', () => {
+    const started = startedRecord({ currentPlan: { ...planned().currentPlan, transitionMode: 'automatic' } });
+    const next = advance(advance(started, 'PAUSE', 12_000), 'NEXT', 500_000);
+    assert.equal(next.activeRuntime.clock.status, 'READY');
+    assert.deepEqual(phaseResults(next), [outcome('phase-1', true, 10_000), outcome('phase-2', false)]);
+    const second = advance(next, 'START', 600_000);
+    assert.deepEqual(phaseResults(advance(second, 'PAUSE', 725_000)), [outcome('phase-1', true, 10_000), outcome('phase-2', true, 120_000)]);
+});
+
 test('suspend captures current results and resume excludes the entire suspended interval', () => {
     const next = advance(startedRecord(), 'NEXT', 12_000);
     const running = advance(next, 'START', 20_000);
@@ -1809,10 +1839,11 @@ test('rejects unsupported, inapplicable, stale, foreign and anomalous actions wi
     const automatic = startedRecord({
         currentPlan: { ...planned().currentPlan, transitionMode: 'automatic' },
     });
-    for (const actionType of ['NEXT', 'COMPLETE']) {
+    // Occurring at 70 s the second and last phase is current: neither action may end it.
+    for (const [actionType, occurredAt] of [['COMPLETE', 3000], ['COMPLETE', 70_000], ['NEXT', 70_000]]) {
         assert.throws(() => applyStartedSessionActionInRecord(
             automatic,
-            sessionActionOptions(automatic, actionType, 3000),
+            sessionActionOptions(automatic, actionType, occurredAt),
         ), /invalidSessionAction/);
     }
 });

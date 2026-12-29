@@ -471,7 +471,7 @@ export function applyStartedSessionActionInRecord(record, options) {
             && run.currentIndex > 0 && clock.status === 'READY')
         || (actionType === 'PAUSE' && ['RUNNING', 'FINISHED'].includes(clock.status))
         || (actionType === 'RESUME' && ['PAUSED', 'OVERTIME_PAUSED'].includes(clock.status))
-        || (actionType === 'NEXT' && run.transitionMode === 'manual' && run.stage === 'PHASE' && !last)
+        || (actionType === 'NEXT' && run.stage === 'PHASE' && !last)
         || (actionType === 'COMPLETE' && run.transitionMode === 'manual' && run.stage === 'PHASE' && last)
         || (actionType === 'STOP_OVERTIME' && run.stage === 'COMPLETED'
             && ['FINISHED', 'OVERTIME_PAUSED'].includes(clock.status));
@@ -479,8 +479,8 @@ export function applyStartedSessionActionInRecord(record, options) {
 
     const transitioned = transitionSession(run, clock, { type: actionType }, occurredAt);
     if (JSON.stringify(transitioned) === JSON.stringify(reconciled)) fail('invalidSessionAction');
-    const observed = recordExecutionPhaseOutcomes(execution, run, clock);
-    const updated = recordExecutionPhaseOutcomes(observed, transitioned.run, transitioned.clock);
+    const observed = recordExecutionPhaseOutcomes(execution, run, clock, valid.activeRuntime.run);
+    const updated = recordExecutionPhaseOutcomes(observed, transitioned.run, transitioned.clock, transitioned.run);
     return validateEditorStoreRecord({
         ...valid,
         revision: valid.revision + 1,
@@ -548,7 +548,7 @@ export function suspendActiveExecutionInRecord(record, options) {
             valid.activeRuntime.clock,
             suspendedAt,
         );
-        const result = suspendStartedExecutionWithCheckpoint(withNotes, checkpoint);
+        const result = suspendStartedExecutionWithCheckpoint(withNotes, checkpoint, valid.activeRuntime.run);
         suspended = result.execution;
         suspendedCheckpoint = result.checkpoint;
     }
@@ -780,7 +780,7 @@ export function completeExecutionInRecord(record, options) {
         if (completedAt < valid.activeRuntime.savedAt) fail('CLOCK_ANOMALY');
         checkpoint = captureExecutionRuntimeCheckpoint(execution,
             valid.activeRuntime.run, valid.activeRuntime.clock, completedAt);
-        observed = recordExecutionPhaseOutcomes(execution, checkpoint.run, checkpoint.clock);
+        observed = recordExecutionPhaseOutcomes(execution, checkpoint.run, checkpoint.clock, valid.activeRuntime.run);
     } else {
         checkpoint = valid.executions[index].suspendedCheckpoint;
         if (completedAt < checkpoint.capturedAt) fail('CLOCK_ANOMALY');

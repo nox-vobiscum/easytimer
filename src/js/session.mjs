@@ -23,6 +23,7 @@ export function hasSessionProgress(run, clock) {
 export function transitionSession(run, clock, action, now) {
     if (clock.policy !== 'session') throw new TypeError('Invalid session clock');
     let current = transition(clock, { type: 'TICK' }, now);
+    const requestedIndex = run.currentIndex;
     if (run.transitionMode === 'automatic' && run.stage === 'PHASE' && current.status === 'FINISHED') {
         let index = run.currentIndex;
         let stage = run.stage;
@@ -56,9 +57,12 @@ export function transitionSession(run, clock, action, now) {
         case 'PAUSE': current = transition(current, { type: current.status === 'FINISHED' ? 'PAUSE_OVERTIME' : 'PAUSE' }, now); break;
         case 'RESUME': current = transition(current, { type: current.status === 'OVERTIME_PAUSED' ? 'RESUME_OVERTIME' : 'RESUME' }, now); break;
         case 'NEXT':
-            if (run.transitionMode === 'manual' && run.stage === 'PHASE' && !last) {
+            // A deadline crossed by this very call has already advanced the phase the caller meant.
+            if (run.stage === 'PHASE' && !last && run.currentIndex === requestedIndex) {
+                const continues = run.transitionMode === 'automatic' && current.status === 'RUNNING';
                 run = { ...run, currentIndex: run.currentIndex + 1, phaseOvertime: settle() };
                 current = createTimer(run.phases[run.currentIndex].durationSeconds * 1000, 'session');
+                if (continues) current = transition(current, { type: 'START' }, now);
             }
             break;
         case 'COMPLETE':

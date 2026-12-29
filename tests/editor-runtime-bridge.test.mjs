@@ -1983,6 +1983,20 @@ test('adopts ACTIVE STARTED by reconciling running time and automatic phase catc
     await catchupLock.release();
 });
 
+test('adoption keeps the actual duration of an automatic phase that was ended early', async () => {
+    const { locks, storage, record } = await persistedActiveSetup({ started: true, transitionMode: 'automatic' });
+    const writer = createEditorStoreWriter({ getStorage: () => storage, locks });
+    const ownerLock = createEditorActiveTimerLock({ locks });
+    const owner = createEditorRuntimeBridge({ writer, activeLock: ownerLock });
+    await owner.adoptPersistedActive({ observedAt: 12_000 });
+    await owner.applySessionAction(sessionActionOptions(record, 'NEXT', 12_000));
+    await ownerLock.release();
+    const nextLock = createEditorActiveTimerLock({ locks });
+    const adopted = await createEditorRuntimeBridge({ writer, activeLock: nextLock }).adoptPersistedActive({ observedAt: 15_000 });
+    assert.deepEqual(adopted.runtime.phaseOutcomes.map(({ activeMs }) => activeMs), [10_000, 3000]);
+    await nextLock.release();
+});
+
 test('adoption preserves paused and completed overtime-frozen clocks without automatic resume', async () => {
     for (const stopped of [null, false, true]) {
         const components = await persistedActiveSetup({ started: true });

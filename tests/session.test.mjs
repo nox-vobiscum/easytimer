@@ -234,16 +234,52 @@ test('automatic final overtime supports pause/resume and terminal stop directly 
     }
 });
 
-test('automatic NEXT/COMPLETE are no-ops after catch-up; Stop resets the automatic snapshot to READY', () => {
+test('automatic COMPLETE is a no-op; Stop resets the automatic snapshot to READY', () => {
     const initial=prepareSession(automatic());const started=act(initial,'START',0);
     for(const source of [initial,started])for(const now of [0,5000,60000,200000,250000]) {
-        for(const type of ['NEXT','COMPLETE'])assert.deepEqual(act(source,type,now),act(source,'TICK',now));
+        assert.deepEqual(act(source,'COMPLETE',now),act(source,'TICK',now));
         const reset=act(source,'STOP_WORKSHOP',now);
         assert.equal(reset.run.transitionMode,'automatic');assert.equal(reset.run.currentIndex,0);
         assert.equal(reset.run.stage,'PHASE');assert.deepEqual(reset.run.phaseOvertime,{});
         assert.equal(reset.clock.status,'READY');assert.equal(reset.clock.remainingMs,60000);
         assert.deepEqual(reset.run.phases,initial.run.phases);
     }
+});
+
+test('automatic NEXT ends a running phase early, starts the next one and keeps automatic deadlines', () => {
+    const started=act(prepareSession(automatic()),'START',0);
+    const early=act(started,'NEXT',20000);
+    assert.equal(early.run.currentIndex,1);assert.equal(early.run.transitionMode,'automatic');
+    assert.deepEqual(early.run.phaseOvertime,{opening:0});
+    assert.equal(early.clock.status,'RUNNING');assert.equal(early.clock.deadlineMs,140000);
+    assert.equal(sessionRemaining(early.run,early.clock),180000);
+    const following=act(early,'TICK',140000);
+    assert.equal(following.run.currentIndex,2);assert.equal(following.clock.status,'RUNNING');
+    assert.equal(following.clock.deadlineMs,200000);
+    const finished=act(following,'TICK',205000);
+    assert.equal(finished.run.stage,'COMPLETED');assert.equal(finished.clock.overtimeMs,5000);
+});
+
+test('automatic NEXT coinciding with the deadline advances only once', () => {
+    const started=act(prepareSession(automatic()),'START',0);
+    assert.equal(act(started,'NEXT',59999).run.currentIndex,1);
+    for(const now of [60000,60001,200000,250000])assert.deepEqual(act(started,'NEXT',now),act(started,'TICK',now));
+});
+
+test('automatic NEXT from PAUSED or READY leaves the next phase READY like the manual mode', () => {
+    const paused=act(act(prepareSession(automatic()),'START',0),'PAUSE',20000);
+    const next=act(paused,'NEXT',500000);
+    assert.equal(next.run.currentIndex,1);assert.equal(next.clock.status,'READY');assert.equal(next.clock.deadlineMs,null);
+    const running=act(next,'START',600000);
+    assert.equal(act(running,'TICK',720000).run.currentIndex,2);
+    assert.equal(act(prepareSession(automatic()),'NEXT',5000).clock.status,'READY');
+});
+
+test('automatic final phase ignores NEXT and still ends at its deadline', () => {
+    const last=act(act(act(prepareSession(automatic()),'START',0),'NEXT',10000),'NEXT',20000);
+    assert.equal(last.run.currentIndex,2);
+    assert.deepEqual(act(last,'NEXT',30000),act(last,'TICK',30000));
+    assert.equal(act(last,'TICK',80000).run.stage,'COMPLETED');
 });
 
 test('automatic catch-up handles the maximum valid workshop phase count without repeated record copying', () => {
