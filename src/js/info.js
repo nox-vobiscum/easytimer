@@ -1,9 +1,9 @@
-import { mountApplicationHeader } from './header.mjs?v=107';
+import { mountApplicationHeader } from './header.mjs?v=108';
 // Information pages do not initialize timers, recovery or development services.
 const applicationHeader = mountApplicationHeader();
 const labels = {
-    en: { about: 'About', faq: 'FAQ', imprint: 'Imprint', privacy: 'Privacy Policy', back: { home:'Back to Home', quick:'Back to Timer', session:'Back to Event Timer', editor:'Back to Event Editor', stopwatch:'Back to Stopwatch', default:'Go to Home' }, navigation: 'Information' },
-    de: { about: 'Über easyTimer', faq: 'FAQ', imprint:'Impressum', privacy:'Datenschutz', back: { home:'Zurück zur Startseite', quick:'Zurück zum Timer', session:'Zurück zum Event-Timer', editor:'Zurück zum Event-Editor', stopwatch:'Zurück zur Stoppuhr', default:'Zur Startseite' }, navigation:'Informationen' },
+    en: { about: 'About', faq: 'FAQ', imprint: 'Imprint', privacy: 'Privacy', back: { home:'Back to Home', quick:'Back to Timer', session:'Back to Event Timer', editor:'Back to Event Editor', stopwatch:'Back to Stopwatch', default:'Go to Home' }, navigation: 'Information' },
+    de: { about: 'Über', faq: 'FAQ', imprint:'Impressum', privacy:'Datenschutz', back: { home:'Zurück zur Startseite', quick:'Zurück zum Timer', session:'Zurück zum Event-Timer', editor:'Zurück zum Event-Editor', stopwatch:'Zurück zur Stoppuhr', default:'Zur Startseite' }, navigation:'Informationen' },
 };
 const preference = (key, fallback, allowed) => {
     try { const value = localStorage.getItem(key); return allowed.includes(value) ? value : fallback; }
@@ -32,6 +32,8 @@ function render() {
         link.textContent = labels[language][link.dataset.infoPage];
         link.href = `${link.dataset.infoPage}.html?lang=${language}`;
     });
+    // Links inside a text keep their own wording.
+    document.querySelectorAll('[data-info-topic]').forEach(link => { link.href = `${link.dataset.infoTopic}.html?lang=${language}`; });
     document.querySelectorAll('[data-information]').forEach(link => {
         link.href = `${link.dataset.information}.html?lang=${language}`;
         if (location.pathname.endsWith('/' + link.dataset.information + '.html')) link.setAttribute('aria-current', 'page');

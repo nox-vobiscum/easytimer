@@ -6,53 +6,146 @@
   <meta name="robots" content="noindex">
   <title>FAQ · easyTimer</title>
   <link rel="icon" href="assets/branding/favicon.ico">
-<link rel="stylesheet" href="css/styles.css?v=107">
-  <script type="module" src="js/info.js?v=107"></script>
+<link rel="stylesheet" href="css/styles.css?v=108">
+  <script type="module" src="js/info.js?v=108"></script>
 </head>
 <body class="info-page">
   <a class="info-skip" href="#info-content">Skip to content / Zum Inhalt</a>
   <template id="application-header"></template>
   <main id="info-content" tabindex="-1">
-    <a class="info-return" href="./" data-info-back><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Go to Timer</span></a>
+    <div class="info-return-bar"><a class="info-return" href="./" data-info-back><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Go to Timer</span></a></div>
     <article data-info-language="en" lang="en">
       <h1>Frequently asked questions</h1>
-      <h2>Do I need an account?</h2><p>No. Timers, Event Editor and JSON backups work without signing in. Google Drive synchronization is not available in this release.</p>
-      <h2>What is a Rundown?</h2><p>The planned sequence of activities within an event. Each phase has a duration, and phases can advance manually or automatically.</p>
-      <h2>What is the Event Editor for?</h2><p>Use it to prepare events and save reusable Event Templates.</p>
-      <h2>What is the difference between an Event Template and an Event?</h2><p>An Event Template is a reusable plan. An Event is one independent occurrence with its own Rundown. You can edit a planned event without changing its source Event Template.</p>
-      <h2>How do Information and Notes differ?</h2><p>Event Information and Phase Information are prepared guidance, such as goals, prompts and phase resource links. Event Notes and Phase Notes belong to a specific event and capture its observations or results. You can view saved Event Notes in a completed event’s archive.</p>
-      <h2>Can I recover unsaved changes after a reload?</h2><p>When local storage is available, the editor keeps a local copy of unsaved changes to an Event Template. Reopen the Event Editor and choose Restore to continue. The saved Event Template changes only when you choose Save. Unsaved changes to an event are not recovered.</p>
-      <h2>What can I edit during a running event?</h2><p>The active event’s Rundown, prepared information and links are read-only in the Event Editor. You can edit the separate Event Template for future events. Use the timer controls to manage the active event.</p>
-      <h2>When does the Event Timer countdown begin?</h2><p>Start Event prepares the event in the timer. Phase 1 stays ready with its full duration until you press Start. In manual mode you advance yourself; the next phase also stays READY. In automatic mode phases follow scheduled boundaries.</p>
-      <h2>What happens at the end?</h2><p>Quick Timer and manual phases show overtime when their time expires. Automatic phases advance themselves; Event overtime begins when the Rundown ends. Completing the Event and archiving its results is a separate, deliberate action.</p>
-      <h2>How do I configure a Quick Timer?</h2><p>A new independent Quick Timer starts with a Timebox of 00:00. In READY, the minute buttons add time on every click; combine or repeat them freely. Hold Shift to subtract, clamped at zero. The reset icon restores 00:00 without starting. Stop returns to the configured Timebox; Start again from overtime starts that Timebox immediately. Temporary runtime adjustments are discarded. Existing timers keep their saved configuration after reload.</p>
-      <h2>How do I subtract time?</h2><p>In Quick Timer a normal click on a time adjustment adds its displayed duration. Shift + click subtracts it; a focused button also supports Shift + Enter or Space. Subtraction clamps at zero: running enters overtime at +00:00; paused stays paused at zero. Start is disabled at zero in READY. Shift adjustments during overtime have no effect. Ordinary touch behavior is unchanged.</p>
-      <h2>What survives a reload?</h2><p>A reload keeps you where you are, including pause and overtime. Elapsed time is accounted for; paused timers stay paused. A new tab always starts on Home. Its tiles show which timers you have started, and Open takes you back to them. A timer in use in another tab stays there. Quick Timers left behind by closed tabs are removed after 72 hours; events are never removed automatically. Old Event Timer recovery from the previous data model is never converted or resumed and requires explicit confirmation before discard. The selected view is retained where valid.</p>
-      <h2>Where is my data stored?</h2><p>In this device’s browser profile, scoped to this website. Other browsers, profiles and domains do not share storage. Clearing site data, private mode or storage restrictions can affect availability. Keep individual JSON exports of important items. Full backup restore is not yet supported.</p>
-      <h2>How do I export or share data?</h2><p>Export one Event Template or inactive Event as JSON for sharing, including suspended Events and completed archives. From either Library tab, Import accepts one native Event Template or inactive Event file. Review the proposed name and content, then confirm the independent copy. Active Events and complete-data snapshots cannot be imported. A suspended copy can be resumed on another device; this does not synchronize devices or change the original Event. Full backup restore and bulk import are not yet supported.</p>
-      <h2>Does easyTimer work offline or as a PWA?</h2><p>After a successful online visit and complete caching, the application can work offline. Installation and background behavior depend on browser and operating system. Browsers can evict or restrict storage. Offline use does not replace a backup.</p>
+      <h2>First steps</h2>
+      <details><summary>Do I need an account?</summary>
+      <div>
+      <p>No. You can start right away, and it is free.</p></div>
+      </details>
+      <details><summary>Which timer is right for me?</summary>
+      <div>
+      <p>The Quick Timer for a single stretch of time. The Event Timer for several phases in a row. The Stopwatch if you want to know how long something takes.</p></div>
+      </details>
+      <details><summary>What do Event Template, Event and Rundown mean?</summary>
+      <div>
+      <p>An <b>Event Template</b> is your master copy, for example “Retrospective, 60 minutes”. An <b>Event</b> is one actual session created from the template. If you change the event, the template stays the same. The <b>Rundown</b> is the list of phases with their times.</p></div>
+      </details>
+      <h2>Using the timers</h2>
+      <details><summary>How do I set the Quick Timer?</summary>
+      <div>
+      <p>Each click on a minute button adds time. Hold Shift to take time off. This also works while the timer is running. The reset icon sets it to 00:00.</p>
+      <p>“Stop” takes you back to the time you set. Changes made while it is running only apply to that run.</p></div>
+      </details>
+      <details><summary>When does the countdown in the Event Timer begin?</summary>
+      <div>
+      <p>Only when you press “Start”. “Start Event” just gets everything ready. With manual transitions you start each phase yourself. With automatic transitions one phase follows the other.</p></div>
+      </details>
+      <details><summary>What happens when the time is up?</summary>
+      <div>
+      <p>The timer visibly keeps counting and shows the overtime. With automatic transitions, overtime only begins after the last phase. An event only ends when you complete it.</p></div>
+      </details>
+      <details><summary>Is there a sound at the end?</summary>
+      <div>
+      <p>No, easyTimer currently shows the end on screen only.</p></div>
+      </details>
+      <details><summary>Can I still change a running event?</summary>
+      <div>
+      <p>The phases of a running event are locked. You control the agenda in the timer. You can change the template for next time whenever you like.</p></div>
+      </details>
+      <details><summary>What is the difference between information and notes?</summary>
+      <div>
+      <p>You write information beforehand, such as goals, guiding questions or links. You take notes during the event. You find them later with the completed event in the archive.</p></div>
+      </details>
+      <h2>Saving, backing up and sharing</h2>
+      <details><summary>Where is my data?</summary>
+      <div>
+      <p>Only in this browser on this device. If you clear the website data in your browser, your templates and events are gone too. In private mode the browser deletes them when you close it.</p></div>
+      </details>
+      <details open><summary>How do I back up or share a template?</summary>
+      <div>
+      <p>Export the template or event as a file in the Event Editor. On the other device choose “Import”, check the content and confirm. This creates a separate copy, the original stays unchanged.</p>
+      <p>You can also download all your data at once. That complete file cannot be read back in yet, though. So back up important templates one by one. A running event cannot be imported.</p></div>
+      </details>
+      <details><summary>What happens when I reload or close the page?</summary>
+      <div>
+      <p>After a reload everything keeps running, including pause and overtime. If you closed the tab, you will find timers you had started on the start page.</p>
+      <p>easyTimer removes a Quick Timer from a closed tab after 72 hours. Events stay until you delete them.</p></div>
+      </details>
+      <details><summary>I forgot to save. Is everything gone?</summary>
+      <div>
+      <p>Not for a template: open the Event Editor and choose “Continue editing” there. Unsaved changes to an event, however, are lost.</p></div>
+      </details>
+      <details><summary>Does easyTimer work without internet?</summary>
+      <div>
+      <p>Yes, once you have opened the page online. In many browsers you can also install easyTimer like an app.</p></div>
+      </details>
     </article>
     <article data-info-language="de" lang="de" hidden>
       <h1>Häufige Fragen</h1>
-      <h2>Brauche ich ein Konto?</h2><p>Nein. Timer, Event-Editor und JSON-Sicherungen funktionieren ohne Anmeldung. Google-Drive-Synchronisierung ist in dieser Release-Fassung nicht verfügbar.</p>
-      <h2>Was ist ein Rundown?</h2><p>Der geplante zeitliche Ablauf eines Events. Jede Phase hat eine Dauer. Phasen können manuell oder automatisch wechseln.</p>
-      <h2>Wofür ist der Event-Editor da?</h2><p>Damit bereitest du Events vor und speicherst wiederverwendbare Event-Templates.</p>
-      <h2>Was unterscheidet ein Event-Template von einem Event?</h2><p>Ein Event-Template ist ein wiederverwendbarer Plan. Ein Event ist ein eigenständiger Termin mit eigenem Rundown. Du kannst ein geplantes Event bearbeiten, ohne sein Event-Template zu ändern.</p>
-      <h2>Was unterscheidet Informationen von Notizen?</h2><p>Event-Informationen und Phasen-Informationen helfen bei der Vorbereitung, etwa mit Zielen, Leitfragen und Links zu einzelnen Phasen. Event-Notizen und Phasen-Notizen gehören zu einem konkreten Event und halten Beobachtungen oder Ergebnisse fest. Gespeicherte Event-Notizen findest du im Archiv eines abgeschlossenen Events.</p>
-      <h2>Kann ich ungespeicherte Änderungen nach dem Neuladen wiederherstellen?</h2><p>Wenn der Browser lokalen Speicher zulässt, behält der Editor eine lokale Kopie ungespeicherter Änderungen an Event-Templates. Öffne den Event-Editor erneut und wähle Wiederherstellen, um weiterzuarbeiten. Das gespeicherte Event-Template ändert sich erst mit Speichern. Ungespeicherte Änderungen an einem Event werden nicht wiederhergestellt.</p>
-      <h2>Was kann ich während eines laufenden Events bearbeiten?</h2><p>Der Rundown mit seinen vorbereiteten Informationen und Links ist für das aktive Event im Event-Editor schreibgeschützt. Das separate Event-Template kannst du für künftige Events bearbeiten. Das aktive Event steuerst du über den Timer.</p>
-      <h2>Wann beginnt der Countdown im Event-Timer?</h2><p>Event starten bereitet das Event im Timer vor. Phase 1 bleibt mit der vollständigen Dauer bereit. Erst Starten beginnt den Countdown. Im manuellen Modus wechselst du selbst weiter; die nächste Phase bleibt ebenfalls bereit. Im automatischen Modus folgen die Phasen geplanten Zeitgrenzen.</p>
-      <h2>Was passiert am Ende?</h2><p>Quick-Timer und manuelle Phasen zeigen nach Ablauf Überzeit. Automatische Phasen wechseln selbstständig; nach dem Rundown beginnt die Event-Überzeit. Du entscheidest separat, ob du das Event abschließt und seine Ergebnisse archivierst.</p>
-      <h2>Wie stelle ich den Quick-Timer ein?</h2><p>Ein neuer unabhängiger Quick-Timer beginnt mit einer Timebox von 00:00. Im Bereit-Zustand addieren die Minutenbuttons bei jedem Klick Zeit; du kannst sie frei kombinieren und wiederholen. Mit Umschalt ziehst du Zeit ab, begrenzt auf null. Das Reset-Symbol stellt 00:00 wieder her, ohne zu starten. Stoppen kehrt zur konfigurierten Timebox zurück; Erneut starten aus der Überzeit startet diese Timebox sofort. Vorübergehende Laufzeitanpassungen entfallen. Bestehende Timer behalten ihre gespeicherte Konfiguration nach Neuladen.</p>
-      <h2>Wie ziehe ich Zeit ab?</h2><p>Im Quick-Timer ergänzt ein normaler Klick auf eine Zeitanpassung die angezeigte Dauer. Umschalt + Klick zieht sie ab; bei fokussiertem Button funktioniert auch Umschalt + Enter oder Leertaste. Die Subtraktion wird bei null begrenzt: Laufend beginnt Überzeit bei +00:00; pausiert bleibt null pausiert. Im Bereit-Zustand ist Starten bei null deaktiviert. Umschalt-Anpassungen in Überzeit haben keine Wirkung. Normales Antippen auf Touchgeräten bleibt unverändert.</p>
-      <h2>Was bleibt nach Neuladen erhalten?</h2><p>Beim Neuladen bleibst du, wo du bist, auch bei Pause und Überzeit. Verstrichene Zeit wird berücksichtigt, pausierte Timer bleiben pausiert. Ein neuer Tab beginnt immer auf der Startseite. Ihre Kacheln zeigen, welche Timer du gestartet hast, und mit Öffnen kommst du dorthin zurück. Ein Timer, der in einem anderen Tab geöffnet ist, bleibt dort. Quick-Timer aus geschlossenen Tabs werden nach 72 Stunden entfernt, Events nie automatisch. Alte Event-Timer-Wiederherstellungen aus dem vorherigen Datenmodell werden weder konvertiert noch fortgesetzt und erst nach ausdrücklicher Bestätigung verworfen. Die gewählte Ansicht bleibt nach Möglichkeit erhalten.</p>
-      <h2>Wo liegen meine Daten?</h2><p>Im Browserprofil auf diesem Gerät und für diese Website. Andere Browser, Profile und Domains teilen den Speicher nicht. Gelöschte Website-Daten, privater Modus oder Speicherbeschränkungen können die Verfügbarkeit beeinträchtigen. Bewahre einzelne JSON-Exporte wichtiger Elemente auf. Eine vollständige Wiederherstellung wird noch nicht unterstützt.</p>
-      <h2>Wie exportiere oder teile ich Daten?</h2><p>Exportiere ein Event-Template oder inaktives Event als JSON, einschließlich unterbrochener Events und abgeschlossener Archive. In beiden Bibliotheks-Tabs akzeptiert Importieren eine native Datei mit einem Event-Template oder inaktiven Event. Prüfe den vorgeschlagenen Namen und Inhalt und bestätige die unabhängige Kopie. Aktive Events und Gesamtdatenexporte können nicht importiert werden. Eine unterbrochene Kopie lässt sich auf einem anderen Gerät fortsetzen; dies synchronisiert keine Geräte und verändert das ursprüngliche Event nicht. Vollständige Wiederherstellung und Sammelimport werden noch nicht unterstützt.</p>
-      <h2>Funktioniert easyTimer offline oder als PWA?</h2><p>Nach einem erfolgreichen Online-Aufruf und vollständigem Caching ist die Anwendung offline nutzbar. Installation und Hintergrundverhalten hängen vom Browser und Betriebssystem ab. Browser können Speicher entfernen oder beschränken. Offline-Nutzung ersetzt keine Datensicherung.</p>
+      <h2>Erste Schritte</h2>
+      <details><summary>Brauche ich ein Konto?</summary>
+      <div>
+      <p>Nein. Du kannst sofort loslegen, und es kostet nichts.</p></div>
+      </details>
+      <details><summary>Welcher Timer passt für mich?</summary>
+      <div>
+      <p>Für eine einzelne Zeitspanne der Quick-Timer. Für mehrere Phasen hintereinander der Event-Timer. Wenn du wissen willst, wie lange etwas dauert, die Stoppuhr.</p></div>
+      </details>
+      <details><summary>Was bedeuten Event-Template, Event und Rundown?</summary>
+      <div>
+      <p>Ein <b>Event-Template</b> ist deine Vorlage, zum Beispiel „Retrospektive, 60 Minuten“. Ein <b>Event</b> ist ein konkreter Termin, der aus der Vorlage entsteht. Änderst du das Event, bleibt die Vorlage gleich. Der <b>Rundown</b> ist die Liste der Phasen mit ihren Zeiten.</p></div>
+      </details>
+      <h2>Timer bedienen</h2>
+      <details><summary>Wie stelle ich den Quick-Timer ein?</summary>
+      <div>
+      <p>Jeder Klick auf eine Minutentaste zählt Zeit dazu. Mit gedrückter Umschalttaste ziehst du Zeit ab. Das geht auch, während der Timer läuft. Das Zurücksetzen-Symbol stellt auf 00:00.</p>
+      <p>„Stoppen“ bringt dich zur eingestellten Zeit zurück. Änderungen während des Laufs gelten nur für diesen Durchgang.</p></div>
+      </details>
+      <details><summary>Wann beginnt der Countdown im Event-Timer?</summary>
+      <div>
+      <p>Erst wenn du „Starten“ drückst. „Event starten“ bereitet nur alles vor. Bei manuellem Wechsel startest du jede Phase selbst. Bei automatischem Wechsel folgt eine Phase auf die andere.</p></div>
+      </details>
+      <details><summary>Was passiert, wenn die Zeit abgelaufen ist?</summary>
+      <div>
+      <p>Der Timer zählt sichtbar weiter und zeigt die Überzeit. Bei automatischem Wechsel beginnt die Überzeit erst nach der letzten Phase. Ein Event endet erst, wenn du es abschließt.</p></div>
+      </details>
+      <details><summary>Gibt es einen Signalton?</summary>
+      <div>
+      <p>Nein, derzeit zeigt easyTimer das Ende nur am Bildschirm an.</p></div>
+      </details>
+      <details><summary>Kann ich ein laufendes Event noch ändern?</summary>
+      <div>
+      <p>Die Phasen eines laufenden Events sind gesperrt. Den Ablauf steuerst du im Timer. Die Vorlage kannst du für das nächste Mal jederzeit ändern.</p></div>
+      </details>
+      <details><summary>Was ist der Unterschied zwischen Informationen und Notizen?</summary>
+      <div>
+      <p>Informationen schreibst du vorher, etwa Ziele, Leitfragen oder Links. Notizen machst du während des Events. Du findest sie später beim abgeschlossenen Event im Archiv.</p></div>
+      </details>
+      <h2>Speichern, sichern und teilen</h2>
+      <details><summary>Wo liegen meine Daten?</summary>
+      <div>
+      <p>Nur in diesem Browser auf diesem Gerät. Wenn du die Website-Daten im Browser löschst, sind auch deine Vorlagen und Events weg. Im privaten Modus löscht der Browser sie beim Schließen.</p></div>
+      </details>
+      <details open><summary>Wie sichere oder teile ich eine Vorlage?</summary>
+      <div>
+      <p>Exportiere die Vorlage oder das Event im Event-Editor als Datei. Auf dem anderen Gerät wählst du „Importieren“, prüfst den Inhalt und bestätigst. Es entsteht eine eigene Kopie, das Original bleibt unverändert.</p>
+      <p>Du kannst auch alle Daten auf einmal herunterladen. Diese Gesamtdatei lässt sich aber noch nicht wieder einlesen. Sichere wichtige Vorlagen deshalb einzeln. Ein laufendes Event lässt sich nicht importieren.</p></div>
+      </details>
+      <details><summary>Was passiert beim Neuladen oder Schließen?</summary>
+      <div>
+      <p>Beim Neuladen läuft alles weiter, auch Pause und Überzeit. Hast du den Tab geschlossen, findest du gestartete Timer auf der Startseite wieder.</p>
+      <p>Einen Quick-Timer aus einem geschlossenen Tab entfernt easyTimer nach 72 Stunden. Events bleiben, bis du sie löschst.</p></div>
+      </details>
+      <details><summary>Ich habe vergessen zu speichern. Ist alles weg?</summary>
+      <div>
+      <p>Bei einer Vorlage nicht: Öffne den Event-Editor und wähle dort „Weiterbearbeiten“. Ungespeicherte Änderungen an einem Event gehen dagegen verloren.</p></div>
+      </details>
+      <details><summary>Funktioniert easyTimer ohne Internet?</summary>
+      <div>
+      <p>Ja, wenn du die Seite einmal online geöffnet hast. Du kannst easyTimer in vielen Browsern auch wie eine App installieren.</p></div>
+      </details>
     </article>
-    <p><a href="./" data-info-back>Go to Timer</a></p>
   </main>
-  <nav class="info-navigation" aria-label="Information"><a href="about.html" data-info-page="about">About</a><a href="faq.html" data-info-page="faq" aria-current="page">FAQ</a><a href="imprint.html" data-info-page="imprint">Imprint</a><a href="privacy.html" data-info-page="privacy">Privacy Policy</a></nav>
+  <nav class="info-navigation" aria-label="Information"><a href="about.html" data-info-page="about">About</a><a href="faq.html" data-info-page="faq" aria-current="page">FAQ</a><a href="imprint.html" data-info-page="imprint">Imprint</a><a href="privacy.html" data-info-page="privacy">Privacy</a></nav>
   <footer class="tbx">
     <nav class="tbx-tools" aria-label="Toolbox"><span class="tbx-label">Toolbox:</span><a class="tbx-app tbx-here" href="./"><img src="assets/branding/favicon.ico" alt="" width="14" height="14">easyTimer</a><a class="tbx-app" href="https://noxpoll.at/" target="_blank" rel="noopener noreferrer"><img src="assets/toolbox/noxpoll.svg" alt="" width="14" height="14">NoxPoll</a><a class="tbx-app" href="https://planning-poker.at/" target="_blank" rel="noopener noreferrer"><img src="assets/toolbox/planning-poker.png" alt="" width="14" height="14">Planning Poker</a></nav>
     <div class="tbx-meta"><span>Crafted with <span class="footer-heart" role="img" aria-label="love">&#x2665;&#xFE0E;</span> by <a href="https://rolandseper.at" target="_blank" rel="noopener noreferrer">Roland B. Seper</a> | <a href="https://rbsnet.at" target="_blank" rel="noopener noreferrer">rbsnet.at</a> © 2026</span></div>

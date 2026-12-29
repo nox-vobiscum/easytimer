@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=107';
+import { mountApplicationHeader } from './header.mjs?v=108';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -95,7 +95,7 @@ const copy = {
         fullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen', expand: 'Expand view', exitExpanded: 'Exit expanded view',
     },
     de: {
-        about: 'Über easyTimer', faq: 'FAQ', imprint: 'Impressum', privacy: 'Datenschutz', information: 'Informationen',
+        about: 'Über', faq: 'FAQ', imprint: 'Impressum', privacy: 'Datenschutz', information: 'Informationen',
         planner: 'Event-Editor', mode: 'Modus', editorSubtitle: 'Rundowns erstellen & verwalten', exportRundown: 'Rundown exportieren', exportFailed: 'Der Download konnte nicht vorbereitet werden. Bitte erneut versuchen.',
         clockOnly: 'Nur die Uhr anzeigen', clockControls: 'Timer-Bedienung anzeigen',
         home: 'Startseite', homeHeading: 'Timing is everything.', homeIntroduction: 'Apparently.', homeExplanation: 'Timeboxes und Events direkt im Browser. Ohne Anmeldung.', homeActions: 'Timer- und Planungsoptionen', homeQuickDescription: 'Zeit einstellen und direkt loslegen.', homeSessionDescription: 'Events mit mehreren Zeitabschnitten durchführen.', homeEditorDescription: 'Events vorbereiten und wiederverwendbare Event-Templates erstellen.', homeStopwatchDescription: 'Verstrichene Zeit messen.', homeAbout: 'Was ist easyTimer?', stopwatch: 'Stoppuhr', notAvailable: 'Noch nicht verfügbar',

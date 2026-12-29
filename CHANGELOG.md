@@ -6,6 +6,13 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+## Unreleased — PWA v108
+
+- About, FAQ, Imprint and Privacy have shorter, plainer texts in German and English and the layout shared with NoxPoll and Planning Poker. The FAQ is grouped and opens answer by answer.
+- One way back scrolls along on every information page and replaces the links above and below the text.
+- The imprint is reduced to the disclosure that section 25 of the Austrian Media Act requires. The privacy page names the legal basis of every processing, the right to object and the transfer to the USA when somebody writes an email.
+- The German menu entry is now "Über", as in the other Toolbox apps.
+
 ## PWA v107 — 2026-12-29
 
 - **PWA v107:** A new tab or window always opens Home. The separate timer recovery screen is gone.

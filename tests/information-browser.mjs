@@ -152,36 +152,43 @@ export async function checkInformation({ cdp, evaluate, wait, origin, screenshot
             await wait(`document.querySelector('[data-info-language="${language}"]:not([hidden])') && document.documentElement?.lang === '${language}'`);
             assert.equal(await evaluate('document.querySelectorAll("article:not([hidden])").length'), 1);
             assert.equal(await evaluate('document.querySelectorAll("#time, #primary, #account-toggle, .development-sync").length'), 0);
-            assert.equal(await evaluate('document.querySelector("script").getAttribute("src")'), 'js/info.js?v=107');
+            assert.equal(await evaluate('document.querySelector("script").getAttribute("src")'), 'js/info.js?v=108');
             assert(await evaluate('Boolean(document.querySelector("header .brand .brand-mark")) && Boolean(document.querySelector("#menu-toggle"))'));
             assert.equal(await evaluate('document.querySelector("header .brand").innerHTML'), appHeader, 'The exact application header brand markup is shared');
             assert(await evaluate('Boolean(document.querySelector("header > #preferences-menu #menu-toggle"))'), 'The menu button is part of the shared header row');
             assert.equal(await evaluate('document.querySelectorAll(".info-navigation a").length'), 4);
             assert(await evaluate('document.querySelector(".info-return[data-info-back]").getBoundingClientRect().height >= 44'));
-            assert.equal(await evaluate('getComputedStyle(document.querySelector("main p [data-info-back]")).textDecorationLine'), 'underline', 'Content links retain their underline');
+            assert.equal(await evaluate('document.querySelectorAll("[data-info-back]").length'), 1, 'One way back that scrolls along replaces separate links above and below');
+            assert.equal(await evaluate('document.querySelectorAll("[data-info-language=de] *:not(b):not(br)").length'), await evaluate('document.querySelectorAll("[data-info-language=en] *:not(b):not(br)").length'), `${page}: German and English have the same structure`);
+            assert(await evaluate('[...document.querySelectorAll("article:not([hidden]) p a,article:not([hidden]) li a")].every(a=>getComputedStyle(a).textDecorationLine==="underline")'), 'Content links retain their underline');
+            if (page !== 'imprint') {
+                await evaluate('scrollTo({top:document.querySelector("article:not([hidden])").scrollHeight-innerHeight/2,behavior:"instant"})');
+                assert(await evaluate('(()=>{const r=document.querySelector(".info-return").getBoundingClientRect();return scrollY>0&&r.top>=0&&r.bottom<=innerHeight})()'), `${page}: the way back stays visible while scrolling`);
+                await evaluate('scrollTo(0,0)');
+            }
             assert.equal(await evaluate('document.querySelectorAll(".info-draft, article [style]").length'), 0, 'No internal draft notice or inline styling enters public content');
             if (page === 'faq') {
                 const questions = language === 'de' ? [
-                    'Wofür ist der Event-Editor da?',
-                    'Was unterscheidet ein Event-Template von einem Event?',
-                    'Was unterscheidet Informationen von Notizen?',
-                    'Kann ich ungespeicherte Änderungen nach dem Neuladen wiederherstellen?',
-                    'Was kann ich während eines laufenden Events bearbeiten?',
+                    'Brauche ich ein Konto?',
+                    'Was bedeuten Event-Template, Event und Rundown?',
+                    'Was ist der Unterschied zwischen Informationen und Notizen?',
+                    'Ich habe vergessen zu speichern. Ist alles weg?',
+                    'Kann ich ein laufendes Event noch ändern?',
                 ] : [
-                    'What is the Event Editor for?',
-                    'What is the difference between an Event Template and an Event?',
-                    'How do Information and Notes differ?',
-                    'Can I recover unsaved changes after a reload?',
-                    'What can I edit during a running event?',
+                    'Do I need an account?',
+                    'What do Event Template, Event and Rundown mean?',
+                    'What is the difference between information and notes?',
+                    'I forgot to save. Is everything gone?',
+                    'Can I still change a running event?',
                 ];
-                const answered = await evaluate(`[...document.querySelectorAll('article:not([hidden]) h2')]
-                    .filter(heading => heading.nextElementSibling?.matches('p') && heading.nextElementSibling.textContent.trim())
-                    .map(heading => heading.textContent)`);
+                const answered = await evaluate(`[...document.querySelectorAll('article:not([hidden]) details')]
+                    .filter(entry => entry.querySelector('summary + div')?.textContent.trim())
+                    .map(entry => entry.querySelector('summary').textContent)`);
                 for (const question of questions) assert.ok(answered.includes(question), `${language} FAQ answers: ${question}`);
             }
             if (['imprint', 'privacy'].includes(page)) {
                 assert(await evaluate(`Array.from(document.querySelectorAll('article a[href^="mailto:"]')).every(a=>a.getAttribute('href')==='mailto:kontakt@rbsnet.at')`));
-                assert.equal(await evaluate(`document.querySelectorAll('article a[href="mailto:kontakt@rbsnet.at"]').length`), 2);
+                assert(await evaluate(`Boolean(document.querySelector('article:not([hidden]) a[href="mailto:kontakt@rbsnet.at"]'))`));
                 assert.equal(await evaluate('document.querySelector("main").textContent.includes("office@easytimer.at")'), false);
             }
             for (const theme of ['light', 'dark', 'system']) {
@@ -305,7 +312,7 @@ export async function checkInformationContinuity({ cdp, evaluate, wait }) {
         const hrefs = await evaluate('Array.from(document.querySelectorAll("[data-info-back]"),a=>a.getAttribute("href"))');
         for (const language of ['de', 'en']) {
             await evaluate(`document.querySelector('[data-language="${language}"]').click()`);
-            assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("[data-info-back]"),a=>a.textContent.trim())'), [expected[language][view], expected[language][view]], `Both ${view} return labels follow ${language}`);
+            assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("[data-info-back]"),a=>a.textContent.trim())'), [expected[language][view]], `The ${view} return label follows ${language}`);
             assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("[data-info-back]"),a=>a.getAttribute("href"))'), hrefs, 'Label changes never alter return destinations');
         }
     };
