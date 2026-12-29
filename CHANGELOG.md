@@ -6,12 +6,13 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-## Unreleased — PWA v108
+## PWA v108 — 2026-12-29
 
 - About, FAQ, Imprint and Privacy have shorter, plainer texts in German and English and the layout shared with NoxPoll and Planning Poker. The FAQ is grouped and opens answer by answer.
 - One way back scrolls along on every information page and replaces the links above and below the text.
 - The imprint is reduced to the disclosure that section 25 of the Austrian Media Act requires. The privacy page names the legal basis of every processing, the right to object and the transfer to the USA when somebody writes an email.
 - The German menu entry is now "Über", as in the other Toolbox apps.
+- Production commit `a5b6e2d` (PR #17). The Product Owner released v108 and confirmed it live. [Staging run #52610623311](https://github.com/nox-vobiscum/easytimer/actions/runs/52610623311) and [Production run #52613173618](https://github.com/nox-vobiscum/easytimer/actions/runs/52613173618) passed.
 
 ## PWA v107 — 2026-12-29
 
