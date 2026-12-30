@@ -602,6 +602,9 @@ node tools/app-sync/browser-check.mjs
 # optional EASYTIMER_SCREENSHOT_DIR must be a new or empty directory per run
 EASYTIMER_HEADED=1 node tests/facilitator-nano-browser.mjs
 
+# Disc view in all layouts; optional EASYTIMER_SCREENSHOT_DIR
+node tests/disc-view-browser.mjs
+
 # Pre-staging (headed): accepted v94 artifact from the release commit -> candidate on one profile
 # (running Event, saved notes, offline cold start) and Nano View with the Quick Timer;
 # optional EASYTIMER_EVIDENCE_DIR must be a new or empty directory per run

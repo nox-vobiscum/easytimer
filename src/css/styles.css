@@ -1046,3 +1046,54 @@ body.nano-body { display:block; min-height:0; height:100vh; overflow:hidden; }
 @media(max-height:140px) { .nano-root { grid-template-rows:1fr auto; } .nano-context, .nano-status { display:none; } }
 @media(max-width:240px) { .nano-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
 .archive-phase-note { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+/* VIS-001 disc view: the same timer drawn as a disc beside the digits. The full circle is the whole timebox. */
+:root { --disc:#d2383f; --disc-face:#fff; --disc-overtime:color-mix(in srgb,var(--time-overtime) 42%,var(--disc-face)); }
+:root[data-theme="dark"] { --disc:#e2555b; --disc-face:#1a2433; }
+@media(prefers-color-scheme:dark) { :root[data-theme="system"] { --disc:#e2555b; --disc-face:#1a2433; } }
+/* The view buttons share one row: disc, Nano, fullscreen. The disc button takes the place of hidden neighbours. */
+.time-view-button { --slot:2; position:absolute; z-index:1; top:-.8rem; right:calc(var(--slot) * 48px); display:grid; place-items:center; width:44px; min-width:44px; height:44px; padding:0; border-color:transparent; background:transparent; color:var(--muted); }
+.nano-view-button[hidden] ~ .time-view-button { --slot:1; }
+.fullscreen-button[hidden] ~ .time-view-button { --slot:0; }
+.time-view-button:hover:not(:disabled) { color:var(--text); }
+.clock-only .time-view-button { display:none; }
+.presentation .time-view-button { position:fixed; top:max(.75rem,calc(env(safe-area-inset-top) + .5rem)); right:calc(max(.75rem,calc(env(safe-area-inset-right) + .5rem)) + 48px + var(--slot) * 48px); border-color:var(--border); border-radius:.5rem; }
+body[data-facilitator="side"].presentation .time-view-button { margin-right:var(--facilitator-offset); }
+@media(max-width:560px) { body:not(.presentation) .time-view-button { top:-.65rem; right:calc(var(--slot) * 44px); } }
+.disc { display:none; flex:none; overflow:visible; }
+.disc-face { fill:var(--disc-face); stroke:var(--border); stroke-width:1.5; }
+.disc-tick { fill:none; stroke:var(--muted); stroke-width:1.1; stroke-linecap:round; }
+.disc-tick-quarter { stroke-width:2; }
+.disc[data-overtime="false"] .disc-area { fill:var(--disc); }
+.disc-edge { fill:none; stroke:var(--text); stroke-width:3; stroke-linecap:round; }
+.disc-hub { fill:var(--text); }
+/* Overtime is information, not an alarm: thin, pale stripes with a fine edge. */
+.disc-stripe { fill:var(--disc-overtime); }
+.disc[data-overtime="true"] .disc-edge { stroke:color-mix(in srgb,var(--time-overtime) 70%,var(--disc-face)); stroke-width:1.5; }
+.disc[data-paused="true"] .disc-area { opacity:.45; }
+.disc-pause { display:none; }
+.disc[data-paused="true"] .disc-pause { display:block; }
+.disc-pause circle { fill:var(--bg); stroke:var(--text); stroke-width:2.5; }
+.disc-pause path { fill:none; stroke:var(--text); stroke-width:6; stroke-linecap:round; }
+.disc-view .clock-face { --room:calc(100cqh - var(--readout-details)); --disc-size:min(var(--room),46cqw); display:flex; align-items:center; justify-content:center; gap:4cqw; }
+.disc-view .clock-face .disc { display:block; width:var(--disc-size); height:var(--disc-size); }
+.disc-view #time { font-size:min(var(--clock-limit),calc(var(--room) * .7),calc((100cqw - var(--disc-size) - 6cqw) / (var(--time-length,5) * .665))); }
+.presentation.disc-view .clock-face { --disc-size:min(var(--room),38cqw); }
+@container (max-aspect-ratio:11/10) {
+  .disc-view .clock-face { --disc-size:min(calc(var(--room) * .7),86cqw); flex-direction:column; gap:calc(var(--room) * .05); }
+  .presentation.disc-view .clock-face { --disc-size:min(calc(var(--room) * .7),86cqw); }
+  .disc-view #time { font-size:min(calc(var(--room) * .24),calc(125cqw / var(--time-length,5))); }
+}
+.nano-face { display:contents; }
+.nano-root[data-view="disc"] { grid-template-rows:auto minmax(0,1fr) auto auto; }
+.nano-root[data-view="disc"] .nano-face { container-type:size; display:flex; align-items:center; justify-content:center; gap:4cqw; width:100%; height:100%; }
+.nano-root[data-view="disc"] .disc { display:block; width:min(100cqh,46cqw); height:min(100cqh,46cqw); }
+.nano-root[data-view="disc"] .nano-time { font-size:min(70cqh,calc((100cqw - min(100cqh,46cqw) - 6cqw) / (var(--time-length,5) * .665))); }
+@media(max-height:140px) { .nano-root[data-view="disc"] { grid-template-rows:minmax(0,1fr) auto; } }
+/* Long Event and phase titles stay clear of the view buttons. */
+@media(min-width:700.02px) and (max-width:1000px) { [data-mode="session"]:not(.presentation) .session-context { padding-inline:152px; } }
+@media(max-width:700px) { [data-mode="session"]:not(.presentation):not([data-device="smartphone"]) .session-context { margin-top:2.25rem; } }
+[data-device="smartphone"][data-mode="session"]:not(.presentation) .session-context { padding-inline:48px; }
+/* The disc makes the readout wider: keep it clear of the Info & Notes tab at the edge. */
+@media(max-width:1240px) { .disc-view:not(.clock-only):has(#facilitator-tab:not([hidden])) .timer-stage { padding-inline:2.75rem; } }
+.presentation.disc-view:not(.clock-only):has(#facilitator-tab:not([hidden])) .timer-stage { padding-inline:2.75rem; }
