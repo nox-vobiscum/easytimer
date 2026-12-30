@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=109';
+import { mountApplicationHeader } from './header.mjs?v=110';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -28,6 +28,7 @@ import { createEditorDraftRecoveryStore } from './editor-draft-recovery.mjs';
 import { createNativeTemplateDraftRecoveryService, createNativeEventDraftRecoveryService } from './editor-template-draft-recovery-service.mjs';
 import { createFacilitatorPanel } from './facilitator-panel.mjs';
 import { createNanoView } from './nano-view.mjs';
+import { createDiscView, discState } from './disc-view.mjs';
 import { createStopwatchStore, STOPWATCH_STORAGE_KEY } from './stopwatch.mjs';
 import { createStopwatchView } from './stopwatch-view.mjs';
 
@@ -36,6 +37,7 @@ const copy = {
     en: {
         about: 'About', faq: 'FAQ', imprint: 'Imprint', privacy: 'Privacy', information: 'Information',
         planner: 'Event Editor', mode: 'Mode', editorSubtitle: 'Create & manage rundowns', exportRundown: 'Export Rundown', exportFailed: 'The download could not be prepared. Please try again.',
+        showDisc: 'Show time as a disc', showDigits: 'Show digits only',
         clockOnly: 'Show clock-only view', clockControls: 'Show timer controls',
         home: 'Home', homeHeading: 'Timing is everything.', homeIntroduction: 'Apparently.', homeExplanation: 'Timeboxes and events, right in your browser. No sign-up.', homeActions: 'Timer and planning options', homeQuickDescription: 'Set a duration and start a countdown.', homeSessionDescription: 'Run events with multiple timed activities.', homeEditorDescription: 'Prepare events and create reusable Event Templates.', homeStopwatchDescription: 'Measure elapsed time.', homeAbout: 'What is easyTimer?', stopwatch: 'Stopwatch', notAvailable: 'Not yet available',
         quick: 'Quick Timer', session: 'Event Timer', chooseWorkshop: 'Select an Event or Event Template', backQuick: 'Back to Quick Timer',
@@ -97,6 +99,7 @@ const copy = {
     de: {
         about: 'Über', faq: 'FAQ', imprint: 'Impressum', privacy: 'Datenschutz', information: 'Informationen',
         planner: 'Event-Editor', mode: 'Modus', editorSubtitle: 'Rundowns erstellen & verwalten', exportRundown: 'Rundown exportieren', exportFailed: 'Der Download konnte nicht vorbereitet werden. Bitte erneut versuchen.',
+        showDisc: 'Zeit als Scheibe anzeigen', showDigits: 'Nur Ziffern anzeigen',
         clockOnly: 'Nur die Uhr anzeigen', clockControls: 'Timer-Bedienung anzeigen',
         home: 'Startseite', homeHeading: 'Timing is everything.', homeIntroduction: 'Apparently.', homeExplanation: 'Timeboxes und Events direkt im Browser. Ohne Anmeldung.', homeActions: 'Timer- und Planungsoptionen', homeQuickDescription: 'Zeit einstellen und direkt loslegen.', homeSessionDescription: 'Events mit mehreren Zeitabschnitten durchführen.', homeEditorDescription: 'Events vorbereiten und wiederverwendbare Event-Templates erstellen.', homeStopwatchDescription: 'Verstrichene Zeit messen.', homeAbout: 'Was ist easyTimer?', stopwatch: 'Stoppuhr', notAvailable: 'Noch nicht verfügbar',
         quick: 'Quick-Timer', session: 'Event-Timer', chooseWorkshop: 'Event oder Event-Template auswählen', backQuick: 'Zurück zum Quick-Timer',
@@ -213,6 +216,8 @@ const editorImportService = createNativeImportService({ writer: editorWriter });
 const workshopNotesService = createNativeExecutionWorkshopNotesService({ writer: editorWriter });
 // Companion views are display/input surfaces of this one runtime; they own no timer state.
 let facilitatorPanel = null;
+let discView = null;
+let timeView = readPreference('easyTimerTimeView', 'digits', ['digits', 'disc']);
 let nanoView = null;
 // Independent of Quick Timer and Event runtime records: one measurement per browser profile.
 const stopwatchView = createStopwatchView({
@@ -1532,6 +1537,33 @@ function renderFacilitatorPanel() {
         if (node && node.inert !== covered) node.inert = covered;
     }
 }
+// The disc is derived from the same clock as the digits. Reduced motion steps once per second.
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function currentDisc() {
+    return discState(timer, timeBudget(timer).totalMs, { wholeSeconds: calmMotion.matches });
+}
+function renderTimeView() {
+    const disc = timeView === 'disc';
+    document.body.classList.toggle('disc-view', disc);
+    const label = copy[language][disc ? 'showDigits' : 'showDisc'];
+    if ($('time-view').title !== label) {
+        $('time-view').title = label;
+        $('time-view').setAttribute('aria-label', label);
+        $('time-view-icon').setAttribute('d', disc ? 'M3 7h18v10H3ZM7 10v4M11 10v4M14 10.5v.1M14 13.5v.1M17 10v4' : 'M12 3a9 9 0 1 0 9 9h-9ZM15 3.5A9 9 0 0 1 20.5 9H15Z');
+    }
+    if (!disc) return;
+    if (!discView) {
+        discView = createDiscView(document);
+        $('time').before(discView.element);
+    }
+    discView.update(currentDisc());
+}
+$('time-view').addEventListener('click', () => {
+    timeView = timeView === 'disc' ? 'digits' : 'disc';
+    savePreference('easyTimerTimeView', timeView);
+    dispatch({ type: 'TICK' });
+    render();
+});
 function nanoToken() {
     return [mode, run?.runId ?? '', activeNativeExecution()?.id ?? '', navigationRevision,
         $('primary').dataset.action ?? '', run?.currentIndex ?? '', run?.stage ?? ''].join('|');
@@ -1553,6 +1585,7 @@ function nanoSnapshot() {
         contextTitle: session ? `${run.name} · ${phase ?? t.workshopComplete}` : t.countdown,
         time: $('time').textContent, timeLabel: $('time').getAttribute('aria-label') ?? $('time').textContent,
         visualState: $('time').dataset.visualState, status: $('status').textContent,
+        disc: timeView === 'disc' ? currentDisc() : null,
         primary: control($('primary'), $('primary-label').textContent, $('primary-icon').getAttribute('d')),
         next: session ? control($('next'), $('next-label').textContent, $('next-icon').getAttribute('d')) : null,
     };
@@ -1688,6 +1721,8 @@ function renderMain() {
     const time = formatTimerReadout(timer);
     if ($('time').textContent !== time) $('time').textContent = time;
     $('time').style.setProperty('--clock-width', `${Math.min(28, 140 / time.length)}cqw`);
+    $('time').style.setProperty('--time-length', String(Math.max(5, time.length)));
+    renderTimeView();
     const overtime = formatOvertime(timer.overtimeMs);
     const isOvertime = ['FINISHED', 'OVERTIME_PAUSED', 'OVERTIME_STOPPED'].includes(timer.status);
     const paused = ['PAUSED', 'OVERTIME_PAUSED'].includes(timer.status);
