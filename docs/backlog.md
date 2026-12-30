@@ -142,7 +142,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | PRES-001 | Moderator View + Audience View on one device | Partly covered by Nano-View; next small step: "+1 min" in Nano-View | One authoritative timer; two synchronized windows |
 | REMOTE-001 | Cross-device timer control/display | Someday / Spike | Separate architecture and security review |
 | LIVE-001 | Shared Live Timer & Remote Control | Low / Someday-Maybe | After current UX, sync productization and production-release priorities; related to REMOTE-001, separate from Drive backup/sync |
-| VIS-001 | Alternative Timer Visualizations | Disc view implemented locally for v110; hourglass parked | Alternate views of the existing timer |
+| VIS-001 | Alternative Timer Visualizations | Disc view done (v110); hourglass: Someday / Maybe | Alternate views of the existing timer |
 | CUSTOM-001 | Optional presentation customization | Someday | Stable core UI and audience-display requirements |
 | I18N-001 | On-demand translation of saved Rundowns | Later / Future idea | Explicit user action to translate a copy of title, phases, prepared notes and other authored content; no automatic mutation on UI language changes |
 | AI-001 | Image-to-Rundown conversion | Someday (low priority) | DATA-001 portability; separate design/feasibility review |
@@ -1477,7 +1477,9 @@ This is a color-treatment-only increment: no button dimension or layout changes,
 
 ### VIS-001 — Alternative Timer Visualizations
 
-**Status:** The Product Owner accepted the disc view on 2026-12-30. It is implemented locally for PWA v110, not on Staging or Production. The hourglass is parked: the acceptance did not cover it.
+**Status:** The Product Owner accepted the disc view on 2026-12-30. It is implemented locally for PWA v110, not on Staging or Production.
+
+**Hourglass:** Someday / Maybe (Owner, 2026-12-30). Clock state, preference and Nano-View wiring of the disc can be reused, and the concept preview already has a drawing. Still needed: a choice of three views instead of a two-way button, a layout for the tall narrow shape, overtime and pause states, FAQ texts and checks in all layouts.
 
 **Implementation record (2026-12-30):**
 
