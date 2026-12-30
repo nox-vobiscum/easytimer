@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=110';
+import { mountApplicationHeader } from './header.mjs?v=111';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -29,6 +29,8 @@ import { createNativeTemplateDraftRecoveryService, createNativeEventDraftRecover
 import { createFacilitatorPanel } from './facilitator-panel.mjs';
 import { createNanoView } from './nano-view.mjs';
 import { createDiscView, discState } from './disc-view.mjs';
+import { createAudienceHost, audienceTimer } from './audience-view.mjs';
+import { SIGNALS_KEY, SIGNAL_MS, bindSignalDialog, createSignalSound, expirySignal, markSignalText, parseSignalPreferences, showSignal, signalSummary, signalWanted } from './signals.mjs';
 import { createStopwatchStore, STOPWATCH_STORAGE_KEY } from './stopwatch.mjs';
 import { createStopwatchView } from './stopwatch-view.mjs';
 
@@ -37,6 +39,10 @@ const copy = {
     en: {
         about: 'About', faq: 'FAQ', imprint: 'Imprint', privacy: 'Privacy', information: 'Information',
         planner: 'Event Editor', mode: 'Mode', editorSubtitle: 'Create & manage rundowns', exportRundown: 'Export Rundown', exportFailed: 'The download could not be prepared. Please try again.',
+        signals: 'Signals', signalsNote: 'A hint when a time runs out. The text next to the timer always says so too.', signalVisual: 'Visual signal', signalVisualHelp: 'Coloured frame for a few seconds', signalAudio: 'Sound', signalAudioHelp: 'Plays once when you turn it on',
+        signalOn: 'On', signalOff: 'Off', signalWhich: 'Which sound', soundBowl: 'Singing bowl', soundTwo: 'Two tones', soundWood: 'Wood', signalVolume: 'Volume', signalWhen: 'When?', signalQuick: 'Quick Timer runs out', signalPhase: 'A phase ends', signalPhaseHelp: 'also with an automatic change', signalEvent: 'The event ends', signalNone: 'Both signals are off. The text next to the timer stays.',
+        soundUnlock: 'Turn on sound', soundUnlockHelp: 'Your browser needs one click',
+        audienceOpen: 'Audience View open', audienceBlocked: 'Your browser blocked the window. Allow pop-ups for easyTimer and try again.',
         showDisc: 'Show time as a disc', showDigits: 'Show digits only',
         clockOnly: 'Show clock-only view', clockControls: 'Show timer controls',
         home: 'Home', homeHeading: 'Timing is everything.', homeIntroduction: 'Apparently.', homeExplanation: 'Timeboxes and events, right in your browser. No sign-up.', homeActions: 'Timer and planning options', homeQuickDescription: 'Set a duration and start a countdown.', homeSessionDescription: 'Run events with multiple timed activities.', homeEditorDescription: 'Prepare events and create reusable Event Templates.', homeStopwatchDescription: 'Measure elapsed time.', homeAbout: 'What is easyTimer?', stopwatch: 'Stopwatch', notAvailable: 'Not yet available',
@@ -99,6 +105,10 @@ const copy = {
     de: {
         about: 'Über', faq: 'FAQ', imprint: 'Impressum', privacy: 'Datenschutz', information: 'Informationen',
         planner: 'Event-Editor', mode: 'Modus', editorSubtitle: 'Rundowns erstellen & verwalten', exportRundown: 'Rundown exportieren', exportFailed: 'Der Download konnte nicht vorbereitet werden. Bitte erneut versuchen.',
+        signals: 'Signale', signalsNote: 'Ein Hinweis, wenn eine Zeit abläuft. Der Text beim Timer zeigt es immer an.', signalVisual: 'Sichtbares Signal', signalVisualHelp: 'Farbiger Rahmen für ein paar Sekunden', signalAudio: 'Ton', signalAudioHelp: 'Beim Einschalten hörst du ihn einmal',
+        signalOn: 'An', signalOff: 'Aus', signalWhich: 'Welcher Ton', soundBowl: 'Klangschale', soundTwo: 'Zwei Töne', soundWood: 'Holz', signalVolume: 'Lautstärke', signalWhen: 'Wann?', signalQuick: 'Quick-Timer abgelaufen', signalPhase: 'Phase zu Ende', signalPhaseHelp: 'auch beim automatischen Wechsel', signalEvent: 'Event zu Ende', signalNone: 'Beide Signale sind aus. Der Text beim Timer bleibt.',
+        soundUnlock: 'Ton aktivieren', soundUnlockHelp: 'Der Browser braucht einmal deinen Klick',
+        audienceOpen: 'Publikumsansicht offen', audienceBlocked: 'Der Browser hat das Fenster blockiert. Erlaube Pop-ups für easyTimer und versuche es noch einmal.',
         showDisc: 'Zeit als Scheibe anzeigen', showDigits: 'Nur Ziffern anzeigen',
         clockOnly: 'Nur die Uhr anzeigen', clockControls: 'Timer-Bedienung anzeigen',
         home: 'Startseite', homeHeading: 'Timing is everything.', homeIntroduction: 'Apparently.', homeExplanation: 'Timeboxes und Events direkt im Browser. Ohne Anmeldung.', homeActions: 'Timer- und Planungsoptionen', homeQuickDescription: 'Zeit einstellen und direkt loslegen.', homeSessionDescription: 'Events mit mehreren Zeitabschnitten durchführen.', homeEditorDescription: 'Events vorbereiten und wiederverwendbare Event-Templates erstellen.', homeStopwatchDescription: 'Verstrichene Zeit messen.', homeAbout: 'Was ist easyTimer?', stopwatch: 'Stoppuhr', notAvailable: 'Noch nicht verfügbar',
@@ -219,6 +229,7 @@ let facilitatorPanel = null;
 let discView = null;
 let timeView = readPreference('easyTimerTimeView', 'digits', ['digits', 'disc']);
 let nanoView = null;
+let audienceHost = null;
 // Independent of Quick Timer and Event runtime records: one measurement per browser profile.
 const stopwatchView = createStopwatchView({
     store: createStopwatchStore({
@@ -1107,8 +1118,10 @@ function dispatchNative(action) {
         return;
     }
     if (action.type === 'TICK') {
+        const before = { run, clock: timer };
         const current = transitionSession(run, timer, action, Date.now());
         run = current.run; timer = current.clock;
+        signalExpiry(before);
         render();
         return;
     }
@@ -1122,7 +1135,9 @@ function dispatchNative(action) {
 function dispatch(action) {
     if (homeOpen && action.type === 'TICK') return;
     if (nativeExit && !nativeRuntime) return;
+    if (action.type !== 'TICK') endSignal();
     if (nativeRuntime) return dispatchNative(action);
+    const before = { run: mode === 'session' ? run : null, clock: timer };
     if (mode === 'session' && run) {
         const next = transitionSession(run, timer, action, Date.now());
         run = next.run; timer = next.clock;
@@ -1131,6 +1146,7 @@ function dispatch(action) {
         timer = transition(timer, action, Date.now());
         recovery.save(timer, action.type);
     }
+    if (action.type === 'TICK') signalExpiry(before);
     render();
 }
 function pickerSelection(value) {
@@ -1564,9 +1580,74 @@ $('time-view').addEventListener('click', () => {
     dispatch({ type: 'TICK' });
     render();
 });
+// Signals react to a time that runs out by itself. Any timer action ends a running signal.
+let signalPreferences = parseSignalPreferences(readStoredSignals());
+let signal = null, signalId = 0, signalTimeout = null;
+const signalSound = createSignalSound({ onChange: () => { if (!restoringView) render(); } });
+function readStoredSignals() {
+    try { return localStorage.getItem(SIGNALS_KEY); } catch { return null; }
+}
+function endSignal() {
+    signalSound.hush();
+    clearTimeout(signalTimeout); signal = null;
+}
+function signalExpiry(before) {
+    const kind = expirySignal(before, { clock: timer, run: mode === 'session' ? run : null });
+    if (!kind || !signalWanted(signalPreferences, kind)) return;
+    if (signalPreferences.audio) signalSound.play(signalPreferences.sound, signalPreferences.volume);
+    if (!signalPreferences.visual) return;
+    signal = { kind, id: ++signalId };
+    clearTimeout(signalTimeout);
+    signalTimeout = setTimeout(() => { signal = null; render(); }, SIGNAL_MS);
+}
+function renderSignals() {
+    if (signal && (homeOpen || pickerOpen || !timer)) endSignal();
+    showSignal($('signal'), signal);
+    markSignalText($('current-phase'), signal, signal?.kind === 'phase-next');
+    markSignalText($('status'), signal, signal?.kind !== 'phase-next');
+    $('signals-summary').textContent = signalSummary(signalPreferences, language);
+    // Browsers keep sound off until the first click after a reload. Ask once instead of staying silent.
+    $('sound-unlock').hidden = !(signalPreferences.audio && signalSound.supported && !signalSound.ready && !signalSound.unlocking && timer?.status === 'RUNNING');
+}
+const renderSignalDialog = bindSignalDialog({
+    dialog: $('signals-dialog'), sound: signalSound, getPreferences: () => signalPreferences,
+    setPreferences: next => {
+        signalPreferences = next;
+        savePreference(SIGNALS_KEY, JSON.stringify(next));
+        if (!next.visual) { clearTimeout(signalTimeout); signal = null; }
+        render();
+    },
+});
+$('open-signals').hidden = false;
+$('open-signals').addEventListener('click', () => {
+    setMenuOpen(false, true);
+    renderSignalDialog();
+    $('signals-dialog').showModal();
+});
+for (const type of ['click', 'keydown']) document.addEventListener(type, () => { if (signalPreferences.audio) signalSound.unlock(); }, true);
+window.addEventListener('storage', event => {
+    if (event.key !== SIGNALS_KEY && event.key !== null) return;
+    signalPreferences = parseSignalPreferences(readStoredSignals());
+    renderSignalDialog(); render();
+});
+// The Audience View gets display fields only. The stored Event also contains notes, which stay here.
+function audienceSnapshot() {
+    const shown = timer && !homeOpen && !pickerOpen && !nativeExit?.confirmed;
+    return {
+        theme, language, timeView,
+        signals: signalPreferences.visual ? { quick: signalPreferences.quick, phase: signalPreferences.phase, event: signalPreferences.event } : null,
+        timer: shown ? audienceTimer(timer, mode === 'session' ? run : null) : null,
+    };
+}
 function nanoToken() {
     return [mode, run?.runId ?? '', activeNativeExecution()?.id ?? '', navigationRevision,
         $('primary').dataset.action ?? '', run?.currentIndex ?? '', run?.stage ?? ''].join('|');
+}
+// One more minute is as valid just after the expiry as just before it, so this token leaves out the
+// primary action: a click that meets the end of the timebox still counts.
+const NANO_EXTENSION_MS = 60000;
+function nanoExtendToken() {
+    return ['extend', mode, navigationRevision].join('|');
 }
 // Nano displays the main view's already-derived state, so labels and eligibility stay identical.
 function nanoSnapshot() {
@@ -1585,8 +1666,12 @@ function nanoSnapshot() {
         contextTitle: session ? `${run.name} · ${phase ?? t.workshopComplete}` : t.countdown,
         time: $('time').textContent, timeLabel: $('time').getAttribute('aria-label') ?? $('time').textContent,
         visualState: $('time').dataset.visualState, status: $('status').textContent,
-        disc: timeView === 'disc' ? currentDisc() : null,
+        disc: timeView === 'disc' ? currentDisc() : null, signal,
         primary: control($('primary'), $('primary-label').textContent, $('primary-icon').getAttribute('d')),
+        extend: session || timer.status === 'READY' ? null : {
+            hidden: !reachable, disabled: Boolean(adjustmentError(timer, NANO_EXTENSION_MS)), action: null,
+            label: '+1 min', ariaLabel: t.addTime(NANO_EXTENSION_MS / 1000), token: nanoExtendToken(),
+        },
         next: session ? control($('next'), $('next-label').textContent, $('next-icon').getAttribute('d')) : null,
     };
 }
@@ -1596,12 +1681,22 @@ function renderCompanions() {
         $('nano-view').hidden = !nanoView.supported || isSmartphone();
         nanoView.update(nanoSnapshot(), language);
     }
+    renderSignals();
+    if (audienceHost) {
+        $('audience-view').hidden = !audienceHost.supported || isSmartphone();
+        audienceHost.update(language);
+        $('audience-chip').hidden = !audienceHost.isOpen;
+    }
 }
 // Nano commands run the main control's handler only if the state they were shown for still holds.
 function nanoCommand(kind, token) {
     dispatch({ type: 'TICK' });
     render();
-    if (!nanoView?.isOpen || token !== nanoToken() || homeOpen || pickerOpen || plannerOpen || document.querySelector('dialog[open]')) return;
+    if (!nanoView?.isOpen || token !== (kind === 'extend' ? nanoExtendToken() : nanoToken()) || homeOpen || pickerOpen || plannerOpen || document.querySelector('dialog[open]')) return;
+    if (kind === 'extend') {
+        if (timer?.status !== 'READY') adjustQuickTimer(NANO_EXTENSION_MS);
+        return;
+    }
     const button = $(kind === 'next' ? 'next' : 'primary');
     if (button.hidden || button.disabled) return;
     if (kind === 'next') activateNext(false); else activatePrimary();
@@ -1879,12 +1974,15 @@ $('reset-timebox').addEventListener('click', () => {
     limitExceeded = false;
     dispatch({ type: 'CONFIGURE', durationMs: DEFAULT_QUICK_DURATION });
 });
+function adjustQuickTimer(amountMs) {
+    if (mode !== 'quick' || !timer) return;
+    limitExceeded = adjustmentError(timer, amountMs);
+    dispatch({ type: 'ADJUST', amountMs });
+}
 document.querySelectorAll('[data-preset], [data-adjustment]').forEach(button => {
     const adjust = subtract => {
         if (mode !== 'quick' || !timer || (button.hasAttribute('data-preset') !== (timer.status === 'READY'))) return;
-        const amountMs = Number(button.dataset.preset ?? button.dataset.adjustment) * (subtract ? -1 : 1);
-        limitExceeded = adjustmentError(timer, amountMs);
-        dispatch({ type: 'ADJUST', amountMs });
+        adjustQuickTimer(Number(button.dataset.preset ?? button.dataset.adjustment) * (subtract ? -1 : 1));
     };
     button.setAttribute('aria-describedby', 'adjustment-shortcut');
     button.addEventListener('click', event => adjust(event.shiftKey));
@@ -2056,6 +2154,10 @@ facilitatorPanel = createFacilitatorPanel({
     onOpenChange: () => { updateClockView(); render(); },
 });
 nanoView = createNanoView({ button: $('nano-view'), onCommand: nanoCommand, onTick: tickRunning, onClosed: () => render() });
+audienceHost = createAudienceHost({
+    button: $('audience-view'), getState: audienceSnapshot, onChange: () => { if (!restoringView) render(); },
+    onBlocked: () => { limitExceeded = 'audienceBlocked'; render(); },
+});
 // Opening or closing any modal dialog changes Nano control eligibility without a timer change, so
 // READY/PAUSED would otherwise keep stale controls. Presentation only: no dispatch, no write.
 new MutationObserver(records => {
@@ -2093,6 +2195,7 @@ if (!nativeRuntime && !recovery.restored && (!savedView || savedView === 'home' 
 if (homeVisible()) { await refreshHomeTimers(); homeWasVisible = true; }
 restoringView = false;
 updatePresentation();
+audienceHost.start({ duplicate: Boolean(recovery.duplicate || eventTabFailed) });
 if (informationIntent) {
     if (informationIntent === 'home') await openHome();
     else if (informationIntent === 'stopwatch') await openStopwatch();

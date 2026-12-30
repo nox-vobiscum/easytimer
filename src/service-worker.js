@@ -1,4 +1,4 @@
-const CACHE_NAME = 'easytimer-shell-v110';
+const CACHE_NAME = 'easytimer-shell-v111';
 const APP_SHELL = [
     './',
     './index.html',
@@ -6,10 +6,12 @@ const APP_SHELL = [
     './faq.html',
     './imprint.html',
     './privacy.html',
-    './js/info.js?v=110',
-    './js/header.mjs?v=110',
-    './css/styles.css?v=110',
-    './js/app.js?v=110',
+    './audience.html',
+    './js/audience.js?v=111',
+    './js/info.js?v=111',
+    './js/header.mjs?v=111',
+    './css/styles.css?v=111',
+    './js/app.js?v=111',
     './js/editor-active-lock.mjs',
     './js/editor-domain.mjs',
     './js/editor-draft-recovery.mjs',
@@ -34,6 +36,8 @@ const APP_SHELL = [
     './js/facilitator-panel.mjs',
     './js/nano-view.mjs',
     './js/disc-view.mjs',
+    './js/audience-view.mjs',
+    './js/signals.mjs',
     './js/stopwatch.mjs',
     './js/stopwatch-view.mjs',
     './js/recovery.mjs',
@@ -80,7 +84,7 @@ self.addEventListener('fetch', event => {
     if (event.request.mode === 'navigate') {
         event.respondWith(
             fetch(event.request).catch(async () => {
-                const pages = ['about.html', 'faq.html', 'imprint.html', 'privacy.html'];
+                const pages = ['about.html', 'faq.html', 'imprint.html', 'privacy.html', 'audience.html'];
                 const page = pages.find(name => url.pathname === new URL(name, self.registration.scope).pathname);
                 if (page) return (await caches.match(new URL(page, self.registration.scope).href)) || Response.error();
                 return caches.match('./index.html');
