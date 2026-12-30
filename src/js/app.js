@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=110';
+import { mountApplicationHeader } from './header.mjs?v=111';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -1568,6 +1568,12 @@ function nanoToken() {
     return [mode, run?.runId ?? '', activeNativeExecution()?.id ?? '', navigationRevision,
         $('primary').dataset.action ?? '', run?.currentIndex ?? '', run?.stage ?? ''].join('|');
 }
+// One more minute is as valid just after the expiry as just before it, so this token leaves out the
+// primary action: a click that meets the end of the timebox still counts.
+const NANO_EXTENSION_MS = 60000;
+function nanoExtendToken() {
+    return ['extend', mode, navigationRevision].join('|');
+}
 // Nano displays the main view's already-derived state, so labels and eligibility stay identical.
 function nanoSnapshot() {
     if (!timer || homeOpen || pickerOpen || nativeExit?.confirmed) return { active: false, theme };
@@ -1587,6 +1593,10 @@ function nanoSnapshot() {
         visualState: $('time').dataset.visualState, status: $('status').textContent,
         disc: timeView === 'disc' ? currentDisc() : null,
         primary: control($('primary'), $('primary-label').textContent, $('primary-icon').getAttribute('d')),
+        extend: session || timer.status === 'READY' ? null : {
+            hidden: !reachable, disabled: Boolean(adjustmentError(timer, NANO_EXTENSION_MS)), action: null,
+            label: '+1 min', ariaLabel: t.addTime(NANO_EXTENSION_MS / 1000), token: nanoExtendToken(),
+        },
         next: session ? control($('next'), $('next-label').textContent, $('next-icon').getAttribute('d')) : null,
     };
 }
@@ -1601,7 +1611,11 @@ function renderCompanions() {
 function nanoCommand(kind, token) {
     dispatch({ type: 'TICK' });
     render();
-    if (!nanoView?.isOpen || token !== nanoToken() || homeOpen || pickerOpen || plannerOpen || document.querySelector('dialog[open]')) return;
+    if (!nanoView?.isOpen || token !== (kind === 'extend' ? nanoExtendToken() : nanoToken()) || homeOpen || pickerOpen || plannerOpen || document.querySelector('dialog[open]')) return;
+    if (kind === 'extend') {
+        if (timer?.status !== 'READY') adjustQuickTimer(NANO_EXTENSION_MS);
+        return;
+    }
     const button = $(kind === 'next' ? 'next' : 'primary');
     if (button.hidden || button.disabled) return;
     if (kind === 'next') activateNext(false); else activatePrimary();
@@ -1879,12 +1893,15 @@ $('reset-timebox').addEventListener('click', () => {
     limitExceeded = false;
     dispatch({ type: 'CONFIGURE', durationMs: DEFAULT_QUICK_DURATION });
 });
+function adjustQuickTimer(amountMs) {
+    if (mode !== 'quick' || !timer) return;
+    limitExceeded = adjustmentError(timer, amountMs);
+    dispatch({ type: 'ADJUST', amountMs });
+}
 document.querySelectorAll('[data-preset], [data-adjustment]').forEach(button => {
     const adjust = subtract => {
         if (mode !== 'quick' || !timer || (button.hasAttribute('data-preset') !== (timer.status === 'READY'))) return;
-        const amountMs = Number(button.dataset.preset ?? button.dataset.adjustment) * (subtract ? -1 : 1);
-        limitExceeded = adjustmentError(timer, amountMs);
-        dispatch({ type: 'ADJUST', amountMs });
+        adjustQuickTimer(Number(button.dataset.preset ?? button.dataset.adjustment) * (subtract ? -1 : 1));
     };
     button.setAttribute('aria-describedby', 'adjustment-shortcut');
     button.addEventListener('click', event => adjust(event.shiftKey));

@@ -6,7 +6,8 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **Next release (not deployed):** The FAQ explains in German and English how to show the time on a projector and control it from the laptop with Nano-View.
+- **PWA v111 (implemented locally on 2026-12-30, not released):** Nano-View offers "+1 min" while a Quick Timer runs, is paused or is over time. A click that meets the end of the timebox still counts.
+  - The FAQ explains in German and English how to show the time on a projector and control it from the laptop with Nano-View.
 
 - **PWA v110 (implemented locally on 2026-12-30, not released):** Quick Timer and Event Timer can show the time as a red disc beside the digits. The new button sits directly left of Nano-View and also changes Nano-View; digits only remains the default. The choice is remembered in the browser.
   - The full circle is the whole timebox, not 60 minutes as on common workshop timers. The FAQ explains the difference in German and English.

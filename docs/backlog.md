@@ -139,7 +139,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | QT-002 | Optional manual Quick Timer duration entry | Later | Subtraction and contextual controls are delivered; preserve current one-timer simplicity |
 | REL-001 | Remaining runtime recovery hardening | Later | REL-001A/B are deployed; real-device and four-hour-policy UX remain open |
 | SIGNAL-001 | Configurable visual/audio signals | Later | Meaningful runtime events |
-| PRES-001 | Moderator View + Audience View on one device | Partly covered by Nano-View; next small step: "+1 min" in Nano-View | One authoritative timer; two synchronized windows |
+| PRES-001 | Moderator View + Audience View on one device | Partly covered by Nano-View, from v111 with "+1 min" | One authoritative timer; two synchronized windows |
 | REMOTE-001 | Cross-device timer control/display | Someday / Spike | Separate architecture and security review |
 | LIVE-001 | Shared Live Timer & Remote Control | Low / Someday-Maybe | After current UX, sync productization and production-release priorities; related to REMOTE-001, separate from Drive backup/sync |
 | VIS-001 | Alternative Timer Visualizations | Disc view done (v110); hourglass: Someday / Maybe | Alternate views of the existing timer |
@@ -1373,7 +1373,7 @@ This item is distinct from PRES-001's same-device Moderator/Audience dual-window
 
 **Partly covered by Nano-View (Owner observation, 2026-12-30):** easyTimer runs in fullscreen on the projector while Nano-View stays on the laptop screen. Start, Pause, Resume and Next Phase work from there with one authoritative timer. This is an interim solution and does not replace the later audience, speaker and moderator views.
 
-- **Next small step:** "+1 min" in Nano-View, for Quick Timer runs. Not implemented yet.
+- **"+1 min" in Nano-View:** implemented locally for v111 (2026-12-30), for started Quick Timers. It uses the same adjustment as the main control. Events keep their planned phases, so they do not offer it.
 - **Still missing:** Stop and other time changes from Nano-View, prepared information and notes away from the projector, and an Audience View without controls.
 - **Limit:** Nano-View needs Document Picture-in-Picture on a computer, for example in Chrome or Edge.
 

@@ -54,13 +54,15 @@ export function createNanoView({ button, onCommand, onClosed = () => {}, onTick 
         const controls = doc.createElement('div'); controls.className = 'nano-controls';
         const primary = doc.createElement('button'); primary.type = 'button'; primary.className = 'nano-primary';
         const next = doc.createElement('button'); next.type = 'button'; next.className = 'nano-next';
-        controls.append(primary, next);
+        const extend = doc.createElement('button'); extend.type = 'button'; extend.className = 'nano-extend';
+        controls.append(primary, extend, next);
         root.append(context, face, status, controls);
         doc.body.replaceChildren(root);
         // Commands carry the token of the state they were rendered for.
         primary.addEventListener('click', () => { if (snapshot) onCommand('primary', snapshot.token); });
+        extend.addEventListener('click', () => { if (snapshot?.extend) onCommand('extend', snapshot.extend.token); });
         next.addEventListener('click', () => { if (snapshot) onCommand('next', snapshot.token); });
-        return { root, context, disc, time, status, controls, primary, next };
+        return { root, context, disc, time, status, controls, primary, extend, next };
     }
 
     function setText(node, value) { if (node.textContent !== value) node.textContent = value; }
@@ -86,7 +88,7 @@ export function createNanoView({ button, onCommand, onClosed = () => {}, onTick 
         nodes.time.dataset.visualState = active ? snapshot.visualState : 'NORMAL';
         nodes.time.setAttribute('aria-label', active ? snapshot.timeLabel : t().idle);
         setText(nodes.status, active ? snapshot.status : '');
-        for (const [node, control, className] of [[nodes.primary, snapshot.primary, 'nano-primary'], [nodes.next, snapshot.next, 'nano-next']]) {
+        for (const [node, control, className] of [[nodes.primary, snapshot.primary, 'nano-primary'], [nodes.extend, snapshot.extend, 'nano-extend'], [nodes.next, snapshot.next, 'nano-next']]) {
             node.hidden = !active || !control || control.hidden;
             if (node.hidden) continue;
             node.className = `${className}${control.action ? ` nano-action-${control.action}` : ''}`;
@@ -102,7 +104,7 @@ export function createNanoView({ button, onCommand, onClosed = () => {}, onTick 
             node.setAttribute('aria-label', control.ariaLabel ?? control.label);
             node.title = control.ariaLabel ?? control.label;
         }
-        nodes.controls.hidden = nodes.primary.hidden && nodes.next.hidden;
+        nodes.controls.hidden = nodes.primary.hidden && nodes.extend.hidden && nodes.next.hidden;
     }
 
     function closed() {

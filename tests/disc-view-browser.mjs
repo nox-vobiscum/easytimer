@@ -210,7 +210,7 @@ try {
     for (const [width, height] of [[320, 180], [480, 270], [240, 135]]) {
         await evaluate(`Object.assign(document.querySelector('#nano-stand-in').style,{width:'${width}px',height:'${height}px'})`);
         await delay(100);
-        const size = await nano(`({fits:['.disc','.nano-time','.nano-primary'].every(s=>{const r=d.querySelector(s).getBoundingClientRect();return r.width>0&&r.left>=-.5&&r.top>=-.5&&r.right<=w.innerWidth+.5&&r.bottom<=w.innerHeight+.5;}),disc:Math.round(d.querySelector('.disc').getBoundingClientRect().height),digits:Math.round(parseFloat(w.getComputedStyle(d.querySelector('.nano-time')).fontSize))})`);
+        const size = await nano(`({fits:['.disc','.nano-time','.nano-primary','.nano-extend'].every(s=>{const r=d.querySelector(s).getBoundingClientRect();return r.width>0&&r.left>=-.5&&r.top>=-.5&&r.right<=w.innerWidth+.5&&r.bottom<=w.innerHeight+.5;}),disc:Math.round(d.querySelector('.disc').getBoundingClientRect().height),digits:Math.round(parseFloat(w.getComputedStyle(d.querySelector('.nano-time')).fontSize))})`);
         console.log(`INFO: Nano ${width}x${height}: disc ${size.disc}px, digits ${size.digits}px`);
         assert.equal(size.fits, true, `Disc, digits and control fit Nano at ${width}x${height}`);
         assert.ok(size.digits >= 24, 'Nano digits stay readable');
@@ -219,6 +219,37 @@ try {
     await nano(`(w.keep=d.querySelector('.nano-primary').firstChild,true)`);
     await clock.advance('200ms'); await delay(400);
     assert.equal(await nano(`w.keep===d.querySelector('.nano-primary').firstChild`), true, 'Disc updates do not rebuild the Nano controls');
+    // "+1 min": same adjustment as the main control, for started Quick Timers only.
+    const add = () => nano(`(d.querySelector('.nano-extend').click(),true)`);
+    const shown = () => evaluate(`document.querySelector('#time').textContent`);
+    const hidden = () => nano(`d.querySelector('.nano-extend').hidden`);
+    await click('#stop');
+    assert.equal(await hidden(), true, 'A ready timer offers no extension in Nano');
+    await configureQuickTimebox(evaluate, 300000); await click('#primary'); await clock.advance('60s');
+    assert.equal(await nano(`d.querySelector('.nano-extend').textContent+'|'+d.querySelector('.nano-extend').getAttribute('aria-label')`), '+1 min|Add 60 seconds');
+    await add(); assert.equal(await shown(), '05:00', 'Running: one more minute');
+    await nano(`(d.querySelector('.nano-primary').click(),true)`);
+    await add(); assert.equal(await shown(), '06:00', 'Paused: one more minute');
+    assert.equal(await evaluate(`document.querySelector('#status').textContent`), 'Paused');
+    await nano(`(d.querySelector('.nano-primary').click(),true)`);
+    // The time runs out between the last rendered frame and the click: the minute still counts, once.
+    await evaluate(`globalThis.__easyTimerTestClock.now+=360500`);
+    await add(); assert.equal(await shown(), '01:00'); assert.equal(await evaluate(`document.querySelector('#status').textContent`), 'Running');
+    await clock.advance('3m'); assert.equal(await shown(), '+02:00');
+    await add(); assert.equal(await shown(), '+01:00', 'More than a minute over time: the overtime shrinks');
+    await click('[data-language="de"]');
+    for (const [width, height] of [[320, 180], [240, 135]]) {
+        await evaluate(`Object.assign(document.querySelector('#nano-stand-in').style,{width:'${width}px',height:'${height}px'})`);
+        await delay(100);
+        assert.equal(await nano(`[...d.querySelectorAll('.nano-controls button:not([hidden])')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=w.innerWidth&&r.bottom<=w.innerHeight+.5&&r.height>=40;})`), true, `German controls fit Nano at ${width}x${height}`);
+        await capture(`nano-extend-${width}-de`);
+    }
+    await click('[data-language="en"]');
+    // At the limit of 99:59:59 the control is disabled instead of failing silently.
+    await click('#stop'); await configureQuickTimebox(evaluate, 359999000); await click('#primary');
+    assert.equal(await nano(`d.querySelector('.nano-extend').disabled`), true);
+    await click('#stop'); await configureQuickTimebox(evaluate, 300000); await click('#primary');
+    pass('Nano "+1 min" extends a running, paused, expired and overdue Quick Timer like the main control, and respects the limit');
     await click('#time-view');
     await wait(`documentPictureInPicture.window.document.querySelector('.nano-root').dataset.view==='digits'`);
     assert.equal(await nano(`d.querySelector('.disc').getClientRects().length`), 0);
