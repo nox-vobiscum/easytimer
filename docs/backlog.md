@@ -139,7 +139,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | QT-002 | Optional manual Quick Timer duration entry | Later | Subtraction and contextual controls are delivered; preserve current one-timer simplicity |
 | REL-001 | Remaining runtime recovery hardening | Later | REL-001A/B are deployed; real-device and four-hour-policy UX remain open |
 | SIGNAL-001 | Configurable visual/audio signals | Later | Meaningful runtime events |
-| PRES-001 | Moderator View + Audience View on one device | Someday (low) | One authoritative timer; two synchronized windows |
+| PRES-001 | Moderator View + Audience View on one device | Partly covered by Nano-View; next small step: "+1 min" in Nano-View | One authoritative timer; two synchronized windows |
 | REMOTE-001 | Cross-device timer control/display | Someday / Spike | Separate architecture and security review |
 | LIVE-001 | Shared Live Timer & Remote Control | Low / Someday-Maybe | After current UX, sync productization and production-release priorities; related to REMOTE-001, separate from Drive backup/sync |
 | VIS-001 | Alternative Timer Visualizations | Disc view implemented locally for v110; hourglass parked | Alternate views of the existing timer |
@@ -1370,6 +1370,12 @@ This item is distinct from PRES-001's same-device Moderator/Audience dual-window
 - Optional show/hide display fields may be considered later; do not create unnecessary new presentation modes.
 
 **Status:** Someday / deliberately **low priority**. No backend or remote-device support is part of this item. This is conceptually distinct from today's responsive Standard/Presentation layouts.
+
+**Partly covered by Nano-View (Owner observation, 2026-12-30):** easyTimer runs in fullscreen on the projector while Nano-View stays on the laptop screen. Start, Pause, Resume and Next Phase work from there with one authoritative timer. This is an interim solution and does not replace the later audience, speaker and moderator views.
+
+- **Next small step:** "+1 min" in Nano-View, for Quick Timer runs. Not implemented yet.
+- **Still missing:** Stop and other time changes from Nano-View, prepared information and notes away from the projector, and an Audience View without controls.
+- **Limit:** Nano-View needs Document Picture-in-Picture on a computer, for example in Chrome or Edge.
 
 ### REMOTE-001 — Cross-device control (separate architecture spike)
 
