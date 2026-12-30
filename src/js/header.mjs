@@ -1,7 +1,7 @@
 // One presentation-only header shared by the app and standalone information pages.
 const labels = {
-    en: { home:'Home', mode:'Mode', quick:'Quick Timer', session:'Event Timer', stopwatch:'Stopwatch', planner:'Event Editor', editorSubtitle:'Manage events and Event Templates', exportRundown:'Export Rundown', language:'Language', theme:'Appearance', de:'German', en:'English', light:'Light', dark:'Dark', system:'System', about:'About', faq:'FAQ', imprint:'Imprint', privacy:'Privacy', information:'Information', openMenu:'Open preferences', closeMenu:'Close preferences' },
-    de: { home:'Startseite', mode:'Modus', quick:'Quick-Timer', session:'Event-Timer', stopwatch:'Stoppuhr', planner:'Event-Editor', editorSubtitle:'Events und Event-Templates verwalten', exportRundown:'Rundown exportieren', language:'Sprache', theme:'Darstellung', de:'Deutsch', en:'Englisch', light:'Hell', dark:'Dunkel', system:'System', about:'Über', faq:'FAQ', imprint:'Impressum', privacy:'Datenschutz', information:'Informationen', openMenu:'Einstellungen öffnen', closeMenu:'Einstellungen schließen' },
+    en: { home:'Home', mode:'Mode', quick:'Quick Timer', session:'Event Timer', stopwatch:'Stopwatch', planner:'Event Editor', editorSubtitle:'Manage events and Event Templates', exportRundown:'Export Rundown', language:'Language', theme:'Appearance', de:'German', en:'English', light:'Light', dark:'Dark', system:'System', signals:'Signals', audienceOpen:'Audience View open', about:'About', faq:'FAQ', imprint:'Imprint', privacy:'Privacy', information:'Information', openMenu:'Open preferences', closeMenu:'Close preferences' },
+    de: { home:'Startseite', mode:'Modus', quick:'Quick-Timer', session:'Event-Timer', stopwatch:'Stoppuhr', planner:'Event-Editor', editorSubtitle:'Events und Event-Templates verwalten', exportRundown:'Rundown exportieren', language:'Sprache', theme:'Darstellung', de:'Deutsch', en:'Englisch', light:'Hell', dark:'Dunkel', system:'System', signals:'Signale', audienceOpen:'Publikumsansicht offen', about:'Über', faq:'FAQ', imprint:'Impressum', privacy:'Datenschutz', information:'Informationen', openMenu:'Einstellungen öffnen', closeMenu:'Einstellungen schließen' },
 };
 // Mode icons share the redrawn outer shape of the brand stopwatch. Defined once for Home, menu and picker.
 const clock = '<path d="M344.2 154.3A153.5 153.5 0 1 1 296.3 130.9" fill="none" stroke="currentColor" stroke-width="38" stroke-linecap="round"/><path d="M223 58h77a21 21 0 0 1 0 42h-15v20h-49v-20h-13a21 21 0 0 1 0-42Z" fill="currentColor" stroke="none"/>';
@@ -86,6 +86,7 @@ const headerMarkup = `
       </span>
       <span class="brand-name">easyTimer<span class="brand-dot">.</span></span>
     </a>
+  <span id="audience-chip" class="audience-chip" data-copy="audienceOpen" hidden>Audience View open</span>
   <div id="preferences-menu" class="preferences-menu">
     <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="preferences" aria-label="Open preferences" title="Open preferences">
       <svg class="menu-icon menu-icon-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -151,6 +152,11 @@ const headerMarkup = `
       </div>
       </div>
       </div>
+      <button id="open-signals" class="menu-signals" type="button" hidden>
+        <svg class="navigation-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 21h4"/></svg>
+        <span class="editor-copy"><span data-copy="signals">Signals</span><span id="signals-summary" class="editor-subtitle"></span></span>
+        <svg class="planner-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
       <div class="menu-label" data-copy="information">Information</div>
       <nav class="menu-information" aria-label="Information" data-label="information">
         <a href="about.html" data-information="about" data-copy="about">About</a>

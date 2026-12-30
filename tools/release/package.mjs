@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const sourceRoot = fileURLToPath(new URL('../../src/', import.meta.url));
 export const productionFiles = Object.freeze([
-    'about.html', 'faq.html', 'imprint.html', 'privacy.html', 'js/info.js', 'js/header.mjs',
+    'about.html', 'audience.html', 'faq.html', 'imprint.html', 'privacy.html', 'js/info.js', 'js/audience.js', 'js/header.mjs',
     'index.html', 'css/styles.css', 'js/app.js', 'THIRD_PARTY_NOTICES.txt',
     'js/editor-active-lock.mjs', 'js/editor-domain.mjs', 'js/editor-draft-recovery.mjs', 'js/editor-launch-service.mjs',
     'js/editor-native-import.mjs', 'js/editor-execution-import.mjs',
@@ -15,7 +15,7 @@ export const productionFiles = Object.freeze([
     'js/editor-runtime-bridge.mjs', 'js/editor-storage-lock.mjs', 'js/editor-storage.mjs',
     'js/editor-template-draft.mjs', 'js/editor-template-draft-recovery-service.mjs', 'js/editor-template-import.mjs',
     'js/editor-template-integration.mjs', 'js/editor-workspace.mjs', 'js/execution-runtime.mjs',
-    'js/facilitator-panel-model.mjs', 'js/facilitator-panel.mjs', 'js/nano-view.mjs', 'js/disc-view.mjs', 'js/stopwatch.mjs', 'js/stopwatch-view.mjs',
+    'js/facilitator-panel-model.mjs', 'js/facilitator-panel.mjs', 'js/nano-view.mjs', 'js/disc-view.mjs', 'js/audience-view.mjs', 'js/signals.mjs', 'js/stopwatch.mjs', 'js/stopwatch-view.mjs',
     'js/recovery.mjs', 'js/saved-timers.mjs', 'js/session.mjs', 'js/templates.mjs', 'js/time-visuals.mjs', 'js/timer.mjs',
     'service-worker.js', 'manifest.webmanifest', 'assets/branding/favicon.ico',
     'assets/branding/apple-touch-icon.png', 'assets/branding/android-chrome-192x192.png',

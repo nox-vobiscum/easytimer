@@ -7,7 +7,7 @@ import { packageProduction, verifyArtifact, validateProduction, sourceRoot } fro
 
 test('production packaging is repeatable, allowlisted and checksum-verifiable across checkout line endings', async () => {
     const a = await packageProduction(), b = await packageProduction();
-    assert.equal(a.inventory.files.length, 52);
+    assert.equal(a.inventory.files.length, 56);
     const paths = a.inventory.files.map(file => file.path);
     for (const file of ['src/js/editor-workspace.mjs', 'src/js/editor-launch-service.mjs',
         'src/js/editor-planner-service.mjs', 'src/js/editor-portability.mjs',

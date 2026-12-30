@@ -6,6 +6,8 @@ const APP_SHELL = [
     './faq.html',
     './imprint.html',
     './privacy.html',
+    './audience.html',
+    './js/audience.js?v=111',
     './js/info.js?v=111',
     './js/header.mjs?v=111',
     './css/styles.css?v=111',
@@ -34,6 +36,8 @@ const APP_SHELL = [
     './js/facilitator-panel.mjs',
     './js/nano-view.mjs',
     './js/disc-view.mjs',
+    './js/audience-view.mjs',
+    './js/signals.mjs',
     './js/stopwatch.mjs',
     './js/stopwatch-view.mjs',
     './js/recovery.mjs',
@@ -80,7 +84,7 @@ self.addEventListener('fetch', event => {
     if (event.request.mode === 'navigate') {
         event.respondWith(
             fetch(event.request).catch(async () => {
-                const pages = ['about.html', 'faq.html', 'imprint.html', 'privacy.html'];
+                const pages = ['about.html', 'faq.html', 'imprint.html', 'privacy.html', 'audience.html'];
                 const page = pages.find(name => url.pathname === new URL(name, self.registration.scope).pathname);
                 if (page) return (await caches.match(new URL(page, self.registration.scope).href)) || Response.error();
                 return caches.match('./index.html');

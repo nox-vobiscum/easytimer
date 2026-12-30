@@ -3,6 +3,7 @@
 // snapshots into it and receives tokenized commands that it validates against the
 // current state before running the same handler as the regular control.
 import { createDiscView } from './disc-view.mjs';
+import { markSignalText, showSignal } from './signals.mjs';
 
 const copy = {
     en: { open: 'Open Nano View', close: 'Close Nano View', description: 'Small floating timer window', windowTitle: 'easyTimer Nano', idle: 'No active timer' },
@@ -57,12 +58,13 @@ export function createNanoView({ button, onCommand, onClosed = () => {}, onTick 
         const extend = doc.createElement('button'); extend.type = 'button'; extend.className = 'nano-extend';
         controls.append(primary, extend, next);
         root.append(context, face, status, controls);
-        doc.body.replaceChildren(root);
+        const signal = doc.createElement('div'); signal.className = 'signal-layer nano-signal'; signal.setAttribute('aria-hidden', 'true');
+        doc.body.replaceChildren(root, signal);
         // Commands carry the token of the state they were rendered for.
         primary.addEventListener('click', () => { if (snapshot) onCommand('primary', snapshot.token); });
         extend.addEventListener('click', () => { if (snapshot?.extend) onCommand('extend', snapshot.extend.token); });
         next.addEventListener('click', () => { if (snapshot) onCommand('next', snapshot.token); });
-        return { root, context, disc, time, status, controls, primary, extend, next };
+        return { root, signal, context, disc, time, status, controls, primary, extend, next };
     }
 
     function setText(node, value) { if (node.textContent !== value) node.textContent = value; }
@@ -75,8 +77,12 @@ export function createNanoView({ button, onCommand, onClosed = () => {}, onTick 
         const showDisc = Boolean(snapshot.active && snapshot.disc);
         nodes.root.dataset.view = showDisc ? 'disc' : 'digits';
         if (showDisc) nodes.disc.update(snapshot.disc);
-        // The disc moves on every tick; it must not rebuild the controls each time.
-        const key = JSON.stringify({ ...snapshot, disc: null });
+        const signal = snapshot.active ? snapshot.signal : null;
+        showSignal(nodes.signal, signal);
+        markSignalText(nodes.context, signal, signal?.kind === 'phase-next');
+        markSignalText(nodes.status, signal, signal?.kind !== 'phase-next');
+        // The disc moves on every tick; neither it nor a signal must rebuild the controls each time.
+        const key = JSON.stringify({ ...snapshot, disc: null, signal: null });
         if (key === rendered) return;
         rendered = key;
         const active = snapshot.active;

@@ -100,7 +100,7 @@ try {
     const layout = async label => {
         const actual = await evaluate(`(()=>{
             const box=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};};
-            const seen=['.clock-face .disc','#time','#status','#time-view','#nano-view','#fullscreen','#menu-toggle','#primary','#facilitator-tab','#workshop-name','#current-phase','#phase-number'].map(s=>[s,document.querySelector(s)]).filter(([,e])=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+            const seen=['.clock-face .disc','#time','#status','#audience-view','#time-view','#nano-view','#fullscreen','#menu-toggle','#primary','#facilitator-tab','#workshop-name','#current-phase','#phase-number'].map(s=>[s,document.querySelector(s)]).filter(([,e])=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
             const text=(s,e)=>{if(!s.startsWith('#workshop')&&!s.startsWith('#current')&&!s.startsWith('#phase')&&s!=='#status'&&s!=='#time')return box(e);const g=document.createRange();g.selectNodeContents(e);return {...box(e),l:box(g).l,r:box(g).r};};
             const boxes=seen.map(([s,e])=>[s,text(s,e)]);
             const outside=boxes.filter(([,b])=>b.l<-.5||b.t<-.5||b.r>innerWidth+.5||b.b>innerHeight+.5).map(([s])=>s);
@@ -181,7 +181,7 @@ try {
     for (const [width, height] of [[1280, 720], [1920, 1080], [800, 600]]) { await viewport(width, height); await layout(`fullscreen ${width}`); await capture(`fullscreen-${width}-overtime`); }
     await viewport(1280, 720);
     await click('#fullscreen');
-    pass('fullscreen keeps disc, digits and the four view controls apart');
+    pass('fullscreen keeps disc, digits and all view controls apart');
 
     await viewport(844, 390, true);
     await click('#clock-view-toggle');
