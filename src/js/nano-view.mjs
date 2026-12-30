@@ -2,6 +2,8 @@
 // It owns no clock, deadline, persistence or lifecycle. The host renders display
 // snapshots into it and receives tokenized commands that it validates against the
 // current state before running the same handler as the regular control.
+import { createDiscView } from './disc-view.mjs';
+
 const copy = {
     en: { open: 'Open Nano View', close: 'Close Nano View', description: 'Small floating timer window', windowTitle: 'easyTimer Nano', idle: 'No active timer' },
     de: { open: 'Nano-View öffnen', close: 'Nano-View schließen', description: 'Kleines schwebendes Timerfenster', windowTitle: 'easyTimer Nano', idle: 'Kein Timer aktiv' },
@@ -45,17 +47,20 @@ export function createNanoView({ button, onCommand, onClosed = () => {}, onTick 
         const root = doc.createElement('main'); root.className = 'nano-root';
         const context = doc.createElement('p'); context.className = 'nano-context';
         const time = doc.createElement('div'); time.className = 'nano-time'; time.setAttribute('role', 'timer'); time.setAttribute('aria-live', 'off');
+        const face = doc.createElement('div'); face.className = 'nano-face';
+        const disc = createDiscView(doc, { compact: true });
+        face.append(disc.element, time);
         const status = doc.createElement('p'); status.className = 'nano-status'; status.setAttribute('role', 'status');
         const controls = doc.createElement('div'); controls.className = 'nano-controls';
         const primary = doc.createElement('button'); primary.type = 'button'; primary.className = 'nano-primary';
         const next = doc.createElement('button'); next.type = 'button'; next.className = 'nano-next';
         controls.append(primary, next);
-        root.append(context, time, status, controls);
+        root.append(context, face, status, controls);
         doc.body.replaceChildren(root);
         // Commands carry the token of the state they were rendered for.
         primary.addEventListener('click', () => { if (snapshot) onCommand('primary', snapshot.token); });
         next.addEventListener('click', () => { if (snapshot) onCommand('next', snapshot.token); });
-        return { root, context, time, status, controls, primary, next };
+        return { root, context, disc, time, status, controls, primary, next };
     }
 
     function setText(node, value) { if (node.textContent !== value) node.textContent = value; }
@@ -65,7 +70,11 @@ export function createNanoView({ button, onCommand, onClosed = () => {}, onTick 
         const doc = pip.document;
         doc.documentElement.dataset.theme = snapshot.theme;
         doc.documentElement.lang = language;
-        const key = JSON.stringify(snapshot);
+        const showDisc = Boolean(snapshot.active && snapshot.disc);
+        nodes.root.dataset.view = showDisc ? 'disc' : 'digits';
+        if (showDisc) nodes.disc.update(snapshot.disc);
+        // The disc moves on every tick; it must not rebuild the controls each time.
+        const key = JSON.stringify({ ...snapshot, disc: null });
         if (key === rendered) return;
         rendered = key;
         const active = snapshot.active;
@@ -73,6 +82,7 @@ export function createNanoView({ button, onCommand, onClosed = () => {}, onTick 
         setText(nodes.context, active ? snapshot.context : t().idle);
         nodes.context.title = active ? snapshot.contextTitle ?? snapshot.context : '';
         setText(nodes.time, active ? snapshot.time : '––:––');
+        nodes.time.style.setProperty('--time-length', String(Math.max(5, nodes.time.textContent.length)));
         nodes.time.dataset.visualState = active ? snapshot.visualState : 'NORMAL';
         nodes.time.setAttribute('aria-label', active ? snapshot.timeLabel : t().idle);
         setText(nodes.status, active ? snapshot.status : '');

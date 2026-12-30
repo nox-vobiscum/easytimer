@@ -18,7 +18,15 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Current Production baseline:** [v108 production release](#v108-production-release--2026-12-29).
+**Current Production baseline:** [v109 production release](#v109-production-release--2026-12-30).
+
+## v109 Production release — 2026-12-30
+
+- PR #20 merged `b551d0b` into `develop` as `4c926536d604266dc92b17890acbe1d22c8a2319`. [Staging run #52638577439](https://github.com/nox-vobiscum/easytimer/actions/runs/52638577439) deployed that commit and passed.
+- Production merge `bdd5903e945d7d8e0d26d8743acc2467da9f25b4` (PR #21) has the same tree as the Staging commit. [Production run #52639002145](https://github.com/nox-vobiscum/easytimer/actions/runs/52639002145) passed.
+- Production served the `easytimer-shell-v109` cache name in the service worker when read from outside. The Product Owner tested early phase changes on Staging and in Production with the same imported automatic Rundown. No automated browser check ran against the live sites.
+- Before the release, all 674 local Node tests passed, as did the affected Chromium checks. The time-travel scenario `auto-ready` times out, as it does without this change. `editor-portability-browser`, `release-upgrade-browser` and `artifact-offline-browser` were not run; Safari and iPhone were not reported as tested.
+- **Rollback limit:** v108 and older reject a stored Event in which an automatic phase was ended early. The data stays unchanged but is unreadable until v109 or later runs again. Prefer a forward fix. Rollback target, subject to separate Owner authorization: v108 at `a5b6e2de7672262987c100a6f7f5729d1c398ec1`.
 
 ## v108 Production release — 2026-12-29
 
