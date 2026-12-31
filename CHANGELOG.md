@@ -6,6 +6,11 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
+- **PWA v111 (implemented locally on 2026-12-30, not released):** Nano-View offers "+1 min" while a Quick Timer runs, is paused or is over time. A click that meets the end of the timebox still counts.
+  - **Audience View (PRES-001):** a separate window for the projector shows only the time, the current and the next phase and the progress. The button is directly left of the disc button. The laptop keeps all controls; information and notes are never sent to the window. It follows the laptop's language, colours and digits or disc, keeps the time when easyTimer is reloaded or closed on the laptop, and ends an Event with a calm "Event finished". It asks the browser to keep the screen awake.
+  - **Signals (SIGNAL-001):** an optional coloured frame and an optional sound (singing bowl, two tones, wood; with volume) when a Quick Timer, a phase or an Event runs out by itself. Both are off by default and are set in the menu. Clicks never cause a signal, and missed signals are not repeated later.
+  - The FAQ explains in German and English how to show the time on a projector, with the Audience View or with Nano-View, and how the signals work.
+
 - **PWA v110 (implemented locally on 2026-12-30, not released):** Quick Timer and Event Timer can show the time as a red disc beside the digits. The new button sits directly left of Nano-View and also changes Nano-View; digits only remains the default. The choice is remembered in the browser.
   - The full circle is the whole timebox, not 60 minutes as on common workshop timers. The FAQ explains the difference in German and English.
   - Overtime grows as a pale striped area from the top until it equals the timebox. It is a hint, not an alarm.

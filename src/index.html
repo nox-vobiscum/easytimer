@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/branding/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/branding/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/styles.css?v=110">
+<link rel="stylesheet" href="css/styles.css?v=111">
 </head>
 <body data-duration-entry="presets-adjustments">
   <template id="application-header"></template>
@@ -121,6 +121,9 @@
       <button id="time-view" class="time-view-button" type="button">
         <svg class="fullscreen-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path id="time-view-icon" d="M12 3a9 9 0 1 0 9 9h-9ZM15 3.5A9 9 0 0 1 20.5 9H15Z"/></svg>
       </button>
+      <button id="audience-view" class="audience-button" type="button" aria-pressed="false" aria-label="Open Audience View" hidden>
+        <svg class="fullscreen-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v12H3ZM12 16v4M8 20h8M8 8.5h8M10 11.5h4"/></svg>
+      </button>
       <div id="session-context" class="session-context" hidden>
         <p id="workshop-name"></p>
         <h2 id="current-phase" aria-live="polite"></h2>
@@ -166,6 +169,10 @@
       </section>
       </div>
       </div>
+      <button id="sound-unlock" class="sound-unlock" type="button" hidden>
+        <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h4l5 4V6L8 10ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>
+        <span><span data-copy="soundUnlock">Turn on sound</span> <small data-copy="soundUnlockHelp">Your browser needs one click</small></span>
+      </button>
       <p id="help" role="status"></p>
     </section>
     <section id="session-picker" class="session-picker" aria-labelledby="session-picker-heading" hidden>
@@ -235,6 +242,31 @@
       </div>
     </form>
   </dialog>
+  <dialog id="signals-dialog" class="confirmation-dialog signals-dialog" aria-labelledby="signals-title" aria-describedby="signals-note">
+    <form method="dialog">
+      <h2 id="signals-title" tabindex="-1" autofocus data-copy="signals">Signals</h2>
+      <p id="signals-note" class="signals-note" data-copy="signalsNote">A hint when a time runs out. The text next to the timer always says so too.</p>
+      <div class="signals-row">
+        <div><strong data-copy="signalVisual">Visual signal</strong><small data-copy="signalVisualHelp">Coloured frame for a few seconds</small></div>
+        <div class="switch" role="group" data-label="signalVisual"><button type="button" data-signal-switch="visual:off" data-copy="signalOff">Off</button><button type="button" data-signal-switch="visual:on" data-copy="signalOn">On</button></div>
+      </div>
+      <div class="signals-row">
+        <div><strong data-copy="signalAudio">Sound</strong><small data-copy="signalAudioHelp">Plays once when you turn it on</small></div>
+        <div class="switch" role="group" data-label="signalAudio"><button type="button" data-signal-switch="audio:off" data-copy="signalOff">Off</button><button type="button" data-signal-switch="audio:on" data-copy="signalOn">On</button></div>
+      </div>
+      <div class="signals-sound" hidden>
+        <div class="switch" role="group" data-label="signalWhich"><button type="button" data-signal-sound="bowl" data-copy="soundBowl">Singing bowl</button><button type="button" data-signal-sound="two" data-copy="soundTwo">Two tones</button><button type="button" data-signal-sound="wood" data-copy="soundWood">Wood</button></div>
+        <label class="signals-volume"><span data-copy="signalVolume">Volume</span> <input type="range" min="10" max="100" step="10"></label>
+      </div>
+      <fieldset class="signals-events"><legend data-copy="signalWhen">When?</legend>
+        <label><input type="checkbox" data-signal-event="quick"><span data-copy="signalQuick">Quick Timer runs out</span></label>
+        <label><input type="checkbox" data-signal-event="phase"><span><span data-copy="signalPhase">A phase ends</span><small data-copy="signalPhaseHelp">also with an automatic change</small></span></label>
+        <label><input type="checkbox" data-signal-event="event"><span data-copy="signalEvent">The event ends</span></label>
+      </fieldset>
+      <p class="signals-note signals-none" data-copy="signalNone">Both signals are off. The text next to the timer stays.</p>
+      <div class="confirmation-dialog-actions"><button type="submit" value="close" data-copy="savedClose">Close</button></div>
+    </form>
+  </dialog>
   <div class="bottom-dock">
     <div class="dock-info">
     <p id="time-budget" class="time-budget"><span id="workshop-remaining-label" class="session-utility-label" hidden></span><span id="time-budget-value">Timebox 00:00</span></p>
@@ -250,11 +282,12 @@
   </div>
   <button id="facilitator-tab" class="facilitator-tab" type="button" aria-expanded="false" hidden></button>
   <aside id="facilitator-panel" class="facilitator-panel" hidden></aside>
+  <div id="signal" class="signal-layer" aria-hidden="true"></div>
   <footer class="tbx">
     <nav class="tbx-tools" aria-label="Toolbox"><span class="tbx-label">Toolbox:</span><a class="tbx-app tbx-here" href="./"><img src="assets/branding/favicon.ico" alt="" width="14" height="14">easyTimer</a><a class="tbx-app" href="https://noxpoll.at/" target="_blank" rel="noopener noreferrer"><img src="assets/toolbox/noxpoll.svg" alt="" width="14" height="14">NoxPoll</a><a class="tbx-app" href="https://planning-poker.at/" target="_blank" rel="noopener noreferrer"><img src="assets/toolbox/planning-poker.png" alt="" width="14" height="14">Planning Poker</a></nav>
     <div class="tbx-meta"><span>Crafted with <span class="footer-heart" role="img" aria-label="love">&#x2665;&#xFE0E;</span> by <a href="https://rolandseper.at" target="_blank" rel="noopener noreferrer">Roland B. Seper</a> | <a href="https://rbsnet.at" target="_blank" rel="noopener noreferrer">rbsnet.at</a> © 2026</span><span class="tbx-legal"><a href="imprint.html" data-information="imprint" data-copy="imprint">Imprint</a><a href="privacy.html" data-information="privacy" data-copy="privacy">Privacy</a></span></div>
   </footer>
   <noscript>This timer requires JavaScript. / Dieser Timer benötigt JavaScript.</noscript>
-<script type="module" src="js/app.js?v=110"></script>
+<script type="module" src="js/app.js?v=111"></script>
 </body>
 </html>

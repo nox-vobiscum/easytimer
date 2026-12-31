@@ -113,10 +113,17 @@ test('Nano View is offered only with Document Picture-in-Picture in a secure con
 });
 
 test('companion views own no timer, storage or lifecycle authority', async () => {
-    for (const file of ['facilitator-panel.mjs', 'facilitator-panel-model.mjs', 'nano-view.mjs', 'disc-view.mjs']) {
+    for (const file of ['facilitator-panel.mjs', 'facilitator-panel-model.mjs', 'nano-view.mjs', 'disc-view.mjs', 'signals.mjs']) {
         const source = await readFile(new URL(`../src/js/${file}`, import.meta.url), 'utf8');
         const imports = [...source.matchAll(/from\s+'([^']+)'/g)].map(match => match[1]);
-        assert.ok(imports.every(path => ['./facilitator-panel-model.mjs', './disc-view.mjs'].includes(path)), `${file}: ${imports}`);
+        assert.ok(imports.every(path => ['./facilitator-panel-model.mjs', './disc-view.mjs', './signals.mjs'].includes(path)), `${file}: ${imports}`);
         assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|navigator\.locks|BroadcastChannel|Date\.now|performance\.now/, file);
     }
+});
+
+test('the Audience View window derives its picture and holds no storage, locks or commands', async () => {
+    const source = await readFile(new URL('../src/js/audience.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|navigator\.locks|recovery|editor-/);
+    const messages = [...source.matchAll(/postMessage\(\{ type: '([a-z]+)'/g)].map(match => match[1]);
+    assert.deepEqual([...new Set(messages)].sort(), ['alive', 'bye']);
 });
