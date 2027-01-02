@@ -1,8 +1,10 @@
 # easyTimer — Developer Briefing
 
-> **Current delivery (2026-12-31):** Staging and Production serve PWA v111.
-> New: disc view (v110), optional signals, Audience View and "+1 min" in Nano-View (v111).
-> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v111-production-release--2026-12-31).
+> **Current delivery (2027-01-02):** Staging and Production serve PWA v112.
+> New: disc view (v110), optional signals, Audience View and "+1 min" in Nano-View (v111), real minutes
+> and hour rings on the disc (v112). easyTimer has no established user base yet (Owner, 2027-01-02):
+> choose the best default instead of protecting old habits; stored data stays protected.
+> See the [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v112-production-release--2027-01-02).
 
 > **Production v94 and Editor Freeze (2026-12-21):** Production v94 was deployed
 > and technically verified (50/50 live checks, 43 files). The
@@ -604,6 +606,7 @@ EASYTIMER_HEADED=1 node tests/facilitator-nano-browser.mjs
 
 # Disc view in all layouts; optional EASYTIMER_SCREENSHOT_DIR
 node tests/disc-view-browser.mjs
+# The disc grows for 0.9 s when an hour ring appears or disappears: wait for it before checking radii.
 
 # Pre-staging (headed): accepted v94 artifact from the release commit -> candidate on one profile
 # (running Event, saved notes, offline cold start) and Nano View with the Quick Timer;
@@ -671,6 +674,9 @@ mix staging/production credentials, reset FTP state or enable destructive
 clean-slate behavior. Preserve rollback backups before risky releases. A
 successful push is not a successful deployment: inspect the Actions run and
 smoke-test the real URL in an isolated profile.
+
+Copyable terminal blocks for a whole release are in
+[RC-002](RC-002_PRODUCTION_DEPLOYMENT.md#owner-terminal-blocks).
 
 Operational detail belongs in
 [`RC-001_PRODUCTION_PACKAGING.md`](RC-001_PRODUCTION_PACKAGING.md) and

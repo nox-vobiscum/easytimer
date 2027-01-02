@@ -18,7 +18,15 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Current Production baseline:** [v111 production release](#v111-production-release--2026-12-31).
+**Current Production baseline:** [v112 production release](#v112-production-release--2027-01-02).
+
+## v112 Production release — 2027-01-02
+
+- PR #26 merged `dc71421` into `develop` as `1ad27c96fee55e18acb7d44181c1b5d41b2fd37c`.
+- Production merge `2f4f90171a8bcfeb65486f307964a150a6878aee` (PR #27) has the same tree. The live service worker reported `easytimer-shell-v112` on the same day, and the Product Owner accepted the result, including Nano-View. The run logs were not read for this record.
+- Before the release, all 772 local Node tests passed, as did the Chromium checks for disc, Audience View and signals, Nano-View, the full application regression, offline use and PWA upgrade. `editor-portability-browser` ends with a browser close timeout, as noted for v111.
+- Open: Firefox, Safari, a real iPhone and a real projector.
+- Rollback target, subject to separate Owner authorization: v111 at `439bee789ef5b9ba155205fc40cc4b2fc16a329d`.
 
 ## v111 Production release — 2026-12-31
 
@@ -807,6 +815,84 @@ waived through this override.
    not automatically prove Staging acceptance or inventory equality; the release
    operator must perform and record that check. No automatic Production trigger
    is added by publishing, merging or registering Staging dispatch.
+
+## Owner terminal blocks
+
+The agent's sandbox can push but cannot reach the GitHub API, so the Product Owner runs pull
+requests, merges and workflow starts with `gh`. The agent pushes the branch, fills in the variables
+at the top and hands over both blocks. Each block stops at the first error and can be run again.
+They were first used for v112 and replace neither the GO for each step nor the checks above.
+
+**Staging:** opens and merges the pull request to `develop`, then watches the run of that commit.
+
+```bash
+(
+set -euo pipefail
+R=nox-vobiscum/easytimer
+BRANCH=feature/example        # pushed feature branch
+SHA=0000000000000000000000000000000000000000   # its tested commit
+TITLE="What changes (PWA vNNN)"
+BODY="One or two sentences."
+PR=$(gh pr list -R $R --head $BRANCH --base develop --state all --json number --jq '.[0].number // empty')
+if [ -z "$PR" ]; then
+  gh pr create -R $R --base develop --head $BRANCH --title "Show real minutes on the disc, with a ring per further hour (PWA v112)" --body "One turn of the disc is 60 minutes, every further hour is a ring, and a thin ring counts down the time beyond three hours. Includes the v110 and v111 release records.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  PR=$(gh pr list -R $R --head $BRANCH --base develop --state open --json number --jq '.[0].number')
+fi
+[ "$(gh pr view $PR -R $R --json state --jq .state)" = MERGED ] || gh pr merge $PR -R $R --merge --match-head-commit $SHA
+STG=$(gh pr view $PR -R $R --json mergeCommit --jq .mergeCommit.oid)
+RUN=
+for i in $(seq 30); do
+  RUN=$(gh run list -R $R -w deploy.yaml --commit $STG --json databaseId --jq '.[0].databaseId // empty')
+  [ -n "$RUN" ] && break; sleep 4
+done
+[ -n "$RUN" ] || { echo "STOP: no Staging run found"; exit 1; }
+gh run watch $RUN -R $R --exit-status
+echo "STAGING DONE: $STG  https://et.rbsnet.at/"
+)
+```
+
+**Production, after Staging acceptance:** promotes exactly the accepted Staging commit. It stops if
+the Staging run did not succeed, `develop` has moved on, or the tree of `main` differs.
+
+```bash
+(
+set -euo pipefail
+R=nox-vobiscum/easytimer
+BRANCH=feature/example        # same branch as for Staging
+TITLE="Release PWA vNNN"
+STG=$(gh pr list -R $R --head $BRANCH --base develop --state merged --json mergeCommit --jq '.[0].mergeCommit.oid // empty')
+[ -n "$STG" ] || { echo "STOP: release to Staging first"; exit 1; }
+OK=$(gh run list -R $R -w deploy.yaml --commit $STG --json conclusion --jq '.[0].conclusion // empty')
+[ "$OK" = success ] || { echo "STOP: the Staging run did not succeed"; exit 1; }
+if [ "$(gh api repos/$R/compare/main...$STG --jq .ahead_by)" != 0 ]; then
+  PR=$(gh pr list -R $R --head develop --base main --state open --json number --jq '.[0].number // empty')
+  if [ -z "$PR" ]; then
+    gh pr create -R $R --base main --head develop --title "Release PWA v112" --body "Disc with real minutes and hour rings, accepted on Staging.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+    PR=$(gh pr list -R $R --head develop --base main --state open --json number --jq '.[0].number')
+  fi
+  gh pr merge $PR -R $R --merge --match-head-commit $STG
+  REL=$(gh pr view $PR -R $R --json mergeCommit --jq .mergeCommit.oid)
+else
+  REL=$(gh api repos/$R/commits/main --jq .sha)
+fi
+A=$(gh api repos/$R/git/commits/$STG --jq .tree.sha)
+B=$(gh api repos/$R/git/commits/$REL --jq .tree.sha)
+[ "$A" = "$B" ] || { echo "STOP: main differs from the Staging state"; exit 1; }
+gh workflow run deploy-production.yaml -R $R --ref main -f release_sha=$REL -f confirm_release_sha=$REL
+RUN=
+for i in $(seq 30); do
+  RUN=$(gh run list -R $R -w deploy-production.yaml --commit $REL --event workflow_dispatch --json databaseId --jq '.[0].databaseId // empty')
+  [ -n "$RUN" ] && break; sleep 4
+done
+[ -n "$RUN" ] || { echo "STOP: no Production run found"; exit 1; }
+gh run watch $RUN -R $R --exit-status
+echo "PRODUCTION DONE: $REL  https://easytimer.at/"
+)
+```
 
 ## Production Readiness preflight — 2026-12-21
 

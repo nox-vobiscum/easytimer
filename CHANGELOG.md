@@ -6,7 +6,10 @@ commit, staging and production deployment are distinct events.
 
 ## Unreleased
 
-- **PWA v112 (local candidate):** The disc shows real minutes. The full circle stands for 60 minutes, with 15, 30, 45 and 60 on the edge.
+## PWA v112 — 2027-01-02
+
+- Production commit `2f4f901` (PR #27). The Product Owner accepted v112, including Nano-View; the live service worker reports v112.
+- **PWA v112:** The disc shows real minutes. The full circle stands for 60 minutes, with 15, 30, 45 and 60 on the edge.
   - Every further hour is a ring around the disc. The outer ring runs down first and disappears, and the disc grows into its place. The last hour is the disc alone in full size.
   - Above three hours a thin blue-grey ring runs down all time beyond them.
   - This replaces the disc of v110 and v111, where the full circle stood for the whole timebox. It also applies to Nano-View and the Audience View. There is no setting for it.

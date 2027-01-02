@@ -142,7 +142,8 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | PRES-001 | Moderator View + Audience View on one device | Audience View released in v111 (2026-12-31); test with a real projector open | One authoritative timer; two synchronized windows |
 | REMOTE-001 | Cross-device timer control/display | Someday / Spike | Separate architecture and security review |
 | LIVE-001 | Shared Live Timer & Remote Control | Low / Someday-Maybe | After current UX, sync productization and production-release priorities; related to REMOTE-001, separate from Drive backup/sync |
-| VIS-001 | Alternative Timer Visualizations | Disc view done (v110); hour scale built locally (v112), not released; hourglass: Someday / Maybe | Alternate views of the existing timer |
+| VIS-001 | Alternative Timer Visualizations | Disc view done (v110); hour rings released in v112 (2027-01-02); hourglass: Someday / Maybe | Alternate views of the existing timer |
+| FOOTER-001 | Current year in the footer | Open, small | All five pages show a fixed "© 2026"; NoxPoll already sets the year automatically |
 | CUSTOM-001 | Optional presentation customization | Someday | Stable core UI and audience-display requirements |
 | I18N-001 | On-demand translation of saved Rundowns | Later / Future idea | Explicit user action to translate a copy of title, phases, prepared notes and other authored content; no automatic mutation on UI language changes |
 | AI-001 | Image-to-Rundown conversion | Someday (low priority) | DATA-001 portability; separate design/feasibility review |
@@ -1503,14 +1504,23 @@ This is a color-treatment-only increment: no button dimension or layout changes,
 - With reduced motion the disc moves once per second, in step with the readout.
 - Checks: `node --test tests/disc-view.test.mjs` and `node tests/disc-view-browser.mjs`. The browser check uses an iframe in place of the native Nano window.
 
-**Hour scale (2027-01-02, PWA v112, local candidate):**
+**Hour scale (2027-01-02, released in PWA v112, [release record](RC-002_PRODUCTION_DEPLOYMENT.md#v112-production-release--2027-01-02)):**
 
-- Owner decisions: one turn is always 60 minutes. A menu choice between 60 minutes and the set time was built and taken out again before release; it may come later. Further hours are rings, and the disc grows whenever an hour is over. Three hours are the intended maximum; above them a ring half as wide counts down the rest on its own scale. An agenda pie, a phase ring and other variants were rejected.
+- Owner decisions: one turn is always 60 minutes. A menu choice between 60 minutes and the set time was built and taken out again before release; it may come later. Further hours are rings, and the disc grows whenever an hour is over. Three hours are the intended maximum, because the Owner expects phases beyond 1.5 to 3 hours only in rare cases; above them a ring half as wide counts down the rest on its own scale.
 - The surplus ring is blue-grey because its scale differs from the red hour rings. Its share is (remaining − 3 h) / (total − 3 h).
 - The growth takes 0.9 seconds and runs in reverse when added time brings a ring back. It is skipped on the first picture and with reduced motion.
 - There is no preference. `discState()` still supports the timebox scale and its unit tests, but the app always passes `hourScale: true`.
 - Discs below 180 px leave out the edge numbers. Nano-View has no numbers. A note with the surplus time ("+21 h") was built and dropped before release as confusing (Owner decision); the FAQ explains the ring.
 - Checks: the two disc suites above and `node tests/signals-audience-browser.mjs`.
+
+**Rejected on the way to the hour scale (Owner, 2027-01-02).** The common reason: they need more explanation than they are worth.
+
+- **Agenda pie** (the whole Event as one pie with a slice per phase): a plan rather than a timer. Short phases hardly move (15 minutes in four hours are a sixteenth of the circle), names do not fit with many phases, and coloured slices take the meaning "running out" away from red.
+- **Phase ring** (thin ring for the whole Event around the disc of the current phase): overlaps with the phase bar of the Audience View. Together with hour rings it would put two scales into one picture.
+- **Total time outside, current hour inside:** the inner disc runs empty and jumps back to full on every hour, which looks like "time is up".
+- **Spare hours as small discs** below the disc: the same jump.
+- **Hour rings with a disc that stays small:** the last hour would not look like the familiar timer.
+- **Automatic switch to the hour scale only above 60 minutes:** a full disc would mean something different from timer to timer.
 
 **Original requirement:**
 
