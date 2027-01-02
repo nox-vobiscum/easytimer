@@ -138,11 +138,11 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | ADHOC-002 | Minimal Ad-hoc Timer Overlay | After EDITOR-001 including the Facilitator Panel | Ephemeral independent overlay; separate scope and explicit approval required |
 | QT-002 | Optional manual Quick Timer duration entry | Later | Subtraction and contextual controls are delivered; preserve current one-timer simplicity |
 | REL-001 | Remaining runtime recovery hardening | Later | REL-001A/B are deployed; real-device and four-hour-policy UX remain open |
-| SIGNAL-001 | Configurable visual/audio signals | Implemented for v111, not released; fine-tuning after Owner tests | Meaningful runtime events |
-| PRES-001 | Moderator View + Audience View on one device | Audience View implemented for v111, not released; test with a real projector open | One authoritative timer; two synchronized windows |
+| SIGNAL-001 | Configurable visual/audio signals | Released in v111 (2026-12-31); fine-tuning after Owner tests | Meaningful runtime events |
+| PRES-001 | Moderator View + Audience View on one device | Audience View released in v111 (2026-12-31); test with a real projector open | One authoritative timer; two synchronized windows |
 | REMOTE-001 | Cross-device timer control/display | Someday / Spike | Separate architecture and security review |
 | LIVE-001 | Shared Live Timer & Remote Control | Low / Someday-Maybe | After current UX, sync productization and production-release priorities; related to REMOTE-001, separate from Drive backup/sync |
-| VIS-001 | Alternative Timer Visualizations | Disc view done (v110); hourglass: Someday / Maybe | Alternate views of the existing timer |
+| VIS-001 | Alternative Timer Visualizations | Disc view done (v110); hour scale built locally (v112), not released; hourglass: Someday / Maybe | Alternate views of the existing timer |
 | CUSTOM-001 | Optional presentation customization | Someday | Stable core UI and audience-display requirements |
 | I18N-001 | On-demand translation of saved Rundowns | Later / Future idea | Explicit user action to translate a copy of title, phases, prepared notes and other authored content; no automatic mutation on UI language changes |
 | AI-001 | Image-to-Rundown conversion | Someday (low priority) | DATA-001 portability; separate design/feasibility review |
@@ -1325,7 +1325,7 @@ and the remaining [REL-001 hardening](#rel-001--durable-runtime-restoration).
 
 Independent visual/audio preferences, with audio off by default, event-specific controls (Quick expiry, ad-hoc, phase transitions, workshop completion), and browser-local persistence. Always keep a textual status. Respect platform audio restrictions.
 
-**Status:** Implemented for v111 (2026-12-30), not released. The Owner approved the preview with both signals **off by default** and expects to fine-tune the frame and the settings after trying them.
+**Status:** Released in PWA v111 on 2026-12-31 ([release record](RC-002_PRODUCTION_DEPLOYMENT.md#v111-production-release--2026-12-31)). The Owner approved the preview with both signals **off by default** and expects to fine-tune the frame and the settings after trying them.
 
 - `src/js/signals.mjs` compares the timer before and after a tick. Only a time that runs out by itself gives a signal; any timer action ends a running one. The last phase counts as the end of the Event, so there is one signal, not two.
 - Blue means it goes on (automatic phase change), red means the time is up. The text status never depends on the signals.
@@ -1375,7 +1375,7 @@ This item is distinct from PRES-001's same-device Moderator/Audience dual-window
 - Open a second browser window on the **same device**. Explore lightweight same-origin synchronization (for example, `BroadcastChannel`) while keeping exactly one authoritative running state. Define how the display behaves on controller refresh/close, reconnect, tab suspension, and window movement to a projector.
 - Optional show/hide display fields may be considered later; do not create unnecessary new presentation modes.
 
-**Status:** First version of the Audience View implemented for v111 (2026-12-30), not released. No backend or remote-device support is part of this item. This is conceptually distinct from today's responsive Standard/Presentation layouts.
+**Status:** First version of the Audience View released in PWA v111 on 2026-12-31 ([release record](RC-002_PRODUCTION_DEPLOYMENT.md#v111-production-release--2026-12-31)). No backend or remote-device support is part of this item. This is conceptually distinct from today's responsive Standard/Presentation layouts.
 
 - `src/audience.html` with `src/js/audience.js` derives the picture from the last state it received. It stores nothing, requests no timer locks and sends no commands. `src/js/audience-view.mjs` is the app side; both use one `BroadcastChannel`.
 - Only display fields are sent (names, phase titles, durations, clock state). Information, notes and resources stay in the app.
@@ -1385,7 +1385,7 @@ This item is distinct from PRES-001's same-device Moderator/Audience dual-window
 
 **Partly covered by Nano-View (Owner observation, 2026-12-30):** easyTimer runs in fullscreen on the projector while Nano-View stays on the laptop screen. Start, Pause, Resume and Next Phase work from there with one authoritative timer. This is an interim solution and does not replace the later audience, speaker and moderator views.
 
-- **"+1 min" in Nano-View:** implemented locally for v111 (2026-12-30), for started Quick Timers. It uses the same adjustment as the main control. Events keep their planned phases, so they do not offer it.
+- **"+1 min" in Nano-View:** released in v111 (2026-12-31), for started Quick Timers. It uses the same adjustment as the main control. Events keep their planned phases, so they do not offer it.
 - **Still missing in Nano-View:** Stop and other time changes.
 - **Limit:** Nano-View needs Document Picture-in-Picture on a computer, for example in Chrome or Edge.
 
@@ -1489,19 +1489,28 @@ This is a color-treatment-only increment: no button dimension or layout changes,
 
 ### VIS-001 — Alternative Timer Visualizations
 
-**Status:** The Product Owner accepted the disc view on 2026-12-30. It is implemented locally for PWA v110, not on Staging or Production.
+**Status:** The Product Owner accepted the disc view on 2026-12-30. It was released in PWA v110 on the same day ([release record](RC-002_PRODUCTION_DEPLOYMENT.md#v110-production-release--2026-12-30)).
 
 **Hourglass:** Someday / Maybe (Owner, 2026-12-30). Clock state, preference and Nano-View wiring of the disc can be reused, and the concept preview already has a drawing. Still needed: a choice of three views instead of a two-way button, a layout for the tall narrow shape, overtime and pause states, FAQ texts and checks in all layouts.
 
 **Implementation record (2026-12-30):**
 
 - `src/js/disc-view.mjs` derives the drawing from the existing clock and `timeBudget()`. It holds no clock, deadline, persistence or lifecycle, and adds no dependency.
-- Full circle = whole timebox; remaining time shrinks clockwise. After zero, overtime grows clockwise from the top and stays full once it equals the timebox. An empty timebox shows an empty disc.
+- Full circle = whole timebox (v110 and v111; replaced by the hour scale in v112, see below); remaining time shrinks clockwise. After zero, overtime grows clockwise from the top and stays full once it equals the timebox. An empty timebox shows an empty disc.
 - Overtime is a hint, not an alarm (Owner decision): thin, pale stripes and a fine edge.
 - The digits stay beside the disc and carry the accessible time; the disc is hidden from assistive technology.
 - One button left of Nano-View switches between digits and disc, also for an open Nano-View. Digits remain the default. The preference is `easyTimerTimeView` in `localStorage`.
 - With reduced motion the disc moves once per second, in step with the readout.
 - Checks: `node --test tests/disc-view.test.mjs` and `node tests/disc-view-browser.mjs`. The browser check uses an iframe in place of the native Nano window.
+
+**Hour scale (2027-01-02, PWA v112, local candidate):**
+
+- Owner decisions: one turn is always 60 minutes. A menu choice between 60 minutes and the set time was built and taken out again before release; it may come later. Further hours are rings, and the disc grows whenever an hour is over. Three hours are the intended maximum; above them a ring half as wide counts down the rest on its own scale. An agenda pie, a phase ring and other variants were rejected.
+- The surplus ring is blue-grey because its scale differs from the red hour rings. Its share is (remaining − 3 h) / (total − 3 h).
+- The growth takes 0.9 seconds and runs in reverse when added time brings a ring back. It is skipped on the first picture and with reduced motion.
+- There is no preference. `discState()` still supports the timebox scale and its unit tests, but the app always passes `hourScale: true`.
+- Discs below 180 px leave out the edge numbers. Nano-View has no numbers. A note with the surplus time ("+21 h") was built and dropped before release as confusing (Owner decision); the FAQ explains the ring.
+- Checks: the two disc suites above and `node tests/signals-audience-browser.mjs`.
 
 **Original requirement:**
 

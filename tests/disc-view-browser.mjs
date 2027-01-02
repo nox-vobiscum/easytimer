@@ -128,18 +128,23 @@ try {
     assert.equal(await evaluate(`localStorage.getItem('easyTimerTimeView')`), 'disc');
     assert.equal(await evaluate(`JSON.stringify(Object.entries(localStorage).filter(([k])=>k!=='easyTimerTimeView').sort())`), stored, 'Switching writes no timer data');
     assert.equal(await evaluate(`document.querySelector('#time-view').title`), 'Show digits only');
+    assert.equal(await evaluate(`document.querySelector('.clock-face .disc').dataset.scale`), 'hour');
+    assert.equal(await evaluate(`document.querySelectorAll('[data-disc-scale]').length`), 0, 'The scale is fixed');
+    assert.match((await disc()).area, /A79 79 0 0 1 100\.00 21\.00Z$/, 'Five minutes are a narrow sector up to the top');
+    await capture('desktop-light-default-5min');
     await click('[data-language="de"]');
     assert.equal(await evaluate(`document.querySelector('#time-view').getAttribute('aria-label')`), 'Nur Ziffern anzeigen');
     await click('[data-language="en"]');
     pass('digits are the default; the button left of Nano View switches to the disc and is remembered without touching timer data');
 
+    await configureQuickTimebox(evaluate, 3600000);
     const full = await disc();
     assert.match(full.area, /^M100 21/, 'READY shows the full circle');
     await capture('desktop-light-ready');
-    await click('#primary'); await clock.advance('75s');
-    await wait(`document.querySelector('#time').textContent==='03:45'`);
+    await click('#primary'); await clock.advance('15m');
+    await wait(`document.querySelector('#time').textContent==='45:00'`);
     const quarter = await disc();
-    assert.match(quarter.area, /^M100 100L179\.00 100\.00/, 'A quarter of the timebox is gone after 75 of 300 seconds');
+    assert.match(quarter.area, /^M100 100L179\.00 100\.00/, 'A quarter of the hour is gone after 15 minutes');
     assert.equal(await evaluate(`document.querySelector('#time').getAttribute('role')`), 'timer');
     await capture('desktop-light-running');
     await click('#primary');
@@ -158,13 +163,13 @@ try {
         await viewport(1280, 800);
     };
     await everywhere('running');
-    await clock.advance('280s');
+    await clock.advance('46m');
     await wait(`document.querySelector('#time').dataset.visualState==='EXPIRED'`);
     const grown = await disc();
     assert.equal(grown.overtime, 'true');
     await everywhere('overtime');
     await clock.advance('1h');
-    assert.match((await disc()).area, /^M100 21/, 'Overtime of a whole timebox or more fills the circle');
+    assert.match((await disc()).area, /^M100 21/, 'Overtime of an hour or more fills the circle');
     await everywhere('long-overtime');
     pass('running, paused and expired states follow the clock; disc, digits and buttons fit desktop, tablet and phone');
 
@@ -255,6 +260,53 @@ try {
     assert.equal(await nano(`d.querySelector('.disc').getClientRects().length`), 0);
     await click('#time-view');
     pass('the disc button is directly left of Nano View; Nano follows the chosen view and keeps its controls stable');
+
+    // Further hours are rings; above three hours a thin ring counts down the rest.
+    const hourDisc = (source = `document.querySelector('.clock-face .disc')`) => evaluate(`(()=>{const d=${source};return {scale:d.dataset.scale,disc:Number(d.querySelector('.disc-face').getAttribute('r')),rings:[...d.querySelectorAll('.disc-ring')].filter(g=>getComputedStyle(g).display!=='none').length};})()`);
+    const settle = () => delay(1300);
+    const nanoSize = (width, height) => evaluate(`Object.assign(document.querySelector('#nano-stand-in').style,{width:'${width}px',height:'${height}px'})`);
+    await click('#stop');
+    await nanoSize(1, 1);
+    await configureQuickTimebox(evaluate, 900000); await settle();
+    assert.match((await disc()).area, /^M100 100L21\.00 100\.00/, '15 minutes fill a quarter of the hour');
+    await everywhere('hour-15min');
+
+    await configureQuickTimebox(evaluate, 9000000); await settle();
+    assert.deepEqual(await hourDisc(), { scale: 'hour', disc: 50, rings: 2 });
+    await click('#primary'); await clock.advance('20m'); await everywhere('hour-2h10');
+    await clock.advance('598s'); await settle();
+    assert.equal((await hourDisc()).rings, 2);
+    await clock.advance('3s'); await delay(350);
+    const growing = await hourDisc();
+    assert.ok(growing.disc > 50 && growing.disc < 61, `The disc grows into the empty ring (${growing.disc})`);
+    await settle();
+    assert.deepEqual(await hourDisc(), { scale: 'hour', disc: 61, rings: 1 });
+    await click('#primary'); await capture('hour-paused'); await click('#primary');
+    await clock.advance('1h'); await settle();
+    assert.deepEqual(await hourDisc(), { scale: 'hour', disc: 80, rings: 0 }, 'The last hour is the full-size disc');
+    await click('[data-adjustment="3600000"]'); await settle();
+    assert.equal((await hourDisc()).rings, 1, 'Added time brings the ring back');
+    await clock.advance('2h'); await clock.advance('15m'); await settle();
+    assert.equal((await disc()).overtime, 'true');
+    assert.equal((await hourDisc()).rings, 0);
+    await everywhere('hour-overtime');
+
+    await click('#stop'); await configureQuickTimebox(evaluate, 86400000); await settle();
+    assert.deepEqual(await hourDisc(), { scale: 'hour', disc: 43.75, rings: 3 });
+    await click('#primary'); await clock.advance('6h'); await clock.advance('30m'); await everywhere('hour-24h');
+    await click('[data-theme="dark"]'); await capture('desktop-dark-hour-24h'); await click('[data-theme="light"]');
+    for (const [width, height] of [[480, 270], [320, 180], [240, 135]]) { await nanoSize(width, height); await delay(100); await capture(`nano-hour-24h-${width}`); }
+    assert.deepEqual(await hourDisc(`documentPictureInPicture.window.document.querySelector('.disc')`), { scale: 'hour', disc: 48, rings: 3 }, 'Nano shows the same rings');
+    await clock.advance('14h'); await clock.advance('30m'); await settle();
+    assert.deepEqual(await hourDisc(), { scale: 'hour', disc: 50, rings: 2 }, 'At three hours the surplus ring is gone');
+    await clock.advance('20m'); await settle();
+    for (const [width, height] of [[480, 270], [320, 180], [240, 135]]) { await nanoSize(width, height); await delay(100); await capture(`nano-hour-2h40-${width}`); }
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await clock.advance('41m'); await delay(60);
+    assert.equal((await hourDisc()).disc, 61, 'Reduced motion changes the size at once');
+    await cdp('Emulation.setEmulatedMedia', { features: [] });
+    await click('#stop'); await configureQuickTimebox(evaluate, 300000);
+    pass('the hour scale shows real minutes, one ring per further hour, a surplus ring above three hours and a growing disc, also in Nano');
 
     await clock.restore();
     const now = await evaluate('Date.now()');

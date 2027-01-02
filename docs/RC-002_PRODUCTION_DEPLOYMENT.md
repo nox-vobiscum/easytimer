@@ -18,7 +18,21 @@ contracts, unresolved product blockers and separately authorized recovery
 operations remain binding. The exact [reserved v89 recovery runbook](PACKAGE_03_RECOVERY_V89.md)
 is not an automatically authorized rollback path.
 
-**Current Production baseline:** [v109 production release](#v109-production-release--2026-12-30).
+**Current Production baseline:** [v111 production release](#v111-production-release--2026-12-31).
+
+## v111 Production release — 2026-12-31
+
+- PR #24 merged `dc25a12` into `develop` as `e35eaa8433f368c49af8da1b57de778cfc634039`, which was deployed to Staging and accepted by the Product Owner.
+- Production merge `439bee789ef5b9ba155205fc40cc4b2fc16a329d` (PR #25) has the same tree. The Product Owner confirmed it live. The run logs and the live service worker were not read for this record.
+- Before the release, all 767 local Node tests passed, as did the Chromium checks for signals, Audience View, disc, Nano-View, offline use and PWA upgrade. `editor-portability-browser` ends with a browser close timeout, as it does without this change. The `release-transition` and `release-upgrade` suites were not run.
+- Open: sound and frame in daily use, a real projector, Firefox, Safari and iPhone.
+- Rollback target, subject to separate Owner authorization: v110 at `6fef9310ce945b959ffe3e5fe821fe363d434625`.
+
+## v110 Production release — 2026-12-30
+
+- PR #22 merged the disc view into `develop` as `10802b2aa7279a22ca7b5a358170f49e8012af80`, accepted by the Product Owner on Staging.
+- Production merge `6fef9310ce945b959ffe3e5fe821fe363d434625` (PR #23) has the same tree. A Product Owner screenshot of Production from 2026-12-31 shows the disc view, also in Nano-View. The run logs were not read for this record.
+- Rollback target, subject to separate Owner authorization: v109 at `bdd5903e945d7d8e0d26d8743acc2467da9f25b4`.
 
 ## v109 Production release — 2026-12-30
 

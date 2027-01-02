@@ -104,7 +104,7 @@ function render() {
     node.style.setProperty('--n', String(Math.max(5, time.length)));
     const showDisc = state.timeView === 'disc';
     document.body.classList.toggle('audience-disc', showDisc);
-    if (showDisc) disc.update(discState(clock, totalMs, { wholeSeconds: calmMotion.matches }));
+    if (showDisc) disc.update(discState(clock, totalMs, { wholeSeconds: calmMotion.matches, hourScale: true }));
     const paused = ['PAUSED', 'OVERTIME_PAUSED'].includes(clock.status);
     const status = clock.status === 'READY' ? run?.currentIndex > 0 ? t.READY : t.soon : paused || clock.status === 'FINISHED' ? t[clock.status] : '';
     setText($('audience-status-text'), status);
