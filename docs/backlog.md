@@ -142,7 +142,7 @@ Delivered work is recorded in the [changelog](../CHANGELOG.md) and the linked ac
 | PRES-001 | Moderator View + Audience View on one device | Audience View released in v111 (2026-12-31); test with a real projector open | One authoritative timer; two synchronized windows |
 | REMOTE-001 | Cross-device timer control/display | Someday / Spike | Separate architecture and security review |
 | LIVE-001 | Shared Live Timer & Remote Control | Low / Someday-Maybe | After current UX, sync productization and production-release priorities; related to REMOTE-001, separate from Drive backup/sync |
-| VIS-001 | Alternative Timer Visualizations | Disc view done (v110); hourglass: Someday / Maybe | Alternate views of the existing timer |
+| VIS-001 | Alternative Timer Visualizations | Disc view done (v110); hour scale built locally (v112), not released; hourglass: Someday / Maybe | Alternate views of the existing timer |
 | CUSTOM-001 | Optional presentation customization | Someday | Stable core UI and audience-display requirements |
 | I18N-001 | On-demand translation of saved Rundowns | Later / Future idea | Explicit user action to translate a copy of title, phases, prepared notes and other authored content; no automatic mutation on UI language changes |
 | AI-001 | Image-to-Rundown conversion | Someday (low priority) | DATA-001 portability; separate design/feasibility review |
@@ -1496,12 +1496,21 @@ This is a color-treatment-only increment: no button dimension or layout changes,
 **Implementation record (2026-12-30):**
 
 - `src/js/disc-view.mjs` derives the drawing from the existing clock and `timeBudget()`. It holds no clock, deadline, persistence or lifecycle, and adds no dependency.
-- Full circle = whole timebox; remaining time shrinks clockwise. After zero, overtime grows clockwise from the top and stays full once it equals the timebox. An empty timebox shows an empty disc.
+- Full circle = whole timebox (v110 and v111; replaced by the hour scale in v112, see below); remaining time shrinks clockwise. After zero, overtime grows clockwise from the top and stays full once it equals the timebox. An empty timebox shows an empty disc.
 - Overtime is a hint, not an alarm (Owner decision): thin, pale stripes and a fine edge.
 - The digits stay beside the disc and carry the accessible time; the disc is hidden from assistive technology.
 - One button left of Nano-View switches between digits and disc, also for an open Nano-View. Digits remain the default. The preference is `easyTimerTimeView` in `localStorage`.
 - With reduced motion the disc moves once per second, in step with the readout.
 - Checks: `node --test tests/disc-view.test.mjs` and `node tests/disc-view-browser.mjs`. The browser check uses an iframe in place of the native Nano window.
+
+**Hour scale (2027-01-02, PWA v112, local candidate):**
+
+- Owner decisions: one turn is always 60 minutes. A menu choice between 60 minutes and the set time was built and taken out again before release; it may come later. Further hours are rings, and the disc grows whenever an hour is over. Three hours are the intended maximum; above them a ring half as wide counts down the rest on its own scale. An agenda pie, a phase ring and other variants were rejected.
+- The surplus ring is blue-grey because its scale differs from the red hour rings. Its share is (remaining − 3 h) / (total − 3 h).
+- The growth takes 0.9 seconds and runs in reverse when added time brings a ring back. It is skipped on the first picture and with reduced motion.
+- There is no preference. `discState()` still supports the timebox scale and its unit tests, but the app always passes `hourScale: true`.
+- Discs below 180 px leave out the edge numbers. Nano-View has no numbers. A note with the surplus time ("+21 h") was built and dropped before release as confusing (Owner decision); the FAQ explains the ring.
+- Checks: the two disc suites above and `node tests/signals-audience-browser.mjs`.
 
 **Original requirement:**
 

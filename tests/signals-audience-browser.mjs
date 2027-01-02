@@ -187,6 +187,13 @@ try {
     await app.click('[data-theme="dark"]'); await room.wait(`document.documentElement.dataset.theme==='dark'`);
     await app.click('[data-language="de"]'); await room.wait(`document.querySelector('#audience-status-text').textContent==='Pausiert'`);
     await room.capture('audience-disc-dark');
+    // The projector draws the same scale as the laptop, including hours and the surplus ring.
+    const roomScale = () => room.evaluate(`(()=>{const d=document.querySelector('.audience-face .disc');return d.dataset.scale+'|'+[...d.querySelectorAll('.disc-ring')].filter(g=>getComputedStyle(g).display!=='none').length;})()`);
+    for (const [hours, name] of [[2, 'audience-hours-dark'], [3, 'audience-surplus-dark']]) {
+        for (let i = 0; i < hours; i++) await app.click('[data-adjustment="3600000"]');
+        await same(); await delay(1300); await room.capture(name);
+    }
+    assert.equal(await roomScale(), 'hour|3');
     await app.click('[data-language="en"]'); await app.click('[data-theme="light"]'); await app.click('#time-view');
     pass('the projector follows time, pause, added time, disc, colours and language of the laptop');
 
