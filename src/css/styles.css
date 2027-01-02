@@ -1072,6 +1072,19 @@ body[data-facilitator="side"].presentation .time-view-button { margin-right:var(
 .disc[data-overtime="true"] .disc-edge { stroke:color-mix(in srgb,var(--time-overtime) 70%,var(--disc-face)); stroke-width:1.5; }
 .disc[data-paused="true"] .disc-area { opacity:.45; }
 .disc-pause { display:none; }
+/* Hour scale: one turn is 60 minutes, further hours are rings. The surplus ring has another scale, so it is not red. */
+.disc-ring, .disc-hours, .disc[data-scale="hour"] .disc-tick-quarter { display:none; }
+.disc[data-scale="hour"] .disc-ring, .disc[data-scale="hour"] .disc-hours { display:inline; }
+.disc-ring-track, .disc-ring-area { fill:none; }
+.disc-ring-track { stroke:color-mix(in srgb,var(--muted) 16%,var(--disc-face)); }
+.disc-ring-area { stroke:color-mix(in srgb,var(--disc) 80%,var(--disc-face)); }
+.disc-surplus { --surplus:color-mix(in srgb,var(--muted) 88%,var(--accent)); }
+.disc-surplus .disc-ring-area { stroke:var(--surplus); }
+.disc[data-paused="true"] .disc-ring-area { opacity:.45; }
+.disc-tick-hour { stroke-width:2; }
+.disc-number { fill:var(--muted); font-size:8px; font-weight:600; text-anchor:middle; dominant-baseline:central; }
+/* On a small disc the numbers would be unreadable. */
+.disc[data-small="true"] .disc-number { display:none; }
 .disc[data-paused="true"] .disc-pause { display:block; }
 .disc-pause circle { fill:var(--bg); stroke:var(--text); stroke-width:2.5; }
 .disc-pause path { fill:none; stroke:var(--text); stroke-width:6; stroke-linecap:round; }

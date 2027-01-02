@@ -1,4 +1,4 @@
-import { mountApplicationHeader } from './header.mjs?v=111';
+import { mountApplicationHeader } from './header.mjs?v=112';
 import { createTimer, formatOvertime, formatTime, timeBudget, transition, adjustmentError } from './timer.mjs?v=54';
 import { transitionSession, sessionRemaining, hasSessionProgress } from './session.mjs?v=54';
 import { timeVisualState, formatTimerReadout } from './time-visuals.mjs?v=54';
@@ -1556,7 +1556,7 @@ function renderFacilitatorPanel() {
 // The disc is derived from the same clock as the digits. Reduced motion steps once per second.
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function currentDisc() {
-    return discState(timer, timeBudget(timer).totalMs, { wholeSeconds: calmMotion.matches });
+    return discState(timer, timeBudget(timer).totalMs, { wholeSeconds: calmMotion.matches, hourScale: true });
 }
 function renderTimeView() {
     const disc = timeView === 'disc';

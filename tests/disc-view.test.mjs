@@ -42,3 +42,49 @@ test('sector paths cover nothing, a part and the full circle', () => {
     assert.match(sectorPath(270, 360, 80), /A80 80 0 0 1/);
     assert.match(sectorPath(0, 360, 80), /^M100 20A80 80 0 1 1 99\.99 20Z$/);
 });
+
+// Hour scale: one turn is always 60 minutes.
+const H = 3600000;
+const hours = (remainingMs, totalMs, extra = {}) => discState({ status: 'RUNNING', remainingMs, overtimeMs: 0, ...extra }, totalMs, { hourScale: true });
+
+test('on the hour scale the disc shows real minutes, also for short times', () => {
+    assert.deepEqual(hours(H / 4, H / 4), { overtime: false, paused: false, share: .25, rings: [], surplus: null });
+    assert.deepEqual(hours(H, H), { overtime: false, paused: false, share: 1, rings: [], surplus: null });
+});
+
+test('every further hour is a ring; the outermost one runs and disappears on the hour', () => {
+    const shape = ms => { const { share, rings, surplus } = hours(ms, 3 * H); return { share, rings, surplus }; };
+    assert.deepEqual(shape(1.5 * H), { share: 1, rings: [.5], surplus: null });
+    assert.equal(shape(H + 1).rings.length, 1);
+    assert.deepEqual(shape(H), { share: 1, rings: [], surplus: null });
+    assert.deepEqual(shape(2 * H), { share: 1, rings: [1], surplus: null });
+    assert.equal(shape(2 * H + 1).rings.length, 2);
+    assert.deepEqual(shape(3 * H), { share: 1, rings: [1, 1], surplus: null });
+});
+
+test('the surplus ring counts everything beyond three hours on its own scale', () => {
+    assert.deepEqual(hours(24 * H, 24 * H), { overtime: false, paused: false, share: 1, rings: [1, 1], surplus: { share: 1 } });
+    assert.deepEqual(hours(13.5 * H, 24 * H).surplus, { share: .5 });
+    const last = hours(3 * H + 1000, 24 * H);
+    assert.deepEqual(last.rings, [1, 1]);
+    assert.ok(last.surplus.share > 0 && last.surplus.share < .0001);
+    assert.equal(hours(3 * H, 24 * H).surplus, null);
+    assert.equal(hours(4 * H, 4 * H).surplus.share, 1);
+});
+
+test('overtime on the hour scale grows in real minutes and has no rings', () => {
+    const late = overtimeMs => hours(0, 2 * H, { status: 'FINISHED', overtimeMs });
+    assert.deepEqual(late(H / 4), { overtime: true, paused: false, share: .25, rings: [], surplus: null });
+    assert.equal(late(5 * H).share, 1);
+    assert.deepEqual(discState({ status: 'READY', remainingMs: 0, overtimeMs: 0 }, 0, { hourScale: true }), { overtime: false, paused: false, share: 0, rings: [], surplus: null });
+});
+
+test('added time brings a ring back, and the scale never changes the clock', () => {
+    const running = act(act(createTimer(1.5 * H), 'START', 0), 'TICK', .75 * H);
+    const before = structuredClone(running);
+    assert.deepEqual(disc(running, { hourScale: true }).rings, []);
+    assert.deepEqual(running, before);
+    const extended = act(running, 'ADJUST', .75 * H, { amountMs: .5 * H });
+    assert.deepEqual(disc(extended, { hourScale: true }).rings, [.25]);
+    assert.equal(disc(extended).rings, undefined, 'The default scale has no rings');
+});
